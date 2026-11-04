@@ -5,15 +5,14 @@ SOMBRA is a Godot 4.7.2 atmospheric puzzle adventure prototype. Open this folder
 ## Controls
 
 - **WASD**: move the body; push crates by walking into them.
-- **E**: turn the first lantern on/off; turn the second lantern; use a nearby shadow lever while controlling the shadow.
+- **E**: switch the first lantern, rotate the second, or use a nearby shadow lever.
 - **Q tap**: release the shadow or switch control back to the body.
 - **Hold Q for 0.4 seconds**: recall the deployed shadow.
 - **A/D while controlling the shadow**: move within the lit square on its receiving wall. The shadow cannot travel across unlit walls.
 - **Space**: jump as the shadow.
-- **Left/Right arrows**: rotate the camera in quarter turns.
 - **R**: reset the current room's puzzle.
 
-Prompts appear only near relevant interactions. The first room has one lantern, which starts unlit. Turn it on to project a clearly bounded 6×6 square onto the far wall, release the shadow, and reach the lever from within that square. The lever raises the grate so the body can pass. In the second chamber, turn its lantern and push a crate to alter the shadow platform before reaching the second mechanism.
+The camera stays fixed in a wide room view and changes position only when entering or restarting a room. Prompts appear only near relevant interactions. The first room has one lantern, which starts unlit. Turn it on to project a clearly bounded 6×6 square onto the far wall, release the shadow, and reach the lever from within that square. The lever raises the grate so the body can pass. In the second chamber, turn the focused lantern toward the back wall, push the crates, and use their stepped projections to reach the high shadow lever that unlocks the last door.
 
 ## Project files
 

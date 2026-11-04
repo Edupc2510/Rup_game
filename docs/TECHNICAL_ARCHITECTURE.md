@@ -33,11 +33,11 @@ The source mapping for `WALL_LIMIT=10` is:
 
 ### Lighting and interactables
 
-`LightSource` owns an actual Godot light plus receiver orientation, finite gameplay zone, on/off state, and a change signal. Room one contains one switchable lantern and one bounded 6×6 logical/rendered receiver area. Body E toggles it; shadow E activates the lever only while the shadow is inside that square. The lever raises the physical grate. `MovableBox` uses physics collision and controlled pushing; it emits a projection-dirty signal after movement. `Interactable` defines proximity and allowed actor types. Room two contains one manipulable lantern and a shadow mechanism.
+`LightSource` owns an aimed `SpotLight3D`, receiver orientation, finite gameplay zone, and on/off state. Its beam points at the selected wall rather than filling the floor; receiver washes and box platforms share the same local surface basis on BACK, LEFT, and RIGHT. Room one contains one switchable lantern and one bounded 6×6 logical/rendered receiver area. Body E toggles it; shadow E activates the lever only while the shadow is inside that square. The lever raises the physical grate. `MovableBox` uses physics collision and controlled pushing; it emits a projection-dirty signal after movement. Room two's two movable box projections form increasing-height shadow steps to a high lever; the shadow lever releases the locked final door.
 
 ### Camera and input
 
-`CameraController` follows the currently controlled actor with a constrained orbit and exact quarter-turn targets, smoothing only the interpolation. The body moves in camera-relative horizontal axes. Shadow movement remains along surface `u`, matching the legacy horizontal controls; the camera aligns to the active receiving wall. Input actions are declared in InputMap (move, jump, switch, interact, camera turns, restart), with Q duration tracked once in the controller/router to avoid duplicate input events.
+The camera is orthographic and fixed for each room, with a full-room framing and no collision ray. It only changes its static view when the player enters or restarts the other room. The body moves in fixed world-horizontal axes, and the shadow still moves along surface `u`; the camera-facing wall is omitted so all receiver surfaces remain visible. Input actions are declared in InputMap (move, jump, switch, interact, restart), with Q duration tracked once in the controller/router to avoid duplicate input events.
 
 ### Audio and atmosphere
 

@@ -21,8 +21,6 @@ var physical_mode := true
 var shadow_deployed := false
 var q_started := -1.0
 var q_hold_done := false
-var cam_angle := 0.0
-var cam_target := 0.0
 var room_index := 1
 var room_back_z := -10.0
 var body_spawn := Vector3(0.0, 0.08, 7.0)
@@ -47,7 +45,6 @@ var chapter_complete := false
 var decor_root: Node3D
 var projection_root: Node3D
 var lamp_rotation := 0
-var started := false
 var character_model: Node3D
 var idle_phase := 0.0
 const AUDIO_RATE := 22050.0
@@ -65,8 +62,7 @@ func _ready() -> void:
 
 func _setup_input() -> void:
 	var actions := {"move_forward": [KEY_W], "move_back": [KEY_S], "move_left": [KEY_A], "move_right": [KEY_D],
-		"jump": [KEY_SPACE], "shadow_switch": [KEY_Q], "interact": [KEY_E], "restart_room": [KEY_R],
-		"camera_left": [KEY_LEFT], "camera_right": [KEY_RIGHT]}
+		"jump": [KEY_SPACE], "shadow_switch": [KEY_Q], "interact": [KEY_E], "restart_room": [KEY_R]}
 	for action in actions:
 		if not InputMap.has_action(action): InputMap.add_action(action)
 		for keycode in actions[action]:
@@ -165,26 +161,21 @@ func _build_room_two() -> void:
 	_add_box(room, "Room2BackLintel", Vector3(5.5, 8.5, -34.25), Vector3(4.0, 3.0, 0.5), dark_stone, true)
 	_add_box(room, "Room2RightReceiver", Vector3(10.25, 5, -24), Vector3(0.5, 10, 20), dark_stone, true)
 	_add_architecture(room, -24.0, -34.0, false)
-	_add_lamp(room, "MoveableLantern", Vector3(-7.5, 0.05, -19.5), "LEFT", true, true)
-	_add_movable_box(room, Vector3(-2.0, 0.9, -24.5), Vector3(1.8, 1.8, 1.8))
-	_add_movable_box(room, Vector3(1.0, 2.0, -31.0), Vector3(1.6, 4.0, 1.6))
-	_add_lever_visual(room, Vector3(-7.5, 1.2, -33.35), 2)
+	_add_lamp(room, "MoveableLantern", Vector3(-2.5, 0.05, -23.0), "LEFT", true, true)
+	_add_movable_box(room, Vector3(-5.5, 0.7, -27.0), Vector3(1.8, 1.4, 1.8))
+	_add_movable_box(room, Vector3(-3.5, 1.6, -30.5), Vector3(1.8, 3.2, 1.8))
+	_add_lever_visual(room, Vector3(-4.5, 4.2, -33.35), 2)
 	_add_door(room, Vector3(5.5, 2.0, -33.8), 2)
 	_add_environment_details(room, 2)
 	_add_dust(room, Vector3(0, 4.0, -24), Vector3(8.2, 3.8, 8.2))
-	for i in range(7):
-		var pipe := _add_box(room, "Pipe_%02d" % i, Vector3(-7.9 + i * 2.6, 7.2 + 0.15 * sin(float(i)), -24), Vector3(0.18, 0.18, 20), rust, false)
-		pipe.rotation.z = 0.05 * sin(float(i) * 2.0)
+	for i in range(3):
+		var pipe := _add_box(room, "BackWallPipe_%02d" % i, Vector3(6.2, 8.45 - i * 0.34, -33.62), Vector3(6.0, 0.14, 0.14), rust, false)
+		pipe.rotation.z = 0.018 * sin(float(i) * 2.0)
 
 func _add_architecture(parent: Node3D, center_z: float, back_z: float, stone_room: bool) -> void:
+	# Keep receiver planes clear so the projected square reads without column clutter.
 	var trim := rust if not stone_room else _mat(Color(0.16, 0.18, 0.19), 0.9, 0.12)
-	for side in [-1.0, 1.0]:
-		for j in range(5):
-			_add_box(parent, "Pilaster_%s_%d" % [str(side), j], Vector3(side * 9.55, 4.8, center_z - 8.4 + j * 4.2), Vector3(0.55, 9.6, 0.65), trim, false)
-		_add_box(parent, "Cornice_%s" % str(side), Vector3(side * 9.35, 8.9, center_z), Vector3(1.2, 0.38, 20), rust, false)
-	for j in range(6):
-		_add_box(parent, "BackPilaster_%d" % j, Vector3(-8.2 + j * 3.3, 4.8, back_z + 0.15), Vector3(0.48, 9.6, 0.7), trim, false)
-	_add_box(parent, "BackCornice", Vector3(0, 8.9, back_z + 0.45), Vector3(20, 0.38, 1.2), rust, false)
+	_add_box(parent, "BackCornice", Vector3(0, 9.65, back_z + 0.45), Vector3(20, 0.18, 0.32), trim, false)
 
 func _add_environment_details(parent: Node3D, index: int) -> void:
 	# Recessed wall niches, drain channels, and small corroded brackets establish material scale.
@@ -262,12 +253,15 @@ func _add_lamp(parent: Node3D, lamp_name: String, pos: Vector3, facing: String, 
 		bar.position.x = cos(float(angle) * PI * 0.5) * 0.19
 		bar.position.z = sin(float(angle) * PI * 0.5) * 0.19
 	root.set_meta("glow", pane)
-	var light := OmniLight3D.new()
+	var light := SpotLight3D.new()
 	light.name = "LanternLight"
 	light.position = Vector3(0, 1.05, 0)
 	light.light_color = Color(1.0, 0.59, 0.31)
-	light.light_energy = 1.65 if on else 0.0
-	light.omni_range = 9.0
+	light.light_energy = 2.5 if on else 0.0
+	light.spot_range = 22.0
+	light.spot_angle = 34.0
+	light.spot_angle_attenuation = 1.5
+	light.light_indirect_energy = 0.0
 	light.shadow_enabled = true
 	root.add_child(light)
 	root.set_meta("light", light)
@@ -277,8 +271,21 @@ func _add_lamp(parent: Node3D, lamp_name: String, pos: Vector3, facing: String, 
 	collision.shape = shape
 	collision.position.y = 0.62
 	root.add_child(collision)
-	lamps.append({"node": root, "wall": facing, "lit": on, "movable": movable, "light": light, "glow": pane, "movable_state": false})
+	var data := {"node": root, "wall": facing, "lit": on, "movable": movable, "light": light, "glow": pane, "movable_state": false}
+	lamps.append(data)
+	_aim_lamp(data)
 	projection_dirty = true
+
+func _aim_lamp(lamp_data: Dictionary) -> void:
+	var root: Node3D = lamp_data.node
+	var light := lamp_data.light as SpotLight3D
+	var wall: String = lamp_data.wall
+	var back := -34.0 if root.global_position.z < -12.0 else -10.0
+	var receiver_u := ShadowMath.wall_u(wall, root.global_position.x, root.global_position.z, back)
+	var target: Vector3 = ShadowMath.u_to_world(receiver_u, back).position
+	target.y = 4.6
+	light.look_at(target, Vector3.UP)
+	light.spot_range = root.global_position.distance_to(target) + 1.0
 
 func _add_movable_box(parent: Node3D, pos: Vector3, size: Vector3) -> void:
 	var prop := StaticBody3D.new()
@@ -317,6 +324,7 @@ func _add_door(parent: Node3D, pos: Vector3, room_num: int) -> void:
 	parent.add_child(root)
 	var mesh := _add_box(root, "DoorLeaf", Vector3(0, 0, 0), Vector3(3.6, 4.0, 0.5), rust, false)
 	var shape := CollisionShape3D.new()
+	shape.name = "DoorCollision"
 	var box := BoxShape3D.new()
 	box.size = Vector3(3.6, 4.0, 0.5)
 	shape.shape = box
@@ -430,17 +438,22 @@ func _apply_material_override(root: Node, override_material: Material) -> void:
 
 func _build_camera() -> void:
 	camera_pivot = Node3D.new()
-	camera_pivot.name = "CinematicRig"
+	camera_pivot.name = "FixedRoomCamera"
 	add_child(camera_pivot)
 	camera = Camera3D.new()
-	camera.fov = 48
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 26.0
 	camera.near = 0.08
 	camera.far = 100
 	camera_pivot.add_child(camera)
-	camera_pivot.global_position = body_spawn + Vector3(0, 0.85, 0)
-	camera.global_position = body_spawn + Vector3(0, 8.35, 13.8)
-	camera.look_at(body_spawn + Vector3(0, 0.85, 0), Vector3.UP)
+	_set_room_camera(1)
 	camera.make_current()
+
+func _set_room_camera(room_num: int) -> void:
+	var center_z := 0.0 if room_num == 1 else -24.0
+	camera_pivot.global_position = Vector3(0, 3.5, center_z)
+	camera.global_position = Vector3(0, 22.0, center_z + 26.0)
+	camera.look_at(Vector3(0, 3.5, center_z), Vector3.UP)
 
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
@@ -480,10 +493,6 @@ func _build_ui() -> void:
 
 func _process(delta: float) -> void:
 	_idle_character(delta)
-	if Input.is_action_just_pressed("camera_left"):
-		cam_target += PI * 0.5
-	if Input.is_action_just_pressed("camera_right"):
-		cam_target -= PI * 0.5
 	if Input.is_action_just_pressed("restart_room"):
 		_restart_room()
 	if Input.is_action_just_pressed("shadow_switch"):
@@ -500,7 +509,6 @@ func _process(delta: float) -> void:
 		_interact()
 	if projection_dirty:
 		_rebuild_projection()
-	_update_camera(delta)
 	_update_prompt()
 	if message.text != "":
 		message_timer -= delta
@@ -518,9 +526,7 @@ func _physics_process(delta: float) -> void:
 
 func _update_body(delta: float) -> void:
 	var input_2d := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	var forward := Vector3(-sin(cam_angle), 0, -cos(cam_angle))
-	var right := Vector3(cos(cam_angle), 0, -sin(cam_angle))
-	var direction := (right * input_2d.x + forward * -input_2d.y)
+	var direction := Vector3(input_2d.x, 0, input_2d.y)
 	if direction.length_squared() > 1.0: direction = direction.normalized()
 	if direction.length_squared() > 0.002:
 		body.rotation.y = atan2(direction.x, direction.z)
@@ -604,7 +610,6 @@ func _update_shadow(delta: float) -> void:
 	if active_wall == "BACK": shadow_visual.position.z += 0.06
 	elif active_wall == "LEFT": shadow_visual.position.x += 0.06
 	else: shadow_visual.position.x -= 0.06
-	cam_target = {"LEFT": PI * 0.5, "BACK": 0.0, "RIGHT": -PI * 0.5}[active_wall]
 
 func _overlaps_shadow(platform: Dictionary) -> bool:
 	return shadow_u - SHADOW_WIDTH * 0.5 < platform.u_max and shadow_u + SHADOW_WIDTH * 0.5 > platform.u_min and shadow_y < platform.y_max and shadow_y + SHADOW_HEIGHT > platform.y_min
@@ -640,13 +645,14 @@ func _rebuild_projection() -> void:
 	projection_dirty = false
 	shadow_zones.clear()
 	shadow_platforms.clear()
-	for visual in projection_root.get_children(): visual.queue_free()
+	for visual in projection_root.get_children(): visual.free()
 	var back := _current_back()
 	for lamp_data in lamps:
 		var node: Node3D = lamp_data.node
 		var is_room_one := node.global_position.z > -12.0
 		if (room_index == 1) != is_room_one: continue
 		if not lamp_data.movable or not lamp_data.lit: continue
+		_aim_lamp(lamp_data)
 		var wall: String = lamp_data.wall
 		var center: float = ShadowMath.wall_u(wall, node.position.x, node.position.z, back)
 		var zone_size := 6.0 if room_index == 1 else 10.0
@@ -681,7 +687,6 @@ func _add_zone_visual(zone: Dictionary) -> void:
 		var middle := (low + high) * 0.5
 		var wall := _wall_at(middle)
 		var dims := Vector3(high - low, zone.y_max - zone.y_min, 0.025)
-		if wall != "BACK": dims = Vector3(0.025, zone.y_max - zone.y_min, high - low)
 		var mesh := MeshInstance3D.new()
 		var shape := BoxMesh.new()
 		shape.size = dims
@@ -730,7 +735,6 @@ func _add_platform_visual(platform: Dictionary) -> void:
 	var center_u: float = (platform.u_min + platform.u_max) * 0.5
 	var wall := _wall_at(center_u)
 	var dimensions := Vector3(span, platform.y_max - platform.y_min, 0.035)
-	if wall != "BACK": dimensions = Vector3(0.035, platform.y_max - platform.y_min, span)
 	var mesh := MeshInstance3D.new()
 	var shape := BoxMesh.new()
 	shape.size = dimensions
@@ -813,14 +817,14 @@ func _interact() -> void:
 	if room_index == 1:
 		nearest.lit = not nearest.lit
 		nearest.node.set_meta("lit", nearest.lit)
-		(nearest.light as OmniLight3D).light_energy = 1.65 if nearest.lit else 0.0
+		(nearest.light as SpotLight3D).light_energy = 2.5 if nearest.lit else 0.0
 		(nearest.glow as MeshInstance3D).material_override = warm_glow if nearest.lit else dark_stone
 		_show_message("The lantern is lit." if nearest.lit else "The lantern goes dark.", 2.0)
 		_play_tone(520.0 if nearest.lit else 210.0, 0.19, 0.035)
 	elif not nearest.lit:
 		nearest.lit = true
 		nearest.node.set_meta("lit", true)
-		(nearest.light as OmniLight3D).light_energy = 1.65
+		(nearest.light as SpotLight3D).light_energy = 2.5
 		(nearest.glow as MeshInstance3D).material_override = warm_glow
 		_show_message("The wick catches. Dust turns gold.", 2.5)
 		_play_tone(520.0, 0.19, 0.035)
@@ -829,13 +833,16 @@ func _interact() -> void:
 		var idx := faces.find(nearest.wall)
 		nearest.wall = faces[(idx + 1) % faces.size()]
 		nearest.node.set_meta("facing", nearest.wall)
+		_aim_lamp(nearest)
 		_show_message("The lantern turns toward %s." % nearest.wall, 1.8)
 		_play_tone(290.0, 0.11, 0.02)
 	projection_dirty = true
 
 func _shadow_near_lever(room_num: int) -> bool:
-	var lever_u := 30.0 if room_num == 1 else 22.5
-	return shadow_deployed and _is_lit(shadow_u, shadow_y + 0.7) and absf(shadow_u - lever_u) < 1.8 and shadow_y < 1.2 and room_num == room_index
+	var lever_u := 30.0 if room_num == 1 else 25.5
+	var lever_y := 1.2 if room_num == 1 else 4.2
+	var shadow_center_y := shadow_y + SHADOW_HEIGHT * 0.5
+	return shadow_deployed and _is_lit(shadow_u, shadow_center_y) and absf(shadow_u - lever_u) < 1.2 and absf(shadow_center_y - lever_y) < 1.0 and room_num == room_index
 
 func _activate_lever(room_num: int) -> void:
 	if room_num == 1 and lever_open: return
@@ -861,31 +868,11 @@ func _raise_grate() -> void:
 
 func _raise_door(door: StaticBody3D) -> void:
 	if not is_instance_valid(door): return
-	var blocker := door.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	var blocker := door.get_node_or_null("DoorCollision") as CollisionShape3D
 	if blocker: blocker.set_deferred("disabled", true)
 	var tween := create_tween()
 	tween.tween_property(door, "position:y", door.position.y + 4.8, 0.95).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.finished.connect(door.queue_free)
-
-func _update_camera(delta: float) -> void:
-	cam_angle = lerp_angle(cam_angle, cam_target, minf(1.0, delta * 4.5))
-	var focus := shadow_visual.global_position + Vector3(0, 1.0, 0) if not physical_mode else body.global_position + Vector3(0, 0.85, 0)
-	if room_index == 1 and physical_mode and not started:
-		focus = Vector3(0, 1.2, 4.3)
-		if body.position.z < 6.8: started = true
-	var distance := 12.3 if physical_mode else 10.0
-	var height := 9.0 if physical_mode else 5.8
-	var desired := focus + Vector3(sin(cam_angle) * distance, height, cos(cam_angle) * distance)
-	camera_pivot.global_position = camera_pivot.global_position.lerp(focus, minf(1.0, delta * 5.0))
-	var candidate := camera.global_position.lerp(desired, minf(1.0, delta * 3.8))
-	var camera_ray := PhysicsRayQueryParameters3D.create(focus, candidate)
-	camera_ray.exclude = [body.get_rid()]
-	camera_ray.collision_mask = 1
-	var obstruction := get_world_3d().direct_space_state.intersect_ray(camera_ray)
-	if not obstruction.is_empty():
-		candidate = obstruction.position + obstruction.normal * 0.28
-	camera.global_position = candidate
-	camera.look_at(focus, Vector3.UP)
 
 func _update_prompt() -> void:
 	if not physical_mode:
@@ -895,7 +882,7 @@ func _update_prompt() -> void:
 	for item in lamps:
 		var node: Node3D = item.node
 		if item.movable and (node.global_position.z < -12.0) == (room_index == 2) and body.global_position.distance_to(node.global_position) < 2.2:
-			prompt.text = "E   Light / extinguish lantern     Q   Release shadow" if room_index == 1 else "E   Turn lantern     Q   Release shadow"
+			prompt.text = "E   Light / extinguish lantern     Q   Release shadow" if room_index == 1 else "E   Rotate lantern     Q   Release shadow"
 			return
 	for item in boxes:
 		if (item.node.global_position.z < -12.0) == (room_index == 2) and body.global_position.distance_to(item.node.global_position) < 1.8:
@@ -911,8 +898,7 @@ func _enter_room_two() -> void:
 	room_index = 2
 	physical_mode = true
 	if shadow_deployed: shadow_visual.visible = false; shadow_deployed = false
-	cam_angle = 0.0
-	cam_target = 0.0
+	_set_room_camera(2)
 	projection_dirty = true
 	_show_message("The chamber narrows into the old works.", 3.2)
 
@@ -928,11 +914,12 @@ func _restart_room() -> void:
 		for item in lamps:
 			if item.node.global_position.z > -12.0 and item.movable:
 				item.lit = false
-				(item.light as OmniLight3D).light_energy = 0.0
+				(item.light as SpotLight3D).light_energy = 0.0
 				(item.glow as MeshInstance3D).material_override = dark_stone
 	else:
 		body.position = Vector3(0, 0.08, -16.3)
 		body.velocity = Vector3.ZERO
+		_set_room_camera(2)
 		room2_exit_open = false
 		chapter_complete = false
 		if not is_instance_valid(room_two_door): _add_door(decor_root.get_node("02_The_Manipulation_of_Light"), Vector3(5.5, 2.0, -33.8), 2)
@@ -940,8 +927,10 @@ func _restart_room() -> void:
 			if item.node.global_position.z < -12.0: item.node.position = item.initial
 		for item in lamps:
 			if item.node.global_position.z < -12.0 and item.movable:
-				item.node.position = Vector3(-7.5, 0.05, -19.5)
+				item.node.position = Vector3(-2.5, 0.05, -23.0)
 				item.wall = "LEFT"
+				item.node.set_meta("facing", "LEFT")
+				_aim_lamp(item)
 	shadow_deployed = false
 	physical_mode = true
 	shadow_visual.visible = false

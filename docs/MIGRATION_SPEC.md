@@ -27,7 +27,9 @@ The requested `references/legacy_prototype.html` is not present in this workspac
 5. Use collision-aware CharacterBody3D movement for the body and a dedicated kinematic shadow controller on mapped wall coordinates. Keep interaction permissions explicit: physical body activates the first-room lantern; shadow activates the far-side lever; physical body cannot interact through the grate.
 6. Give room one exactly one switchable lantern and one visibly bounded 6×6 square on the BACK receiver. Constrain the full shadow silhouette to that square and recall it when the lantern is switched off. This is an intentional level-design rule layered onto the legacy zone-containment mechanic.
 7. Make the first room's grate a real StaticBody3D barrier. Place the receiving square and shadow-only lever across it; activating the lever physically raises the grate, after which the body can pass. The original HTML has no such puzzle, so this is an intentional level-design addition rather than a claimed legacy behavior.
-8. Room two extends the migrated relationship with movable boxes and one orientable lantern. Box/light changes dirty the projection data and rebuild only affected platform colliders.
+8. Aim each Godot spotlight at its chosen receiver, rather than using a point light that fills the floor. Keep projection planes in the receiver's tangent plane; the same local width/height/thickness axes apply to all three walls.
+9. Room two extends the migrated relationship with one rotatable lantern and movable boxes. Their projected platforms rise in steps to a second-level shadow-only lever; that lever opens the initially locked final door.
+10. Keep an orthographic room overview fixed during play and switch it only when the player changes rooms. Omit the camera-facing wall and avoid collision-driven camera motion so the full puzzle stays in view.
 
 ## Known source limitations and risk
 
