@@ -4,3 +4,4 @@ Godot/
 artifacts/awakening*.png
 artifacts/awakening.wav
 !artifacts/awakening_preview.png
+artifacts/*.import

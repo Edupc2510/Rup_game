@@ -25,8 +25,9 @@ The requested `references/legacy_prototype.html` is not present in this workspac
 3. Preserve the source's box-footprint projection rule as the baseline: the box's interval along the receiver and vertical extent become a platform rectangle. The Godot chapter clips each rectangle to its finite logical light zone, stores it as collision data for the shadow controller, and draws a separate wall overlay. The first playable does not ray-test the lamp-to-wall segment; it retains the prototype's rectangular logical-light approximation so the mechanic stays predictable. A ray-based light/shadow model can replace this projection helper without changing shadow locomotion.
 4. Preserve short-Q semantics (deploy/toggle control; return control while leaving the shadow) and the 400 ms hold recall. Add input edge handling and feedback. Keep shadow A/D and Space as legacy shadow traversal, with normalized camera-relative WASD for the physical body.
 5. Use collision-aware CharacterBody3D movement for the body and a dedicated kinematic shadow controller on mapped wall coordinates. Keep interaction permissions explicit: physical body activates the first-room lantern; shadow activates the far-side lever; physical body cannot interact through the grate.
-6. Make the first room's grate a real StaticBody3D barrier. Place a receiving surface and valid light zone across it; only the shadow traverses that route. The lever opens the door. The original HTML has no such puzzle, so this is an intentional level-design addition rather than a claimed legacy behavior.
-7. Room two extends the migrated relationship with movable boxes and orientable lights. Box/light changes dirty the projection data and rebuild only affected platform colliders.
+6. Give room one exactly one switchable lantern and one visibly bounded 6×6 square on the BACK receiver. Constrain the full shadow silhouette to that square and recall it when the lantern is switched off. This is an intentional level-design rule layered onto the legacy zone-containment mechanic.
+7. Make the first room's grate a real StaticBody3D barrier. Place the receiving square and shadow-only lever across it; activating the lever physically raises the grate, after which the body can pass. The original HTML has no such puzzle, so this is an intentional level-design addition rather than a claimed legacy behavior.
+8. Room two extends the migrated relationship with movable boxes and one orientable lantern. Box/light changes dirty the projection data and rebuild only affected platform colliders.
 
 ## Known source limitations and risk
 
@@ -38,5 +39,5 @@ The prototype's logical light is a broad axis-aligned rectangle, not illuminatio
 - Verify piecewise mapping at all three wall spans and both joins.
 - Verify deployment requires a lit receiving position and recall occurs after the valid region is lost.
 - Verify platform data/collision responds to box and lamp changes, without per-frame recreation.
-- Verify body collision against the grate, shadow traversal past it, shadow-only lever permission, and body passage only after the door opens.
+- Verify room one has one lantern and one square, shadow movement is confined to its bounds, switching it off recalls the shadow, body collision prevents crossing the closed grate, shadow-only lever use raises the grate, and the body passes only after it lifts.
 - Execute the project in Godot and record runtime/editor errors and actual playable checks in the project handoff.

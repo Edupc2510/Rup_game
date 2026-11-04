@@ -19,7 +19,7 @@
 
 ### Shadow entity and projection mapping
 
-`ShadowController` has independent logical state `(u, feet_y, velocity_u, velocity_y, grounded)` and maps that state through `ShadowSurfaceSystem`. The initial room defines three connected wall surfaces in perimeter order. Each surface provides `u_min/u_max`, world transform, and local basis. A boundary point belongs consistently to one side to avoid discontinuous visual rotation. The visible shadow reuses the imported character scene, rendered as a dark, low-roughness silhouette slightly offset from the receiver; gameplay does not depend on the material/decal.
+`ShadowController` has independent logical state `(u, feet_y, velocity_u, velocity_y, grounded)` and maps that state through `ShadowSurfaceSystem`. The coordinate mapping supports three connected wall surfaces in perimeter order, but each deployed shadow is constrained to the active lantern's single lit rectangle. In room one this is a visibly bounded 6×6 square on the far wall; the body-sized shadow must stay fully inside it, and switching the lantern off recalls the shadow. A boundary point belongs consistently to one side to avoid discontinuous visual rotation. The visible shadow reuses the imported character scene, rendered as a dark, low-roughness silhouette slightly offset from the receiver; gameplay does not depend on the material/decal.
 
 The source mapping for `WALL_LIMIT=10` is:
 
@@ -33,7 +33,7 @@ The source mapping for `WALL_LIMIT=10` is:
 
 ### Lighting and interactables
 
-`LightSource` owns an actual Godot light plus receiver orientation, finite gameplay zone, on/off state, and a change signal. Body E interacts with nearby body-enabled lights. `MovableBox` uses physics collision and controlled pushing; it emits a projection-dirty signal after movement. `Interactable` defines proximity and allowed actor types. `Lever` accepts only shadow interactions in room one. Room two enables configured body/light manipulation and shadow mechanism interaction.
+`LightSource` owns an actual Godot light plus receiver orientation, finite gameplay zone, on/off state, and a change signal. Room one contains one switchable lantern and one bounded 6×6 logical/rendered receiver area. Body E toggles it; shadow E activates the lever only while the shadow is inside that square. The lever raises the physical grate. `MovableBox` uses physics collision and controlled pushing; it emits a projection-dirty signal after movement. `Interactable` defines proximity and allowed actor types. Room two contains one manipulable lantern and a shadow mechanism.
 
 ### Camera and input
 

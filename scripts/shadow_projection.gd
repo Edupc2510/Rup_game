@@ -20,7 +20,7 @@ static func u_to_world(u: float, room_back_z: float) -> Dictionary:
 	if u <= 20.0:
 		return {"position": Vector3(-WALL_LIMIT + offset, 0.0, room_back_z + 20.0 - u), "rotation": PI / 2.0, "wall": "LEFT"}
 	if u <= 40.0:
-		return {"position": Vector3(u - 30.0, 0.0, room_back_z - offset), "rotation": 0.0, "wall": "BACK"}
+		return {"position": Vector3(u - 30.0, 0.0, room_back_z + offset), "rotation": 0.0, "wall": "BACK"}
 	return {"position": Vector3(WALL_LIMIT - offset, 0.0, room_back_z + u - 40.0), "rotation": -PI / 2.0, "wall": "RIGHT"}
 
 static func zone(center_u: float, y_center: float, width: float = LIGHT_SIZE, height: float = LIGHT_SIZE) -> Dictionary:
