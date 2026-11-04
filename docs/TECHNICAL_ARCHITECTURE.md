@@ -41,7 +41,7 @@ The source mapping for `WALL_LIMIT=10` is:
 
 ### Audio and atmosphere
 
-Each room may provide an ambient AudioStreamPlayer and local one-shot players for interaction feedback. Since the workspace has no audio source assets, generated/basic placeholder sounds are limited to subtle procedural tones/noise where supported and are isolated behind an audio service so replaceable assets can be assigned later. Visual dust and fog are room-level presentation nodes and do not affect gameplay validity.
+The workspace has no audio source assets. The first playable generates short one-shot tones for lantern, shadow, and lever feedback. A continuous room-tone bed is not wired yet; add a replaceable ambient stream at the room level when source audio is available. Visual dust and fog are room-level presentation nodes and do not affect gameplay validity.
 
 ## Proposed project layout
 
@@ -83,3 +83,7 @@ Implementation may consolidate small scripts when the resulting ownership remain
 - Use conservative simple collision shapes for movable props, grate, doors, and shadow rectangles.
 - Verify with the supplied Godot executable in headless editor/import mode and run the game window for visual and input checks. Keep screenshots/logs only if useful; do not claim a check was performed unless it was executed.
 - Room reset restores authored transforms and puzzle state; it must not restart the application.
+
+## First playable implementation note
+
+The current chapter keeps the authored world assembly, player/body movement, shadow locomotion, puzzle interactions, camera, and procedural audio in `scripts/main.gd` to keep this first playable easy to run. Continuous-wall coordinate conversion and projection rectangle generation are isolated in `scripts/shadow_projection.gd`. The levels and props are assembled as named Godot runtime nodes rather than separate editor-authored scene files. This is a deliberate first-stage consolidation; the systems above remain the intended extraction boundaries as content grows.

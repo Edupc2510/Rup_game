@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOMBRA - Prototipo Final (Físicas y Tecla Q Reparadas)</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #0a0a10; font-family: 'Courier New', Courier, monospace; user-select: none; }
+        #ui-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; box-sizing: border-box; color: #e0e0e0; text-shadow: 2px 2px 4px #000; }
+        .panel { background: rgba(15, 15, 20, 0.85); padding: 15px; border: 1px solid #443; border-radius: 2px; pointer-events: auto; max-width: 400px; box-shadow: inset 0 0 10px #000; border-left: 4px solid #a74; }
+        h1 { margin: 0 0 10px 0; font-size: 20px; color: #ea9; font-weight: normal; letter-spacing: 2px; }
+        p { margin: 5px 0; font-size: 13px; }
+        #mode-indicator { font-size: 22px; font-weight: bold; color: #ca9; margin-bottom: 10px; letter-spacing: 1px; }
+        #message-box { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(100, 0, 0, 0.9); color: #fff; padding: 10px 20px; font-weight: bold; display: none; text-align: center; border: 1px solid #f00; }
+        .controls-list span { color: #ea9; font-weight: bold; }
+        .hud-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    </style>
+    
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.149.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.149.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+    <div id="ui-container">
+        <div class="hud-top">
+            <div class="panel">
+                <h1>EL ALMA DE TRAPO</h1>
+                <div id="mode-indicator">ESTADO: CARNE</div>
+                <div style="margin-top:15px;" class="controls-list" id="controls-desc">
+                    <p><span>W/A/S/D</span>: Caminar / Empujar</p>
+                    <p><span>Flechas Izq/Der</span>: Girar Cámara</p>
+                    <p><span>E</span>: Rotar Lámpara cercana</p>
+                    <p><span>Q (Toque)</span>: Desprender Sombra / Cambiar Control</p>
+                    <p><span>Q (Mantener)</span>: Absorber Sombra</p>
+                    <p><span>Espacio</span>: Saltar (Solo Sombra)</p>
+                    <p><span>R</span>: Reiniciar</p>
+                </div>
+            </div>
+            <div class="panel">
+                <p><strong>Conexión Umbral:</strong></p>
+                <p id="shadow-status" style="color: #999;">Buscando luz...</p>
+                <p id="plate-status" style="color: #e55; margin-top:10px;">Mecanismo: Bloqueado</p>
+            </div>
+        </div>
+    </div>
+    <div id="message-box"></div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+        let scene, camera, renderer, clock = new THREE.Clock();
+        
+        let physicalPlayer, fallbackGroup, shadowPlayer;
+        let lamps = [], boxes = [];
+        let logicalPlatforms = [], illuminatedZones = [];
+        let exitDoor, exitBlocker, pressurePlate;
+        let isPlateActive = false;
+        
+        const WALL_LIMIT = 10;
+        const FLOOR_Y = 0;
+        const LIGHT_SIZE = 12; 
+        
+        let currentMode = 'PHYSICAL'; 
+        let shadowDeployed = false; 
+        let keys = {};
+        
+        let targetCamAngle = 0, currentCamAngle = 0;
+        let qPressTime = 0, qHeldActionDone = false, ePressed = false, arrowPressed = false;
+
+        const physPlayer = { velocity: new THREE.Vector3(), speed: 4.5, pushSpeed: 1.5, radius: 0.4 };
+        const shadPlayer = { u: 0, y: 0, vu: 0, vy: 0, width: 0.8, height: 1.5, speed: 4, jumpForce: 10, gravity: 25, isGrounded: false };
+
+        const boxMat = new THREE.MeshStandardMaterial({ color: 0x5a4a35, roughness: 0.8, metalness: 0.1 });
+        const wallMat = new THREE.MeshStandardMaterial({ color: 0x2a2f35, roughness: 0.9 });
+        const floorMat = new THREE.MeshStandardMaterial({ color: 0x3a221a, roughness: 0.9 });
+        const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide }); 
+        const lightMat = new THREE.MeshBasicMaterial({ color: 0xffeebb, transparent: true, opacity: 0.3, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+
+        init();
+        animate();
+
+        function init() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a0a10); 
+            scene.fog = new THREE.FogExp2(0x0a0a10, 0.02);
+            
+            camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+            
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            document.body.appendChild(renderer.domElement);
+
+            buildRoom();
+            createInteractables();
+            createPlayers();
+            createPuzzleElements();
+
+            window.addEventListener('keydown', (e) => {
+                keys[e.code] = true;
+                if (e.code === 'KeyQ' && !qPressTime) { 
+                    qPressTime = performance.now(); 
+                    qHeldActionDone = false; 
+                }
+                if (e.code === 'KeyE' && !ePressed) { interactLamp(); ePressed = true; }
+                if (currentMode === 'PHYSICAL' && !arrowPressed) {
+                    if (e.code === 'ArrowLeft') { targetCamAngle += Math.PI / 2; arrowPressed = true; }
+                    if (e.code === 'ArrowRight') { targetCamAngle -= Math.PI / 2; arrowPressed = true; }
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                keys[e.code] = false;
+                if (e.code === 'KeyQ') {
+                    if (!qHeldActionDone) toggleShadowMode(); 
+                    qPressTime = 0;
+                }
+                if (e.code === 'KeyE') ePressed = false;
+                if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') arrowPressed = false;
+                if (e.code === 'KeyR') location.reload();
+            });
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        function buildRoom() {
+            const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), floorMat);
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            const wallsData = [{ pos: [0, 10, -WALL_LIMIT], rot: 0 }, { pos: [-WALL_LIMIT, 10, 0], rot: Math.PI/2 }, { pos: [WALL_LIMIT, 10, 0], rot: -Math.PI/2 }];
+            wallsData.forEach(w => {
+                const wall = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), wallMat);
+                wall.position.set(...w.pos); wall.rotation.y = w.rot; wall.receiveShadow = true;
+                scene.add(wall);
+            });
+
+            scene.add(new THREE.AmbientLight(0x2a3040, 1.2)); 
+            const fillLight = new THREE.DirectionalLight(0x445566, 0.8); 
+            fillLight.position.set(5, 15, 10);
+            scene.add(fillLight);
+        }
+
+        function createInteractables() {
+            const lampConfigs = [{x: -4, z: 2, facing: 'BACK'}, {x: 4, z: 5, facing: 'LEFT'}];
+            lampConfigs.forEach(c => {
+                const group = new THREE.Group();
+                const base = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.6, 1.5, 8), new THREE.MeshStandardMaterial({color: 0x333333, metalness: 0.5}));
+                base.position.y = 0.75; base.castShadow = true;
+                
+                const canvas = new THREE.Mesh(new THREE.PlaneGeometry(LIGHT_SIZE, LIGHT_SIZE), lightMat);
+                const pointLight = new THREE.PointLight(0xffdd66, 1.5, 15); 
+                pointLight.position.y = 1.5; pointLight.castShadow = true;
+
+                group.add(base); scene.add(canvas); scene.add(pointLight);
+                group.position.set(c.x, 0, c.z);
+                group.userData = { sx: 1.2, sy: 1.5, sz: 1.2, isLamp: true, facing: c.facing, canvas: canvas, light: pointLight };
+                scene.add(group); lamps.push(group);
+            });
+
+            const boxConfigs = [{x: -6, z: -2, sx: 1.5, sy: 1.5, sz: 1.5}, {x: 0, z: -4, sx: 2.0, sy: 1.5, sz: 2.0}, {x: 6, z: 2, sx: 1.0, sy: 3.0, sz: 1.0}];
+            boxConfigs.forEach(c => {
+                const b = new THREE.Mesh(new THREE.BoxGeometry(c.sx, c.sy, c.sz), boxMat);
+                b.position.set(c.x, c.sy/2, c.z); b.castShadow = true; b.receiveShadow = true;
+                b.userData = { sx: c.sx, sy: c.sy, sz: c.sz };
+                scene.add(b); boxes.push(b);
+            });
+        }
+
+        function createPlayers() {
+            physicalPlayer = new THREE.Group();
+            physicalPlayer.position.set(0, 0, 7);
+            scene.add(physicalPlayer);
+
+            // Plan B: Peluche básico por si el modelo 3D falla al cargar
+            fallbackGroup = new THREE.Group();
+            const matCloth = new THREE.MeshStandardMaterial({ color: 0x7a5a4a, roughness: 1 });
+            const matDark = new THREE.MeshStandardMaterial({ color: 0x222222 });
+            const matRed = new THREE.MeshBasicMaterial({color: 0xff3333});
+
+            const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.4, 4, 8), matCloth);
+            body.position.y = 0.6; body.castShadow = true;
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 16), matCloth);
+            head.position.y = 1.15; head.scale.z = 0.8; head.castShadow = true;
+            const eye1 = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.05), matDark);
+            eye1.position.set(-0.15, 1.15, 0.28); eye1.rotation.x = Math.PI/2;
+            const eye2 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.05), matRed);
+            eye2.position.set(0.15, 1.1, 0.3); eye2.rotation.x = Math.PI/2;
+            const armGeo = new THREE.CapsuleGeometry(0.1, 0.3);
+            const armL = new THREE.Mesh(armGeo, matCloth); armL.position.set(-0.4, 0.7, 0); armL.rotation.z = Math.PI/8;
+            const armR = new THREE.Mesh(armGeo, matCloth); armR.position.set(0.4, 0.7, 0); armR.rotation.z = -Math.PI/8;
+            const legGeo = new THREE.CapsuleGeometry(0.12, 0.3);
+            const legL = new THREE.Mesh(legGeo, matCloth); legL.position.set(-0.15, 0.2, 0);
+            const legR = new THREE.Mesh(legGeo, matCloth); legR.position.set(0.15, 0.2, 0);
+
+            fallbackGroup.add(body, head, eye1, eye2, armL, armR, legL, legR);
+            physicalPlayer.add(fallbackGroup);
+
+            // Carga del modelo GLB
+            const loader = new GLTFLoader();
+            loader.load('modelo.glb', function (gltf) {
+                const model = gltf.scene;
+                model.scale.set(1, 1, 1); 
+                model.position.y = 0;     
+                
+                model.traverse(function (child) {
+                    if (child.isMesh) {
+                        child.castShadow = true;
+                        child.receiveShadow = true;
+                    }
+                });
+
+                physicalPlayer.add(model);
+                fallbackGroup.visible = false; // Ocultamos el plan B porque el modelo cargó bien
+                
+            }, undefined, function (error) {
+                console.warn('No se encontró modelo.glb, usando peluche básico por defecto.');
+            });
+
+            // Jugador sombra
+            shadowPlayer = new THREE.Mesh(new THREE.PlaneGeometry(shadPlayer.width, shadPlayer.height), shadowMat);
+            shadowPlayer.visible = false;
+            scene.add(shadowPlayer);
+        }
+
+        function createPuzzleElements() {
+            pressurePlate = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.2, 16), new THREE.MeshStandardMaterial({color: 0x773333, metalness:0.3}));
+            pressurePlate.position.set(-7, 0.1, 7); scene.add(pressurePlate);
+
+            exitDoor = new THREE.Mesh(new THREE.PlaneGeometry(2, 3), new THREE.MeshBasicMaterial({ color: 0xffcc55 }));
+            exitDoor.position.set(0, 7, -WALL_LIMIT + 0.015); scene.add(exitDoor);
+
+            exitBlocker = new THREE.Mesh(new THREE.PlaneGeometry(3, 4), new THREE.MeshBasicMaterial({ color: 0x050505 }));
+            exitBlocker.position.set(0, 7, -WALL_LIMIT + 0.02); scene.add(exitBlocker); 
+        }
+
+        function getWallU(axis, val, isLeft) {
+            if (axis === 'z' && isLeft) return -val + 10; 
+            if (axis === 'x') return val + 30;           
+            if (axis === 'z' && !isLeft) return val + 50; 
+            return -1;
+        }
+
+        function uToXZ(u) {
+            const offset = 0.04;
+            if (u <= 20) return { x: -WALL_LIMIT + offset, z: 10 - u, rot: Math.PI / 2, wall: 'LEFT' };
+            if (u <= 40) return { x: u - 30, z: -WALL_LIMIT + offset, rot: 0, wall: 'BACK' };
+            return { x: WALL_LIMIT - offset, z: u - 50, rot: -Math.PI / 2, wall: 'RIGHT' };
+        }
+
+        function interactLamp() {
+            if (currentMode !== 'PHYSICAL') return;
+            let closest = null, minDist = 2.5;
+            lamps.forEach(l => { if (physicalPlayer.position.distanceTo(l.position) < minDist) { minDist = physicalPlayer.position.distanceTo(l.position); closest = l; } });
+            if (closest) {
+                const faces = ['BACK', 'RIGHT', 'LEFT']; 
+                let idx = faces.indexOf(closest.userData.facing);
+                closest.userData.facing = faces[(idx + 1) % faces.length];
+                showMessage("Lámpara orientada hacia: " + closest.userData.facing, 1000);
+            }
+        }
+
+        function calculateShadowPlatforms() {
+            logicalPlatforms = []; illuminatedZones = [];
+            scene.children.filter(c => c.userData.isProjShadow).forEach(c => scene.remove(c));
+
+            lamps.forEach(lamp => {
+                const face = lamp.userData.facing;
+                let uCenter = 0;
+                
+                const canvas = lamp.userData.canvas; canvas.position.y = lamp.position.y + LIGHT_SIZE/2;
+                lamp.userData.light.position.set(lamp.position.x, 2, lamp.position.z);
+
+                if (face === 'BACK') {
+                    canvas.position.set(lamp.position.x, canvas.position.y, -WALL_LIMIT + 0.01);
+                    canvas.rotation.y = 0; uCenter = getWallU('x', lamp.position.x, false);
+                } else if (face === 'LEFT') {
+                    canvas.position.set(-WALL_LIMIT + 0.01, canvas.position.y, lamp.position.z);
+                    canvas.rotation.y = Math.PI/2; uCenter = getWallU('z', lamp.position.z, true);
+                } else if (face === 'RIGHT') {
+                    canvas.position.set(WALL_LIMIT - 0.01, canvas.position.y, lamp.position.z);
+                    canvas.rotation.y = -Math.PI/2; uCenter = getWallU('z', lamp.position.z, false);
+                }
+
+                const zone = { uMin: uCenter - LIGHT_SIZE/2, uMax: uCenter + LIGHT_SIZE/2, yMin: canvas.position.y - LIGHT_SIZE/2, yMax: canvas.position.y + LIGHT_SIZE/2 };
+                illuminatedZones.push(zone);
+
+                boxes.forEach(box => {
+                    let minU = 0, maxU = 0;
+                    const bYMin = box.position.y - box.userData.sy/2;
+                    const bYMax = box.position.y + box.userData.sy/2;
+
+                    if (face === 'BACK') { minU = getWallU('x', box.position.x - box.userData.sx/2, false); maxU = getWallU('x', box.position.x + box.userData.sx/2, false); }
+                    else if (face === 'LEFT') { minU = getWallU('z', box.position.z + box.userData.sz/2, true); maxU = getWallU('z', box.position.z - box.userData.sz/2, true); }
+                    else if (face === 'RIGHT') { minU = getWallU('z', box.position.z - box.userData.sz/2, false); maxU = getWallU('z', box.position.z + box.userData.sz/2, false); }
+
+                    if (maxU > zone.uMin && minU < zone.uMax && bYMax > zone.yMin && bYMin < zone.yMax) {
+                        logicalPlatforms.push({ minU, maxU, minY: bYMin, maxY: bYMax });
+                        const w = maxU - minU, h = bYMax - bYMin;
+                        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), shadowMat);
+                        const pos = uToXZ(minU + w/2);
+                        mesh.position.set(pos.x, bYMin + h/2, pos.z);
+                        if(pos.wall==='LEFT') mesh.position.x += 0.01; if(pos.wall==='RIGHT') mesh.position.x -= 0.01; if(pos.wall==='BACK') mesh.position.z += 0.01;
+                        mesh.rotation.y = pos.rot; mesh.userData.isProjShadow = true;
+                        scene.add(mesh);
+                    }
+                });
+            });
+
+            if (isPlateActive) {
+                exitBlocker.visible = false; pressurePlate.position.y = 0.05; pressurePlate.material.color.setHex(0x33aa33);
+                document.getElementById('plate-status').innerText = "Mecanismo: ABIERTO"; document.getElementById('plate-status').style.color = "#5a5";
+            } else {
+                exitBlocker.visible = true; pressurePlate.position.y = 0.1; pressurePlate.material.color.setHex(0xaa3333);
+                document.getElementById('plate-status').innerText = "Mecanismo: Bloqueado"; document.getElementById('plate-status').style.color = "#e55";
+                const exCenter = getWallU('x', exitBlocker.position.x, false);
+                logicalPlatforms.push({ minU: exCenter - 1.5, maxU: exCenter + 1.5, minY: exitBlocker.position.y - 2, maxY: exitBlocker.position.y + 2 });
+            }
+        }
+
+        function isPositionIlluminated(u, y) {
+            return illuminatedZones.some(z => u >= z.uMin && u <= z.uMax && y >= z.yMin && y <= z.yMax);
+        }
+
+        function toggleShadowMode() {
+            if (currentMode === 'PHYSICAL') {
+                const px = physicalPlayer.position.x, pz = physicalPlayer.position.z;
+                const py = physicalPlayer.position.y + 0.75;
+
+                if (shadowDeployed) {
+                    // Si ya estaba en la pared, saltamos directamente a ella
+                    if (isPositionIlluminated(shadPlayer.u, shadPlayer.y + shadPlayer.height/2)) {
+                        currentMode = 'SHADOW'; updateUI();
+                    } else {
+                        showMessage("La sombra quedó en la oscuridad y se desvaneció.");
+                        recallShadow();
+                    }
+                } else {
+                    const uBack = getWallU('x', px, false);
+                    const uLeft = getWallU('z', pz, true);
+                    const uRight = getWallU('z', pz, false);
+
+                    const distBack = Math.abs(pz - (-WALL_LIMIT));
+                    const distLeft = Math.abs(px - (-WALL_LIMIT));
+                    const distRight = Math.abs(px - WALL_LIMIT);
+
+                    const candidates = [
+                        { u: uBack, dist: distBack },
+                        { u: uLeft, dist: distLeft },
+                        { u: uRight, dist: distRight }
+                    ].sort((a, b) => a.dist - b.dist);
+
+                    let validU = -1;
+                    for (let cand of candidates) {
+                        if (isPositionIlluminated(cand.u, py)) {
+                            validU = cand.u;
+                            break;
+                        }
+                    }
+
+                    if (validU !== -1) {
+                        shadowDeployed = true; currentMode = 'SHADOW';
+                        shadPlayer.u = validU; shadPlayer.y = py - shadPlayer.height/2;
+                        shadPlayer.vu = 0; shadPlayer.vy = 0;
+                        shadowPlayer.visible = true; updateUI();
+                    } else {
+                        showMessage("No hay ninguna pared iluminada cerca de ti.");
+                    }
+                }
+            } else {
+                // Si estamos en la sombra y tocamos Q, volvemos al cuerpo pero la sombra se queda pegada
+                currentMode = 'PHYSICAL'; updateUI();
+            }
+        }
+
+        function recallShadow() {
+            if (!shadowDeployed) return;
+            shadowDeployed = false; shadowPlayer.visible = false;
+            currentMode = 'PHYSICAL'; updateUI();
+        }
+
+        function updateUI() {
+            if (currentMode === 'SHADOW') {
+                physicalPlayer.children.forEach(c => { 
+                    if(c.material) { c.material.transparent = true; c.material.opacity = 0.3; }
+                });
+                document.getElementById('mode-indicator').innerText = "ESTADO: SOMBRA"; document.getElementById('mode-indicator').style.color = "#d8f";
+            } else {
+                physicalPlayer.children.forEach(c => { 
+                    if(c.material) { c.material.transparent = false; c.material.opacity = 1.0; } 
+                });
+                document.getElementById('mode-indicator').innerText = "ESTADO: CARNE"; document.getElementById('mode-indicator').style.color = "#ca9";
+            }
+        }
+
+        function showMessage(msg, duration = 3000) {
+            const box = document.getElementById('message-box');
+            box.innerText = msg; box.style.display = 'block';
+            setTimeout(() => { box.style.display = 'none'; }, duration);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), 0.05);
+
+            // CORRECCIÓN DE LA TECLA Q: Ahora requiere 800ms para absorber la sombra
+            if (keys['KeyQ'] && qPressTime) {
+                if (performance.now() - qPressTime >= 400 && !qHeldActionDone) { 
+                    if (shadowDeployed) {
+                        qHeldActionDone = true; 
+                        recallShadow(); 
+                        showMessage("Sombra absorbida.", 1500); 
+                    } else {
+                        qHeldActionDone = true; // Evitar que siga intentando si no hay sombra
+                    }
+                }
+            }
+
+            let platePressed = false;
+            if (Math.hypot(physicalPlayer.position.x - pressurePlate.position.x, physicalPlayer.position.z - pressurePlate.position.z) < 1.8) platePressed = true;
+            boxes.forEach(b => { if (Math.hypot(b.position.x - pressurePlate.position.x, b.position.z - pressurePlate.position.z) < 1.8 + Math.max(b.userData.sx, b.userData.sz)/2) platePressed = true; });
+            isPlateActive = platePressed;
+
+            calculateShadowPlatforms();
+
+            if (shadowDeployed) {
+                const isStillLit = isPositionIlluminated(shadPlayer.u, shadPlayer.y + shadPlayer.height/2);
+                if (!isStillLit) {
+                    recallShadow();
+                    showMessage("¡La luz se movió! La sombra se desvaneció en la oscuridad.");
+                } else {
+                    updateShadowPhysics(dt, currentMode === 'SHADOW');
+                }
+            }
+
+            if (currentMode === 'PHYSICAL') updatePhysical(dt);
+
+            updateCamera(dt);
+            renderer.render(scene, camera);
+        }
+
+        function updatePhysical(dt) {
+            let moveDir = new THREE.Vector3();
+            const fwd = new THREE.Vector3( -Math.sin(currentCamAngle), 0, -Math.cos(currentCamAngle) );
+            const right = new THREE.Vector3( Math.cos(currentCamAngle), 0, -Math.sin(currentCamAngle) );
+
+            if (keys['KeyW']) moveDir.add(fwd);
+            if (keys['KeyS']) moveDir.sub(fwd);
+            if (keys['KeyA']) moveDir.sub(right);
+            if (keys['KeyD']) moveDir.add(right);
+            
+            if (moveDir.lengthSq() > 0) {
+                moveDir.normalize();
+                physicalPlayer.rotation.y = Math.atan2(moveDir.x, moveDir.z);
+                
+                let isPushing = false;
+                const interactables = [...boxes, ...lamps];
+                let predX = physicalPlayer.position.x + moveDir.x * physPlayer.speed * dt;
+                let predZ = physicalPlayer.position.z + moveDir.z * physPlayer.speed * dt;
+                
+                for (let obj of interactables) {
+                    const ox = obj.userData.sx/2; const oz = obj.userData.sz/2;
+                    if (Math.abs(predX - obj.position.x) < physPlayer.radius + ox && Math.abs(predZ - obj.position.z) < physPlayer.radius + oz) { isPushing = true; break; }
+                }
+                
+                let speed = isPushing ? physPlayer.pushSpeed : physPlayer.speed;
+                
+                physicalPlayer.position.x += moveDir.x * speed * dt;
+                physicalPlayer.position.z += moveDir.z * speed * dt;
+                
+                for (let i = 0; i < 2; i++) { 
+                    for (let obj of interactables) {
+                        const ox = obj.userData.sx/2; const oz = obj.userData.sz/2;
+                        let dx = physicalPlayer.position.x - obj.position.x;
+                        let dz = physicalPlayer.position.z - obj.position.z;
+                        let overlapX = (physPlayer.radius + ox) - Math.abs(dx);
+                        let overlapZ = (physPlayer.radius + oz) - Math.abs(dz);
+                        
+                        if (overlapX > 0 && overlapZ > 0) {
+                            if (overlapX < overlapZ) {
+                                let dirX = Math.sign(dx); let newBoxX = obj.position.x - dirX * overlapX; let canMoveBox = true;
+                                if (newBoxX - ox < -WALL_LIMIT || newBoxX + ox > WALL_LIMIT) canMoveBox = false;
+                                if (canMoveBox) {
+                                    for (let other of interactables) {
+                                        if (other === obj) continue;
+                                        if (Math.abs(newBoxX - other.position.x) < ox + other.userData.sx/2 && Math.abs(obj.position.z - other.position.z) < oz + other.userData.sz/2) { canMoveBox = false; break; }
+                                    }
+                                }
+                                if (canMoveBox) obj.position.x = newBoxX; else physicalPlayer.position.x += dirX * overlapX; 
+                            } else {
+                                let dirZ = Math.sign(dz); let newBoxZ = obj.position.z - dirZ * overlapZ; let canMoveBox = true;
+                                if (newBoxZ - oz < -WALL_LIMIT || newBoxZ + oz > WALL_LIMIT) canMoveBox = false;
+                                if (canMoveBox) {
+                                    for (let other of interactables) {
+                                        if (other === obj) continue;
+                                        if (Math.abs(obj.position.x - other.position.x) < ox + other.userData.sx/2 && Math.abs(newBoxZ - other.position.z) < oz + other.userData.sz/2) { canMoveBox = false; break; }
+                                    }
+                                }
+                                if (canMoveBox) obj.position.z = newBoxZ; else physicalPlayer.position.z += dirZ * overlapZ;
+                            }
+                        }
+                    }
+                }
+                if (physicalPlayer.position.x < -WALL_LIMIT + physPlayer.radius) physicalPlayer.position.x = -WALL_LIMIT + physPlayer.radius;
+                if (physicalPlayer.position.x > WALL_LIMIT - physPlayer.radius) physicalPlayer.position.x = WALL_LIMIT - physPlayer.radius;
+                if (physicalPlayer.position.z < -WALL_LIMIT + physPlayer.radius) physicalPlayer.position.z = -WALL_LIMIT + physPlayer.radius;
+                if (physicalPlayer.position.z > WALL_LIMIT - physPlayer.radius) physicalPlayer.position.z = WALL_LIMIT - physPlayer.radius;
+            }
+
+            if (shadowDeployed) {
+                document.getElementById('shadow-status').innerText = "Sombra en pared (Toque Q)"; document.getElementById('shadow-status').style.color = "#d8f";
+            } else {
+                document.getElementById('shadow-status').innerText = "Vínculo esperando"; document.getElementById('shadow-status').style.color = "#999";
+            }
+        }
+
+        function updateShadowPhysics(dt, hasControl) {
+            let myZone = illuminatedZones.find(z => shadPlayer.u >= z.uMin && shadPlayer.u <= z.uMax && shadPlayer.y + shadPlayer.height/2 >= z.yMin && shadPlayer.y + shadPlayer.height/2 <= z.yMax);
+
+            shadPlayer.vy -= shadPlayer.gravity * dt;
+            
+            if (hasControl) {
+                let hInput = 0;
+                if (keys['KeyA']) hInput -= 1;
+                if (keys['KeyD']) hInput += 1;
+                shadPlayer.vu = hInput * shadPlayer.speed;
+
+                if (keys['Space'] && shadPlayer.isGrounded) {
+                    shadPlayer.vy = shadPlayer.jumpForce; shadPlayer.isGrounded = false;
+                }
+            } else {
+                if (shadPlayer.isGrounded) shadPlayer.vu = 0; 
+            }
+
+            shadPlayer.u += shadPlayer.vu * dt;
+            for (const plat of logicalPlatforms) {
+                if (checkShadowOverlap(shadPlayer, plat)) {
+                    if (shadPlayer.vu > 0) shadPlayer.u = plat.minU - shadPlayer.width/2;
+                    else if (shadPlayer.vu < 0) shadPlayer.u = plat.maxU + shadPlayer.width/2;
+                    shadPlayer.vu = 0;
+                }
+            }
+
+            if (myZone) {
+                let checkNewZone = illuminatedZones.find(z => shadPlayer.u >= z.uMin && shadPlayer.u <= z.uMax && shadPlayer.y + shadPlayer.height/2 >= z.yMin && shadPlayer.y + shadPlayer.height/2 <= z.yMax);
+                if (!checkNewZone) { 
+                    if (shadPlayer.u < myZone.uMin + shadPlayer.width/2) shadPlayer.u = myZone.uMin + shadPlayer.width/2;
+                    if (shadPlayer.u > myZone.uMax - shadPlayer.width/2) shadPlayer.u = myZone.uMax - shadPlayer.width/2;
+                    shadPlayer.vu = 0;
+                }
+            }
+
+            shadPlayer.y += shadPlayer.vy * dt;
+            shadPlayer.isGrounded = false;
+            for (const plat of logicalPlatforms) {
+                if (checkShadowOverlap(shadPlayer, plat)) {
+                    if (shadPlayer.vy < 0) {
+                        shadPlayer.y = plat.maxY; shadPlayer.vy = 0; shadPlayer.isGrounded = true;
+                    } else if (shadPlayer.vy > 0) {
+                        shadPlayer.y = plat.minY - shadPlayer.height; shadPlayer.vy = 0;
+                    }
+                }
+            }
+
+            if (myZone) {
+                let checkNewZoneY = illuminatedZones.find(z => shadPlayer.u >= z.uMin && shadPlayer.u <= z.uMax && shadPlayer.y + shadPlayer.height/2 >= z.yMin && shadPlayer.y + shadPlayer.height/2 <= z.yMax);
+                if (!checkNewZoneY) {
+                    const lowerBound = Math.max(FLOOR_Y, myZone.yMin);
+                    if (shadPlayer.y < lowerBound) { shadPlayer.y = lowerBound; shadPlayer.vy = 0; shadPlayer.isGrounded = true; }
+                    if (shadPlayer.y + shadPlayer.height > myZone.yMax) { shadPlayer.y = myZone.yMax - shadPlayer.height; shadPlayer.vy = 0; }
+                }
+            }
+
+            if (shadPlayer.y < FLOOR_Y) { shadPlayer.y = FLOOR_Y; shadPlayer.vy = 0; shadPlayer.isGrounded = true; }
+
+            const pos = uToXZ(shadPlayer.u);
+            shadowPlayer.position.set(pos.x, shadPlayer.y + shadPlayer.height/2, pos.z);
+            if(pos.wall==='LEFT') shadowPlayer.position.x += 0.03; if(pos.wall==='RIGHT') shadowPlayer.position.x -= 0.03; if(pos.wall==='BACK') shadowPlayer.position.z += 0.03;
+            shadowPlayer.rotation.y = pos.rot;
+
+            if (hasControl) {
+                if (pos.wall === 'LEFT') targetCamAngle = Math.PI / 2;
+                if (pos.wall === 'BACK') targetCamAngle = 0;
+                if (pos.wall === 'RIGHT') targetCamAngle = -Math.PI / 2;
+            }
+
+            const exU = getWallU('x', exitDoor.position.x, false);
+            if (isPlateActive && Math.abs(shadPlayer.u - exU) < 1 && shadPlayer.y > 5) {
+                showMessage("ALMA LIBERADA", 10000);
+            }
+        }
+
+        function checkShadowOverlap(player, plat) {
+            return (player.u - player.width/2 < plat.maxU && player.u + player.width/2 > plat.minU && player.y < plat.maxY && player.y + player.height > plat.minY);
+        }
+
+        function updateCamera(dt) {
+            const diff = targetCamAngle - currentCamAngle;
+            currentCamAngle += diff * 5 * dt;
+
+            const radius = 18;
+            camera.position.x += (Math.sin(currentCamAngle) * radius - camera.position.x) * 5 * dt;
+            camera.position.z += (Math.cos(currentCamAngle) * radius - camera.position.z) * 5 * dt;
+            
+            if (currentMode === 'PHYSICAL') {
+                camera.position.y += (8 - camera.position.y) * 5 * dt;
+                camera.lookAt(0, 0, 0);
+            } else {
+                camera.position.y += ((shadPlayer.y + 2) - camera.position.y) * 5 * dt;
+                const lookPos = uToXZ(shadPlayer.u);
+                camera.lookAt(lookPos.x, shadPlayer.y + 2, lookPos.z);
+            }
+        }
+    </script>
+</body>
+</html>
