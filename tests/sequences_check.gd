@@ -49,6 +49,7 @@ func _run() -> void:
 		state.name = "GameState"
 		root.add_child(state)
 		await process_frame
+	if only == "" or only == "title": await _title_and_ending()
 	if only == "" or only == "s1": await _shadow_tutorial()
 	if only == "" or only == "s2": await _body_tutorial()
 	if only == "" or only == "s3": await _hub()
@@ -519,3 +520,19 @@ func _boss() -> void:
 	Input.action_release("move_forward")
 	await _frames(250)
 	_check(state.current_sequence == "ending", "Walking into the portal ends the story")
+
+# =============================================================================================
+func _title_and_ending() -> void:
+	print("Title and ending")
+	state.fragments = {"installation_1": true}
+	await _load("title")
+	await _until(func() -> bool: return game._ready_for_input, 60 * 10)
+	_check(game._ready_for_input, "The title fades in and waits for Space")
+	game._continue()
+	await _frames(150)
+	_check(state.current_sequence == "shadow_tutorial" and state.fragment_count() == 0, "Space starts a new game from the shadow tutorial")
+	await _load("ending")
+	await _until(func() -> bool: return game._ready_for_input, 60 * 15)
+	game._continue()
+	await _frames(150)
+	_check(state.current_sequence == "title", "The ending returns to the title")
