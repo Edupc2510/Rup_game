@@ -1,87 +1,116 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1_f08fs"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/level_01.tscn" id="2_2ipua"]
-[ext_resource type="Script" path="res://scripts/library/sombra_room.gd" id="3_bt660"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/level_02.tscn" id="4_i8f5x"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/level_03.tscn" id="5_it53x"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/level_04.tscn" id="6_7ahxa"]
-[ext_resource type="PackedScene" path="res://scenes/library/Tutorial/hint_note.tscn" id="7_w1f0m"]
-[ext_resource type="Script" path="res://scripts/library/sombra_hint_trigger.gd" id="8_2gl2d"]
-[ext_resource type="Texture2D" path="res://assets/hints/hint_light.png" id="9_6pgo6"]
-[ext_resource type="Texture2D" path="res://assets/hints/hint_release.png" id="10_brtdm"]
-[ext_resource type="Environment" path="res://materials/environment/sombra_environment.tres" id="11_sajmp"]
-[ext_resource type="PackedScene" path="res://scenes/library/Environment/cinematic_overlay.tscn" id="12_lsv6j"]
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_bt660"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/level_01.tscn" id="2_i8f5x"]
+[ext_resource type="Script" path="res://scripts/library/sombra_room.gd" id="3_it53x"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/level_02.tscn" id="4_7ahxa"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/level_03.tscn" id="5_w1f0m"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/level_04.tscn" id="6_2gl2d"]
+[ext_resource type="PackedScene" path="res://scenes/library/Hazards/smoke_vent.tscn" id="7_6pgo6"]
+[ext_resource type="Script" path="res://scripts/library/sombra_hazard.gd" id="8_brtdm"]
+[ext_resource type="PackedScene" path="res://scenes/library/Tutorial/hint_note.tscn" id="9_sajmp"]
+[ext_resource type="Script" path="res://scripts/library/sombra_hint_trigger.gd" id="10_lsv6j"]
+[ext_resource type="Texture2D" path="res://assets/hints/hint_light.png" id="11_8clpq"]
+[ext_resource type="Texture2D" path="res://assets/hints/hint_release.png" id="12_4iqid"]
+[ext_resource type="Environment" path="res://materials/environment/sombra_environment.tres" id="13_pc2e6"]
+[ext_resource type="PackedScene" path="res://scenes/library/Environment/cinematic_overlay.tscn" id="14_dfgh3"]
 
-[node name="Installation1" type="Node3D" unique_id=1905626258]
-script = ExtResource("1_f08fs")
+[node name="Installation1" type="Node3D" unique_id=1120485780]
+script = ExtResource("1_bt660")
 show_start_screen = false
 fragment_id = "installation_1"
 fragment_return_spawn = "installation_1"
 
-[node name="Rooms" type="Node3D" parent="." unique_id=1095610900]
+[node name="Rooms" type="Node3D" parent="." unique_id=1478149076]
 
-[node name="01_The_Awakening" type="Node3D" parent="Rooms" unique_id=1617739979 instance=ExtResource("2_2ipua")]
-script = ExtResource("3_bt660")
+[node name="01_The_Awakening" type="Node3D" parent="Rooms" unique_id=1617739979 instance=ExtResource("2_i8f5x")]
+script = ExtResource("3_it53x")
+camera_mode = "FRONT"
 
-[node name="02_The_Manipulation_of_Light" type="Node3D" parent="Rooms" unique_id=771731959 instance=ExtResource("4_i8f5x")]
-script = ExtResource("3_bt660")
+[node name="02_The_Manipulation_of_Light" type="Node3D" parent="Rooms" unique_id=771731959 instance=ExtResource("4_7ahxa")]
+script = ExtResource("3_it53x")
 center_offset_z = -24.0
 spawn_offset = Vector3(0, 0.08, 7.7)
 enter_message = "La cámara se estrecha hacia los viejos talleres."
+camera_mode = "FRONT"
 
-[node name="03_The_Meeting_of_Two_Lights" type="Node3D" parent="Rooms" unique_id=1403043150 instance=ExtResource("5_it53x")]
-script = ExtResource("3_bt660")
+[node name="03_The_Meeting_of_Two_Lights" type="Node3D" parent="Rooms" unique_id=1403043150 instance=ExtResource("5_w1f0m")]
+script = ExtResource("3_it53x")
 center_offset_z = -48.0
 spawn_offset = Vector3(5.5, 0.08, 8.6)
 enter_message = "Dos linternas en el viejo almacén, cada una mirando a su pared."
+camera_mode = "FRONT"
+release_on_back = false
+blocked_release_message = "Las tuberías del fondo rompen la silueta. Suéltala en la pared izquierda y cruza la esquina."
 
-[node name="04_The_Fragment" type="Node3D" parent="Rooms" unique_id=1474529458 instance=ExtResource("6_7ahxa")]
-script = ExtResource("3_bt660")
+[node name="04_The_Fragment" type="Node3D" parent="Rooms" unique_id=1474529458 instance=ExtResource("6_2gl2d")]
+script = ExtResource("3_it53x")
 center_offset_z = -72.0
 spawn_offset = Vector3(5.5, 0.08, 8.5)
 enter_message = "El aire vibra aquí. Algo todavía recuerda la luz."
+camera_mode = "FRONT"
 
-[node name="Hints" type="Node3D" parent="." unique_id=2011220150]
+[node name="Smoke" type="Node3D" parent="." unique_id=992358618]
 
-[node name="Hint_lantern" type="Node3D" parent="Hints" unique_id=200809056 instance=ExtResource("7_w1f0m")]
+[node name="Doorway1Vent" type="Node3D" parent="Smoke" unique_id=1372580273 instance=ExtResource("7_6pgo6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -9)
+script = ExtResource("8_brtdm")
+size = Vector3(4.4, 3, 1.8)
+active_time = 1.6
+inactive_time = 2.6
+death_message = "El humo quema la tela. Observa el conducto: cuando la luz está verde, se puede pasar."
+blockable_by_crates = true
+
+[node name="Doorway2Vent" type="Node3D" parent="Smoke" unique_id=337685183 instance=ExtResource("7_6pgo6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -33)
+script = ExtResource("8_brtdm")
+size = Vector3(4.4, 3, 1.8)
+active_time = 2.0
+inactive_time = 2.4
+cycle_offset = 1.0
+death_message = "El humo quema la tela. Observa el conducto: cuando la luz está verde, se puede pasar."
+blockable_by_crates = true
+
+[node name="Hints" type="Node3D" parent="." unique_id=2019460308]
+
+[node name="Hint_lantern" type="Node3D" parent="Hints" unique_id=200809056 instance=ExtResource("9_sajmp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 8.5)
-script = ExtResource("8_2gl2d")
+script = ExtResource("10_lsv6j")
 hint_id = "lantern"
-drawing = ExtResource("9_6pgo6")
+drawing = ExtResource("11_8clpq")
 caption = "E junto a la linterna para encenderla"
 radius = 2.4
 
-[node name="Hint_release" type="Node3D" parent="Hints" unique_id=1276572148 instance=ExtResource("7_w1f0m")]
+[node name="Hint_release" type="Node3D" parent="Hints" unique_id=1666206969 instance=ExtResource("9_sajmp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.5)
-script = ExtResource("8_2gl2d")
+script = ExtResource("10_lsv6j")
 hint_id = "release"
-drawing = ExtResource("10_brtdm")
+drawing = ExtResource("12_4iqid")
 caption = "Q para soltar la sombra sobre la pared iluminada. Q otra vez vuelve al cuerpo."
 radius = 3.0
 learned_action = "shadow_switch"
 
-[node name="Hint_rotate" type="Node3D" parent="Hints" unique_id=1188917532 instance=ExtResource("7_w1f0m")]
+[node name="Hint_rotate" type="Node3D" parent="Hints" unique_id=2084973983 instance=ExtResource("9_sajmp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -21.5)
-script = ExtResource("8_2gl2d")
+script = ExtResource("10_lsv6j")
 hint_id = "rotate"
-drawing = ExtResource("9_6pgo6")
+drawing = ExtResource("11_8clpq")
 caption = "E gira la linterna hacia otra pared. También puedes empujarla."
 radius = 2.4
 
-[node name="Hint_route" type="Node3D" parent="Hints" unique_id=1000875718 instance=ExtResource("7_w1f0m")]
+[node name="Hint_route" type="Node3D" parent="Hints" unique_id=1123318271 instance=ExtResource("9_sajmp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -46)
-script = ExtResource("8_2gl2d")
+script = ExtResource("10_lsv6j")
 hint_id = "route"
-drawing = ExtResource("10_brtdm")
+drawing = ExtResource("12_4iqid")
 caption = "Las tuberías del fondo rompen la silueta: suéltala en la pared izquierda y cruza la esquina."
 radius = 4.0
 learned_action = ""
 
-[node name="Look" type="Node3D" parent="." unique_id=1544078875]
+[node name="Look" type="Node3D" parent="." unique_id=1400645970]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Look" unique_id=1961741280]
-environment = ExtResource("11_sajmp")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Look" unique_id=1518340844]
+environment = ExtResource("13_pc2e6")
 
-[node name="CinematicOverlay" type="CanvasLayer" parent="Look" unique_id=228361861 instance=ExtResource("12_lsv6j")]
+[node name="CinematicOverlay" type="CanvasLayer" parent="Look" unique_id=1262347851 instance=ExtResource("14_dfgh3")]
 layer = 0

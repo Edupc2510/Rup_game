@@ -15,6 +15,7 @@ func _initialize() -> void:
 	_parse_args()
 	build(SEQ + "s1_shadow_tutorial.tscn", _s1_shadow_tutorial)
 	build(SEQ + "s2_body_tutorial.tscn", _s2_body_tutorial)
+	build(SEQ + "s2b_interaction_tutorial.tscn", _s2b_interaction_tutorial)
 	build(SEQ + "s3_underground_hub.tscn", _s3_hub)
 	build(SEQ + "s4_installation_1.tscn", _s4_installation_1)
 	build(SEQ + "s5_installation_2.tscn", _s5_installation_2)
@@ -47,8 +48,9 @@ func room(parent: Node, room_name: String, cz: float, o: Dictionary = {}) -> Nod
 	r.position = Vector3(0, 0, cz)
 	add(parent, r, room_name)
 	r.set("spawn_offset", o.get("spawn", Vector3(0, 0.08, 7.0)))
+	r.set("camera_mode", "FRONT")
 	for key in ["enter_message", "is_final_room", "exit_message", "next_sequence", "shadow_allowed", "no_shadow_message",
-			"release_on_left", "release_on_back", "release_on_right", "blocked_release_message"]:
+			"release_on_left", "release_on_back", "release_on_right", "blocked_release_message", "camera_mode"]:
 		if o.has(key): r.set(key, o[key])
 	inst(r, LIB + "Environment/stone_floor.tscn", "RoomFloor")
 	var wall_mat: Material = o.get("wall_mat", pbr("aged_plaster_wall"))
@@ -229,16 +231,66 @@ func _s1_shadow_tutorial() -> Node:
 	hint(hints, "the_hole", Vector3(172.0, 1, 0), "hint_jump", "El camino se derrumba. Solo queda dejarse caer.", "", 3.5)
 	return s
 
+## A low wall of machinery across the room at local z, wall to wall, open only at `gaps`
+## ([x_from, x_to] pairs). Each gap is where a smoke vent or pipe guards the way.
+func machine_row(r: Node3D, row_name: String, z: float, gaps: Array, height: float = 2.4) -> void:
+	var cuts: Array = [-10.0]
+	for gap in gaps: cuts.append_array([gap[0], gap[1]])
+	cuts.append(10.0)
+	var rust := pbr("rusted_metal")
+	for i in range(0, cuts.size(), 2):
+		var x0: float = cuts[i]
+		var x1: float = cuts[i + 1]
+		if x1 - x0 < 0.05: continue
+		box(r, "%s_%d" % [row_name, i / 2], Vector3(x1 - x0, height, 1.0), Vector3((x0 + x1) * 0.5, height * 0.5, z), rust, true)
+		for k in range(int((x1 - x0) / 2.5)):
+			cyl(r, "%s_%d_Pipe%d" % [row_name, i / 2, k], 0.12, 0.12, height + 0.6, Vector3(x0 + 1.2 + k * 2.5, (height + 0.6) * 0.5, z + 0.55), col(IRON, 0.6, 0.8))
+
+## Red detection windows: `windows` = [[window position, floor point it lights], ...] in the
+## room's local space. Each window is a node you can move/rotate in the editor afterwards.
+func red_windows(r: Node3D, light_name: String, windows: Array, props: Dictionary = {}) -> Node:
+	var light := with_script(Node3D.new(), "res://scripts/library/sombra_red_light.gd") as Node3D
+	add(r, light, light_name)
+	light.set("pattern", "WINDOWS")
+	light.set("floor_y", 0.0)
+	for key in props: light.set(key, props[key])
+	var lamp := SpotLight3D.new()
+	lamp.light_color = Color(1.0, 0.08, 0.05)
+	lamp.light_energy = 10.0
+	lamp.light_volumetric_fog_energy = 3.0
+	lamp.shadow_enabled = true
+	add(light, lamp, "Lamp")
+	for i in range(windows.size()):
+		var at: Vector3 = windows[i][0]
+		var target: Vector3 = windows[i][1]
+		var window := Node3D.new()
+		window.transform = Transform3D(Basis.looking_at(target - at, Vector3.UP), at)
+		add(light, window, "Window%d" % i)
+		var frame := box(window, "Frame", Vector3(1.6, 1.2, 0.15), Vector3.ZERO, col(IRON, 0.6, 0.7))
+		frame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var pane := box(window, "Pane", Vector3(1.3, 0.9, 0.05), Vector3(0, 0, -0.1), glow(Color(1.0, 0.1, 0.06), 0.4))
+		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return light
+
+func smoke_vent(r: Node3D, vent_name: String, pos: Vector3, width: float, on: float, off: float, offset: float = 0.0, props: Dictionary = {}) -> Node:
+	var v := inst(r, LIB + "Hazards/smoke_vent.tscn", vent_name, pos)
+	v.set("size", Vector3(width, 3.0, 1.8))
+	v.set("active_time", on)
+	v.set("inactive_time", off)
+	v.set("cycle_offset", offset)
+	for key in props: v.set(key, props[key])
+	return v
+
 # =============================================================================================
-# SEQUENCE 2 — Body tutorial: the lit cave, the boiler room, the Extractor's storeroom
+# SEQUENCE 2 — Body tutorial: smoke is the body's enemy (lit cave, smoke conduits, storeroom)
 # =============================================================================================
 func _s2_body_tutorial() -> Node:
 	var s := begin(Node3D.new(), "BodyTutorial", MAIN_SCRIPT)
 	s.set("show_start_screen", false)
 	var rooms := node3d(s, "Rooms")
 	var stone := col(Color(0.2, 0.19, 0.18), 0.98)
-	# ---- Room A: the lit cave where the body lands. Too bright for any shadow.
-	var a := room(rooms, "A_LitCave", 0.0, {"first": true, "shadow_allowed": false, "wall_mat": pbr("aged_stone"),
+	# ---- Room A: the lit cave. Walk, push, plate, no jumping, the first smoke vent.
+	var a := room(rooms, "A_LitCave", 0.0, {"first": true, "shadow_allowed": false, "wall_mat": pbr("aged_stone"), "camera_mode": "FRONT",
 		"enter_message": "Caíste muy hondo. Al tocar el suelo, la sombra volvió a coserse al cuerpo."})
 	for k in range(6):
 		box(a, "Boulder_%d" % k, Vector3(2.2 + k % 3, 1.6 + (k % 2), 2.0), Vector3(-8.6 + (k % 2) * 17.2, 0.8, 6.0 - k * 2.6), stone, true, Vector3(0, k * 23.0, 7))
@@ -253,41 +305,38 @@ func _s2_body_tutorial() -> Node:
 	crate(a, "Crate", Vector3(-4, 0, 3))
 	plate(a, "Plate", Vector3(-4, 0, -4), [door_a])
 	cyl(a, "LowPipe", 0.4, 0.4, 7.4, Vector3(6.25, 0.4, -1.0), pbr("rusted_metal"), Vector3(0, 0, 90), true)
+	smoke_vent(a, "FirstVent", Vector3(5.5, 0, -7.6), 4.2, 1.8, 2.6)
 	hint(a, "move", Vector3(0, 0, 6.5), "hint_move", "W A S D para caminar", "move_forward", 3.0)
 	hint(a, "push", Vector3(-4, 0, 4.8), "hint_push", "Camina contra una caja para empujarla", "push", 2.6)
 	hint(a, "plate", Vector3(-4, 0, -2.2), "hint_plate", "Las placas abren puertas mientras algo pesa sobre ellas", "", 3.0)
 	hint(a, "no_jump", Vector3(5.0, 0, 1.2), "hint_no_jump", "El cuerpo no puede saltar: rodea los obstáculos", "", 2.6)
-	# ---- Room B: the boiler room. Steam vents to time.
-	var b := room(rooms, "B_BoilerRoom", -24.0, {"shadow_allowed": false, "spawn": Vector3(5.5, 0.08, 8.5),
-		"enter_message": "Calderas viejas. Algo enorme respira detrás de estas paredes."})
-	var rust := pbr("rusted_metal")
-	# Two rows of boilers wall-to-wall; the only way through each row is over a steam vent.
-	var k := 0
-	for bx in [-8.9, -6.9, -3.1, -0.9, 1.3, 3.5, 5.7, 7.9, 9.6]:
-		cyl(b, "BoilerRow1_%d" % k, 1.1, 1.1, 3.0, Vector3(bx, 1.5, 2.0), rust, Vector3.ZERO, true)
-		k += 1
-	for bx in [-9.4, -7.2, -5.0, -2.8, -0.6, 1.6, 6.2, 8.4, 9.6]:
-		cyl(b, "BoilerRow2_%d" % k, 1.1, 1.1, 3.0, Vector3(bx, 1.5, -3.5), rust, Vector3.ZERO, true)
-		k += 1
-	inst(b, LIB + "Hazards/steam_vent.tscn", "SteamVent_A", Vector3(-5.0, 0, 2.0))
-	var vent_b := inst(b, LIB + "Hazards/steam_vent.tscn", "SteamVent_B", Vector3(3.9, 0, -3.5))
-	vent_b.set("cycle_offset", 1.2)
-	vent_b.set("size", Vector3(2.4, 2.4, 1.6))
-	room_light(b, "BoilerGlow_1", Vector3(-6, 5, -1), Color(1.0, 0.5, 0.25), 2.4, 12.0)
-	room_light(b, "BoilerGlow_2", Vector3(6, 5, 4), Color(1.0, 0.55, 0.3), 2.0, 12.0)
-	room_light(b, "BoilerFill", Vector3(0, 8, -7), Color(0.95, 0.85, 0.7), 1.4, 14.0)
-	var door_b := door(b)
-	crate(b, "Crate", Vector3(-2.0, 0, -6.4))
-	plate(b, "Plate", Vector3(3.5, 0, -7.6), [door_b])
-	hint(b, "steam", Vector3(-5.0, 0, 4.6), "hint_danger", "El vapor quema la tela: espera a que se apague para cruzar", "", 3.0)
-	# ---- Room C: the Extractor's storeroom. Stealth.
+	hint(a, "smoke", Vector3(5.5, 0, -4.8), "hint_danger", "El humo quema la tela. Mira la luz del conducto: verde, se puede pasar; ámbar, va a soplar.", "", 3.2)
+	# ---- Room B: the smoke conduits. Three rows, three rhythms, safe ground between them.
+	var b := room(rooms, "B_SmokeConduits", -24.0, {"shadow_allowed": false, "spawn": Vector3(5.5, 0.08, 8.5), "camera_mode": "FRONT",
+		"enter_message": "Conductos viejos. Cada uno respira a su ritmo."})
+	machine_row(b, "RowA", 4.0, [[-6.8, -3.2]])
+	smoke_vent(b, "VentA", Vector3(-5.0, 0, 4.0), 3.6, 2.0, 2.4)
+	machine_row(b, "RowB", -0.5, [[0.2, 3.8]])
+	var pipe := inst(b, LIB + "Hazards/smoke_pipe.tscn", "PipeB", Vector3(2.0, 0, -0.5))
+	pipe.set("size", Vector3(3.6, 2.4, 1.8))
+	pipe.set("active_time", 1.4)
+	pipe.set("inactive_time", 1.8)
+	pipe.set("cycle_offset", 1.0)
+	machine_row(b, "RowC", -5.0, [[-3.8, -0.2]])
+	smoke_vent(b, "PluggableVent", Vector3(-2.0, 0, -5.0), 3.6, 0.0, 0.0, 0.0, {"death_message": "Este conducto no para nunca. Algo pesado podría taparlo."})
+	crate(b, "PlugCrate", Vector3(-2.0, 0, -2.6))
+	room_light(b, "BoilerGlow_1", Vector3(-6, 5, 1), Color(1.0, 0.5, 0.25), 2.6, 12.0)
+	room_light(b, "BoilerGlow_2", Vector3(6, 5, 5), Color(1.0, 0.55, 0.3), 2.4, 12.0)
+	room_light(b, "Fill", Vector3(0, 8, -7), Color(0.95, 0.85, 0.7), 2.0, 14.0)
+	hint(b, "rhythm", Vector3(5.5, 0, 6.5), "hint_blink", "Cada conducto tiene su ritmo. Espera en el suelo seguro entre una fila y otra.", "", 3.0)
+	hint(b, "plug", Vector3(-2.0, 0, -1.2), "hint_push", "Una caja encima tapa un conducto de humo", "push", 2.6)
+	# ---- Room C: the Extractor's storeroom. Noise, smoke and hiding.
 	var cz := -48.0
-	var c := room(rooms, "C_ExtractorStore", cz, {"spawn": Vector3(5.5, 0.08, 8.5), "is_final_room": true, "next_sequence": "hub",
-		"shadow_allowed": false, "backstop": true,
+	var c := room(rooms, "C_ExtractorStore", cz, {"spawn": Vector3(5.5, 0.08, 8.5), "is_final_room": true, "next_sequence": "interaction_tutorial",
+		"shadow_allowed": false, "backstop": true, "camera_mode": "FRONT",
 		"back_segments": [[-10.0, -8.0], [-2.0, 3.5], [7.5, 10.0]], "lintels": [[-8.0, -2.0], [3.5, 7.5]],
 		"enter_message": "El almacén de la máquina. Huele a aceite quemado y a algo más.",
-		"exit_message": "Más allá del almacén el aire se abre: un mundo entero bajo la tierra."})
-	# The lair: a dark tunnel behind the breach in the back wall.
+		"exit_message": "Más allá, la sala de máquinas. Allí la sombra volverá a ser útil."})
 	box(c, "LairFloor", Vector3(8, 0.5, 8), Vector3(-5, -0.25, -14), stone)
 	box(c, "LairWallL", Vector3(0.5, 10, 8), Vector3(-9.25, 5, -14), stone)
 	box(c, "LairWallR", Vector3(0.5, 10, 8), Vector3(-0.75, 5, -14), stone)
@@ -301,6 +350,7 @@ func _s2_body_tutorial() -> Node:
 	var door_c := door(c)
 	crate(c, "Crate", Vector3(-5, 0, 1))
 	plate(c, "Plate", Vector3(4, 0, -6), [door_c])
+	smoke_vent(c, "StoreVent", Vector3(4, 0, -2.4), 2.6, 1.6, 3.6)
 	inst(c, LIB + "Hiding/locker.tscn", "Locker_A", Vector3(-9.3, 0, -3.0), 90.0)
 	inst(c, LIB + "Hiding/locker.tscn", "Locker_B", Vector3(9.3, 0, -1.0), -90.0)
 	inst(c, LIB + "Hiding/locker.tscn", "Locker_C", Vector3(-0.6, 0, -9.3), 0.0)
@@ -309,6 +359,58 @@ func _s2_body_tutorial() -> Node:
 	room_light(c, "StoreLight_2", Vector3(5, 7, -5), Color(0.9, 0.85, 0.7), 1.7, 12.0)
 	hint(c, "noise", Vector3(-5, 0, 3.2), "hint_noise", "Arrastrar cajas hace ruido. Si el ojo se abre del todo, algo vendrá.", "", 3.0)
 	hint(c, "hide", Vector3(-8.2, 0, -3.0), "hint_hide", "E para esconderte en un armario", "hide", 2.6)
+	look(s, "res://materials/environment/body_tutorial_environment.tres")
+	return s
+
+# =============================================================================================
+# SEQUENCE 2b — Body + shadow: the engine rooms. The shadow stops the smoke for the body.
+# =============================================================================================
+func _s2b_interaction_tutorial() -> Node:
+	var s := begin(Node3D.new(), "InteractionTutorial", MAIN_SCRIPT)
+	s.set("show_start_screen", false)
+	var rooms := node3d(s, "Rooms")
+	var plaster := pbr("aged_plaster_wall")
+	# ---- Room 1: the shadow switches the smoke off; the body crosses in the gap.
+	var r1 := room(rooms, "01_TheShadowStopsTheSmoke", 0.0, {"first": true, "wall_mat": plaster, "camera_mode": "FRONT",
+		"enter_message": "La sala de máquinas. Hay luz otra vez: la sombra puede volver a salir."})
+	var vents: Array = []
+	for k in range(3):
+		vents.append(smoke_vent(r1, "CurtainVent_%d" % k, Vector3(2.85 + k * 2.65, 0, -7.0), 2.65, 0.0, 0.0, 0.0,
+			{"mechanism_mode": "PAUSE", "pause_time": 7.0, "death_message": "El humo no se detiene solo. Busca qué lo controla."}))
+	machine_row(r1, "Barrier", -7.0, [[1.5, 9.5]])
+	lantern(r1, "Lantern", Vector3(-4, 0.05, 2), {"facing": "BACK", "lit": false, "interaction": 1, "light_size": 8.0})
+	var lever1 := pillar_lever(r1, "SmokeLever", Vector3(-2.0, 0, -9.55), false, vents)
+	lever1.set("one_shot", false)
+	lever1.set("activation_message", "El humo se detiene. Vuelve al cuerpo (Q) y cruza antes de que vuelva.")
+	room_light(r1, "Fill", Vector3(4, 7, 4), Color(0.95, 0.85, 0.7), 1.4, 14.0)
+	hint(r1, "lantern", Vector3(-4, 0, 3.6), "hint_light", "E junto a la linterna para encenderla", "interact", 2.4)
+	hint(r1, "release", Vector3(-3, 0, -5.0), "hint_release", "Q suelta la sombra sobre la pared iluminada. Q otra vez vuelve al cuerpo.", "shadow_switch", 3.0)
+	hint(r1, "shadow_lever", Vector3(1.0, 0, -5.0), "hint_lever", "La sombra alcanza palancas que el cuerpo no puede tocar. Esta apaga el humo un momento.", "", 3.0)
+	# ---- Room 2: the body prepares the wall for the shadow (crates into the light).
+	var r2 := room(rooms, "02_TheBodyBuildsTheWay", -24.0, {"wall_mat": plaster, "spawn": Vector3(5.5, 0.08, 8.5), "camera_mode": "FRONT",
+		"enter_message": "Una palanca demasiado alta. La sombra necesitará escalones."})
+	var d2 := door(r2)
+	lantern(r2, "Lantern", Vector3(0, 0.05, 2), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 10.0})
+	crate(r2, "StepCrate", Vector3(-8.0, 0, -7.5))
+	crate(r2, "TallCrate", Vector3(8.0, 0, -7.5), true)
+	pillar_lever(r2, "HighLever", Vector3(3.0, 0, -9.55), true, [d2])
+	smoke_vent(r2, "PushVent", Vector3(9.1, 0, -7.5), 1.8, 1.8, 2.6)
+	room_light(r2, "Fill", Vector3(-4, 7, 4), Color(0.95, 0.85, 0.7), 1.4, 14.0)
+	hint(r2, "steps", Vector3(-6.0, 0, -5.0), "hint_push", "Empuja las cajas hasta la luz: su sombra será un escalón para la sombra", "push", 3.0)
+	# ---- Room 3: the shadow rides a crate the body pushes, between smoke vents.
+	var r3 := room(rooms, "03_Together", -48.0, {"wall_mat": plaster, "spawn": Vector3(5.5, 0.08, 8.5), "camera_mode": "FRONT",
+		"is_final_room": true, "next_sequence": "hub", "backstop": true,
+		"enter_message": "Ninguna de las dos partes puede sola.",
+		"exit_message": "Al otro lado, el aire se abre: un mundo entero bajo la tierra."})
+	var d3 := door(r3)
+	lantern(r3, "Lantern", Vector3(0, 0.05, 2), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 15.0})
+	crate(r3, "Ledge", Vector3(-5.5, 0, -7.5)).set("pushable", false)
+	crate(r3, "RideCrate", Vector3(-3.6, 0, -7.0), true)
+	pillar_lever(r3, "HighLever", Vector3(4.5, 0, -9.55), true, [d3])
+	smoke_vent(r3, "LaneVent_A", Vector3(0.0, 0, -5.4), 1.8, 1.8, 3.0)
+	smoke_vent(r3, "LaneVent_B", Vector3(2.4, 0, -5.4), 1.8, 1.8, 3.0, 1.5)
+	room_light(r3, "Fill", Vector3(-4, 7, 4), Color(0.95, 0.85, 0.7), 1.4, 14.0)
+	hint(r3, "ride", Vector3(-3.6, 0, -3.8), "hint_push", "Si la sombra está sobre una caja, el cuerpo puede empujarla: la sombra viaja con ella.", "", 3.2)
 	look(s, "res://materials/environment/body_tutorial_environment.tres")
 	return s
 
@@ -362,12 +464,12 @@ func _s3_hub() -> Node:
 	for k in range(8):
 		var angle := deg_to_rad(110.0 + k * 34.0)
 		box(c1, "Rock_%d" % k, Vector3(3.2, 3.0 + (k % 2) * 2, 3.2), Vector3(cos(angle) * 10.0, 1.5, sin(angle) * 10.0), dirt, true, Vector3(0, k * 47.0, -6))
-	var e1 := inst(c1, LIB + "World/installation_entrance.tscn", "Entrance_1", Vector3(-4, 0, -4), 45.0)
+	var e1 := inst(c1, LIB + "World/descent_hole.tscn", "Entrance_1", Vector3(-1, 0, -1), 0.0)
 	e1.set("target_sequence", "installation_1")
 	e1.set("return_spawn_id", "installation_1")
 	e1.set("guarded_fragment", "installation_1")
-	e1.set("prompt_text", "E   Entrar en la primera instalación")
-	var sp1 := inst(c1, LIB + "World/spawn_point.tscn", "Spawn_Installation1", Vector3(1, 0.2, 1), -135.0)
+	e1.set("prompt_text", "E   Descender a la primera instalación")
+	var sp1 := inst(c1, LIB + "World/spawn_point.tscn", "Spawn_Installation1", Vector3(4, 0.2, 3.5), -135.0)
 	sp1.set("spawn_id", "installation_1")
 	sp1.set("arrival_message", "Sales de la instalación. El fragmento late contra la tela.")
 	inst(c1, LIB + "Industrial/water_tank.tscn", "WaterTank", Vector3(7, 0, -6), 0.0)
@@ -376,12 +478,12 @@ func _s3_hub() -> Node:
 	for k in range(8):
 		var angle := deg_to_rad(-70.0 + k * 34.0)
 		box(c2, "Rock_%d" % k, Vector3(3.2, 3.0 + (k % 2) * 2, 3.2), Vector3(cos(angle) * 9.5, 1.5, sin(angle) * 9.5), dirt, true, Vector3(0, k * 41.0, 5))
-	var e2 := inst(c2, LIB + "World/installation_entrance.tscn", "Entrance_2", Vector3(4, 0, -3), -50.0)
+	var e2 := inst(c2, LIB + "World/descent_hole.tscn", "Entrance_2", Vector3(1, 0, -1), 0.0)
 	e2.set("target_sequence", "installation_2")
 	e2.set("return_spawn_id", "installation_2")
 	e2.set("guarded_fragment", "installation_2")
-	e2.set("prompt_text", "E   Entrar en la segunda instalación")
-	var sp2 := inst(c2, LIB + "World/spawn_point.tscn", "Spawn_Installation2", Vector3(-1, 0.2, 1), 90.0)
+	e2.set("prompt_text", "E   Descender a la segunda instalación")
+	var sp2 := inst(c2, LIB + "World/spawn_point.tscn", "Spawn_Installation2", Vector3(-5, 0.2, -0.5), 90.0)
 	sp2.set("spawn_id", "installation_2")
 	sp2.set("arrival_message", "Sales de la instalación. Algo en la torre ha notado tu luz.")
 	inst(c2, LIB + "Vehicles/abandoned_truck.tscn", "Truck", Vector3(-4, 0, 5), 70.0)
@@ -448,10 +550,13 @@ func _s4_installation_1() -> Node:
 	s.set("fragment_id", "installation_1")
 	s.set("fragment_return_spawn", "installation_1")
 	var rooms := node3d(s, "Rooms")
-	inst(rooms, "res://scenes/rooms/level_01.tscn", "01_The_Awakening")
-	inst(rooms, "res://scenes/rooms/level_02.tscn", "02_The_Manipulation_of_Light")
-	inst(rooms, "res://scenes/rooms/level_03.tscn", "03_The_Meeting_of_Two_Lights")
-	inst(rooms, "res://scenes/rooms/level_04.tscn", "04_The_Fragment")
+	for level in [["res://scenes/rooms/level_01.tscn", "01_The_Awakening"], ["res://scenes/rooms/level_02.tscn", "02_The_Manipulation_of_Light"],
+			["res://scenes/rooms/level_03.tscn", "03_The_Meeting_of_Two_Lights"], ["res://scenes/rooms/level_04.tscn", "04_The_Fragment"]]:
+		inst(rooms, level[0], level[1]).set("camera_mode", "FRONT")
+	# Smoke guards the doorways between rooms: wait for the green light.
+	var smoke := node3d(s, "Smoke")
+	smoke_vent(smoke, "Doorway1Vent", Vector3(5.5, 0, -9.0), 4.4, 1.6, 2.6)
+	smoke_vent(smoke, "Doorway2Vent", Vector3(5.5, 0, -33.0), 4.4, 2.0, 2.4, 1.0)
 	var hints := node3d(s, "Hints")
 	hint(hints, "lantern", Vector3(-1, 0, 8.5), "hint_light", "E junto a la linterna para encenderla", "interact", 2.4)
 	hint(hints, "release", Vector3(0, 0, 5.5), "hint_release", "Q para soltar la sombra sobre la pared iluminada. Q otra vez vuelve al cuerpo.", "shadow_switch", 3.0)
@@ -496,24 +601,29 @@ func _s5_installation_2() -> Node:
 	inst(r2, LIB + "Vehicles/mine_cart.tscn", "Cart", Vector3(7.5, 0, -6), 0.0)
 	room_light(r2, "Fill", Vector3(4, 7, 4), COLD, 0.6, 12.0)
 	hint(r2, "power", Vector3(2, 0, -0.5), "hint_plate", "Esta placa alimenta la lámpara izquierda: con peso encima, deja de parpadear.", "", 3.0)
-	# ---- Room 3: the saw and the cart lamp.
-	var r3 := room(rooms, "03_The_Saw", -48.0, {"wall_mat": wall, "spawn": Vector3(5.5, 0.08, 8.5),
-		"enter_message": "Una sierra muerde la pared del fondo. Y una lámpara de carro tiembla a la derecha."})
-	var d3 := door(r3)
-	d3.set("required_inputs", 2)
-	lantern(r3, "BackLantern", Vector3(0, 0.05, 2), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 10.0})
-	lantern(r3, "CartLantern", Vector3(6, 0.05, 2), {"facing": "RIGHT", "lit": true, "interaction": 0, "light_size": 7.0,
-		"blink_on_time": 2.5, "blink_off_time": 2.5})
-	inst(r3, LIB + "Vehicles/mine_cart.tscn", "LampCart", Vector3(6, 0, 3.6), 0.0)
-	var saw := inst(r3, LIB + "Hazards/wall_saw.tscn", "WallSaw", Vector3(-0.5, 0, -9.75))
-	plate(r3, "SawBrake", Vector3(-3.5, 0, -6.5), [saw])
-	crate(r3, "StepCrate", Vector3(1.4, 0, -7.6))
-	crate(r3, "TallCrate", Vector3(3.4, 0, -7.6), true)
-	pillar_lever(r3, "Lever_3A", Vector3(4.0, 0, -9.55), true, [d3])
-	pillar_lever(r3, "Lever_3B", Vector3(9.55, 0, 4.0), false, [d3])
-	inst(r3, LIB + "Vehicles/abandoned_truck.tscn", "Truck", Vector3(-6.5, 0, 6.5), 90.0)
-	room_light(r3, "Fill", Vector3(-4, 7, 0), COLD, 0.6, 12.0)
-	hint(r3, "saw", Vector3(-3.5, 0, -4.6), "hint_danger", "La sierra corta la sombra. Algo en el suelo la frena...", "", 3.0)
+	# ---- Room 3: smoke and eyes. A blinking lamp, a smoke curtain and the machine's red windows:
+	# the body waits where the red light is not, the shadow stops the smoke in a lit moment.
+	var r3 := room(rooms, "03_Smoke_And_Eyes", -48.0, {"wall_mat": wall, "spawn": Vector3(5.5, 0.08, 8.5), "camera_mode": "FRONT",
+		"enter_message": "Humo delante de la salida. Y en las ventanas del fondo, algo rojo que mira."})
+	var curtain: Array = []
+	for k in range(3):
+		curtain.append(smoke_vent(r3, "CurtainVent_%d" % k, Vector3(2.85 + k * 2.65, 0, -7.0), 2.65, 0.0, 0.0, 0.0,
+			{"mechanism_mode": "PAUSE", "pause_time": 6.0, "death_message": "El humo no se detiene solo. La palanca de la sombra lo corta un momento."}))
+	machine_row(r3, "Barrier", -7.0, [[1.5, 9.5]])
+	lantern(r3, "BlinkingLamp", Vector3(-5, 0.05, 2), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 7.0,
+		"blink_on_time": 3.5, "blink_off_time": 2.0})
+	var lever3 := pillar_lever(r3, "SmokeLever", Vector3(-6.0, 0, -9.55), false, curtain)
+	lever3.set("one_shot", false)
+	lever3.set("activation_message", "El humo se corta. ¡Ahora, con el cuerpo!")
+	red_windows(r3, "RedWindows", [
+		[Vector3(-4.5, 6.5, -9.7), Vector3(-4.5, 0, -6.0)],
+		[Vector3(0.0, 6.5, -9.7), Vector3(0.0, 0, -2.5)],
+		[Vector3(5.5, 6.5, -9.7), Vector3(5.0, 0, -4.4)]],
+		{"radius": 2.0, "window_time": 3.0, "gap_time": 0.7, "on_detect": "CATCH", "exposure_time": 0.9})
+	inst(r3, LIB + "Vehicles/mine_cart.tscn", "LampCart", Vector3(-5, 0, 3.6), 0.0)
+	inst(r3, LIB + "Vehicles/abandoned_truck.tscn", "Truck", Vector3(-6.5, 0, 7.0), 90.0)
+	room_light(r3, "Fill", Vector3(3, 7, 4), COLD, 0.9, 12.0)
+	hint(r3, "red_light", Vector3(2.0, 0, 3.0), "hint_noise", "La luz roja es la mirada de la máquina. No te quedes dentro de su círculo.", "", 3.5)
 	# ---- Room 4: the second fragment.
 	var r4 := room(rooms, "04_The_Second_Fragment", -72.0, {"wall_mat": wall, "spawn": Vector3(5.5, 0.08, 8.5), "divider": false,
 		"connector": false, "back_segments": [[-10.0, 10.0]], "lintels": [],
@@ -545,17 +655,25 @@ func _s6_extraction_core() -> Node:
 	bar_block.collision_layer = 2
 	box(r1, "PitFloor", Vector3(8, 0.5, 8), Vector3(-5, -0.25, -14.5), col(Color(0.08, 0.08, 0.09)))
 	omni(r1, "PitEmber", Vector3(-5, 3, -15), Color(1.0, 0.2, 0.08), 3.0, 9.0)
-	monster(r1, "Extractor_Phase1", Vector3(-5, 0, -15), 0.0, {"sweep_degrees": 40.0, "sweep_period": 7.0, "ranged_catch": true,
-		"vision_range": 24.0, "vision_angle": 34.0, "notice_time": 0.9, "bounds": Rect2(-6.0, -16.0, 2.0, 2.0)})
+	# The machine is presented behind the grate (it watches and roars); its red windows are the
+	# real danger here: three openings take turns lighting the floor.
+	monster(r1, "Extractor_Phase1", Vector3(-5, 0, -15), 0.0, {"sweep_degrees": 25.0, "sweep_period": 6.0,
+		"vision_range": 0.5, "show_vision": false, "bounds": Rect2(-6.0, -16.0, 2.0, 2.0)})
 	var d1 := door(r1)
 	var lamp1 := lantern(r1, "Lantern", Vector3(6, 0.05, -2.6), {"facing": "RIGHT", "lit": false, "interaction": 1, "light_size": 8.0})
-	crate(r1, "SmallCrate", Vector3(8.2, 0, 4.5))
-	crate(r1, "TallCrate", Vector3(4.0, 0, -0.6), true)
+	crate(r1, "SmallCrate", Vector3(8.2, 0, -3.5)).set("pushable", false)
+	crate(r1, "TallCrate", Vector3(8.2, 0, -0.6), true).set("pushable", false)
 	pillar_lever(r1, "Lever_1", Vector3(9.55, 0, 0.6), true, [d1])
-	box(r1, "CoverMachine", Vector3(3.0, 3.6, 3.0), Vector3(0.5, 1.8, 2.5), rust, true)
-	cyl(r1, "CoverBoiler", 1.2, 1.2, 3.2, Vector3(-5, 1.6, 3), rust, Vector3.ZERO, true)
-	box(r1, "CoverPillar", Vector3(1.2, 9, 1.2), Vector3(-2.5, 4.5, -4), wall, true)
+	red_windows(r1, "RedWindows", [
+		[Vector3(1.5, 7.0, -9.7), Vector3(5.6, 0, -0.6)],
+		[Vector3(-1.5, 7.0, -9.7), Vector3(1.0, 0, 4.2)],
+		[Vector3(4.5, 7.0, -9.7), Vector3(8.6, 0, -5.4)]],
+		{"radius": 2.0, "window_time": 2.6, "gap_time": 0.7, "on_detect": "CATCH", "exposure_time": 0.9})
+	box(r1, "CoverMachine", Vector3(3.0, 3.6, 3.0), Vector3(-2.5, 1.8, 2.5), rust, true)
+	cyl(r1, "CoverBoiler", 1.2, 1.2, 3.2, Vector3(-6, 1.6, 3), rust, Vector3.ZERO, true)
+	box(r1, "CoverPillar", Vector3(1.2, 9, 1.2), Vector3(-3.5, 4.5, -4), wall, true)
 	room_light(r1, "Fill", Vector3(3, 7, 6), Color(0.7, 0.75, 0.85), 1.1, 14.0)
+	hint(r1, "red_light", Vector3(0.5, 0, 6.0), "hint_noise", "La luz roja es la mirada de la máquina. Avanza cuando su círculo esté lejos.", "", 3.5)
 	# ---- Phase 2: the pump hall. It walks among the pipes and keeps cutting the power.
 	var cz2 := -24.0
 	var r2 := room(rooms, "02_PumpHall", cz2, {"wall_mat": wall, "spawn": Vector3(5.5, 0.08, 8.5)})
@@ -576,6 +694,23 @@ func _s6_extraction_core() -> Node:
 	pillar_lever(r2, "Lever_2B", Vector3(9.55, 0, 3.0), false, [d2])
 	plate(r2, "PowerPlate", Vector3(3, 0, -6), [lamp_q])
 	crate(r2, "Crate", Vector3(-2, 0, -7))
+	# A red searchlight sweeps the middle of the hall: caught in it, the machine comes running.
+	var sweep := with_script(Node3D.new(), "res://scripts/library/sombra_red_light.gd") as Node3D
+	sweep.position = Vector3(0, 8.6, -9.4)
+	add(r2, sweep, "RedSweep")
+	sweep.set("pattern", "SWEEP")
+	sweep.set("sweep_from", Vector3(-7.5, -8.6, 10.6))
+	sweep.set("sweep_to", Vector3(7.5, -8.6, 10.6))
+	sweep.set("sweep_period", 8.0)
+	sweep.set("radius", 2.3)
+	sweep.set("monster", sweep.get_path_to(m2))
+	cyl(sweep, "Housing", 0.3, 0.45, 0.7, Vector3.ZERO, rust, Vector3(70, 0, 0))
+	var sweep_lamp := SpotLight3D.new()
+	sweep_lamp.light_color = Color(1.0, 0.08, 0.05)
+	sweep_lamp.light_energy = 10.0
+	sweep_lamp.light_volumetric_fog_energy = 3.0
+	add(sweep, sweep_lamp, "Lamp")
+	smoke_vent(r2, "PumpVent", Vector3(-6.5, 0, 3.5), 2.4, 1.8, 2.8)
 	inst(r2, LIB + "Hiding/locker.tscn", "Locker_A", Vector3(-9.3, 0, 6.0), 90.0)
 	inst(r2, LIB + "Hiding/locker.tscn", "Locker_B", Vector3(9.3, 0, -5.0), -90.0)
 	room_light(r2, "Fill", Vector3(0, 8, 6), Color(0.7, 0.75, 0.85), 1.0, 14.0)
@@ -604,8 +739,15 @@ func _s6_extraction_core() -> Node:
 		"is_final_room": true, "next_sequence": "ending", "exit_message": "Atraviesas la luz."})
 	var exit_door := door(r4)
 	box(r4, "CoreDais", Vector3(6, 1.5, 3), Vector3(0, 0.75, -8.3), wall, true)
-	var core_monster := monster(r4, "Extractor_Core", Vector3(0, 1.5, -8.3), 0.0, {"sweep_degrees": 50.0, "sweep_period": 8.0,
-		"ranged_catch": true, "vision_range": 22.0, "vision_angle": 30.0, "notice_time": 1.2, "bounds": Rect2(-1.0, cz4 - 9.3, 2.0, 2.0)})
+	# Chained to its core, the machine looks through three red windows that take turns: the body
+	# waits where the light is not while the shadow works, then crosses to the socket.
+	var core_monster := monster(r4, "Extractor_Core", Vector3(0, 1.5, -8.3), 0.0, {"sweep_degrees": 35.0, "sweep_period": 6.0,
+		"vision_range": 0.5, "show_vision": false, "bounds": Rect2(-1.0, cz4 - 9.3, 2.0, 2.0)})
+	var core_eyes := red_windows(r4, "RedWindows", [
+		[Vector3(-6.0, 7.0, -9.7), Vector3(-8.0, 0, 7.2)],
+		[Vector3(-2.0, 7.0, -9.7), Vector3(-3.0, 0, 3.6)],
+		[Vector3(2.0, 7.0, -9.7), Vector3(0.6, 0, 3.4)]],
+		{"radius": 2.0, "window_time": 2.8, "gap_time": 0.8, "on_detect": "CATCH", "exposure_time": 0.9})
 	(core_monster as Node3D).scale = Vector3.ONE * 1.25
 	cyl(r4, "CorePipeL", 0.6, 0.6, 10, Vector3(-4, 5, -8.8), rust)
 	cyl(r4, "CorePipeR", 0.6, 0.6, 10, Vector3(4, 5, -8.8), rust)
@@ -637,5 +779,6 @@ func _s6_extraction_core() -> Node:
 	director.set("core_light", director.get_path_to(flood))
 	director.set("exit_gate", director.get_path_to(exit_door))
 	director.set("portal", director.get_path_to(portal))
+	director.set("p4_red_lights", paths(director, [core_eyes]))
 	look(s)
 	return s

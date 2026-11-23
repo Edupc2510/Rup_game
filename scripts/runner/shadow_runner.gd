@@ -100,7 +100,7 @@ func _build_figure() -> void:
 	figure = Node3D.new()
 	figure.name = "ControllableShadow"
 	add_child(figure)
-	var scene: PackedScene = load("res://assets/main_character.glb")
+	var scene: PackedScene = load("res://scenes/characters/protagonist_visual.tscn")
 	model = scene.instantiate() if scene else Node3D.new()
 	figure.add_child(model)
 	model.scale = Vector3(0.85, 0.85, 0.04)
@@ -109,10 +109,7 @@ func _build_figure() -> void:
 	figure_material.shader = load("res://shaders/shadow_silhouette.gdshader")
 	figure_material.set_shader_parameter("wall_mode", 0)
 	figure_material.render_priority = 2
-	var material := figure_material
-	for mesh in model.find_children("*", "MeshInstance3D", true, false):
-		(mesh as MeshInstance3D).material_override = material
-		(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	(model as SombraCharacterVisual).set_silhouette(figure_material)
 
 func _build_camera() -> void:
 	camera = Camera3D.new()

@@ -42,6 +42,11 @@ func _initialize() -> void:
 	build(LIB + "Industrial/gear_wheel.tscn", _gear_wheel)
 	build(LIB + "Industrial/wall_pipe_bank.tscn", _wall_pipe_bank)
 	build(LIB + "Movable_Lanterns/blinking_lantern.tscn", _blinking_lantern)
+	build(LIB + "Hazards/smoke_vent.tscn", _smoke_vent)
+	build(LIB + "Hazards/smoke_pipe.tscn", _smoke_pipe)
+	build(LIB + "Hazards/red_searchlight.tscn", _red_searchlight)
+	build(LIB + "Hazards/red_window_lights.tscn", _red_windows)
+	build(LIB + "World/descent_hole.tscn", _descent_hole)
 	print("Library done.")
 	quit(0)
 
@@ -479,3 +484,114 @@ func _blinking_lantern() -> Node:
 	lantern.set("blink_on_time", 3.0)
 	lantern.set("blink_off_time", 2.0)
 	return lantern
+
+# ---------------------------------------------------------------- smoke and red lights
+const SMOKE := Color(0.32, 0.3, 0.27, 0.5)
+
+func _smoke_state_lamp(parent: Node, pos: Vector3) -> void:
+	box(parent, "LampHousing", Vector3(0.3, 0.3, 0.2), pos - Vector3(0, 0, 0.06), col(IRON, 0.5, 0.8))
+	ball(parent, "StateLamp", 0.11, pos + Vector3(0, 0, 0.05), glow(Color(0.35, 0.8, 0.45), 1.0))
+
+func _smoke_vent() -> Node:
+	# Floor vent: a column of toxic smoke. Its lamp and the hatched floor mark say when it is safe.
+	var hazard := begin(Node3D.new(), "SmokeVent", "res://scripts/library/sombra_hazard.gd")
+	hazard.set("size", Vector3(1.8, 3.0, 1.8))
+	hazard.set("active_time", 2.0)
+	hazard.set("inactive_time", 2.5)
+	hazard.set("blockable_by_crates", true)
+	hazard.set("death_message", "El humo quema la tela. Observa el conducto: cuando la luz está verde, se puede pasar.")
+	var rust := pbr("rusted_metal")
+	box(hazard, "Frame", Vector3(1.8, 0.12, 1.8), Vector3(0, 0.06, 0), rust)
+	box(hazard, "Grate", Vector3(1.5, 0.14, 1.5), Vector3(0, 0.07, 0), col(Color(0.03, 0.03, 0.03)))
+	for i in range(5): box(hazard, "Slat_%d" % i, Vector3(1.5, 0.15, 0.08), Vector3(0, 0.08, -0.6 + i * 0.3), col(IRON, 0.5, 0.8))
+	box(hazard, "LampPost", Vector3(0.08, 1.2, 0.08), Vector3(0.95, 0.6, -0.95), col(IRON))
+	_smoke_state_lamp(hazard, Vector3(0.95, 1.3, -0.95))
+	var active := node3d(hazard, "ActiveVisual")
+	particles(active, "Smoke", Vector3(0, 0.15, 0), SMOKE, 70, 5.0, 14.0, 1.0, 1.4)
+	var column := cyl(active, "SmokeColumn", 1.0, 0.75, 3.0, Vector3(0, 1.5, 0), ink(Color(0.3, 0.28, 0.25, 0.35)))
+	column.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var warning := node3d(hazard, "WarningVisual")
+	particles(warning, "Puffs", Vector3(0, 0.15, 0), Color(0.4, 0.38, 0.34, 0.35), 12, 1.6, 25.0, 0.6, 0.6)
+	var sound := AudioStreamPlayer3D.new()
+	sound.stream = load("res://assets/audio/steam_hiss.wav")
+	sound.volume_db = -4.0
+	add(hazard, sound, "Sound")
+	return hazard
+
+func _smoke_pipe() -> Node:
+	# A pipe in a side wall that blows smoke across a corridor (along +X from the left end).
+	var hazard := begin(Node3D.new(), "SmokePipe", "res://scripts/library/sombra_hazard.gd")
+	hazard.set("size", Vector3(6.0, 2.4, 1.8))
+	hazard.set("active_time", 2.0)
+	hazard.set("inactive_time", 2.0)
+	hazard.set("death_message", "El chorro de humo te alcanza. Espera a que el conducto se apague.")
+	var rust := pbr("rusted_metal")
+	cyl(hazard, "Pipe", 0.45, 0.45, 1.2, Vector3(-3.3, 1.1, 0), rust, Vector3(0, 0, 90))
+	cyl(hazard, "Mouth", 0.6, 0.55, 0.25, Vector3(-2.7, 1.1, 0), col(IRON, 0.5, 0.8), Vector3(0, 0, 90))
+	box(hazard, "Bracket", Vector3(0.4, 1.1, 0.5), Vector3(-3.3, 0.55, 0), col(IRON))
+	_smoke_state_lamp(hazard, Vector3(-3.3, 1.9, 0.45))
+	var active := node3d(hazard, "ActiveVisual")
+	var jet := particles(active, "Jet", Vector3(-2.6, 1.1, 0), SMOKE, 80, 9.0, 8.0, 0.7, 1.2)
+	(jet.process_material as ParticleProcessMaterial).direction = Vector3.RIGHT
+	(jet.process_material as ParticleProcessMaterial).gravity = Vector3(0, 0.6, 0)
+	var core := cyl(active, "JetCore", 1.0, 0.5, 5.6, Vector3(0.2, 1.1, 0), ink(Color(0.3, 0.28, 0.25, 0.3)), Vector3(0, 0, -90))
+	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var warning := node3d(hazard, "WarningVisual")
+	var puffs := particles(warning, "Puffs", Vector3(-2.6, 1.1, 0), Color(0.4, 0.38, 0.34, 0.35), 14, 2.0, 20.0, 0.5, 0.5)
+	(puffs.process_material as ParticleProcessMaterial).direction = Vector3.RIGHT
+	var sound := AudioStreamPlayer3D.new()
+	sound.stream = load("res://assets/audio/steam_hiss.wav")
+	sound.volume_db = -3.0
+	add(hazard, sound, "Sound")
+	return hazard
+
+func _red_searchlight() -> Node:
+	# A lamp high on a wall or on the machine: its red circle sweeps the floor.
+	var light := begin(Node3D.new(), "RedSearchlight", "res://scripts/library/sombra_red_light.gd")
+	light.set("pattern", "SWEEP")
+	cyl(light, "Housing", 0.25, 0.4, 0.6, Vector3(0, 0, 0), pbr("rusted_metal"), Vector3(90, 0, 0))
+	ball(light, "Lens", 0.24, Vector3(0, 0, -0.3), glow(Color(1.0, 0.1, 0.06), 4.0))
+	var lamp := SpotLight3D.new()
+	lamp.light_color = Color(1.0, 0.08, 0.05)
+	lamp.light_energy = 9.0
+	lamp.light_volumetric_fog_energy = 3.0
+	lamp.shadow_enabled = true
+	add(light, lamp, "Lamp")
+	return light
+
+func _red_windows() -> Node:
+	# Three openings in a wall; the red light jumps from one to the next.
+	var light := begin(Node3D.new(), "RedWindowLights", "res://scripts/library/sombra_red_light.gd")
+	light.set("pattern", "WINDOWS")
+	var lamp := SpotLight3D.new()
+	lamp.light_color = Color(1.0, 0.08, 0.05)
+	lamp.light_energy = 10.0
+	lamp.light_volumetric_fog_energy = 3.0
+	lamp.shadow_enabled = true
+	add(light, lamp, "Lamp")
+	for i in range(3):
+		var window := node3d(light, "Window%d" % i, Vector3(-5.0 + i * 5.0, 6.0, 0), Vector3(-45, 0, 0))
+		box(window, "Frame", Vector3(1.8, 1.3, 0.2), Vector3(0, 0, 0.05), col(IRON, 0.6, 0.7))
+		box(window, "Pane", Vector3(1.5, 1.0, 0.1), Vector3(0, 0, 0.1), glow(Color(1.0, 0.1, 0.06), 0.5))
+	return light
+
+func _descent_hole() -> Node:
+	# The way down into an installation: a crater in the ground, a ladder and a glow from below.
+	var door := begin(Node3D.new(), "DescentHole", "res://scripts/library/sombra_sequence_door.gd")
+	door.set("radius", 3.2)
+	door.set("prompt_text", "E   Descender")
+	var stone := col(Color(0.16, 0.15, 0.14), 0.98)
+	var model := node3d(door, "Model")
+	cyl(model, "Hole", 2.4, 2.0, 0.1, Vector3(0, 0.03, 0), ink(Color(0.0, 0.0, 0.0, 1.0)), Vector3.ZERO, false, 28)
+	cyl(model, "Shaft", 2.4, 2.4, 6.0, Vector3(0, -3.0, 0), ink(Color(0.01, 0.01, 0.012, 1.0)), Vector3.ZERO, false, 28)
+	for i in range(9):
+		var a := TAU * i / 9.0
+		box(model, "RimRock_%d" % i, Vector3(1.4, 0.6 + (i % 3) * 0.25, 1.0), Vector3(cos(a) * 2.9, 0.3, sin(a) * 2.9), stone, true, Vector3(0, -rad_to_deg(a), 8))
+	box(model, "LadderRailL", Vector3(0.08, 3.5, 0.08), Vector3(-0.35, -0.6, -2.2), pbr("rusted_metal"), false, Vector3(-12, 0, 0))
+	box(model, "LadderRailR", Vector3(0.08, 3.5, 0.08), Vector3(0.35, -0.6, -2.2), pbr("rusted_metal"), false, Vector3(-12, 0, 0))
+	for i in range(6): box(model, "Rung_%d" % i, Vector3(0.7, 0.05, 0.05), Vector3(0, -2.0 + i * 0.5, -2.25 + i * 0.1), pbr("rusted_metal"))
+	var glow_light := omni(model, "GlowFromBelow", Vector3(0, -1.0, 0), Color(1.0, 0.6, 0.3), 3.0, 7.0)
+	var ring := cyl(model, "GlowRing", 2.3, 2.3, 0.02, Vector3(0, 0.06, 0), glow(Color(1.0, 0.55, 0.25), 0.6), Vector3.ZERO, false, 28)
+	particles(model, "Updraft", Vector3(0, -1.0, 0), Color(1.0, 0.8, 0.6, 0.3), 16, 1.0, 20.0, 3.0, 0.1)
+	door.set("available_visuals", paths(door, [glow_light, ring]))
+	return door

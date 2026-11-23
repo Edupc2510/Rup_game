@@ -51,6 +51,8 @@ signal detected
 @export_group("")
 
 var exposure := 0.0
+## Set by the room controller: lights of rooms the body is not in rest.
+var in_active_room := true
 var _clock := 0.0
 var _pause_left := 0.0
 var _cooldown := 0.0
@@ -115,6 +117,9 @@ func reset_state() -> void:
 
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint(): return
+	if not in_active_room:
+		exposure = 0.0
+		return
 	_clock += delta
 	_pause_left = maxf(0.0, _pause_left - delta)
 	_cooldown = maxf(0.0, _cooldown - delta)

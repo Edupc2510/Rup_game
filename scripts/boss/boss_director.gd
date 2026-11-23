@@ -33,6 +33,8 @@ extends Node
 @export var core_light: NodePath
 @export var exit_gate: NodePath
 @export var portal: NodePath
+## Red detection lights of the core room: they die with the machine.
+@export var p4_red_lights: Array[NodePath] = []
 @export_multiline var p4_intro := "El corazón de la máquina. Aquí guarda todo lo que ha arrancado."
 @export_multiline var finale_message := "La estrella arde. La luz entra en cada engranaje y la máquina se queda sin sombra."
 @export_multiline var portal_message := "Donde estaba la máquina, se abre un portal de luz."
@@ -111,6 +113,9 @@ func _on_star_placed() -> void:
 	_say(finale_message, 6.0)
 	_game._sfx("star_combine", -2.0)
 	_game._sfx("portal_open", -3.0)
+	for path in p4_red_lights:
+		var red := get_node_or_null(path)
+		if red: red.active = false
 	var light := get_node_or_null(core_light) as Light3D
 	if light:
 		light.visible = true

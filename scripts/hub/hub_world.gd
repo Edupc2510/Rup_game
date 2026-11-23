@@ -79,10 +79,10 @@ func _build_body() -> void:
 	collider.shape = capsule
 	collider.position.y = 0.73
 	body.add_child(collider)
-	var scene: PackedScene = load("res://assets/main_character.glb")
+	var scene: PackedScene = load("res://scenes/characters/protagonist_visual.tscn")
 	if scene:
 		model = scene.instantiate()
-		model.position.y = 0.05
+		model.name = "ProtagonistVisual"
 		body.add_child(model)
 
 func _build_camera() -> void:
@@ -207,14 +207,7 @@ func _update_camera(delta: float) -> void:
 
 func _animate_model(delta: float) -> void:
 	if model == null: return
-	idle_phase += delta
-	var moving := Vector2(body.velocity.x, body.velocity.z).length() > 0.2
-	if moving:
-		model.rotation.z = lerpf(model.rotation.z, 0.035 * sin(idle_phase * 11.0), minf(1.0, delta * 8.0))
-		model.position.y = 0.05 + absf(sin(idle_phase * 11.0)) * 0.035
-	else:
-		model.rotation.z = lerpf(model.rotation.z, 0.0, minf(1.0, delta * 4.0))
-		model.position.y = 0.05
+	(model as SombraCharacterVisual).update_motion(body.velocity, false, camera.global_rotation.y, delta)
 
 # ---------------------------------------------------------------------------------------------
 func _door_in_reach() -> SombraSequenceDoor:

@@ -1,0 +1,199 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/sombra_hazard.gd" id="1_xxa1r"]
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="2_o2j41"]
+[ext_resource type="AudioStream" path="res://assets/audio/steam_hiss.wav" id="3_2ptvx"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_tn4bi"]
+size = Vector3(1.8, 0.12, 1.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pealp"]
+albedo_color = Color(0.03, 0.03, 0.03, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_ohekj"]
+size = Vector3(1.5, 0.14, 1.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5sisd"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+metallic = 0.8
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_xfmam"]
+size = Vector3(1.5, 0.15, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2oiej"]
+size = Vector3(1.5, 0.15, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hl2pd"]
+size = Vector3(1.5, 0.15, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_j3vnl"]
+size = Vector3(1.5, 0.15, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kyjgg"]
+size = Vector3(1.5, 0.15, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jkt3v"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_ues5f"]
+size = Vector3(0.08, 1.2, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3qvlx"]
+size = Vector3(0.3, 0.3, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s8j7b"]
+albedo_color = Color(0.35, 0.8, 0.45, 1)
+emission_enabled = true
+emission = Color(0.35, 0.8, 0.45, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_6ctk6"]
+radius = 0.11
+height = 0.22
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_tivpf"]
+direction = Vector3(0, 1, 0)
+spread = 14.0
+initial_velocity_min = 3.5
+initial_velocity_max = 5.0
+gravity = Vector3(0, 0.3, 0)
+scale_min = 0.6
+scale_max = 1.4
+color = Color(0.32, 0.3, 0.27, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bj0rt"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 1, 1, 0.5)
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_mm16h"]
+material = SubResource("StandardMaterial3D_bj0rt")
+size = Vector2(1.4, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gah0b"]
+transparency = 1
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(0.3, 0.28, 0.25, 0.35)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mhri6"]
+top_radius = 1.0
+bottom_radius = 0.75
+height = 3.0
+radial_segments = 20
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_4dixg"]
+direction = Vector3(0, 1, 0)
+spread = 25.0
+initial_velocity_min = 1.12
+initial_velocity_max = 1.6
+gravity = Vector3(0, 0.3, 0)
+scale_min = 0.6
+scale_max = 1.4
+color = Color(0.4, 0.38, 0.34, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tpwfg"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 1, 1, 0.35)
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_g7n37"]
+material = SubResource("StandardMaterial3D_tpwfg")
+size = Vector2(0.6, 0.6)
+
+[node name="SmokeVent" type="Node3D" unique_id=1372580273]
+script = ExtResource("1_xxa1r")
+size = Vector3(1.8, 3, 1.8)
+active_time = 2.0
+inactive_time = 2.5
+death_message = "El humo quema la tela. Observa el conducto: cuando la luz está verde, se puede pasar."
+blockable_by_crates = true
+
+[node name="Frame" type="MeshInstance3D" parent="." unique_id=639591436]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+material_override = ExtResource("2_o2j41")
+mesh = SubResource("BoxMesh_tn4bi")
+
+[node name="Grate" type="MeshInstance3D" parent="." unique_id=273291257]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+material_override = SubResource("StandardMaterial3D_pealp")
+mesh = SubResource("BoxMesh_ohekj")
+
+[node name="Slat_0" type="MeshInstance3D" parent="." unique_id=487646937]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.6)
+material_override = SubResource("StandardMaterial3D_5sisd")
+mesh = SubResource("BoxMesh_xfmam")
+
+[node name="Slat_1" type="MeshInstance3D" parent="." unique_id=1515188717]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.3)
+material_override = SubResource("StandardMaterial3D_5sisd")
+mesh = SubResource("BoxMesh_2oiej")
+
+[node name="Slat_2" type="MeshInstance3D" parent="." unique_id=1964251809]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+material_override = SubResource("StandardMaterial3D_5sisd")
+mesh = SubResource("BoxMesh_hl2pd")
+
+[node name="Slat_3" type="MeshInstance3D" parent="." unique_id=1034744877]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.3)
+material_override = SubResource("StandardMaterial3D_5sisd")
+mesh = SubResource("BoxMesh_j3vnl")
+
+[node name="Slat_4" type="MeshInstance3D" parent="." unique_id=828937686]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.6)
+material_override = SubResource("StandardMaterial3D_5sisd")
+mesh = SubResource("BoxMesh_kyjgg")
+
+[node name="LampPost" type="MeshInstance3D" parent="." unique_id=195434458]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.6, -0.95)
+material_override = SubResource("StandardMaterial3D_jkt3v")
+mesh = SubResource("BoxMesh_ues5f")
+
+[node name="LampHousing" type="MeshInstance3D" parent="." unique_id=1732364529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.3, -1.01)
+material_override = SubResource("StandardMaterial3D_5sisd")
+mesh = SubResource("BoxMesh_3qvlx")
+
+[node name="StateLamp" type="MeshInstance3D" parent="." unique_id=1959514982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.3, -0.9)
+material_override = SubResource("StandardMaterial3D_s8j7b")
+mesh = SubResource("SphereMesh_6ctk6")
+
+[node name="ActiveVisual" type="Node3D" parent="." unique_id=1806084246]
+
+[node name="Smoke" type="GPUParticles3D" parent="ActiveVisual" unique_id=1758287736]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+amount = 70
+process_material = SubResource("ParticleProcessMaterial_tivpf")
+draw_pass_1 = SubResource("QuadMesh_mm16h")
+
+[node name="SmokeColumn" type="MeshInstance3D" parent="ActiveVisual" unique_id=563542857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+material_override = SubResource("StandardMaterial3D_gah0b")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_mhri6")
+
+[node name="WarningVisual" type="Node3D" parent="." unique_id=107524956]
+
+[node name="Puffs" type="GPUParticles3D" parent="WarningVisual" unique_id=1279230178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+amount = 12
+lifetime = 0.6
+process_material = SubResource("ParticleProcessMaterial_4dixg")
+draw_pass_1 = SubResource("QuadMesh_g7n37")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="." unique_id=1126456498]
+stream = ExtResource("3_2ptvx")
+volume_db = -4.0

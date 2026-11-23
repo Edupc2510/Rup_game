@@ -511,25 +511,22 @@ func _build_player() -> void:
 	collider.shape = capsule
 	collider.position.y = 0.73
 	body.add_child(collider)
-	var model_scene: PackedScene = load("res://assets/main_character.glb")
-	if model_scene:
-		var model := model_scene.instantiate()
-		model.name = "ImportedPlush"
-		model.scale = Vector3.ONE
-		model.position.y = 0.05
-		body.add_child(model)
-		character_model = model
-		# The body is lit by every light but never shadows the receiver walls (see SombraLantern).
-		_set_render_layers(model, SombraLantern.BODY_LAYER)
-		model.set_meta("model_bounds_checked", true)
-	else:
-		var fallback := _add_box(body, "TemporaryAssetDiagnostic", Vector3(0, 0.7, 0), Vector3(0.55, 1.35, 0.42), cloth, false)
-		fallback.name = "AssetLoadDiagnostic"
+	# The look of the protagonist lives in scenes/characters/protagonist_visual.tscn
+	# (SombraCharacterVisual): the GLB placeholder now, 2.5D spritesheets later.
+	var visual_scene: PackedScene = load("res://scenes/characters/protagonist_visual.tscn")
+	var visual := visual_scene.instantiate() as SombraCharacterVisual
+	visual.name = "ImportedPlush"
+	body.add_child(visual)
+	character_model = visual
+	# The body is lit by every light but never shadows the receiver walls (see SombraLantern).
+	visual.set_layers(SombraLantern.BODY_LAYER)
+	visual.set_meta("model_bounds_checked", true)
 	shadow_visual = Node3D.new()
 	shadow_visual.name = "ControllableShadow"
 	add_child(shadow_visual)
-	shadow_model = model_scene.instantiate() if model_scene else _add_box(shadow_visual, "ShadowDiagnostic", Vector3(0, 0.75, 0), Vector3(0.55, 1.4, 0.42), _mat(Color(0.018, 0.021, 0.027), 1.0), false)
-	if shadow_model.get_parent() == null: shadow_visual.add_child(shadow_model)
+	var silhouette := visual_scene.instantiate() as SombraCharacterVisual
+	shadow_visual.add_child(silhouette)
+	shadow_model = silhouette
 	# Flattened against the wall so it reads as a projected silhouette, not a painted doll.
 	shadow_model.scale = Vector3(0.85, 0.85, 0.04)
 	shadow_model.position.y = 0.02
@@ -538,9 +535,7 @@ func _build_player() -> void:
 	figure_material = ShaderMaterial.new()
 	figure_material.shader = load("res://shaders/shadow_silhouette.gdshader")
 	figure_material.render_priority = 2
-	_apply_material_override(shadow_model, figure_material)
-	for mesh in shadow_model.find_children("*", "GeometryInstance3D", true, false):
-		(mesh as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	silhouette.set_silhouette(figure_material)
 	shadow_visual.visible = false
 
 func _set_render_layers(root: Node, layers: int) -> void:
@@ -1493,7 +1488,7 @@ func _activate_room_monsters() -> void:
 	for red in red_lights:
 		var here := _monster_room(red) == room_index
 		red.visible = here
-		red.set_process(here)
+		red.in_active_room = here
 		if not here: red.exposure = 0.0
 
 ## A monster belongs to the SombraRoom that contains it in the scene tree (it may wait outside
@@ -1877,14 +1872,8 @@ func _on_resize() -> void:
 
 func _idle_character(delta: float) -> void:
 	if character_model == null or not is_instance_valid(character_model): return
-	idle_phase += delta
-	var moving := Vector2(body.velocity.x, body.velocity.z).length() > 0.2
-	if moving:
-		character_model.rotation.z = lerpf(character_model.rotation.z, 0.035 * sin(idle_phase * 11.0), minf(1.0, delta * 8.0))
-		character_model.position.y = 0.05 + absf(sin(idle_phase * 11.0)) * 0.035
-	else:
-		character_model.rotation.z = lerpf(character_model.rotation.z, 0.012 * sin(idle_phase * 1.3), minf(1.0, delta * 2.0))
-		character_model.position.y = 0.05 + sin(idle_phase * 1.3) * 0.008
+	if character_model is SombraCharacterVisual:
+		(character_model as SombraCharacterVisual).update_motion(body.velocity, push_moved, camera.global_rotation.y if camera else 0.0, delta)
 
 func _sfx(key: String, volume_db: float, at: Variant = null) -> void:
 	if audio: audio.play(key, volume_db, at)
