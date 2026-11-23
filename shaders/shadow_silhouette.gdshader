@@ -1,0 +1,65 @@
+// SOMBRA — every shadow in the game (the controllable figure, crate and lever silhouettes,
+// shadow-tutorial platforms). One color for all of them, and they only exist where light falls:
+// each fragment is revealed by the lit areas passed in `zones`, with a soft edge, so a shadow
+// never shows as a black stain on a dark wall and fades in as light reaches it.
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+
+uniform vec4 shadow_color : source_color = vec4(0.035, 0.04, 0.065, 0.9);
+// 0: a single plane facing +Z (shadow tutorial): u = world x.
+// 1: the three receiver walls of a SombraRoom (LEFT/BACK/RIGHT, room centered on x = 0).
+uniform int wall_mode = 1;
+uniform float back_z = 0.0;
+// Lit areas as (u_min, u_max, y_min, y_max).
+uniform vec4 zones[16];
+uniform int zone_count = 0;
+uniform float feather = 0.22;
+// Fades the whole shadow in/out (recall, death).
+uniform float fade : hint_range(0.0, 1.0) = 1.0;
+// Quads only: irregular, torn-paper edges (0 = clean rectangle).
+instance uniform vec2 size_m = vec2(1.0);
+instance uniform float edge_noise = 0.0;
+
+varying vec3 world_pos;
+
+void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+
+float wall_u(vec3 p) {
+	if (wall_mode == 0) return p.x;
+	if (p.x < -9.5) return back_z + 20.0 - p.z;
+	if (p.x > 9.5) return 40.0 + p.z - back_z;
+	return 30.0 + p.x;
+}
+
+float light_at(vec3 p) {
+	float u = wall_u(p);
+	float best = 0.0;
+	for (int i = 0; i < zone_count; i++) {
+		vec4 z = zones[i];
+		float inside = min(min(u - z.x, z.y - u), min(p.y - z.z, z.w - p.y));
+		best = max(best, smoothstep(-0.02, feather, inside));
+	}
+	return best;
+}
+
+void fragment() {
+	float alpha = shadow_color.a * light_at(world_pos) * fade;
+	if (edge_noise > 0.0) {
+		vec2 to_edge = min(UV, vec2(1.0) - UV) * size_m;
+		float d = min(to_edge.x, to_edge.y);
+		float wobble = noise(UV * size_m * 3.0) * edge_noise;
+		alpha *= smoothstep(wobble, wobble + 0.03, d);
+	}
+	ALBEDO = shadow_color.rgb;
+	ALPHA = alpha;
+}

@@ -31,7 +31,7 @@ script = ExtResource("1_ddgvu")
 
 [node name="Lamp" type="SpotLight3D" parent="." unique_id=89968335]
 light_color = Color(1, 0.68, 0.38, 1)
-light_energy = 9.0
+light_energy = 15.0
 spot_attenuation = 0.6
 
 [node name="LampModel" type="Node3D" parent="." unique_id=1485745120]

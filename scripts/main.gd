@@ -67,6 +67,7 @@ var stars: Array[SombraStarFragment] = []
 var hide_spots: Array[SombraHideSpot] = []
 var hazards: Array[SombraHazard] = []
 var monsters: Array[SombraMonster] = []
+var red_lights: Array[SombraRedLight] = []
 # Hiding place the body is inside (null = not hiding). While hidden the monster cannot see it.
 var hiding_in: SombraHideSpot
 # A catch or a hazard is resolving: input ignored until the room restarts.
@@ -95,6 +96,8 @@ const BODY_SPEED := 3.8
 var wall_wash_material: ShaderMaterial
 var platform_material: ShaderMaterial
 var frame_material: StandardMaterial3D
+var figure_material: ShaderMaterial
+var _figure_tween: Tween
 var faded_materials: Dictionary = {}
 # Sound (see scripts/sombra_audio.gd).
 var audio: SombraAudio
@@ -338,6 +341,7 @@ func _bind_authored_world() -> void:
 		elif node is SombraHideSpot: hide_spots.append(node)
 		elif node is SombraHazard: hazards.append(node)
 		elif node is SombraMonster: monsters.append(node)
+		elif node is SombraRedLight: red_lights.append(node)
 	for box in boxes:
 		if box is SombraLiftColumn:
 			(box as SombraLiftColumn).moving.connect(_on_mechanism_changed)
@@ -529,14 +533,12 @@ func _build_player() -> void:
 	# Flattened against the wall so it reads as a projected silhouette, not a painted doll.
 	shadow_model.scale = Vector3(0.85, 0.85, 0.04)
 	shadow_model.position.y = 0.02
-	var shadow_material := _mat(Color(0.008, 0.011, 0.016), 1.0)
-	shadow_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	shadow_material.albedo_color = Color(0.008, 0.011, 0.016, 0.93)
-	shadow_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	shadow_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	# Fog must not grey the silhouette: it is the readable figure the player controls.
-	shadow_material.disable_fog = true
-	_apply_material_override(shadow_model, shadow_material)
+	# Same shader and color as every other shadow; it is only drawn where light falls
+	# (shaders/shadow_silhouette.gdshader). Drawn above the crate silhouettes.
+	figure_material = ShaderMaterial.new()
+	figure_material.shader = load("res://shaders/shadow_silhouette.gdshader")
+	figure_material.render_priority = 2
+	_apply_material_override(shadow_model, figure_material)
 	for mesh in shadow_model.find_children("*", "GeometryInstance3D", true, false):
 		(mesh as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	shadow_visual.visible = false
@@ -565,8 +567,25 @@ func _build_camera() -> void:
 	_set_room_camera(1)
 	camera.make_current()
 
+## FRONT camera (SombraRoom.camera_mode): elevated, facing the BACK wall, sliding sideways with
+## the body. Returns [position, look target].
+func _front_camera_pose(room: SombraRoom) -> Array:
+	var cz := room.get_center_z()
+	var x := 0.0
+	if is_instance_valid(body): x = clampf(body.global_position.x * room.front_camera_follow, -5.0, 5.0)
+	var pos := Vector3(x, room.front_camera_height, cz + room.front_camera_distance)
+	return [_keep_camera_in_room(pos), Vector3(x * 0.85, 1.4, cz - 3.0)]
+
 func _set_room_camera(room_num: int) -> void:
 	var center_z := _room(room_num).get_center_z()
+	if _room(room_num).camera_mode == "FRONT":
+		var pose := _front_camera_pose(_room(room_num))
+		camera_pivot.global_position = Vector3(0, 0, center_z)
+		camera.global_position = pose[0]
+		camera.look_at(pose[1], Vector3.UP)
+		camera_hidden_wall = ""
+		_set_room_wall_visibility("")
+		return
 	var focus := Vector3(0, CAMERA_FOCUS_HEIGHT, center_z)
 	var offset := Vector3(sin(cam_angle) * CAMERA_RADIUS, CAMERA_HEIGHT, cos(cam_angle) * CAMERA_RADIUS)
 	camera_pivot.global_position = Vector3(0, 0, center_z)
@@ -577,7 +596,13 @@ func _set_room_camera(room_num: int) -> void:
 
 func _update_camera(delta: float) -> void:
 	_restore_shadow_camera_hidden()
-	if physical_mode:
+	if physical_mode and _room().camera_mode == "FRONT":
+		var pose := _front_camera_pose(_room())
+		camera.global_position = camera.global_position.lerp(pose[0], minf(1.0, delta * 3.0))
+		var look := Transform3D(Basis.IDENTITY, camera.global_position).looking_at(pose[1], Vector3.UP).basis
+		camera.global_basis = camera.global_basis.orthonormalized().slerp(look, minf(1.0, delta * 4.0))
+		_set_room_wall_visibility("")
+	elif physical_mode:
 		cam_angle = lerp_angle(cam_angle, cam_target, minf(1.0, delta * 5.0))
 		var center_z := _room().get_center_z()
 		var focus := Vector3(0, CAMERA_FOCUS_HEIGHT, center_z)
@@ -796,7 +821,7 @@ func _build_ui() -> void:
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fade.name = "SubtleVignette"
 	root.add_child(fade)
-	if not monsters.is_empty() and ResourceLoader.exists("res://scenes/ui/stealth_meter.tscn"):
+	if (not monsters.is_empty() or not red_lights.is_empty()) and ResourceLoader.exists("res://scenes/ui/stealth_meter.tscn"):
 		root.add_child((load("res://scenes/ui/stealth_meter.tscn") as PackedScene).instantiate())
 
 func _process(delta: float) -> void:
@@ -811,7 +836,7 @@ func _process(delta: float) -> void:
 	if dying:
 		_update_camera(delta)
 		return
-	if physical_mode:
+	if physical_mode and _room().camera_mode != "FRONT":
 		if Input.is_action_just_pressed("camera_left"): _rotate_camera_quarter_turn(1)
 		if Input.is_action_just_pressed("camera_right"): _rotate_camera_quarter_turn(-1)
 	if Input.is_action_just_pressed("restart_room") and not ending:
@@ -1001,9 +1026,9 @@ func _place_shadow_visual() -> void:
 	shadow_visual.position.y += shadow_y
 	shadow_visual.rotation.y = _wall_rotation(shadow_u)
 	var active_wall := _wall_at(shadow_u)
-	if active_wall == "BACK": shadow_visual.position.z += 0.06
-	elif active_wall == "LEFT": shadow_visual.position.x += 0.06
-	else: shadow_visual.position.x -= 0.06
+	if active_wall == "BACK": shadow_visual.position.z += 0.07
+	elif active_wall == "LEFT": shadow_visual.position.x += 0.07
+	else: shadow_visual.position.x -= 0.07
 
 func _overlaps_shadow(platform: Dictionary) -> bool:
 	return shadow_u - SHADOW_WIDTH * 0.5 < platform.u_max and shadow_u + SHADOW_WIDTH * 0.5 > platform.u_min and shadow_y < platform.y_max and shadow_y + SHADOW_HEIGHT > platform.y_min
@@ -1059,6 +1084,8 @@ func _zone_holds_height(zone: Dictionary, feet_y: float) -> bool:
 
 func _rebuild_projection() -> void:
 	projection_dirty = false
+	# A shadow standing on a crate's silhouette rides along when the body moves that crate.
+	var riding := _platform_under_shadow()
 	shadow_zones.clear()
 	shadow_platforms.clear()
 	lever_shadows.clear()
@@ -1095,12 +1122,15 @@ func _rebuild_projection() -> void:
 					var platform := ShadowMath.box_platform(box_u, extent, maxf(0, low), high, zone)
 					if platform.u_max > platform.u_min and platform.y_max > platform.y_min:
 						# Thin objects (a pipe stand) draw their shadow but never block the figure.
+						platform["id"] = box.get_instance_id()
 						if box.solid_shadow: shadow_platforms.append(platform)
 						_add_platform_visual(platform)
 			for lever in levers:
 				if lever.projected and _in_active_room(lever): _project_lever(lever, lamp, wall, zone, back)
+	_carry_riding_shadow(riding)
 	# Each room now exposes only the single square produced by its active lantern.
 	_lift_shadow_out_of_platforms()
+	_update_shadow_reveal()
 
 ## Distance from a receiver wall along its inward normal.
 func _wall_distance(point: Vector3, wall: String, back: float) -> float:
@@ -1140,6 +1170,32 @@ func _wall_side_distance(bounds: AABB, wall: String, back: float) -> float:
 	if wall == "LEFT": return bounds.position.x + LIMIT
 	if wall == "RIGHT": return LIMIT - bounds.end.x
 	return bounds.position.z - back
+
+## The silhouette the deployed shadow stands on: {id, u_min, y_max}, or {} when it stands on
+## nothing (or on the floor of the light).
+func _platform_under_shadow() -> Dictionary:
+	if not shadow_deployed or not shadow_grounded: return {}
+	for platform in shadow_platforms:
+		if not platform.has("id"): continue
+		if absf(shadow_y - float(platform.y_max)) < 0.06 and shadow_u + SHADOW_WIDTH * 0.5 > platform.u_min and shadow_u - SHADOW_WIDTH * 0.5 < platform.u_max:
+			return {"id": platform.id, "u_min": platform.u_min, "u_max": platform.u_max, "y_max": platform.y_max}
+	return {}
+
+## After a rebuild, moves the shadow by as much as the crate under it moved, so pushing a crate
+## carries its shadow passenger (a moving platform for the shadow).
+func _carry_riding_shadow(riding: Dictionary) -> void:
+	if riding.is_empty() or not shadow_deployed: return
+	for platform in shadow_platforms:
+		if platform.get("id", -1) != riding.id: continue
+		# Use the edge that did not get clipped by the light square to measure the movement.
+		var moved: float = float(platform.u_min) - float(riding.u_min)
+		if absf(float(platform.u_max) - float(riding.u_max)) < absf(moved): moved = float(platform.u_max) - float(riding.u_max)
+		shadow_u += moved
+		shadow_y = platform.y_max
+		shadow_vy = 0.0
+		shadow_grounded = true
+		_place_shadow_visual()
+		return
 
 func _lift_shadow_out_of_platforms() -> void:
 	# A crate pushed under a deployed shadow (or a shadow released where a crate projection
@@ -1250,37 +1306,33 @@ func _add_platform_visual(platform: Dictionary) -> void:
 	mesh.position = mapped.position
 	mesh.position.y = (platform.y_min + platform.y_max) * 0.5
 	mesh.rotation.y = mapped.rotation
-	if wall == "BACK": mesh.position.z += 0.035
-	elif wall == "LEFT": mesh.position.x += 0.035
-	else: mesh.position.x -= 0.035
+	if wall == "BACK": mesh.position.z += 0.05
+	elif wall == "LEFT": mesh.position.x += 0.05
+	else: mesh.position.x -= 0.05
 	mesh.name = "BoxShadowPlatform"
 	projection_root.add_child(mesh, true)
 
 func _make_platform_material() -> ShaderMaterial:
-	# Crate shadow on the lit wall: it darkens (multiplies) the wall instead of painting over it,
-	# so the plaster and the light keep showing through, with a cool tint and a short penumbra.
-	# The core keeps ~40% of the lit wall: readable for jumps without looking like a pasted block.
-	var shader := Shader.new()
-	shader.code = """
-	shader_type spatial;
-	render_mode unshaded, blend_mul, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
-	instance uniform vec2 size_m = vec2(1.0);
-
-	float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-
-	void fragment() {
-		vec2 to_edge = min(UV, vec2(1.0) - UV) * size_m;
-		float penumbra = smoothstep(0.0, 0.05, min(to_edge.x, to_edge.y));
-		float grain = hash(floor(UV * size_m * 40.0)) * 0.035;
-		float darkness = mix(0.3, 0.72, penumbra) - grain;
-		vec3 shadow_tint = vec3(0.2, 0.22, 0.28);
-		ALBEDO = mix(vec3(1.0), shadow_tint, darkness);
-		ALPHA = 1.0;
-	}
-	"""
+	# Crate, column and lever silhouettes: the same shader and color as the controllable figure,
+	# revealed only inside lit areas (see _update_shadow_reveal). Drawn above the light wash.
 	var material := ShaderMaterial.new()
-	material.shader = shader
+	material.shader = load("res://shaders/shadow_silhouette.gdshader")
+	material.render_priority = 1
 	return material
+
+## Feeds the lit areas of the active room to every shadow material, so shadows only show (and
+## fade in) where light actually falls.
+func _update_shadow_reveal() -> void:
+	var rects: Array[Vector4] = []
+	for zone in shadow_zones:
+		if rects.size() < 16: rects.append(Vector4(zone.u_min, zone.u_max, zone.y_min, zone.y_max))
+	while rects.size() < 16: rects.append(Vector4.ZERO)
+	if platform_material == null: platform_material = _make_platform_material()
+	for material in [platform_material, figure_material]:
+		if material == null: continue
+		material.set_shader_parameter("back_z", _current_back())
+		material.set_shader_parameter("zones", rects)
+		material.set_shader_parameter("zone_count", mini(shadow_zones.size(), 16))
 
 func _toggle_shadow() -> void:
 	if physical_mode:
@@ -1319,7 +1371,7 @@ func _toggle_shadow() -> void:
 		_stop_body()
 		_lift_shadow_out_of_platforms()
 		_place_shadow_visual()
-		shadow_visual.visible = true
+		_fade_figure(true)
 		_sfx("shadow_enter", -9.0)
 		_show_message("Una segunda silueta despierta en la luz.", 2.5)
 	else:
@@ -1367,11 +1419,27 @@ func _nearest_lit_wall_u(pos: Vector3) -> float:
 func _recall_shadow(text: String) -> void:
 	shadow_deployed = false
 	physical_mode = true
-	shadow_visual.visible = false
+	_fade_figure(false)
 	shadow_vu = 0.0
 	shadow_vy = 0.0
 	_sfx("shadow_recall", -10.0)
 	_show_message(text, 2.6)
+
+## The figure dissolves (or condenses) instead of popping in and out.
+func _fade_figure(show: bool) -> void:
+	if _figure_tween and _figure_tween.is_valid(): _figure_tween.kill()
+	if figure_material == null:
+		shadow_visual.visible = show
+		return
+	if show:
+		shadow_visual.visible = true
+		figure_material.set_shader_parameter("fade", 0.0)
+		_figure_tween = create_tween()
+		_figure_tween.tween_method(func(v: float) -> void: figure_material.set_shader_parameter("fade", v), 0.0, 1.0, 0.25)
+	else:
+		_figure_tween = create_tween()
+		_figure_tween.tween_method(func(v: float) -> void: figure_material.set_shader_parameter("fade", v), 1.0, 0.0, 0.3)
+		_figure_tween.tween_callback(func() -> void: if not shadow_deployed: shadow_visual.visible = false)
 
 func _interact() -> void:
 	if not physical_mode:
@@ -1421,6 +1489,12 @@ func _activate_room_monsters() -> void:
 		var here := _monster_room(monster) == room_index
 		monster.active = here
 		monster.visible = here
+	# Red detection lights of other rooms rest (no processing, not drawn).
+	for red in red_lights:
+		var here := _monster_room(red) == room_index
+		red.visible = here
+		red.set_process(here)
+		if not here: red.exposure = 0.0
 
 ## A monster belongs to the SombraRoom that contains it in the scene tree (it may wait outside
 ## the room's 20x20 area, e.g. behind a breach in the back wall); else to the nearest room.
@@ -1597,9 +1671,9 @@ func _place_on_wall(mesh: Node3D, at: Vector2, angle: float) -> void:
 	mesh.position.y = at.y
 	mesh.rotation = Vector3(0.0, mapped.rotation, angle)
 	var wall := _wall_at(at.x)
-	if wall == "BACK": mesh.position.z += 0.04
-	elif wall == "LEFT": mesh.position.x += 0.04
-	else: mesh.position.x -= 0.04
+	if wall == "BACK": mesh.position.z += 0.05
+	elif wall == "LEFT": mesh.position.x += 0.05
+	else: mesh.position.x -= 0.05
 
 func _on_plate_changed(pressed: bool, plate: SombraPressurePlate) -> void:
 	projection_dirty = true
@@ -1751,6 +1825,9 @@ func _show_message(text: String, duration: float = 2.4) -> void:
 func _enter_room(index: int) -> void:
 	# Leaving a room recalls the shadow; the camera and wall math switch to the new room.
 	room_index = index
+	if _room().camera_mode == "FRONT":
+		cam_angle = 0.0
+		cam_target = 0.0
 	physical_mode = true
 	if shadow_deployed: shadow_visual.visible = false; shadow_deployed = false
 	_set_room_camera(index)
@@ -1783,6 +1860,8 @@ func _restart_room() -> void:
 	if character_model: character_model.visible = true
 	for monster in monsters:
 		if _monster_room(monster) == room_index: monster.reset_state()
+	for red in red_lights:
+		if _monster_room(red) == room_index: red.reset_state()
 	for hazard in hazards:
 		if _in_active_room(hazard): hazard.reset_state()
 	shadow_deployed = false

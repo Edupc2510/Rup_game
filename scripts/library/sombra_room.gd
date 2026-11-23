@@ -27,6 +27,16 @@ const HALF_SIZE := 10.0
 ## Sequence loaded (through GameState) after the exit message, e.g. "hub". Empty: stay.
 @export var next_sequence := ""
 
+@export_group("Camera")
+## ORBIT: the original camera that orbits the room in 90° turns (arrow keys).
+## FRONT: elevated, front-facing composition that reads the room left to right; it follows the
+## body sideways and never rotates. Best for puzzles laid out along the BACK wall.
+@export_enum("ORBIT", "FRONT") var camera_mode := "ORBIT"
+## FRONT camera: height, distance in front of the room center and how much it follows the body.
+@export var front_camera_height := 8.6
+@export var front_camera_distance := 12.4
+@export_range(0.0, 1.0, 0.05) var front_camera_follow := 0.5
+
 @export_group("Shadow rules")
 ## Off in rooms flooded with light: no distinct silhouette forms, so Q cannot release the shadow.
 @export var shadow_allowed := true

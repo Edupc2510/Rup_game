@@ -46,7 +46,7 @@ const STATE_NAMES := ["DORMANT", "PATROL", "INVESTIGATE", "CHASE", "SEARCH", "RE
 ## Height of the eye, used for the line-of-sight ray.
 @export var eye_height := 4.2
 ## Seconds of continuous sight needed to start a chase at mid range (faster when close).
-@export var notice_time := 0.8
+@export var notice_time := 1.3
 ## The player is always noticed inside this distance (if not hidden), whatever the angle.
 @export var sense_radius := 2.6
 @export var hearing_range := 40.0
@@ -61,6 +61,12 @@ const STATE_NAMES := ["DORMANT", "PATROL", "INVESTIGATE", "CHASE", "SEARCH", "RE
 @export var sweep_period := 7.0
 ## Strikes the moment it spots the body, wherever it is (a claw through a grate, the boss).
 @export var ranged_catch := false
+## The head scans left and right while it is not chasing (degrees each side, seconds per sweep).
+@export var scan_degrees := 32.0
+@export var scan_period := 5.0
+## Draws the real detection area on the floor (red fan) and keeps the eye a red sensor.
+@export var show_vision := true
+@export var vision_color := Color(1.0, 0.08, 0.05)
 @export_group("Movement")
 @export var walk_speed := 2.0
 @export var investigate_speed := 2.8
@@ -100,6 +106,10 @@ var _growl_player: AudioStreamPlayer3D
 var _chase_player: AudioStreamPlayer
 var _moving := false
 var _sweep_clock := 0.0
+var _scan := 0.0
+var _scan_clock := 0.0
+var _fan: MeshInstance3D
+var _fan_material: StandardMaterial3D
 var _grace := 0.0
 
 func _ready() -> void:
@@ -112,6 +122,13 @@ func _ready() -> void:
 		eye.material_override = _eye_material
 	var arm := find_child("Arm", true, false) as Node3D
 	if arm: _arm_rest = arm.rotation
+	# The searchlight is the visible cone of its real vision (same angle and reach).
+	var beam := find_child("Searchlight", true, false) as SpotLight3D
+	if beam:
+		beam.spot_angle = clampf(vision_angle * 0.5, 5.0, 80.0)
+		beam.spot_range = vision_range + 6.0
+		beam.light_color = vision_color
+		beam.light_volumetric_fog_energy = 2.5
 	var body := get_node_or_null("Body") as Node3D
 	if body: _body_rest = body.position
 	_step_player = _make_3d_player("monster_step", -2.0, 60.0)
@@ -176,6 +193,7 @@ func get_threat() -> float:
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint() or not active: return
 	player = _find_player()
+	_update_scan(delta)
 	_catch_cooldown = maxf(0.0, _catch_cooldown - delta)
 	if state != State.CHASE and state != State.INVESTIGATE: alert = maxf(0.0, alert - alert_decay * delta)
 	var sees := _sees_player()
@@ -200,6 +218,48 @@ func _physics_process(delta: float) -> void:
 			_notice(delta, 1.0 if sees else -1.0)
 	_animate(delta)
 	_sounds(delta)
+
+## Head scan while not chasing (a standing sentry with sweep_degrees turns its whole body instead).
+func _update_scan(delta: float) -> void:
+	_scan_clock += delta
+	var target := 0.0
+	if state != State.CHASE and state != State.DORMANT and sweep_degrees <= 0.0 and scan_degrees > 0.0:
+		target = deg_to_rad(scan_degrees) * sin(TAU * _scan_clock / maxf(0.5, scan_period))
+	_scan = lerpf(_scan, target, minf(1.0, delta * 4.0))
+	_update_vision_fan()
+
+## Red fan on the floor with exactly the detection range and angle; brighter as `sight` fills.
+func _update_vision_fan() -> void:
+	if not show_vision: return
+	if _fan == null:
+		_fan = MeshInstance3D.new()
+		_fan.top_level = true
+		_fan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var half := deg_to_rad(vision_angle * 0.5)
+		var steps := 24
+		for i in range(steps):
+			var a0 := -half + 2.0 * half * i / steps
+			var a1 := -half + 2.0 * half * (i + 1) / steps
+			st.set_color(Color(1, 1, 1, 1)); st.add_vertex(Vector3.ZERO)
+			st.set_color(Color(1, 1, 1, 0.15)); st.add_vertex(Vector3(sin(a1), 0, cos(a1)) * vision_range)
+			st.set_color(Color(1, 1, 1, 0.15)); st.add_vertex(Vector3(sin(a0), 0, cos(a0)) * vision_range)
+		_fan.mesh = st.commit()
+		_fan_material = StandardMaterial3D.new()
+		_fan_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_fan_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_fan_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_fan_material.vertex_color_use_as_albedo = true
+		_fan_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_fan_material.disable_fog = true
+		_fan.material_override = _fan_material
+		add_child(_fan, false, Node.INTERNAL_MODE_BACK)
+	_fan.visible = visible and active and state != State.DORMANT
+	var floor_y := global_position.y + 0.05
+	_fan.global_transform = Transform3D(Basis(Vector3.UP, rotation.y + _scan), Vector3(global_position.x, floor_y, global_position.z))
+	var strength := 0.22 + 0.5 * clampf(sight, 0.0, 1.0)
+	_fan_material.albedo_color = Color(vision_color.r, vision_color.g, vision_color.b, strength)
 
 func _notice(delta: float, direction: float) -> void:
 	if _grace > 0.0:
@@ -307,7 +367,8 @@ func _sees_player() -> bool:
 	var to := chest - eye
 	var flat := Vector2(to.x, to.z)
 	if flat.length() > vision_range: return false
-	var forward := Vector2(sin(rotation.y), cos(rotation.y))
+	var yaw := rotation.y + _scan
+	var forward := Vector2(sin(yaw), cos(yaw))
 	var in_cone := flat.length() < sense_radius or rad_to_deg(forward.angle_to(flat.normalized())) < vision_angle * 0.5
 	if not in_cone and state != State.CHASE: return false
 	var query := PhysicsRayQueryParameters3D.create(eye, chest, 1)
@@ -366,12 +427,13 @@ func _set_state(new_state: int) -> void:
 		sight = minf(sight, 0.5)
 	_update_chase_count(new_state == State.CHASE)
 	if _eye_material:
-		var color := Color(1.0, 0.16, 0.08) if new_state == State.CHASE else (Color(1.0, 0.55, 0.15) if new_state in [State.INVESTIGATE, State.SEARCH] else Color(0.85, 0.75, 0.45))
+		var color := vision_color * (1.6 if new_state == State.CHASE else 1.0)
 		_eye_material.emission = color
 		_eye_material.albedo_color = color
 	var light := find_child("Searchlight", true, false) as SpotLight3D
 	if light:
-		light.light_color = Color(1.0, 0.25, 0.15) if new_state == State.CHASE else Color(1.0, 0.85, 0.6)
+		light.light_color = vision_color
+		light.light_energy = 6.0 if new_state == State.CHASE else 3.5
 		light.visible = new_state != State.DORMANT
 	state_changed.emit(new_state)
 
@@ -395,6 +457,7 @@ func _animate(delta: float) -> void:
 				i += 1
 	var body := get_node_or_null("Body") as Node3D
 	if body: body.position = _body_rest + Vector3.UP * (absf(sin(_walk_phase * 1.6)) * 0.18 if _moving else sin(Time.get_ticks_msec() * 0.0012) * 0.05)
+	if body: body.rotation.y = _scan
 	var arm := find_child("Arm", true, false) as Node3D
 	if arm:
 		var reach := -0.9 if state == State.CHASE else 0.0

@@ -105,6 +105,31 @@ func _shadow_tutorial() -> void:
 	_check(deaths <= 3, "The tutorial is fair: the bot needed %d retries" % deaths)
 	await _frames(240)
 	_check(state.current_sequence == "body_tutorial", "Falling through the hole leads to the body tutorial")
+	# Dying in the chase replays it from where the monster appeared, with everything reset.
+	await _load("shadow_tutorial")
+	await _frames(5)
+	for marker in game.markers:
+		if marker.global_position.x < 102.0: marker.fired = true
+	game.respawn = Vector2(101.0, 0.0)
+	game._spawn(Vector2(104.6, 0.0))
+	await _frames(30)
+	_check(game.chase_active, "Chase test: the monster appears")
+	game.levers[1].activate()
+	game.shadow_x = 132.0
+	game._die("test", true)
+	await _frames(70)
+	_check(not game.chase_active and absf(game.shadow_x - 101.0) < 0.5, "Death in the chase: back to where the monster appeared, monster gone")
+	_check(not game.levers[1].is_active, "Death in the chase: the levers after that point are reset")
+	Input.action_press("move_right")
+	await _frames(60)
+	Input.action_release("move_right")
+	_check(game.chase_active, "Walking on replays the monster's entrance")
+	var cam_mask: int = game.camera.cull_mask
+	var physical_visible := false
+	for caster in game.casters:
+		for mesh in caster.find_children("*", "GeometryInstance3D", true, false):
+			if (mesh as GeometryInstance3D).layers & cam_mask: physical_visible = true
+	_check(not physical_visible, "The shadow tutorial camera never shows physical crates or girders")
 
 func _bot_should_move() -> bool:
 	# Wait in front of a crusher while it is down or about to come down.

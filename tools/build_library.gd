@@ -207,7 +207,7 @@ func _runner_lamp() -> Node:
 	var light := begin(Node3D.new(), "RunnerLamp", "res://scripts/runner/runner_light.gd")
 	var spot_light := SpotLight3D.new()
 	spot_light.light_color = AMBER
-	spot_light.light_energy = 9.0
+	spot_light.light_energy = 15.0
 	spot_light.spot_attenuation = 0.6
 	spot_light.shadow_enabled = false
 	add(light, spot_light, "Lamp")

@@ -47,6 +47,9 @@ var figure: Node3D
 var model: Node3D
 var platform_root: Node3D
 var platform_material: ShaderMaterial
+var figure_material: ShaderMaterial
+## Chase restarts: the checkpoint where the monster appeared and the markers after it.
+var chase_respawn := Vector2.INF
 var message: Label
 var prompt: Label
 var message_timer := 0.0
@@ -68,6 +71,7 @@ func _ready() -> void:
 		elif node is SombraHazard: hazards.append(node)
 		elif node is SombraRunnerChaser: chaser = node
 	markers.sort_custom(func(a: SombraRunnerMarker, b: SombraRunnerMarker) -> bool: return a.global_position.x < b.global_position.x)
+	_hide_physical_world()
 	platform_root = Node3D.new()
 	platform_root.name = "ShadowSilhouettes"
 	add_child(platform_root)
@@ -100,12 +104,12 @@ func _build_figure() -> void:
 	model = scene.instantiate() if scene else Node3D.new()
 	figure.add_child(model)
 	model.scale = Vector3(0.85, 0.85, 0.04)
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color(0.008, 0.011, 0.016, 0.93)
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.disable_fog = true
+	# Same shader and color as every silhouette; only drawn inside the light.
+	figure_material = ShaderMaterial.new()
+	figure_material.shader = load("res://shaders/shadow_silhouette.gdshader")
+	figure_material.set_shader_parameter("wall_mode", 0)
+	figure_material.render_priority = 2
+	var material := figure_material
 	for mesh in model.find_children("*", "MeshInstance3D", true, false):
 		(mesh as MeshInstance3D).material_override = material
 		(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -114,6 +118,7 @@ func _build_camera() -> void:
 	camera = Camera3D.new()
 	camera.fov = 50.0
 	camera.far = 160.0
+	camera.cull_mask = 0xFFFFF & ~PHYSICAL_LAYER
 	add_child(camera)
 	camera.make_current()
 
@@ -286,9 +291,15 @@ func _rebuild_silhouettes() -> void:
 			var lit_part := rect.intersection(light.get_rect())
 			if lit_part.size.x < 0.05 or lit_part.size.y < 0.05: continue
 			if caster.solid: platforms.append(lit_part)
-			_draw_silhouette(lit_part)
+			_draw_silhouette(lit_part, 0.12)
+	# The ground line is a silhouette too: a dark mass under every lit floor; pits stay open.
+	for light in lights:
+		if not light.lit or not light.has_floor: continue
+		var r := light.get_rect()
+		_draw_silhouette(Rect2(r.position.x - 0.6, r.position.y + light.visual_bottom, r.size.x + 1.2, -light.visual_bottom), 0.18)
+	_update_reveal()
 
-func _draw_silhouette(rect: Rect2) -> void:
+func _draw_silhouette(rect: Rect2, roughness: float) -> void:
 	if platform_material == null: platform_material = _make_platform_material()
 	var mesh := MeshInstance3D.new()
 	var quad := QuadMesh.new()
@@ -296,29 +307,68 @@ func _draw_silhouette(rect: Rect2) -> void:
 	mesh.mesh = quad
 	mesh.material_override = platform_material
 	mesh.set_instance_shader_parameter("size_m", rect.size)
+	mesh.set_instance_shader_parameter("edge_noise", roughness)
 	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mesh.position = Vector3(rect.get_center().x, rect.get_center().y, 0.04)
+	mesh.position = Vector3(rect.get_center().x, rect.get_center().y, 0.05)
 	platform_root.add_child(mesh)
 
 func _make_platform_material() -> ShaderMaterial:
-	# Same look as the crate silhouettes in the rooms (main.gd).
-	var shader := Shader.new()
-	shader.code = """
-shader_type spatial;
-render_mode unshaded, blend_mul, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
-instance uniform vec2 size_m = vec2(1.0);
-float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-void fragment() {
-	vec2 to_edge = min(UV, vec2(1.0) - UV) * size_m;
-	float penumbra = smoothstep(0.0, 0.05, min(to_edge.x, to_edge.y));
-	float grain = hash(floor(UV * size_m * 40.0)) * 0.035;
-	float darkness = mix(0.3, 0.72, penumbra) - grain;
-	ALBEDO = mix(vec3(1.0), vec3(0.2, 0.22, 0.28), darkness);
-}
-"""
+	# The same shader and color as the figure and as the crate silhouettes in the rooms.
 	var m := ShaderMaterial.new()
-	m.shader = shader
+	m.shader = load("res://shaders/shadow_silhouette.gdshader")
+	m.set_shader_parameter("wall_mode", 0)
+	m.render_priority = 1
 	return m
+
+## Lit areas (extended down to their visual bottom) reveal every silhouette, including the figure.
+func _update_reveal() -> void:
+	var rects: Array[Vector4] = []
+	for light in lights:
+		if not light.lit or rects.size() >= 16: continue
+		var r := light.get_rect()
+		rects.append(Vector4(r.position.x, r.end.x, r.position.y + light.visual_bottom, r.end.y))
+	var count := rects.size()
+	while rects.size() < 16: rects.append(Vector4.ZERO)
+	for m in [platform_material, figure_material]:
+		if m == null: continue
+		m.set_shader_parameter("zones", rects)
+		m.set_shader_parameter("zone_count", count)
+
+## The shadow world only: physical objects (crates, girders, the limp body, floor, lamps,
+## foreground machinery) are not drawn by this camera and cast no real shadows. Their logical
+## silhouettes are what the player sees. Hazards are drawn as ink silhouettes (thorns, presses).
+const PHYSICAL_LAYER := 1 << 16
+func _hide_physical_world() -> void:
+	var ink := StandardMaterial3D.new()
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink.albedo_color = Color(0.035, 0.04, 0.065)
+	ink.disable_fog = true
+	for node in find_children("*", "GeometryInstance3D", true, false):
+		var mesh := node as GeometryInstance3D
+		if _is_under(mesh, SombraHazard):
+			mesh.material_override = ink
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			continue
+		if _is_under(mesh, SombraRunnerChaser) or mesh is GPUParticles3D: continue
+		var n := String(mesh.name)
+		var keep := n.begins_with("FactoryWall") or _is_under_named(mesh, "FarFactory") or _is_under_named(mesh, "ShadowWorld")
+		if not keep:
+			mesh.layers = PHYSICAL_LAYER
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _is_under(node: Node, type: Variant) -> bool:
+	var n := node.get_parent()
+	while n != null and n != self:
+		if is_instance_of(n, type): return true
+		n = n.get_parent()
+	return false
+
+func _is_under_named(node: Node, parent_name: String) -> bool:
+	var n := node.get_parent()
+	while n != null and n != self:
+		if String(n.name) == parent_name: return true
+		n = n.get_parent()
+	return false
 
 func _lever_in_reach() -> SombraRunnerLever:
 	var center := Vector2(shadow_x, shadow_y + SHADOW_HEIGHT * 0.5)
@@ -348,6 +398,8 @@ func _check_markers() -> void:
 
 func _start_chase(text: String) -> void:
 	if chaser == null: return
+	# Dying from here on replays the whole chase from this moment (see _die).
+	chase_respawn = respawn
 	chase_active = true
 	chaser.start(shadow_x)
 	shake = 0.35
@@ -391,11 +443,24 @@ func _die(text: String, by_monster: bool = false) -> void:
 	figure.visible = false
 	await get_tree().create_timer(0.8).timeout
 	if not is_inside_tree(): return
+	if chase_active and chase_respawn != Vector2.INF:
+		# The chase restarts as a whole: back to where the monster appeared, the monster gone,
+		# every event, lever, shutter, light and hazard after that point as it was.
+		respawn = chase_respawn
+		chase_active = false
+		if chaser: chaser.stop()
+		if _chase_music: _chase_music.stop()
+		var state := get_node_or_null("/root/GameState")
+		if state: state.chasers = 0
+		for hazard in hazards: hazard.reset_state()
+		for light in lights:
+			if light.global_position.x > respawn.x: light.reset_state()
+	for marker in markers:
+		if marker.global_position.x > respawn.x: marker.reset_state()
 	for lever in levers:
 		if lever.global_position.x > respawn.x: lever.reset_state()
 	for caster in casters:
 		if caster.global_position.x > respawn.x - 2.0: caster.reset_state()
-	if chase_active and chaser: chaser.start(respawn.x)
 	_spawn(respawn)
 	dead = false
 

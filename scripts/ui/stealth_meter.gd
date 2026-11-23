@@ -9,10 +9,12 @@ var _shown := 0.0
 func _process(delta: float) -> void:
 	var target := 0.0
 	var chasing := false
-	for monster in get_tree().get_nodes_in_group("sombra_monster"):
-		if monster.has_method("get_threat") and monster.active:
-			target = maxf(target, monster.get_threat())
-			chasing = chasing or monster.is_chasing()
+	# Monsters (sight and noise) and red detection lights (exposure) feed the same eye.
+	for group in ["sombra_monster", "sombra_threat"]:
+		for threat in get_tree().get_nodes_in_group(group):
+			if threat.has_method("get_threat") and threat.active:
+				target = maxf(target, threat.get_threat())
+				chasing = chasing or threat.is_chasing()
 	_threat = lerpf(_threat, target, minf(1.0, delta * 6.0))
 	_shown = lerpf(_shown, 1.0 if _threat > 0.02 else 0.0, minf(1.0, delta * 3.0))
 	modulate.a = _shown

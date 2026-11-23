@@ -21,6 +21,9 @@ signal state_changed
 		_refresh()
 		if is_inside_tree() and not Engine.is_editor_hint(): state_changed.emit()
 @export var has_floor := true
+## The light (and the reveal of silhouettes) reaches this far below the floor line, so the ground
+## reads as a dark silhouette mass and pits read as bright gaps. Gameplay still uses `size`.
+@export var visual_bottom := -3.0
 ## Places the SpotLight3D child (and a child named "LampModel") above and in front of the lit
 ## area and aims it there, whenever `size` changes. Turn off to place them by hand.
 @export var auto_aim := true
@@ -79,9 +82,9 @@ func _aim() -> void:
 	for child in get_children():
 		if child is SpotLight3D:
 			var spot := child as SpotLight3D
-			var target := Vector3(0, size.y * 0.5, 0)
+			var target := Vector3(0, (size.y + visual_bottom) * 0.5, 0)
 			spot.transform = Transform3D(Basis.looking_at(target - lamp, Vector3.UP), lamp)
-			var reach := Vector2(size.x * 0.5, size.y * 0.5).length()
+			var reach := Vector2(size.x * 0.5, (size.y - visual_bottom) * 0.5).length()
 			spot.spot_angle = clampf(rad_to_deg(atan(reach / lamp.distance_to(target))) + 4.0, 10.0, 80.0)
 			spot.spot_range = lamp.distance_to(target) + 6.0
 
@@ -100,9 +103,9 @@ func _refresh() -> void:
 		_wash.material_override = _material()
 		add_child(_wash, false, Node.INTERNAL_MODE_BACK)
 	var quad := QuadMesh.new()
-	quad.size = size
+	quad.size = Vector2(size.x, size.y - visual_bottom)
 	_wash.mesh = quad
-	_wash.position = Vector3(0, size.y * 0.5, 0.03)
+	_wash.position = Vector3(0, (size.y + visual_bottom) * 0.5, 0.03)
 	_wash.visible = lit
 
 func _draw_outline() -> void:

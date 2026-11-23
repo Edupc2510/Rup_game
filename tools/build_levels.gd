@@ -123,7 +123,7 @@ func _s1_shadow_tutorial() -> Node:
 	var moon := DirectionalLight3D.new()
 	moon.rotation_degrees = Vector3(-38, 28, 0)
 	moon.light_color = COLD
-	moon.light_energy = 0.28
+	moon.light_energy = 0.5
 	moon.shadow_enabled = true
 	add(s.get_node("Look"), moon, "Moonlight")
 	# ---- Architecture: the long factory wall (receiver plane z = 0) and what surrounds it.
@@ -211,6 +211,14 @@ func _s1_shadow_tutorial() -> Node:
 	exit.set("text", "El suelo se abre bajo la sombra. Todo cae... muy hondo.")
 	exit.set("next_sequence", "body_tutorial")
 	inst(s, LIB + "Enemy/extractor_silhouette.tscn", "MonsterSilhouette", Vector3(-30, 0, 0.05))
+	# The end of the wall: a collapse closes the way, the only way left is down the hole.
+	var world := node3d(s, "ShadowWorld")
+	var shade := ink(Color(0.035, 0.04, 0.065, 1.0))
+	box(world, "EndRubble", Vector3(16, 14, 0.05), Vector3(194, 2.5, 0.06), shade)
+	for k in range(5):
+		box(world, "RubbleShard_%d" % k, Vector3(1.6 + k * 0.4, 1.2, 0.05), Vector3(186.4 + k * 0.3, 2.0 + k * 1.7, 0.06), shade, false, Vector3(0, 0, 25.0 - k * 17.0))
+	omni(world, "HoleGlow", Vector3(181, -5, 2), Color(1.0, 0.6, 0.3), 5.0, 9.0)
+	particles(world, "FallingDust", Vector3(181, 4, 0.5), Color(0.9, 0.85, 0.75, 0.35), 30, 0.2, 10.0, 3.0, 0.08)
 	var hints := node3d(s, "Hints")
 	hint(hints, "shadow_move", Vector3(3, 1, 0), "hint_move", "A / D para mover la sombra por la luz", "move_right", 4.0)
 	hint(hints, "shadow_jump", Vector3(6.5, 1, 0), "hint_jump", "ESPACIO para saltar sobre las sombras de los objetos", "jump", 2.6)
@@ -218,6 +226,7 @@ func _s1_shadow_tutorial() -> Node:
 	hint(hints, "lever", Vector3(46.5, 1.5, 0), "hint_lever", "E junto a una palanca para accionarla", "interact", 3.0)
 	hint(hints, "fall", Vector3(55.0, 1, 0), "hint_jump", "Si no alcanzas una plataforma, caes. Calcula el salto.", "", 3.0)
 	hint(hints, "danger", Vector3(84.0, 1, 0), "hint_danger", "Pinchos y prensas desgarran la sombra", "", 3.5)
+	hint(hints, "the_hole", Vector3(172.0, 1, 0), "hint_jump", "El camino se derrumba. Solo queda dejarse caer.", "", 3.5)
 	return s
 
 # =============================================================================================
