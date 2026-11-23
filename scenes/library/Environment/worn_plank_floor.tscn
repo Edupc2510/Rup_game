@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/pbr/worn_wood_floor.tres" id="1_floor"]
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(20, 0.7, 20)
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(20, 0.7, 20)
+
+[node name="WornPlankFloor" type="StaticBody3D"]
+
+[node name="FloorSurface" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
+material_override = ExtResource("1_floor")
+mesh = SubResource("FloorMesh")
+
+[node name="FloorCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
+shape = SubResource("FloorShape")

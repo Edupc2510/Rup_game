@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/pbr/aged_stone.tres" id="1_56ftk"]
+[ext_resource type="Material" path="res://materials/pbr/damaged_concrete.tres" id="2_pun1d"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_0cu6e"]
+top_radius = 0.6
+bottom_radius = 0.7
+height = 0.54
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_kl4qt"]
+top_radius = 0.64
+bottom_radius = 0.66
+height = 0.08
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hlray"]
+top_radius = 0.95
+bottom_radius = 1.0
+height = 0.08
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_rdul5"]
+size = Vector3(0.1569726, 0.13231562, 0.1966801)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bd63f"]
+size = Vector3(0.24596319, 0.12517786, 0.121931896)
+
+[sub_resource type="BoxMesh" id="BoxMesh_t3c0y"]
+size = Vector3(0.2591236, 0.12579837, 0.17026454)
+
+[sub_resource type="BoxMesh" id="BoxMesh_11t60"]
+size = Vector3(0.25973302, 0.12528163, 0.11844875)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_xqd8u"]
+height = 0.62
+radius = 0.68
+
+[node name="StonePlinth" type="StaticBody3D" unique_id=1812103847]
+
+[node name="Drum" type="MeshInstance3D" parent="." unique_id=1834180726]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+material_override = ExtResource("1_56ftk")
+mesh = SubResource("CylinderMesh_0cu6e")
+
+[node name="CrackedSlab" type="MeshInstance3D" parent="." unique_id=1150243357]
+transform = Transform3D(0.92068213, 0.028152488, 0.38929665, -0.019992417, 0.9994876, -0.024997396, -0.3898009, 0.0152316755, 0.92077315, 0.03, 0.58, -0.02)
+material_override = ExtResource("2_pun1d")
+mesh = SubResource("CylinderMesh_kl4qt")
+
+[node name="Step" type="MeshInstance3D" parent="." unique_id=1403900023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+material_override = ExtResource("1_56ftk")
+mesh = SubResource("CylinderMesh_hlray")
+
+[node name="Rubble_0" type="MeshInstance3D" parent="." unique_id=1390113839]
+transform = Transform3D(0.66391915, -0.07904634, 0.74361485, 0.2050426, 0.97552973, -0.07936859, -0.7191446, 0.20516704, 0.6638807, 1.5366449, 0.06, -0.29352078)
+material_override = ExtResource("1_56ftk")
+mesh = SubResource("BoxMesh_rdul5")
+
+[node name="Rubble_1" type="MeshInstance3D" parent="." unique_id=1518740764]
+transform = Transform3D(-0.980374, 0.19591784, -0.021979937, 0.19714436, 0.9736769, -0.11440051, -0.0010117441, -0.11648851, -0.99319154, -1.3112767, 0.06, 0.29248437)
+material_override = ExtResource("1_56ftk")
+mesh = SubResource("BoxMesh_bd63f")
+
+[node name="Rubble_2" type="MeshInstance3D" parent="." unique_id=2044192653]
+transform = Transform3D(-0.9706192, -0.15538272, -0.18372448, -0.15333647, 0.98784804, -0.02538152, 0.18543571, 0.0035358705, -0.98265004, 1.2544057, 0.06, -0.52412826)
+material_override = ExtResource("1_56ftk")
+mesh = SubResource("BoxMesh_t3c0y")
+
+[node name="Rubble_3" type="MeshInstance3D" parent="." unique_id=334109828]
+transform = Transform3D(-0.76121616, -0.0513328, 0.64646345, -0.24978626, 0.9431561, -0.21923357, -0.59846205, -0.3283618, -0.7307679, 1.379311, 0.06, -0.21670657)
+material_override = ExtResource("1_56ftk")
+mesh = SubResource("BoxMesh_11t60")
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=2110305078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, 0)
+shape = SubResource("CylinderShape3D_xqd8u")

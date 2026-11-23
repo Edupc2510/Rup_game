@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/sombra_lever.gd" id="1_ignhh"]
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="2_lqugw"]
+[ext_resource type="Material" path="res://materials/pbr/dark_wood_frame.tres" id="3_u141p"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_ignhh"]
+size = Vector3(0.52, 0.3, 0.36)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lqugw"]
+albedo_color = Color(0.05, 0.055, 0.06, 1)
+metallic = 0.6
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_u141p"]
+size = Vector3(0.4, 0.014, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xmoli"]
+size = Vector3(0.1, 0.1, 0.44)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cuiuy"]
+size = Vector3(0.085, 0.62, 0.085)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kdnwo"]
+size = Vector3(0.16, 0.2, 0.16)
+
+[node name="PillarLever" type="Node3D" unique_id=857853257]
+script = ExtResource("1_ignhh")
+projected = true
+activation_message = "Iron answers the shadow's hand."
+
+[node name="LeverHousing" type="MeshInstance3D" parent="." unique_id=502836332]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+layers = 524288
+material_override = ExtResource("2_lqugw")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ignhh")
+
+[node name="SlotPlate" type="MeshInstance3D" parent="." unique_id=1142223578]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.305, 0)
+layers = 524288
+material_override = SubResource("StandardMaterial3D_lqugw")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_u141p")
+
+[node name="LeverPivot" type="MeshInstance3D" parent="." unique_id=255004867]
+transform = Transform3D(0.70710677, -0.70710677, 0, 0.70710677, 0.70710677, 0, 0, 0, 1, 0, 0.33, 0)
+layers = 524288
+material_override = ExtResource("2_lqugw")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_xmoli")
+
+[node name="LeverHandle" type="Node3D" parent="." unique_id=1021148792]
+transform = Transform3D(0.8253356, -0.5646425, 0, 0.5646425, 0.8253356, 0, 0, 0, 1, 0, 0.33, 0)
+metadata/tip_height = 0.62
+
+[node name="Rod" type="MeshInstance3D" parent="LeverHandle" unique_id=1088230425]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, 0)
+layers = 524288
+material_override = ExtResource("2_lqugw")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cuiuy")
+
+[node name="Grip" type="MeshInstance3D" parent="LeverHandle" unique_id=1431410779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+layers = 524288
+material_override = ExtResource("3_u141p")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_kdnwo")

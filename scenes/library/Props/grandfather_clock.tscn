@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/polyhaven/models/vintage_grandfather_clock_01/vintage_grandfather_clock_01_1k.gltf" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(1.1261, 3.9431, 0.7679)
+
+[node name="GrandfatherClock" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9715, 0.0452)
+shape = SubResource("Shape")

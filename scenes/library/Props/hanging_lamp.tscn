@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/polyhaven/models/hanging_industrial_lamp/hanging_industrial_lamp_1k.gltf" id="1_model"]
+
+[node name="HangingLamp" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0, 0)
+
+[node name="DownLight" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, -1.72, 0)
+light_color = Color(1, 0.84, 0.6, 1)
+light_energy = 14.0
+light_volumetric_fog_energy = 0.7
+light_specular = 0.3
+shadow_enabled = true
+shadow_blur = 1.2
+shadow_caster_mask = 4294443003
+spot_range = 14.0
+spot_attenuation = 0.8
+spot_angle = 34.0
+spot_angle_attenuation = 1.4
+
+[node name="BulbGlow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, 0)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.6
+omni_range = 1.4

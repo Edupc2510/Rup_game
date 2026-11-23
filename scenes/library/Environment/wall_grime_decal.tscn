@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[sub_resource type="Gradient" id="GrimeRamp"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.05, 0.04, 0.03, 0.72, 0.06, 0.05, 0.04, 0.32, 0.07, 0.06, 0.05, 0)
+
+[sub_resource type="FastNoiseLite" id="GrimeNoise"]
+frequency = 0.03
+fractal_octaves = 4
+
+[sub_resource type="GradientTexture2D" id="GrimeGradient"]
+gradient = SubResource("GrimeRamp")
+fill_from = Vector2(0.5, 1)
+fill_to = Vector2(0.5, 0)
+
+[node name="WallGrimeDecal" type="Decal"]
+size = Vector3(20, 0.8, 1.6)
+texture_albedo = SubResource("GrimeGradient")
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1

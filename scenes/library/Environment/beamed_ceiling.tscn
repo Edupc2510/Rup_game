@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/pbr/worn_planks.tres" id="1_planks"]
+
+[sub_resource type="BoxMesh" id="Boards"]
+size = Vector3(21, 0.25, 21)
+
+[sub_resource type="BoxMesh" id="Beam"]
+size = Vector3(21, 0.6, 0.55)
+
+[node name="BeamedCeiling" type="Node3D"]
+
+[node name="Boards" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
+material_override = ExtResource("1_planks")
+mesh = SubResource("Boards")
+
+[node name="Beam_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -6)
+material_override = ExtResource("1_planks")
+mesh = SubResource("Beam")
+
+[node name="Beam_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+material_override = ExtResource("1_planks")
+mesh = SubResource("Beam")
+
+[node name="Beam_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 6)
+material_override = ExtResource("1_planks")
+mesh = SubResource("Beam")

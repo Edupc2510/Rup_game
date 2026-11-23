@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/sombra_star_fragment.gd" id="1_ffgac"]
+[ext_resource type="ArrayMesh" path="res://assets/models/star_fragment_mesh.tres" id="2_l5svd"]
+
+[sub_resource type="Shader" id="Shader_w830l"]
+code = "shader_type spatial;
+render_mode unshaded, cull_disabled, fog_disabled;
+// Star fragment: pale gold stone that glows from inside (unshaded, so its own light never
+// washes it out to white). Facets glow unevenly, the edges turn cooler, it breathes slowly.
+uniform vec3 core_color : source_color = vec3(1.0, 0.76, 0.4);
+uniform vec3 rim_color : source_color = vec3(1.0, 0.93, 0.8);
+uniform float glow = 0.82;
+
+void fragment() {
+	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	float fresnel = pow(1.0 - facing, 2.2);
+	vec3 n = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+	float facet = 0.5 + 0.5 * sin(dot(n, vec3(5.1, 7.3, 3.7)) * 3.0);
+	float breath = 0.86 + 0.14 * sin(TIME * 2.1);
+	ALBEDO = (core_color * facet * (0.5 + 0.5 * facing) + rim_color * fresnel * 0.45) * glow * breath;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_f6eq3"]
+render_priority = 0
+shader = SubResource("Shader_w830l")
+shader_parameter/core_color = null
+shader_parameter/rim_color = null
+shader_parameter/glow = null
+
+[sub_resource type="Shader" id="Shader_yx0i1"]
+code = "shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+// Soft glow around the fragment, always facing the camera, with a faint slow five-ray flare.
+instance uniform float intensity = 1.0;
+uniform vec3 halo_color : source_color = vec3(1.0, 0.82, 0.55);
+
+void vertex() {
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+}
+
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	float core = exp(-r * r * 9.0) * 0.55;
+	float wide = exp(-r * 3.2) * 0.22;
+	float a = atan(p.y, p.x) + TIME * 0.05;
+	float rays = pow(max(cos(a * 5.0), 0.0), 18.0) * exp(-r * 2.6) * 0.18;
+	float edge = 1.0 - smoothstep(0.75, 1.0, r);
+	ALBEDO = halo_color * (core + wide + rays) * edge * intensity;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hr5uh"]
+render_priority = 0
+shader = SubResource("Shader_yx0i1")
+shader_parameter/halo_color = null
+
+[sub_resource type="QuadMesh" id="QuadMesh_kbtu7"]
+size = Vector2(3.2, 3.2)
+
+[sub_resource type="Gradient" id="Gradient_k80gh"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(1, 0.9, 0.7, 0, 1, 0.92, 0.75, 1, 0.75, 0.85, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_725qg"]
+gradient = SubResource("Gradient_k80gh")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_aswx3"]
+emission_shape = 1
+emission_sphere_radius = 0.75
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.02
+initial_velocity_max = 0.12
+gravity = Vector3(0, 0.05, 0)
+scale_min = 0.5
+scale_max = 1.3
+color_ramp = SubResource("GradientTexture1D_725qg")
+
+[sub_resource type="Gradient" id="Gradient_vgls3"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_lhq4u"]
+gradient = SubResource("Gradient_vgls3")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_muj3m"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1.6, 1.4399999, 1.1520001, 1.6)
+albedo_texture = SubResource("GradientTexture2D_lhq4u")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_6gl7j"]
+material = SubResource("StandardMaterial3D_muj3m")
+size = Vector2(0.06, 0.06)
+
+[node name="StarFragment" type="Node3D" unique_id=1533692173]
+script = ExtResource("1_ffgac")
+
+[node name="Fragment" type="Node3D" parent="." unique_id=1190083387]
+
+[node name="Crystal" type="MeshInstance3D" parent="Fragment" unique_id=500927903]
+transform = Transform3D(0.97589743, 0.21822962, 0, -0.21470383, 0.9601305, -0.17902958, -0.03906956, 0.1747145, 0.9838437, 0, 0, 0)
+material_override = SubResource("ShaderMaterial_f6eq3")
+cast_shadow = 0
+mesh = ExtResource("2_l5svd")
+
+[node name="Halo" type="MeshInstance3D" parent="Fragment" unique_id=2035499932]
+material_override = SubResource("ShaderMaterial_hr5uh")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_kbtu7")
+
+[node name="Glow" type="OmniLight3D" parent="Fragment" unique_id=503646245]
+light_color = Color(1, 0.84, 0.6, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 1.6
+light_specular = 0.6
+shadow_enabled = true
+shadow_blur = 2.0
+shadow_caster_mask = 4294443007
+omni_range = 8.0
+omni_attenuation = 1.4
+
+[node name="Sparkles" type="GPUParticles3D" parent="Fragment" unique_id=772819048]
+cast_shadow = 0
+amount = 40
+lifetime = 3.6
+preprocess = 3.0
+visibility_aabb = AABB(-2, -2, -2, 4, 4, 4)
+process_material = SubResource("ParticleProcessMaterial_aswx3")
+draw_pass_1 = SubResource("QuadMesh_6gl7j")

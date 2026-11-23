@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/polyhaven/models/spinning_wheel_01/spinning_wheel_01_1k.gltf" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(0.8809, 1.7392, 1.8448)
+
+[node name="SpinningWheel" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0443, 0.8696, 0.0681)
+shape = SubResource("Shape")

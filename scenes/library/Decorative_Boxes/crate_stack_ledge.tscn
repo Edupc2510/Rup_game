@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/sombra_movable_box.gd" id="1_n1j4o"]
+[ext_resource type="PackedScene" path="res://scenes/library/Movable_Boxes/crate_visual.tscn" id="2_blba1"]
+[ext_resource type="Texture2D" path="res://materials/contact_shadow_texture.tres" id="3_mnag4"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2h0g4"]
+size = Vector3(5.4, 4.2, 1.8)
+
+[node name="CrateStackLedge" type="StaticBody3D" unique_id=833302956]
+script = ExtResource("1_n1j4o")
+pushable = false
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=44610038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+shape = SubResource("BoxShape3D_2h0g4")
+
+[node name="Crate_0_0" parent="." unique_id=1555366037 instance=ExtResource("2_blba1")]
+transform = Transform3D(0.9848977, 0, -0.014197526, 0, 1, 0, 0.014197526, 0, 0.9848977, -1.8251657, 0, -0.03496727)
+
+[node name="Crate_0_1" parent="." unique_id=178528061 instance=ExtResource("2_blba1")]
+transform = Transform3D(0.9844305, 0, -0.033489183, 0, 1, 0, 0.033489183, 0, 0.9844305, 0.007133374, 0, -0.03883223)
+
+[node name="Crate_0_2" parent="." unique_id=2090603097 instance=ExtResource("2_blba1")]
+transform = Transform3D(0.984694, 0, 0.024551501, 0, 1, 0, -0.024551501, 0, 0.984694, 1.794266, 0, 0.039214462)
+
+[node name="Crate_1_0" parent="." unique_id=1101431332 instance=ExtResource("2_blba1")]
+transform = Transform3D(0.98484814, 0, -0.017295528, 0, 1, 0, 0.017295528, 0, 0.98484814, -1.8223414, 1.4, -0.004222613)
+
+[node name="Crate_1_1" parent="." unique_id=1945241083 instance=ExtResource("2_blba1")]
+transform = Transform3D(0.9849587, 0, 0.009020513, 0, 1, 0, -0.009020513, 0, 0.9849587, 0.015103856, 1.4, -0.015303759)
+
+[node name="Crate_1_2" parent="." unique_id=1123418762 instance=ExtResource("2_blba1")]
+transform = Transform3D(0.98495275, 0, -0.009650778, 0, 1, 0, 0.009650778, 0, 0.98495275, 1.8296973, 1.4, 0.0066540577)
+
+[node name="Crate_2_0" parent="." unique_id=1325633408 instance=ExtResource("2_blba1")]
+transform = Transform3D(0.9849434, 0, -0.010561396, 0, 1, 0, 0.010561396, 0, 0.9849434, -1.8190783, 2.8, -0.036185607)
+
+[node name="Crate_2_1" parent="." unique_id=1629839064 instance=ExtResource("2_blba1")]
+transform = Transform3D(0.98494405, 0, 0.010498473, 0, 1, 0, -0.010498473, 0, 0.98494405, 0.006139612, 2.8, 0.03623586)
+
+[node name="Crate_2_2" parent="." unique_id=1270584438 instance=ExtResource("2_blba1")]
+transform = Transform3D(0.98499125, 0, -0.004156036, 0, 1, 0, 0.004156036, 0, 0.98499125, 1.7972925, 2.8, -0.0055488385)
+
+[node name="ContactShadow" type="Decal" parent="." unique_id=1678963624]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+layers = 524288
+size = Vector3(6.4, 0.5, 2.6)
+texture_albedo = ExtResource("3_mnag4")
+upper_fade = 0.6
+lower_fade = 0.1
+cull_mask = 1

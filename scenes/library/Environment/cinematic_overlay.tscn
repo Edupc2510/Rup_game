@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[sub_resource type="Shader" id="Overlay"]
+code = "shader_type canvas_item;
+// Subtle lens vignette and animated film grain: frames the shot without hiding gameplay.
+uniform float vignette_strength = 0.55;
+uniform float vignette_radius = 0.78;
+uniform float grain_amount = 0.035;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+
+void fragment() {
+	vec2 uv = SCREEN_UV - 0.5;
+	uv.x *= SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
+	float v = clamp(smoothstep(vignette_radius * 0.45, vignette_radius, length(uv) * 1.1) * vignette_strength, 0.0, 1.0);
+	float grain = hash(floor(FRAGCOORD.xy) + vec2(TIME * 61.0, TIME * 37.0)) - 0.5;
+	float g = grain_amount * (1.0 - v);
+	float a = v + g;
+	// Result is scene * (1 - a) + black * v + grain colour * g
+	COLOR = vec4(vec3(0.5 + grain) * g / max(a, 0.0001), a);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="OverlayMaterial"]
+shader = SubResource("Overlay")
+
+[node name="CinematicOverlay" type="CanvasLayer"]
+layer = 0
+
+[node name="Frame" type="ColorRect" parent="."]
+material = SubResource("OverlayMaterial")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

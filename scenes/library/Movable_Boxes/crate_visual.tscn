@@ -1,0 +1,194 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/pbr/worn_planks.tres" id="pbr_0"]
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="pbr_1"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_q7sew"]
+size = Vector3(1.8, 1.4, 1.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lv0tk"]
+size = Vector3(1.74, 0.44866666, 0.055)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d5f76"]
+size = Vector3(0.055, 0.44866666, 1.74)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vuad1"]
+size = Vector3(1.74, 0.44866666, 0.055)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yp61m"]
+size = Vector3(0.055, 0.44866666, 1.74)
+
+[sub_resource type="BoxMesh" id="BoxMesh_veden"]
+size = Vector3(1.74, 0.44866666, 0.055)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vm8sj"]
+size = Vector3(0.055, 0.44866666, 1.74)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ymjhr"]
+size = Vector3(1.74, 0.44866666, 0.055)
+
+[sub_resource type="BoxMesh" id="BoxMesh_immx0"]
+size = Vector3(0.055, 0.44866666, 1.74)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hdoy1"]
+size = Vector3(1.74, 0.44866666, 0.055)
+
+[sub_resource type="BoxMesh" id="BoxMesh_el5wa"]
+size = Vector3(0.055, 0.44866666, 1.74)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4sg6l"]
+size = Vector3(1.74, 0.44866666, 0.055)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tdnt7"]
+size = Vector3(0.055, 0.44866666, 1.74)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vbf1l"]
+size = Vector3(0.09, 1.3199999, 0.035)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pkjcc"]
+size = Vector3(0.09, 1.3199999, 0.035)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tuho7"]
+size = Vector3(0.09, 1.3199999, 0.035)
+
+[sub_resource type="BoxMesh" id="BoxMesh_uo74r"]
+size = Vector3(0.09, 1.3199999, 0.035)
+
+[node name="CrateVisual" type="Node3D" unique_id=1555366037]
+
+[node name="CrateVisual" type="MeshInstance3D" parent="." unique_id=558532822]
+transform = Transform3D(0.9992001, 0, 0.03998933, 0, 1, 0, -0.03998933, 0, 0.9992001, 0, 0.7, 0)
+material_override = ExtResource("pbr_0")
+cast_shadow = 0
+layers = 524288
+mesh = SubResource("BoxMesh_q7sew")
+metadata/shadow_fade_occluder = true
+
+[node name="CrateBoardFront_0_-1" type="MeshInstance3D" parent="." unique_id=1718199250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2333333, -0.922)
+material_override = ExtResource("pbr_0")
+cast_shadow = 0
+layers = 524288
+mesh = SubResource("BoxMesh_lv0tk")
+metadata/shadow_fade_occluder = true
+
+[node name="CrateBoardSide_0_-1" type="MeshInstance3D" parent="." unique_id=960255086]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.922, 0.2333333, 0)
+material_override = ExtResource("pbr_0")
+cast_shadow = 0
+layers = 524288
+mesh = SubResource("BoxMesh_d5f76")
+metadata/shadow_fade_occluder = true
+
+[node name="CrateBoardFront_0_1" type="MeshInstance3D" parent="." unique_id=466205676]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2333333, 0.922)
+material_override = ExtResource("pbr_0")
+cast_shadow = 0
+layers = 524288
+mesh = SubResource("BoxMesh_vuad1")
+metadata/shadow_fade_occluder = true
+
+[node name="CrateBoardSide_0_1" type="MeshInstance3D" parent="." unique_id=1688168822]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.922, 0.2333333, 0)
+material_override = ExtResource("pbr_0")
+cast_shadow = 0
+layers = 524288
+mesh = SubResource("BoxMesh_yp61m")
+metadata/shadow_fade_occluder = true
+
+[node name="CrateBoardFront_1_-1" type="MeshInstance3D" parent="." unique_id=1588035798]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -0.922)
+material_override = ExtResource("pbr_0")
+cast_shadow = 0
+layers = 524288
+mesh = SubResource("BoxMesh_veden")
+metadata/shadow_fade_occluder = true
+
+[node name="CrateBoardSide_1_-1" type="MeshInstance3D" parent="." unique_id=1308753768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.922, 0.7, 0)
+material_override = ExtResource("pbr_0")
+cast_shadow = 0
+layers = 524288
+mesh = SubResource("BoxMesh_vm8sj")
+metadata/shadow_fade_occluder = true
+
+[node name="CrateBoardFront_1_1" type="MeshInstance3D" parent="." unique_id=72100676]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0.922)
+material_override = ExtResource("pbr_0")
+cast_shadow = 0
+layers = 524288
+mesh = SubResource("BoxMesh_ymjhr")
+metadata/shadow_fade_occluder = true
+
+[node name="CrateBoardSide_1_1" type="MeshInstance3D" parent="." unique_id=2009100280]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.922, 0.7, 0)
+material_override = ExtResource("pbr_0")
+cast_shadow = 0
+layers = 524288
+mesh = SubResource("BoxMesh_immx0")
+metadata/shadow_fade_occluder = true
+
+[node name="CrateBoardFront_2_-1" type="MeshInstance3D" parent="." unique_id=1895638154]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.166667, -0.922)
+material_override = ExtResource("pbr_0")
+cast_shadow = 0
+layers = 524288
+mesh = SubResource("BoxMesh_hdoy1")
+metadata/shadow_fade_occluder = true
+
+[node name="CrateBoardSide_2_-1" type="MeshInstance3D" parent="." unique_id=694244917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.922, 1.166667, 0)
+material_override = ExtResource("pbr_0")
+cast_shadow = 0
+layers = 524288
+mesh = SubResource("BoxMesh_el5wa")
+metadata/shadow_fade_occluder = true
+
+[node name="CrateBoardFront_2_1" type="MeshInstance3D" parent="." unique_id=1388837284]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.166667, 0.922)
+material_override = ExtResource("pbr_0")
+cast_shadow = 0
+layers = 524288
+mesh = SubResource("BoxMesh_4sg6l")
+metadata/shadow_fade_occluder = true
+
+[node name="CrateBoardSide_2_1" type="MeshInstance3D" parent="." unique_id=31138333]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.922, 1.166667, 0)
+material_override = ExtResource("pbr_0")
+cast_shadow = 0
+layers = 524288
+mesh = SubResource("BoxMesh_tdnt7")
+metadata/shadow_fade_occluder = true
+
+[node name="CrateCornerBrace_-1_-1" type="MeshInstance3D" parent="." unique_id=288736330]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.79, 0.7, -0.964)
+material_override = ExtResource("pbr_1")
+cast_shadow = 0
+layers = 524288
+mesh = SubResource("BoxMesh_vbf1l")
+metadata/shadow_fade_occluder = true
+
+[node name="CrateCornerBrace_-1_1" type="MeshInstance3D" parent="." unique_id=1266927636]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.79, 0.7, 0.964)
+material_override = ExtResource("pbr_1")
+cast_shadow = 0
+layers = 524288
+mesh = SubResource("BoxMesh_pkjcc")
+metadata/shadow_fade_occluder = true
+
+[node name="CrateCornerBrace_1_-1" type="MeshInstance3D" parent="." unique_id=714977982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.79, 0.7, -0.964)
+material_override = ExtResource("pbr_1")
+cast_shadow = 0
+layers = 524288
+mesh = SubResource("BoxMesh_tuho7")
+metadata/shadow_fade_occluder = true
+
+[node name="CrateCornerBrace_1_1" type="MeshInstance3D" parent="." unique_id=878759316]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.79, 0.7, 0.964)
+material_override = ExtResource("pbr_1")
+cast_shadow = 0
+layers = 524288
+mesh = SubResource("BoxMesh_uo74r")
+metadata/shadow_fade_occluder = true
+

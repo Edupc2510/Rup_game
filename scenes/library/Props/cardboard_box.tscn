@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/polyhaven/models/cardboard_box_01/cardboard_box_01_1k.gltf" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(0.6966, 0.6152, 0.9286)
+
+[node name="CardboardBox" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0018, 0.3076, 0.0591)
+shape = SubResource("Shape")

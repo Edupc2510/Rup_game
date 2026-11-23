@@ -29,7 +29,7 @@ The requested `references/legacy_prototype.html` is not present in this workspac
 7. Make the first room's grate a real StaticBody3D barrier. Place the receiving square and shadow-only lever across it; activating the lever physically raises the grate, after which the body can pass. The original HTML has no such puzzle, so this is an intentional level-design addition rather than a claimed legacy behavior.
 8. Aim each Godot spotlight at its chosen receiver, rather than using a point light that fills the floor. Keep projection planes in the receiver's tangent plane; the same local width/height/thickness axes apply to all three walls.
 9. Room two extends the migrated relationship with one rotatable lantern and movable boxes. Their projected platforms rise in steps to a second-level shadow-only lever; that lever opens the initially locked final door.
-10. Keep an orthographic room overview fixed during play and switch it only when the player changes rooms. Omit the camera-facing wall and avoid collision-driven camera motion so the full puzzle stays in view.
+10. Use a low perspective orbit around the room center in body mode, with exact 90-degree arrow-key turns and no character tracking. Hide the receiver wall nearest the camera while preserving its collision. In shadow mode, move to a frontal view of the active wall and temporarily hide raycast blockers visually while preserving collision. This adapts the reference's room-orbit camera and its direct shadow-wall framing to the chapter's three receiver surfaces.
 
 ## Known source limitations and risk
 
@@ -43,3 +43,11 @@ The prototype's logical light is a broad axis-aligned rectangle, not illuminatio
 - Verify platform data/collision responds to box and lamp changes, without per-frame recreation.
 - Verify room one has one lantern and one square, shadow movement is confined to its bounds, switching it off recalls the shadow, body collision prevents crossing the closed grate, shadow-only lever use raises the grate, and the body passes only after it lifts.
 - Execute the project in Godot and record runtime/editor errors and actual playable checks in the project handoff.
+
+## Level scene migration status
+
+The current Godot chapter now uses authored scenes instead of constructing room geometry in `_ready()`. `scenes/main.tscn` instances `level_01.tscn` and `level_02.tscn`. Room meshes, floor and connector sections, collision bodies, receiver surfaces, decor, and prop transforms are stored in those scenes. Lanterns, grate, crates (small and tall), levers, door, and floor sections are reusable PackedScenes. Their subtrees are marked editable in the room scene files so child meshes and materials can be adjusted in the Inspector.
+
+The controller's startup binding restores runtime groups from serialized scene metadata and references. It does not rebuild room architecture. The shadow math, illumination validity, generated shadow collision platforms, player control, interactions, and transition remain code-owned. This preserves the three-wall projection and puzzle rules while making level composition editable.
+
+Validation performed for this migration: Godot 4.7.2 headless editor import; main-scene loading; and `tests/smoke_check.gd`, which checks the saved scene instances, prop scene paths, room geometry counts, crate heights/transforms, grate collision, shadow-only lever activation, dynamic platforms, door unlock, room transition, and room-two restart.

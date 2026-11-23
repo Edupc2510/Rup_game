@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/sombra_lift_column.gd" id="1_0phh2"]
+[ext_resource type="Material" path="res://materials/pbr/aged_stone.tres" id="2_xwjur"]
+[ext_resource type="Material" path="res://materials/pbr/damaged_concrete.tres" id="3_iw37q"]
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="4_biot0"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6uwqe"]
+size = Vector3(0.9, 6.6, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oy18e"]
+size = Vector3(0.76, 6.3, 0.76)
+
+[sub_resource type="BoxMesh" id="BoxMesh_boybr"]
+size = Vector3(0.9, 0.3, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_y8ytf"]
+size = Vector3(0.82, 0.12, 0.82)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d1tdt"]
+size = Vector3(0.82, 0.12, 0.82)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xlhgv"]
+size = Vector3(0.82, 0.12, 0.82)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7pr1k"]
+size = Vector3(0.06, 6.3, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kvrdk"]
+size = Vector3(0.06, 6.3, 0.05)
+
+[node name="LiftColumn" type="StaticBody3D" unique_id=418372576]
+script = ExtResource("1_0phh2")
+pushable = false
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=393509273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
+shape = SubResource("BoxShape3D_6uwqe")
+
+[node name="Shaft" type="MeshInstance3D" parent="." unique_id=1994157344]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, 0)
+layers = 524288
+material_override = ExtResource("2_xwjur")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_oy18e")
+
+[node name="Capital" type="MeshInstance3D" parent="." unique_id=662558593]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.45, 0)
+layers = 524288
+material_override = ExtResource("3_iw37q")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_boybr")
+
+[node name="IronBand" type="MeshInstance3D" parent="." unique_id=1080260218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+layers = 524288
+material_override = ExtResource("4_biot0")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_y8ytf")
+
+[node name="IronBand_2" type="MeshInstance3D" parent="." unique_id=1357016942]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+layers = 524288
+material_override = ExtResource("4_biot0")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_d1tdt")
+
+[node name="IronBand_3" type="MeshInstance3D" parent="." unique_id=517687006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, 0)
+layers = 524288
+material_override = ExtResource("4_biot0")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_xlhgv")
+
+[node name="GuideRail" type="MeshInstance3D" parent="." unique_id=1076586824]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 3.15, -0.41)
+layers = 524288
+material_override = ExtResource("4_biot0")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7pr1k")
+
+[node name="GuideRail_2" type="MeshInstance3D" parent="." unique_id=1417928816]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 3.15, -0.41)
+layers = 524288
+material_override = ExtResource("4_biot0")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_kvrdk")

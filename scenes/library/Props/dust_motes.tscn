@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[sub_resource type="ParticleProcessMaterial" id="Motion"]
+emission_shape = 3
+emission_box_extents = Vector3(9.5, 4.5, 9.5)
+direction = Vector3(0.2, 1, 0.1)
+spread = 180.0
+initial_velocity_min = 0.01
+initial_velocity_max = 0.05
+gravity = Vector3(0, -0.006, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.4
+turbulence_noise_speed_random = 0.2
+turbulence_influence_min = 0.02
+turbulence_influence_max = 0.06
+scale_min = 0.6
+scale_max = 1.4
+
+[sub_resource type="Gradient" id="MoteFalloff"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="MoteDot"]
+gradient = SubResource("MoteFalloff")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="Mote"]
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.9, 0.84, 0.74, 0.7)
+albedo_texture = SubResource("MoteDot")
+roughness = 1.0
+billboard_mode = 1
+billboard_keep_scale = true
+proximity_fade_enabled = true
+proximity_fade_distance = 0.4
+distance_fade_mode = 1
+distance_fade_min_distance = 1.5
+distance_fade_max_distance = 4.0
+
+[sub_resource type="QuadMesh" id="MoteMesh"]
+material = SubResource("Mote")
+size = Vector2(0.03, 0.03)
+
+[node name="DustMotes" type="GPUParticles3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+cast_shadow = 0
+amount = 450
+lifetime = 18.0
+preprocess = 18.0
+visibility_aabb = AABB(-11, -5, -11, 22, 10, 22)
+process_material = SubResource("Motion")
+draw_pass_1 = SubResource("MoteMesh")

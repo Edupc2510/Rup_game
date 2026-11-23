@@ -37,7 +37,7 @@ The source mapping for `WALL_LIMIT=10` is:
 
 ### Camera and input
 
-The camera is orthographic and fixed for each room, with a full-room framing and no collision ray. It only changes its static view when the player enters or restarts the other room. The body moves in fixed world-horizontal axes, and the shadow still moves along surface `u`; the camera-facing wall is omitted so all receiver surfaces remain visible. Input actions are declared in InputMap (move, jump, switch, interact, restart), with Q duration tracked once in the controller/router to avoid duplicate input events.
+In body mode, the perspective camera orbits the room center at a low height and does not follow the character. Left/Right set exact quarter-turn targets and the camera eases between them. The receiver wall nearest the camera is hidden visually while retaining collision. In shadow mode, the camera moves to a frontal view of the active receiver; raycast-detected visual blockers are temporarily hidden, with their physics unchanged. Input actions are declared in InputMap (move, jump, switch, interact, restart, camera left/right), with Q duration tracked once in the controller/router to avoid duplicate input events.
 
 ### Audio and atmosphere
 
@@ -50,14 +50,18 @@ assets/
   main_character.glb
 scenes/
   main.tscn
-  player/player.tscn
-  shadow/shadow_actor.tscn
-  rooms/room_one.tscn
-  rooms/room_two.tscn
-  interactables/light_source.tscn
-  interactables/movable_box.tscn
-  interactables/lever.tscn
-  interactables/door.tscn
+  rooms/level_01.tscn
+  rooms/level_02.tscn
+  props/stone_floor_segment.tscn
+  props/stone_floor_connector.tscn
+  props/first_lantern.tscn
+  props/moveable_lantern.tscn
+  props/pushable_crate_small.tscn
+  props/pushable_crate_tall.tscn
+  props/shadow_lever_1.tscn
+  props/shadow_lever_2.tscn
+  props/impassable_iron_grate.tscn
+  props/sealed_door_2.tscn
 scripts/
   level_manager.gd
   player_controller.gd
@@ -84,6 +88,10 @@ Implementation may consolidate small scripts when the resulting ownership remain
 - Verify with the supplied Godot executable in headless editor/import mode and run the game window for visual and input checks. Keep screenshots/logs only if useful; do not claim a check was performed unless it was executed.
 - Room reset restores authored transforms and puzzle state; it must not restart the application.
 
-## First playable implementation note
+## Authored level scene implementation
 
-The current chapter keeps the authored world assembly, player/body movement, shadow locomotion, puzzle interactions, camera, and procedural audio in `scripts/main.gd` to keep this first playable easy to run. Continuous-wall coordinate conversion and projection rectangle generation are isolated in `scripts/shadow_projection.gd`. The levels and props are assembled as named Godot runtime nodes rather than separate editor-authored scene files. This is a deliberate first-stage consolidation; the systems above remain the intended extraction boundaries as content grows.
+`scenes/main.tscn` now instances `scenes/rooms/level_01.tscn` and `level_02.tscn` directly under `Rooms`. Each level owns its floor and connector floor segments, partitioning the original continuous floor without gaps or overlaps. These saved scenes contain room meshes, collision bodies, dust emitters, details, receiver walls, grate, lanterns, crates, levers, and door. Reusable props are separate scenes under `scenes/props/`; the two crate sizes have separate resources to preserve their authored dimensions. Room transforms, meshes, collision shapes, and material resources are editable in the editor.
+
+`scripts/main.gd` no longer constructs either room. On startup it binds to authored nodes and reads their metadata to register runtime groups and build small lamp/box reference dictionaries. It still owns body and shadow control, interaction permissions, camera, room transitions, dynamic illumination and projected shadow collision. Projected overlays and collision geometry are intentionally created at runtime because they change when lights and crates move. The wall coordinate and rectangle math remains isolated in `scripts/shadow_projection.gd`.
+
+`docs/LEVEL_SCENE_MIGRATION.md` records the old construction path, the dependencies retained by the binder, and the authored/runtime boundary. `tests/smoke_check.gd` validates both the standalone scene resources and the complete two-room puzzle flow.

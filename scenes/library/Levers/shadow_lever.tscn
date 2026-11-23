@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/generated/level_texture_000.png" id="3_lg2av"]
+[ext_resource type="Texture2D" path="res://assets/generated/level_texture_001.png" id="4_q0qmy"]
+[ext_resource type="Script" path="res://scripts/library/sombra_lever.gd" id="lib_script"]
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="pbr_0"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_hhvxf"]
+size = Vector3(0.75, 0.85, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nonam"]
+albedo_color = Color(0.21, 0.25, 0.29, 1)
+albedo_texture = ExtResource("3_lg2av")
+roughness = 0.98
+normal_enabled = true
+normal_scale = 0.12
+normal_texture = ExtResource("4_q0qmy")
+uv1_scale = Vector3(0.48, 0.48, 0.48)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_vjlsw"]
+size = Vector3(0.22, 0.22, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ybqsf"]
+albedo_color = Color(0.95, 0.56, 0.22, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(1.3, 0.50699997, 0.15599999, 1.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sqhex"]
+size = Vector3(0.12, 0.72, 0.13)
+
+[node name="ShadowLever" type="Node3D" unique_id=1275285317]
+script = ExtResource("lib_script")
+
+[node name="LeverWallPlate" type="MeshInstance3D" parent="." unique_id=792033569]
+material_override = ExtResource("pbr_0")
+mesh = SubResource("BoxMesh_hhvxf")
+
+[node name="LeverPivot" type="MeshInstance3D" parent="." unique_id=576626313]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.13)
+material_override = SubResource("StandardMaterial3D_nonam")
+mesh = SubResource("BoxMesh_vjlsw")
+
+[node name="LeverHandle" type="MeshInstance3D" parent="." unique_id=829375184]
+transform = Transform3D(0.9492354, 0.3145666, 0, -0.3145666, 0.9492354, 0, 0, 0, 1, 0, 0.42, 0.17)
+material_override = SubResource("StandardMaterial3D_ybqsf")
+mesh = SubResource("BoxMesh_sqhex")

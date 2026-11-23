@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/sombra_gate.gd" id="lib_script"]
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="pbr_0"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_ewajn"]
+size = Vector3(3.6, 4, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lsto0"]
+size = Vector3(3.6, 4, 0.5)
+
+[node name="SealedDoor" type="StaticBody3D" unique_id=338211854]
+script = ExtResource("lib_script")
+open_offset = Vector3(0, 4.8, 0)
+
+[node name="DoorLeaf" type="MeshInstance3D" parent="." unique_id=1383624149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+material_override = ExtResource("pbr_0")
+mesh = SubResource("BoxMesh_ewajn")
+
+[node name="DoorCollision" type="CollisionShape3D" parent="." unique_id=1159079752]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("BoxShape3D_lsto0")

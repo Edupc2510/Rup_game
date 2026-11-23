@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/library/sombra_room.gd" id="2_room"]
+[ext_resource type="PackedScene" path="res://scenes/library/Environment/worn_plank_floor.tscn" id="3_floor"]
+[ext_resource type="PackedScene" path="res://scenes/library/Environment/receiver_wall.tscn" id="4_wall"]
+[ext_resource type="PackedScene" path="res://scenes/library/Static_Lanterns/static_lantern.tscn" id="5_static_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/library/Movable_Lanterns/movable_lantern.tscn" id="6_movable_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/library/Decorative_Boxes/decorative_crate.tscn" id="7_decor_crate"]
+[ext_resource type="PackedScene" path="res://scenes/library/Movable_Boxes/movable_crate.tscn" id="8_crate"]
+[ext_resource type="PackedScene" path="res://scenes/library/Movable_Boxes/movable_crate_tall.tscn" id="9_crate_tall"]
+[ext_resource type="PackedScene" path="res://scenes/library/Gates/iron_grate.tscn" id="10_grate"]
+[ext_resource type="PackedScene" path="res://scenes/library/Levers/shadow_lever.tscn" id="11_lever"]
+[ext_resource type="Environment" path="res://materials/environment/sombra_environment.tres" id="12_env"]
+[ext_resource type="PackedScene" path="res://scenes/library/Environment/beamed_ceiling.tscn" id="14_ceiling"]
+[ext_resource type="PackedScene" path="res://scenes/library/Environment/wall_grime_decal.tscn" id="15_grime"]
+[ext_resource type="PackedScene" path="res://scenes/library/Environment/cinematic_overlay.tscn" id="16_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/library/Props/rocking_chair.tscn" id="17_chair"]
+[ext_resource type="PackedScene" path="res://scenes/library/Props/old_shelf.tscn" id="18_shelf"]
+[ext_resource type="PackedScene" path="res://scenes/library/Props/dirty_rug.tscn" id="19_rug"]
+[ext_resource type="PackedScene" path="res://scenes/library/Props/hanging_lamp.tscn" id="20_lamp"]
+[ext_resource type="PackedScene" path="res://scenes/library/Props/dust_motes.tscn" id="21_dust"]
+
+[node name="LibraryTestRoom" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="TestRoom" type="Node3D" parent="."]
+script = ExtResource("2_room")
+spawn_offset = Vector3(0, 0.08, 7.5)
+
+[node name="Floor" parent="TestRoom" instance=ExtResource("3_floor")]
+
+[node name="BackWall" parent="TestRoom" instance=ExtResource("4_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10.25)
+
+[node name="LeftWall" parent="TestRoom" instance=ExtResource("4_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.25, 0, 0)
+
+[node name="RightWall" parent="TestRoom" instance=ExtResource("4_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.25, 0, 0)
+
+[node name="StaticLantern" parent="TestRoom" instance=ExtResource("5_static_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.05, 6)
+
+[node name="GrateLever" parent="TestRoom" instance=ExtResource("11_lever")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.2, -9.35)
+targets = Array[NodePath]([NodePath("../IronGrate")])
+
+[node name="IronGrate" parent="TestRoom" instance=ExtResource("10_grate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+
+[node name="MovableLantern" parent="TestRoom" instance=ExtResource("6_movable_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.05, -1)
+
+[node name="MovableCrate" parent="TestRoom" instance=ExtResource("8_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -5)
+
+[node name="MovableCrateTall" parent="TestRoom" instance=ExtResource("9_crate_tall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -7)
+
+[node name="LightLever" parent="TestRoom" instance=ExtResource("11_lever")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 4.2, -9.35)
+targets = Array[NodePath]([NodePath("../RewardLantern")])
+one_shot = false
+activation_message = "Somewhere to the right, a wick catches."
+
+[node name="RewardLantern" parent="TestRoom" instance=ExtResource("5_static_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.05, 6)
+facing = "RIGHT"
+interaction = 0
+
+[node name="DecorativeCrate" parent="TestRoom" instance=ExtResource("7_decor_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -6)
+
+[node name="DecorativeCrate2" parent="TestRoom" instance=ExtResource("7_decor_crate")]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -7.4, 0, 7.6)
+
+[node name="Look" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Look"]
+environment = ExtResource("12_env")
+
+[node name="MoonWindowLight" type="SpotLight3D" parent="Look"]
+transform = Transform3D(0.7071068, 0.4545195, -0.5416752, 0, 0.7660445, 0.6427876, 0.7071068, -0.4545195, 0.5416752, -8.6, 9.3, 9.1)
+light_color = Color(0.56, 0.68, 0.95, 1)
+light_energy = 18.0
+light_volumetric_fog_energy = 0.8
+light_specular = 0.25
+shadow_enabled = true
+shadow_blur = 1.6
+shadow_caster_mask = 4294443007
+spot_range = 36.0
+spot_attenuation = 0.6
+spot_angle = 30.0
+spot_angle_attenuation = 1.8
+
+[node name="CinematicOverlay" parent="Look" instance=ExtResource("16_overlay")]
+
+[node name="Ceiling" parent="TestRoom" instance=ExtResource("14_ceiling")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
+
+[node name="HangingLamp" parent="TestRoom" instance=ExtResource("20_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 9.7, -2)
+
+[node name="OldShelf" parent="TestRoom" instance=ExtResource("18_shelf")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.98, 0, -8.2)
+
+[node name="RockingChair" parent="TestRoom" instance=ExtResource("17_chair")]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -7, 0, 0.9)
+
+[node name="DirtyRug" parent="TestRoom" instance=ExtResource("19_rug")]
+transform = Transform3D(0.9848078, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848078, -0.8, 0.011, -2.6)
+
+[node name="DustMotes" parent="TestRoom" instance=ExtResource("21_dust")]
+
+[node name="GrimeBack" parent="TestRoom" instance=ExtResource("15_grime")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.8, -10)
+
+[node name="GrimeLeft" parent="TestRoom" instance=ExtResource("15_grime")]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -10, 0.8, 0)
+
+[node name="GrimeRight" parent="TestRoom" instance=ExtResource("15_grime")]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 10, 0.8, 0)

@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="1_clra0"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_6xwi8"]
+size = Vector3(0.07, 1.25, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_w18kv"]
+size = Vector3(0.07, 1.25, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xd3q8"]
+size = Vector3(2, 0.06, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_w1nkg"]
+size = Vector3(2, 0.045, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kik8d"]
+size = Vector3(2, 0.17, 0.025)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1jask"]
+size = Vector3(2, 1.3, 0.22)
+
+[node name="IronRailing" type="StaticBody3D" unique_id=1598885999]
+
+[node name="Post" type="MeshInstance3D" parent="." unique_id=1096855334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.96, 0.625, 0)
+material_override = ExtResource("1_clra0")
+mesh = SubResource("BoxMesh_6xwi8")
+
+[node name="Post_2" type="MeshInstance3D" parent="." unique_id=2120893940]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96, 0.625, 0)
+material_override = ExtResource("1_clra0")
+mesh = SubResource("BoxMesh_w18kv")
+
+[node name="TopRail" type="MeshInstance3D" parent="." unique_id=259169994]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0)
+material_override = ExtResource("1_clra0")
+mesh = SubResource("BoxMesh_xd3q8")
+
+[node name="MidRail" type="MeshInstance3D" parent="." unique_id=34738171]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+material_override = ExtResource("1_clra0")
+mesh = SubResource("BoxMesh_w1nkg")
+
+[node name="KickPlate" type="MeshInstance3D" parent="." unique_id=298132031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+material_override = ExtResource("1_clra0")
+mesh = SubResource("BoxMesh_kik8d")
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1702666168]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("BoxShape3D_1jask")

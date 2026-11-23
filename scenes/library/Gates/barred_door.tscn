@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="1_metal"]
+
+[sub_resource type="BoxMesh" id="Stile"]
+size = Vector3(0.14, 6.6, 0.12)
+
+[sub_resource type="BoxMesh" id="Rail"]
+size = Vector3(3.4, 0.14, 0.12)
+
+[sub_resource type="BoxMesh" id="Bar"]
+size = Vector3(0.05, 6.4, 0.05)
+
+[sub_resource type="BoxMesh" id="Strap"]
+size = Vector3(3.2, 0.06, 0.07)
+
+[sub_resource type="BoxShape3D" id="LeafShape"]
+size = Vector3(3.4, 6.6, 0.16)
+
+[node name="BarredDoor" type="StaticBody3D"]
+
+[node name="HingeStile" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 3.3, 0)
+material_override = ExtResource("1_metal")
+mesh = SubResource("Stile")
+
+[node name="LatchStile" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.33, 3.3, 0)
+material_override = ExtResource("1_metal")
+mesh = SubResource("Stile")
+
+[node name="BottomRail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0.07, 0)
+material_override = ExtResource("1_metal")
+mesh = SubResource("Rail")
+
+[node name="MiddleRail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 2.772, 0)
+material_override = ExtResource("1_metal")
+mesh = SubResource("Rail")
+
+[node name="TopRail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 6.53, 0)
+material_override = ExtResource("1_metal")
+mesh = SubResource("Rail")
+
+[node name="UpperStrap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 5.148, 0)
+material_override = ExtResource("1_metal")
+mesh = SubResource("Strap")
+
+[node name="Bar_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 3.3, 0)
+material_override = ExtResource("1_metal")
+mesh = SubResource("Bar")
+
+[node name="Bar_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 3.3, 0)
+material_override = ExtResource("1_metal")
+mesh = SubResource("Bar")
+
+[node name="Bar_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 3.3, 0)
+material_override = ExtResource("1_metal")
+mesh = SubResource("Bar")
+
+[node name="Bar_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.28, 3.3, 0)
+material_override = ExtResource("1_metal")
+mesh = SubResource("Bar")
+
+[node name="Bar_4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.58, 3.3, 0)
+material_override = ExtResource("1_metal")
+mesh = SubResource("Bar")
+
+[node name="Bar_5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.88, 3.3, 0)
+material_override = ExtResource("1_metal")
+mesh = SubResource("Bar")
+
+[node name="Bar_6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.18, 3.3, 0)
+material_override = ExtResource("1_metal")
+mesh = SubResource("Bar")
+
+[node name="Bar_7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.48, 3.3, 0)
+material_override = ExtResource("1_metal")
+mesh = SubResource("Bar")
+
+[node name="Bar_8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.78, 3.3, 0)
+material_override = ExtResource("1_metal")
+mesh = SubResource("Bar")
+
+[node name="Bar_9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.08, 3.3, 0)
+material_override = ExtResource("1_metal")
+mesh = SubResource("Bar")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 3.3, 0)
+shape = SubResource("LeafShape")

@@ -1,0 +1,25 @@
+# Third-party assets: Poly Haven (CC0)
+
+All assets in this folder were downloaded from https://polyhaven.com on 2026-11-04 and are
+released under CC0 (public domain). Attribution is not required; it is kept here for reference.
+
+Textures (2K JPG: diffuse, normal GL, ARM):
+- blue_plaster_weathered: https://polyhaven.com/a/blue_plaster_weathered
+- concrete_floor_damaged_01: https://polyhaven.com/a/concrete_floor_damaged_01
+- dark_wooden_planks: https://polyhaven.com/a/dark_wooden_planks
+- damaged_plaster: https://polyhaven.com/a/damaged_plaster
+- decrepit_wallpaper: https://polyhaven.com/a/decrepit_wallpaper
+- old_wood_floor: https://polyhaven.com/a/old_wood_floor
+- old_planks_02: https://polyhaven.com/a/old_planks_02
+- metal_plate_02: https://polyhaven.com/a/metal_plate_02
+- dirty_carpet: https://polyhaven.com/a/dirty_carpet
+- old_stone_wall: https://polyhaven.com/a/old_stone_wall
+- damaged_concrete_floor_03: https://polyhaven.com/a/damaged_concrete_floor_03
+
+Models (1K glTF):
+- old_bed_frame, wheelchair_01, vintage_suitcase, spinning_wheel_01, wooden_bookshelf_worn,
+  vintage_grandfather_clock_01, hanging_picture_frame_02, pull_chain_light_socket, cardboard_box_01
+  (https://polyhaven.com/a/<name>)
+- Rockingchair_01: https://polyhaven.com/a/Rockingchair_01
+- Shelf_01: https://polyhaven.com/a/Shelf_01
+- hanging_industrial_lamp: https://polyhaven.com/a/hanging_industrial_lamp

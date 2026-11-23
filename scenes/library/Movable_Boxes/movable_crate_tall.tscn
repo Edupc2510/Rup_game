@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/sombra_movable_box.gd" id="lib_script"]
+[ext_resource type="PackedScene" path="res://scenes/library/Movable_Boxes/crate_visual.tscn" id="2_crate"]
+[ext_resource type="Texture2D" path="res://materials/contact_shadow_texture.tres" id="contact_shadow"]
+
+[sub_resource type="BoxShape3D" id="TallShape"]
+size = Vector3(1.8, 3.2, 1.8)
+
+[node name="MovableCrateTall" type="StaticBody3D" unique_id=1334241577]
+script = ExtResource("lib_script")
+
+[node name="LowerCrate" parent="." instance=ExtResource("2_crate")]
+transform = Transform3D(1, 0, 0, 0, 1.142857, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="UpperCrate" parent="." instance=ExtResource("2_crate")]
+transform = Transform3D(0.997564, 0, 0.069756, 0, 1.142857, 0, -0.069756, 0, 0.997564, 0, 1.6, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("TallShape")
+
+[node name="ContactShadow" type="Decal" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+layers = 524288
+size = Vector3(2.7, 0.5, 2.7)
+texture_albedo = ExtResource("contact_shadow")
+upper_fade = 0.6
+lower_fade = 0.1
+cull_mask = 1

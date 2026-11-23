@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/pbr/dirty_carpet.tres" id="1_carpet"]
+
+[sub_resource type="BoxMesh" id="RugMesh"]
+size = Vector3(3.4, 0.02, 2.3)
+
+[node name="DirtyRug" type="MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.011, 0)
+material_override = ExtResource("1_carpet")
+mesh = SubResource("RugMesh")

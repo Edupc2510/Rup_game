@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="1_itylk"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ckdyo"]
+top_radius = 0.13
+bottom_radius = 0.15
+height = 0.95
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_nc3wt"]
+top_radius = 0.12
+bottom_radius = 0.17
+height = 0.07
+radial_segments = 14
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_omiw4"]
+albedo_color = Color(0.05, 0.055, 0.06, 1)
+metallic = 0.6
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_s0hr6"]
+top_radius = 0.2
+bottom_radius = 0.21
+height = 0.06
+radial_segments = 14
+rings = 1
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_eso6n"]
+size = Vector3(0.3, 1, 0.3)
+
+[node name="IronBollard" type="StaticBody3D" unique_id=201562166]
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=980542945]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)
+material_override = ExtResource("1_itylk")
+mesh = SubResource("CylinderMesh_ckdyo")
+
+[node name="Cap" type="MeshInstance3D" parent="." unique_id=1910475795]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+material_override = ExtResource("1_itylk")
+mesh = SubResource("CylinderMesh_nc3wt")
+
+[node name="Base" type="MeshInstance3D" parent="." unique_id=2136990258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+material_override = SubResource("StandardMaterial3D_omiw4")
+mesh = SubResource("CylinderMesh_s0hr6")
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=885606817]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_eso6n")

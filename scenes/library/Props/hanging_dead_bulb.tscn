@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/polyhaven/models/pull_chain_light_socket/pull_chain_light_socket_1k.gltf" id="1_model"]
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="2_metal"]
+
+[sub_resource type="CylinderMesh" id="Cord"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 1.0
+radial_segments = 6
+rings = 1
+
+[node name="HangingDeadBulb" type="Node3D"]
+
+[node name="Cord" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 2.4, 0, 0, 0, 1, 0, -1.2, 0)
+material_override = ExtResource("2_metal")
+mesh = SubResource("Cord")
+
+[node name="Socket" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, -2.4, 0)

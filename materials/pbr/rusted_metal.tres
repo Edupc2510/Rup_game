@@ -1,0 +1,23 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/third_party/polyhaven/textures/metal_plate_02/metal_plate_02_diff_2k.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/third_party/polyhaven/textures/metal_plate_02/metal_plate_02_nor_gl_2k.jpg" id="2_normal"]
+[ext_resource type="Texture2D" path="res://assets/third_party/polyhaven/textures/metal_plate_02/metal_plate_02_arm_2k.jpg" id="3_orm"]
+
+[resource]
+resource_name = "rusted_metal"
+albedo_color = Color(0.8, 0.72, 0.66, 1)
+albedo_texture = ExtResource("1_albedo")
+orm_texture = ExtResource("3_orm")
+normal_enabled = true
+normal_scale = 1.15
+normal_texture = ExtResource("2_normal")
+uv1_scale = Vector3(0.9, 0.9, 0.9)
+uv1_triplanar = true
+uv1_world_triplanar = false
+texture_filter = 5
+metallic = 1.0
+distance_fade_mode = 2
+distance_fade_min_distance = 3.0
+distance_fade_max_distance = 7.0
+

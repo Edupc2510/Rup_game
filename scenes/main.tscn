@@ -1,6 +1,29 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/level_01.tscn" id="3_level_one"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/level_02.tscn" id="4_level_two"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/level_03.tscn" id="7_level_three"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/level_04.tscn" id="8_level_four"]
+[ext_resource type="Environment" path="res://materials/environment/sombra_environment.tres" id="5_env"]
+[ext_resource type="PackedScene" path="res://scenes/library/Environment/cinematic_overlay.tscn" id="6_overlay"]
 
 [node name="SOMBRA" type="Node3D"]
 script = ExtResource("1_main")
+
+[node name="Rooms" type="Node3D" parent="."]
+
+[node name="01_The_Awakening" parent="Rooms" instance=ExtResource("3_level_one")]
+
+[node name="02_The_Manipulation_of_Light" parent="Rooms" instance=ExtResource("4_level_two")]
+
+[node name="03_The_Meeting_of_Two_Lights" parent="Rooms" instance=ExtResource("7_level_three")]
+
+[node name="04_The_Fragment" parent="Rooms" instance=ExtResource("8_level_four")]
+
+[node name="Look" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Look"]
+environment = ExtResource("5_env")
+
+[node name="CinematicOverlay" parent="Look" instance=ExtResource("6_overlay")]

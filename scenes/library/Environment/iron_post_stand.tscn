@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/sombra_movable_box.gd" id="1_vbl2n"]
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="2_5w8aa"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_81fw4"]
+size = Vector3(0.14, 0.9, 0.14)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_aa0ba"]
+top_radius = 0.055
+bottom_radius = 0.06
+height = 0.9
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bgn4p"]
+top_radius = 0.2
+bottom_radius = 0.22
+height = 0.05
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_brdh8"]
+size = Vector3(0.5, 0.03, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6dm41"]
+albedo_color = Color(0.05, 0.055, 0.06, 1)
+metallic = 0.6
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_n7qi4"]
+top_radius = 0.025
+bottom_radius = 0.025
+height = 0.03
+radial_segments = 6
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_81y7f"]
+albedo_color = Color(0.05, 0.055, 0.06, 1)
+metallic = 0.6
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_e4e4j"]
+top_radius = 0.025
+bottom_radius = 0.025
+height = 0.03
+radial_segments = 6
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sm263"]
+albedo_color = Color(0.05, 0.055, 0.06, 1)
+metallic = 0.6
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_clhe8"]
+top_radius = 0.025
+bottom_radius = 0.025
+height = 0.03
+radial_segments = 6
+rings = 1
+
+[node name="IronPostStand" type="StaticBody3D" unique_id=2053273092]
+script = ExtResource("1_vbl2n")
+pushable = false
+solid_shadow = false
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=403836826]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("BoxShape3D_81fw4")
+
+[node name="Pipe" type="MeshInstance3D" parent="." unique_id=415796656]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+layers = 524288
+material_override = ExtResource("2_5w8aa")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_aa0ba")
+
+[node name="BaseFlange" type="MeshInstance3D" parent="." unique_id=1104649806]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+layers = 524288
+material_override = ExtResource("2_5w8aa")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_bgn4p")
+
+[node name="TopPlate" type="MeshInstance3D" parent="." unique_id=1108216150]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.885, 0)
+layers = 524288
+material_override = ExtResource("2_5w8aa")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_brdh8")
+
+[node name="Bolt" type="MeshInstance3D" parent="." unique_id=728395943]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.06, 0)
+layers = 524288
+material_override = SubResource("StandardMaterial3D_6dm41")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_n7qi4")
+
+[node name="Bolt_2" type="MeshInstance3D" parent="." unique_id=2013959213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.06, 0.12990381)
+layers = 524288
+material_override = SubResource("StandardMaterial3D_81y7f")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_e4e4j")
+
+[node name="Bolt_3" type="MeshInstance3D" parent="." unique_id=1819200526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.06, -0.12990381)
+layers = 524288
+material_override = SubResource("StandardMaterial3D_sm263")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_clhe8")

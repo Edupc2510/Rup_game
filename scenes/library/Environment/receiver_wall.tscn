@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/pbr/aged_plaster_wall.tres" id="1_plaster"]
+
+
+[sub_resource type="BoxMesh" id="WallMesh"]
+size = Vector3(20, 10, 0.5)
+
+[sub_resource type="BoxShape3D" id="WallShape"]
+size = Vector3(20, 10, 0.5)
+
+[node name="ReceiverWall" type="StaticBody3D"]
+
+[node name="WallSurface" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+material_override = ExtResource("1_plaster")
+mesh = SubResource("WallMesh")
+metadata/receiver_wall = "AUTO"
+
+[node name="WallCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+shape = SubResource("WallShape")
