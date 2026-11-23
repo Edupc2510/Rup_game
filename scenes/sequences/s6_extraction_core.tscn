@@ -1402,7 +1402,7 @@ projected = true
 activation_message = "El hierro responde a la mano de la sombra."
 
 [node name="Extractor_Phase3" type="Node3D" parent="Rooms/03_ExtractionCorridor" unique_id=754795472 instance=ExtResource("8_chxae")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5.5, 0, 9)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7, 0, 8.5)
 script = ExtResource("9_q0541")
 vision_range = 30.0
 always_hunt = true

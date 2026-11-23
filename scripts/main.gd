@@ -72,7 +72,7 @@ var hiding_in: SombraHideSpot
 # A catch or a hazard is resolving: input ignored until the room restarts.
 var dying := false
 ## Noise added to the monsters' alert meter per second of crate pushing.
-const PUSH_NOISE_PER_SECOND := 34.0
+const PUSH_NOISE_PER_SECOND := 50.0
 # Pillar levers whose silhouette a lit lantern currently casts on the active wall: one entry per
 # projected lever ({lever, wall, u, y, handle, knob}); the shadow pulls these, not the lever.
 var lever_shadows: Array[Dictionary] = []
@@ -1047,7 +1047,9 @@ func _lit_span(u: float, feet_y: float) -> Vector2:
 		grown = false
 		for zone in shadow_zones:
 			if not _zone_holds_height(zone, feet_y): continue
-			if zone.u_min <= span.y + 0.05 and zone.u_max >= span.x - 0.05 and (zone.u_min < span.x or zone.u_max > span.y):
+			# Tolerance: span is a float32 Vector2 while zone bounds are float64, so a strict
+			# comparison never settles for values like 43.4 (infinite loop).
+			if zone.u_min <= span.y + 0.05 and zone.u_max >= span.x - 0.05 and (zone.u_min < span.x - 0.001 or zone.u_max > span.y + 0.001):
 				span = Vector2(minf(span.x, zone.u_min), maxf(span.y, zone.u_max))
 				grown = true
 	return span
@@ -1416,9 +1418,18 @@ func _interactable_in_reach() -> Node:
 ## Extractor, so it is never in two places at once.
 func _activate_room_monsters() -> void:
 	for monster in monsters:
-		var here := _in_active_room(monster)
+		var here := _monster_room(monster) == room_index
 		monster.active = here
 		monster.visible = here
+
+## A monster belongs to the SombraRoom that contains it in the scene tree (it may wait outside
+## the room's 20x20 area, e.g. behind a breach in the back wall); else to the nearest room.
+func _monster_room(monster: Node3D) -> int:
+	var node: Node = monster.get_parent()
+	while node != null:
+		if node is SombraRoom: return rooms.find(node) + 1
+		node = node.get_parent()
+	return _room_index_of(monster.global_position.z)
 
 func _hide_spot_in_reach() -> SombraHideSpot:
 	for spot in hide_spots:
@@ -1771,7 +1782,7 @@ func _restart_room() -> void:
 	body.set_meta("hidden", false)
 	if character_model: character_model.visible = true
 	for monster in monsters:
-		if _in_active_room(monster): monster.reset_state()
+		if _monster_room(monster) == room_index: monster.reset_state()
 	for hazard in hazards:
 		if _in_active_room(hazard): hazard.reset_state()
 	shadow_deployed = false

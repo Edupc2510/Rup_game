@@ -176,9 +176,9 @@ func _s1_shadow_tutorial() -> Node:
 		inst(casters, LIB + ("Runner/runner_crate_tall.tscn" if item[2] else "Runner/runner_crate.tscn"), "Crate_%02d" % c, Vector3(item[0], item[1], 1.8))
 		c += 1
 	var g := 0
-	for item in [[30.0, 1.4], [59.5, 0.4], [63.5, 1.2], [67.5, 0.6], [71.5, 1.8], [75.5, 0.8], [145.0, 0.4], [149.0, 1.0], [153.0, 0.4], [157.0, 1.2], [161.0, 0.6]]:
+	for item in [[30.0, 1.4], [59.0, 0.4], [63.5, 1.2], [67.5, 0.6], [71.5, 1.8], [75.5, 0.8], [145.0, 0.4], [149.0, 1.0], [153.0, 0.4], [157.0, 1.2], [161.0, 0.6]]:
 		var girder := inst(casters, LIB + "Runner/runner_girder.tscn", "Girder_%02d" % g, Vector3(item[0], item[1], 1.2))
-		if g == 3: girder.set("swing", Vector3(0, 0.9, 0)); girder.set("swing_period", 3.2)
+		# A girder can swing: girder.set("swing", Vector3(0, 0.9, 0)); girder.set("swing_period", 3.2)
 		g += 1
 	var shutter_a := inst(casters, LIB + "Runner/runner_shutter.tscn", "Shutter_A", Vector3(52.0, 0, 0.6))
 	var shutter_b := inst(casters, LIB + "Runner/runner_shutter.tscn", "Shutter_B", Vector3(138.0, 0, 0.6))
@@ -190,9 +190,9 @@ func _s1_shadow_tutorial() -> Node:
 	lever_b.set("targets", paths(lever_b, [shutter_b]))
 	lever_b.set("activation_message", "¡Sigue!")
 	var hazards := node3d(s, "Hazards")
-	inst(hazards, LIB + "Hazards/wall_spikes.tscn", "Spikes_A", Vector3(87.5, 0, 0))
+	inst(hazards, LIB + "Hazards/wall_spikes.tscn", "Spikes_A", Vector3(87.5, 0, 0)).set("size", Vector3(2.0, 0.7, 1.4))
 	inst(hazards, LIB + "Hazards/wall_crusher.tscn", "Crusher_A", Vector3(95.0, 0, 0))
-	inst(hazards, LIB + "Hazards/wall_spikes.tscn", "Spikes_B", Vector3(112.2, 0, 0))
+	inst(hazards, LIB + "Hazards/wall_spikes.tscn", "Spikes_B", Vector3(114.2, 0, 0)).set("size", Vector3(2.0, 0.7, 1.4))
 	var crusher_b := inst(hazards, LIB + "Hazards/wall_crusher.tscn", "Crusher_B", Vector3(129.5, 0, 0))
 	crusher_b.set("active_time", 1.0)
 	crusher_b.set("inactive_time", 1.5)
@@ -286,7 +286,7 @@ func _s2_body_tutorial() -> Node:
 	omni(c, "LairEmber", Vector3(-5, 2, -15), Color(1.0, 0.2, 0.08), 2.5, 7.0)
 	var lair := marker(c, "LairPoint", Vector3(-5, 0, -15))
 	var m := monster(c, "Extractor", Vector3(-5, 0, -15), 0.0, {"start_dormant": true, "walk_speed": 1.8,
-		"investigate_speed": 2.4, "chase_speed": 3.3, "vision_range": 11.0, "search_time": 5.0, "hearing_range": 30.0,
+		"investigate_speed": 2.4, "chase_speed": 3.3, "vision_range": 11.0, "search_time": 5.0, "hearing_range": 40.0, "alert_decay": 5.0,
 		"bounds": Rect2(-9.0, cz - 16.0, 18.0, 25.0)})
 	m.set("dormant_point", m.get_path_to(lair))
 	var door_c := door(c)
@@ -586,7 +586,7 @@ func _s6_extraction_core() -> Node:
 		vent.set("cycle_offset", 0.0 if x < 0.0 else 1.4)
 	lantern(r3, "ExitLantern", Vector3(1, 0.05, -4), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 6.0})
 	pillar_lever(r3, "Lever_3", Vector3(-1.0, 0, -9.55), false, [d3])
-	var m3 := monster(r3, "Extractor_Phase3", Vector3(5.5, 0, 9.0), 180.0, {"chase_speed": 3.0, "ignore_hiding": true,
+	var m3 := monster(r3, "Extractor_Phase3", Vector3(-7.0, 0, 8.5), 90.0, {"chase_speed": 3.0, "ignore_hiding": true,
 		"always_hunt": true, "vision_range": 30.0, "bounds": Rect2(-9.0, cz3 - 9.5, 18.0, 19.0)})
 	room_light(r3, "RedAlarm", Vector3(0, 8, 0), Color(1.0, 0.2, 0.1), 1.6, 16.0)
 	# ---- Phase 4: the core. Place the star.

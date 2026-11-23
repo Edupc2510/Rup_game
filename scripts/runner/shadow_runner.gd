@@ -271,7 +271,7 @@ func _lit_span(x: float, feet_y: float) -> Vector2:
 	while grown:
 		grown = false
 		for r in rects:
-			if r.position.x <= span.y + 0.05 and r.end.x >= span.x - 0.05 and (r.position.x < span.x or r.end.x > span.y):
+			if r.position.x <= span.y + 0.05 and r.end.x >= span.x - 0.05 and (r.position.x < span.x - 0.001 or r.end.x > span.y + 0.001):
 				span = Vector2(minf(span.x, r.position.x), maxf(span.y, r.end.x))
 				grown = true
 	return span
