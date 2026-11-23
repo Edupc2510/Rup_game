@@ -25,10 +25,10 @@ func _initialize() -> void:
 # =============================================================================================
 # Shared pieces
 # =============================================================================================
-func look(parent: Node) -> void:
+func look(parent: Node, env_path: String = "res://materials/environment/sombra_environment.tres") -> void:
 	var group := node3d(parent, "Look")
 	var env := WorldEnvironment.new()
-	env.environment = load("res://materials/environment/sombra_environment.tres")
+	env.environment = load(env_path)
 	add(group, env, "WorldEnvironment")
 	inst(group, LIB + "Environment/cinematic_overlay.tscn", "CinematicOverlay")
 
@@ -237,9 +237,9 @@ func _s2_body_tutorial() -> Node:
 		cyl(a, "Stalactite_%d" % k, 0.3, 0.0, 2.0 + (k % 3), Vector3(-7 + k * 2.0, 9.0, -6 + (k % 4) * 3.0), stone)
 	box(a, "Rubble", Vector3(3.0, 0.8, 2.6), Vector3(-3.6, 0.4, 8.4), stone, false, Vector3(0, 20, 6))
 	spot(a, "FallShaftLight", Vector3(-1.5, 9.8, 7.0), Vector3(-1.5, 0, 7.0), Color(0.9, 0.9, 1.0), 6.0, 14.0, 30.0, true)
-	room_light(a, "CaveLight_1", Vector3(-5, 6, 2), AMBER, 2.2, 14.0)
-	room_light(a, "CaveLight_2", Vector3(5, 6, -4), AMBER, 2.2, 14.0)
-	room_light(a, "CaveLight_3", Vector3(0, 7, 6), Color(1.0, 0.85, 0.65), 1.6, 12.0)
+	room_light(a, "CaveLight_1", Vector3(-5, 6, 2), AMBER, 4.8, 17.0)
+	room_light(a, "CaveLight_2", Vector3(5, 6, -4), AMBER, 4.8, 17.0)
+	room_light(a, "CaveLight_3", Vector3(0, 7, 6), Color(1.0, 0.85, 0.65), 3.5, 16.0)
 	var door_a := door(a)
 	crate(a, "Crate", Vector3(-4, 0, 3))
 	plate(a, "Plate", Vector3(-4, 0, -4), [door_a])
@@ -296,11 +296,11 @@ func _s2_body_tutorial() -> Node:
 	inst(c, LIB + "Hiding/locker.tscn", "Locker_B", Vector3(9.3, 0, -1.0), -90.0)
 	inst(c, LIB + "Hiding/locker.tscn", "Locker_C", Vector3(-0.6, 0, -9.3), 0.0)
 	for n in range(3): crate(c, "ShelfCrate_%d" % n, Vector3(7.5, 0, 3.5 - n * 2.2)).set("pushable", false)
-	room_light(c, "StoreLight_1", Vector3(-4, 7, 2), Color(0.9, 0.85, 0.7), 1.3, 12.0)
-	room_light(c, "StoreLight_2", Vector3(5, 7, -5), Color(0.9, 0.85, 0.7), 1.1, 12.0)
+	room_light(c, "StoreLight_1", Vector3(-4, 7, 2), Color(0.9, 0.85, 0.7), 1.9, 12.0)
+	room_light(c, "StoreLight_2", Vector3(5, 7, -5), Color(0.9, 0.85, 0.7), 1.7, 12.0)
 	hint(c, "noise", Vector3(-5, 0, 3.2), "hint_noise", "Arrastrar cajas hace ruido. Si el ojo se abre del todo, algo vendrá.", "", 3.0)
 	hint(c, "hide", Vector3(-8.2, 0, -3.0), "hint_hide", "E para esconderte en un armario", "hide", 2.6)
-	look(s)
+	look(s, "res://materials/environment/body_tutorial_environment.tres")
 	return s
 
 # =============================================================================================
@@ -308,11 +308,11 @@ func _s2_body_tutorial() -> Node:
 # =============================================================================================
 func _s3_hub() -> Node:
 	var s := begin(Node3D.new(), "UndergroundWorld", "res://scripts/hub/hub_world.gd")
-	look(s)
+	look(s, "res://materials/environment/crater_environment.tres")
 	var moon := DirectionalLight3D.new()
 	moon.rotation_degrees = Vector3(-62, -35, 0)
 	moon.light_color = Color(0.5, 0.6, 0.75)
-	moon.light_energy = 0.18
+	moon.light_energy = 0.45
 	moon.shadow_enabled = true
 	add(s.get_node("Look"), moon, "CraterSkylight")
 	var ground := node3d(s, "Ground")
@@ -546,7 +546,7 @@ func _s6_extraction_core() -> Node:
 	box(r1, "CoverMachine", Vector3(3.0, 3.6, 3.0), Vector3(0.5, 1.8, 2.5), rust, true)
 	cyl(r1, "CoverBoiler", 1.2, 1.2, 3.2, Vector3(-5, 1.6, 3), rust, Vector3.ZERO, true)
 	box(r1, "CoverPillar", Vector3(1.2, 9, 1.2), Vector3(-2.5, 4.5, -4), wall, true)
-	room_light(r1, "Fill", Vector3(3, 7, 6), Color(0.7, 0.75, 0.85), 0.5, 14.0)
+	room_light(r1, "Fill", Vector3(3, 7, 6), Color(0.7, 0.75, 0.85), 1.1, 14.0)
 	# ---- Phase 2: the pump hall. It walks among the pipes and keeps cutting the power.
 	var cz2 := -24.0
 	var r2 := room(rooms, "02_PumpHall", cz2, {"wall_mat": wall, "spawn": Vector3(5.5, 0.08, 8.5)})
@@ -569,7 +569,7 @@ func _s6_extraction_core() -> Node:
 	crate(r2, "Crate", Vector3(-2, 0, -7))
 	inst(r2, LIB + "Hiding/locker.tscn", "Locker_A", Vector3(-9.3, 0, 6.0), 90.0)
 	inst(r2, LIB + "Hiding/locker.tscn", "Locker_B", Vector3(9.3, 0, -5.0), -90.0)
-	room_light(r2, "Fill", Vector3(0, 8, 6), Color(0.7, 0.75, 0.85), 0.5, 14.0)
+	room_light(r2, "Fill", Vector3(0, 8, 6), Color(0.7, 0.75, 0.85), 1.0, 14.0)
 	# ---- Phase 3: the extraction corridor. The final chase.
 	var cz3 := -48.0
 	var r3 := room(rooms, "03_ExtractionCorridor", cz3, {"wall_mat": wall, "spawn": Vector3(5.5, 0.08, 8.5), "shadow_allowed": true})
@@ -615,6 +615,7 @@ func _s6_extraction_core() -> Node:
 	pillar_lever(r4, "Lever_Core", Vector3(-9.55, 0, 2.0), true, [cage_gate])
 	for p in [Vector3(4, 0, 3), Vector3(-3.5, 0, 6.5), Vector3(6.5, 0, -3)]:
 		box(r4, "CoverPillar_%d_%d" % [int(p.x), int(p.z)], Vector3(1.2, 8, 1.2), p + Vector3(0, 4, 0), wall, true)
+	inst(r4, LIB + "Vehicles/abandoned_truck.tscn", "EntryCoverTruck", Vector3(5, 0, 6.3), 90.0)
 	var portal := inst(r4, LIB + "World/light_portal.tscn", "Portal", Vector3(5.5, 0, -11.5))
 	room_light(r4, "SoulLight", Vector3(0, 6, -6), Color(0.55, 0.85, 0.75), 2.0, 14.0)
 	# ---- The director.

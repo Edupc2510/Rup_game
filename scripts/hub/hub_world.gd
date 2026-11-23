@@ -10,7 +10,9 @@ extends Node3D
 ## The shadow cannot be released here: the crater has no surface that holds a silhouette.
 
 const BODY_SPEED := 3.8
-const CAMERA_OFFSET := Vector3(0, 8.5, 10.5)
+## Low, slightly tilted follow camera: the crater horizon and the central tower stay in frame.
+const CAMERA_OFFSET := Vector3(0, 5.0, 10.0)
+const CAMERA_LOOK_HEIGHT := 2.4
 
 @export_multiline var star_complete_message := "Los dos fragmentos se buscan en tu tela... y se funden. La estrella vuelve a estar entera."
 
@@ -142,7 +144,7 @@ func _place_at_spawn() -> void:
 		body.rotation.y = atan2(forward.x, forward.z)
 	body.velocity = Vector3.ZERO
 	camera.global_position = body.global_position + CAMERA_OFFSET.rotated(Vector3.UP, cam_angle)
-	camera.look_at(body.global_position + Vector3.UP * 1.2, Vector3.UP)
+	camera.look_at(body.global_position + Vector3.UP * CAMERA_LOOK_HEIGHT, Vector3.UP)
 
 # ---------------------------------------------------------------------------------------------
 func _process(delta: float) -> void:
@@ -201,7 +203,7 @@ func _update_camera(delta: float) -> void:
 	cam_angle = lerp_angle(cam_angle, cam_target, minf(1.0, delta * 5.0))
 	var desired := body.global_position + CAMERA_OFFSET.rotated(Vector3.UP, cam_angle)
 	camera.global_position = camera.global_position.lerp(desired, minf(1.0, delta * 4.0))
-	camera.look_at(body.global_position + Vector3.UP * 1.2, Vector3.UP)
+	camera.look_at(body.global_position + Vector3.UP * CAMERA_LOOK_HEIGHT, Vector3.UP)
 
 func _animate_model(delta: float) -> void:
 	if model == null: return

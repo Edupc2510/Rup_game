@@ -25,7 +25,13 @@ signal caught_player
 enum State { DORMANT, PATROL, INVESTIGATE, CHASE, SEARCH, RETURN }
 const STATE_NAMES := ["DORMANT", "PATROL", "INVESTIGATE", "CHASE", "SEARCH", "RETURN"]
 
-@export var active := true
+@export var active := true:
+	set(value):
+		if value and not active: _grace = grace_time
+		active = value
+## Seconds after it becomes active (entering its room, a restart) in which it cannot notice
+## the body: the player always gets a moment to read the room.
+@export var grace_time := 2.0
 ## Marker3D (or any Node3D) waypoints, walked in order and looped.
 @export var patrol_points: Array[NodePath] = []
 ## Pause at each waypoint, in seconds.
@@ -94,6 +100,7 @@ var _growl_player: AudioStreamPlayer3D
 var _chase_player: AudioStreamPlayer
 var _moving := false
 var _sweep_clock := 0.0
+var _grace := 0.0
 
 func _ready() -> void:
 	if Engine.is_editor_hint(): return
@@ -119,6 +126,7 @@ func _ready() -> void:
 func _reset_runtime() -> void:
 	alert = 0.0
 	sight = 0.0
+	_grace = grace_time
 	_waypoint = 0
 	_pause = 0.0
 	_catch_cooldown = 0.0
@@ -194,6 +202,9 @@ func _physics_process(delta: float) -> void:
 	_sounds(delta)
 
 func _notice(delta: float, direction: float) -> void:
+	if _grace > 0.0:
+		_grace -= delta
+		return
 	if direction > 0.0:
 		var distance := global_position.distance_to(player.global_position)
 		var closeness := clampf(1.6 - distance / vision_range, 0.6, 1.6)

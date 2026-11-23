@@ -120,3 +120,90 @@ Las palancas son la excepción: su origen es el punto que la sombra tiene que al
   5. Desde ahí, Q: la sombra sube por las cajas, cruza la esquina por la pila de cajas, salta a la
      columna y tira de la palanca.
 - **Test:** `tests/chapter_playthrough.gd` juega el capítulo completo con teclas simuladas.
+
+---
+
+# Juego completo: secuencias, piezas nuevas y herramientas
+
+## Flujo del juego
+
+`scenes/sequences/title.tscn` (escena principal) → `s1_shadow_tutorial` → `s2_body_tutorial` →
+`s3_underground_hub` ⇄ `s4_installation_1` / `s5_installation_2` → (con los 2 fragmentos)
+`s6_extraction_core` → `ending`. El autoload `GameState` (`scripts/game/game_state.gd`) guarda los
+fragmentos, el punto de regreso al hub y las pistas aprendidas, y hace los fundidos.
+
+| Secuencia | Controlador | Cómo se monta |
+| --- | --- | --- |
+| Tutorial de sombra | `scripts/runner/shadow_runner.gd` | Muro de fábrica en el plano z = 0. Piezas en `scenes/library/Runner/` |
+| Tutorial del cuerpo, instalaciones, jefe | `scripts/main.gd` | Salas `SombraRoom` de 20×20 en Z, como la demo |
+| Mundo subterráneo | `scripts/hub/hub_world.gd` | Mundo abierto; puertas, escondites, monstruo y puntos de aparición |
+
+La primera instalación instancia directamente `scenes/rooms/level_01..04.tscn` (la demo original).
+
+## Pruebas rápidas (solo en builds de depuración)
+
+- **F1**: menú de desarrollo. Permite empezar cualquier secuencia, con o sin fragmentos.
+- **F5**: reinicia la secuencia actual.
+- **R**: reinicia la sala (o vuelve al último punto de control).
+- Línea de comandos: `Godot --path . -- --seq=hub` (cualquier id de `GameState.SEQUENCES`).
+
+## Piezas nuevas de la biblioteca
+
+| Escena | Script | Qué se configura |
+| --- | --- | --- |
+| `Enemy/extractor.tscn` | `SombraMonster` | `patrol_points` (Marker3D), `start_dormant` + `dormant_point`, visión (`vision_range`, `vision_angle`, `notice_time`), oído y alerta, velocidades, `bounds`, `sweep_degrees` (vigía quieto), `ranged_catch` (mata al ver), `always_hunt`, `ignore_hiding`, `grace_time` |
+| `Enemy/extractor_silhouette.tscn` | `SombraRunnerChaser` | Perseguidor del tutorial de sombra: `speed`, `catch_up_speed`, `start_gap` |
+| `Hiding/locker.tscn`, `boiler_hideout.tscn` | `SombraHideSpot` | `interaction_radius`, `exit_offset`, un hijo `Door` que se abre |
+| `Hazards/steam_vent.tscn`, `wall_spikes.tscn`, `wall_crusher.tscn`, `wall_saw.tscn` | `SombraHazard` | `size` (caja roja en el editor), `affects_body` / `affects_shadow`, ciclo `active_time` / `inactive_time` / `cycle_offset`. Hijo `ActiveVisual` visible solo cuando está activo. Una placa o palanca lo desactiva |
+| `Movable_Lanterns/blinking_lantern.tscn` y cualquier linterna | `SombraLantern` | **Luz intermitente**: `blink_on_time`, `blink_off_time`, `blink_offset`, `warning_time`. `mechanism_mode`: `LIGHT` / `STEADY` (una placa fija el ciclo) / `BLINK` |
+| `Gates/*` | `SombraGate` | `required_inputs`: cuántas palancas o placas a la vez abren la puerta |
+| `Runner/runner_lamp.tscn` | `SombraRunnerLight` | `size` (zona iluminada), `has_floor` (false = foso), parpadeo. El foco se apunta solo |
+| `Runner/runner_crate*.tscn`, `runner_girder.tscn`, `runner_shutter.tscn` | `SombraRunnerCaster` | `size` de la silueta (rectángulo azul), `solid`, `mechanism_offset` (persiana), `swing` (oscilar) |
+| `Runner/runner_lever.tscn` | `SombraRunnerLever` | `targets`, `reach` |
+| `Runner/runner_marker.tscn` | `SombraRunnerMarker` | `kind`: CHECKPOINT / CHASE_START / MESSAGE / EXIT (agujero final) |
+| `World/installation_entrance.tscn`, `core_gate.tscn` | `SombraSequenceDoor` | `target_sequence`, `return_spawn_id`, `required_fragments`, `guarded_fragment`, `auto_enter` |
+| `World/spawn_point.tscn` | `SombraSpawnPoint` | `spawn_id`, `arrival_message`. El eje -Z indica hacia dónde mira el cuerpo |
+| `World/star_socket.tscn`, `light_portal.tscn` | `SombraStarSocket` | Cerradura final. `requires_open` (puerta que debe abrirse antes) |
+| `Props/star_fragment.tscn` | `SombraStarFragment` | `fragment_id` y `next_sequence` (o los fija la raíz con `main.gd`: `fragment_id`) |
+| `Vehicles/*`, `Industrial/*` | — | Atrezo con colisión: camión, vagoneta, chabola habitada, chimenea, depósito, farola, roca, engranaje |
+| `Industrial/wall_pipe_bank.tscn` | — | Tuberías que cubren la franja baja de una pared. Explica visualmente por qué ahí no se puede soltar la sombra |
+
+## Reglas nuevas de las salas (`SombraRoom`, grupo *Shadow rules*)
+
+- `shadow_allowed = false`: sala inundada de luz, Q no suelta la sombra (`no_shadow_message`).
+- `release_on_left / back / right`: paredes donde se puede **soltar** la sombra. Si desactivas una,
+  se puede seguir llegando a ella caminando desde otra pared por la esquina. Así se obliga una ruta
+  (sala 3 de la demo: izquierda → fondo). Acompáñalo siempre de escenografía que lo explique.
+- `next_sequence`: con `is_final_room`, al cruzar la pared del fondo se carga esa secuencia.
+- La sombra **nunca** se suelta encima de la silueta de una caja: ese hueco cuenta como ocupado.
+- Un monstruo pertenece a la sala que lo contiene en el árbol y solo actúa mientras esa sala está activa.
+
+## Pistas dibujadas a mano
+
+`Tutorial/hint_note.tscn` (`SombraHintTrigger`): colócala donde se presenta una mecánica.
+- **Qué muestra:** `drawing` (textura), `caption` (texto), `radius`, `screen_position` y `tilt_degrees`.
+- **Cuándo desaparece:** cuando el jugador ejecuta `learned_action`, que puede ser una acción del
+  InputMap o los eventos `push`, `hide` y `lever`. Si está vacío, desaparece por tiempo. `hint_id`
+  evita que reaparezca una vez aprendida.
+- **Durante una persecución:** las pistas se ocultan.
+- **Para usar tus dibujos:** sustituye los PNG de `assets/hints/` conservando el nombre, o arrastra
+  otra textura a `drawing`. El papel es `assets/hints/paper.png`. El diseño de la tarjeta está en
+  `scenes/ui/hint_card.tscn`.
+
+## Herramientas de autoría (no se ejecutan en el juego)
+
+- `tools/build_library.gd` y `tools/build_levels.gd` generaron la primera versión de las piezas y
+  secuencias. **No sobrescriben** escenas existentes, salvo con `-- --force`. Edita las escenas
+  directamente en Godot.
+- `tools/generate_hint_placeholders.gd` crea los bocetos placeholder de las pistas.
+- `tools/generate_sombra_audio_extra.gd` crea los sonidos nuevos (monstruo, vapor, viento,
+  persecución, portal...) sin tocar los originales. Cualquier WAV se reemplaza por otro con el mismo nombre.
+- `tools/capture_screenshots.gd` guarda capturas de todas las secuencias en `artifacts/screenshots/`.
+
+## Comprobaciones
+
+```powershell
+& .\Godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tests/sequences_check.gd
+```
+Recorre las 6 secuencias: un bot juega el tutorial de sombra completo; el resto se comprueba sala a
+sala (palancas alcanzables, luces intermitentes, ruido, escondites, capturas, fragmentos, jefe y portal).

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/library/Vehicles/abandoned_truck.tscn" id="entry_cover_truck"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_tghr0"]
 [ext_resource type="Script" path="res://scripts/library/sombra_room.gd" id="2_0jpnr"]
 [ext_resource type="PackedScene" path="res://scenes/library/Environment/stone_floor.tscn" id="3_sv1uj"]
@@ -908,7 +909,7 @@ shape = SubResource("BoxShape3D_ew4w6")
 [node name="Fill" type="OmniLight3D" parent="Rooms/01_Antechamber" unique_id=915236386]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 7, 6)
 light_color = Color(0.7, 0.75, 0.85, 1)
-light_energy = 0.5
+light_energy = 1.1
 omni_range = 14.0
 
 [node name="02_PumpHall" type="Node3D" parent="Rooms" unique_id=1347127943]
@@ -1180,7 +1181,7 @@ script = ExtResource("26_xjdyr")
 [node name="Fill" type="OmniLight3D" parent="Rooms/02_PumpHall" unique_id=906456979]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 6)
 light_color = Color(0.7, 0.75, 0.85, 1)
-light_energy = 0.5
+light_energy = 1.0
 omni_range = 14.0
 
 [node name="03_ExtractionCorridor" type="Node3D" parent="Rooms" unique_id=1399918832]
@@ -1743,3 +1744,6 @@ environment = ExtResource("34_qsl1u")
 
 [node name="CinematicOverlay" type="CanvasLayer" parent="Look" unique_id=1843380023 instance=ExtResource("35_tllly")]
 layer = 0
+
+[node name="EntryCoverTruck" parent="Rooms/04_TheCore" instance=ExtResource("entry_cover_truck")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5, 0, 6.3)

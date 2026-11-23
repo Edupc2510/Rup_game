@@ -29,7 +29,7 @@
 [ext_resource type="Script" path="res://scripts/library/sombra_hide_spot.gd" id="27_nknu6"]
 [ext_resource type="Texture2D" path="res://assets/hints/hint_noise.png" id="28_p0kd4"]
 [ext_resource type="Texture2D" path="res://assets/hints/hint_hide.png" id="29_yqjy2"]
-[ext_resource type="Environment" path="res://materials/environment/sombra_environment.tres" id="30_t4gaw"]
+[ext_resource type="Environment" path="res://materials/environment/body_tutorial_environment.tres" id="30_t4gaw"]
 [ext_resource type="PackedScene" path="res://scenes/library/Environment/cinematic_overlay.tscn" id="31_w5sm7"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_o5vsf"]
@@ -852,20 +852,20 @@ spot_angle = 30.0
 [node name="CaveLight_1" type="OmniLight3D" parent="Rooms/A_LitCave" unique_id=1726041429]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 6, 2)
 light_color = Color(1, 0.68, 0.38, 1)
-light_energy = 2.2
-omni_range = 14.0
+light_energy = 4.8
+omni_range = 17.0
 
 [node name="CaveLight_2" type="OmniLight3D" parent="Rooms/A_LitCave" unique_id=1539948474]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 6, -4)
 light_color = Color(1, 0.68, 0.38, 1)
-light_energy = 2.2
-omni_range = 14.0
+light_energy = 4.8
+omni_range = 17.0
 
 [node name="CaveLight_3" type="OmniLight3D" parent="Rooms/A_LitCave" unique_id=95210808]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 6)
 light_color = Color(1, 0.85, 0.65, 1)
-light_energy = 1.6
-omni_range = 12.0
+light_energy = 3.5
+omni_range = 16.0
 
 [node name="ExitDoor" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=338211854 instance=ExtResource("8_owh3y")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -9.8)
@@ -1595,13 +1595,13 @@ pushable = false
 [node name="StoreLight_1" type="OmniLight3D" parent="Rooms/C_ExtractorStore" unique_id=559128905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7, 2)
 light_color = Color(0.9, 0.85, 0.7, 1)
-light_energy = 1.3
+light_energy = 1.9
 omni_range = 12.0
 
 [node name="StoreLight_2" type="OmniLight3D" parent="Rooms/C_ExtractorStore" unique_id=607122766]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 7, -5)
 light_color = Color(0.9, 0.85, 0.7, 1)
-light_energy = 1.1
+light_energy = 1.7
 omni_range = 12.0
 
 [node name="Hint_noise" type="Node3D" parent="Rooms/C_ExtractorStore" unique_id=1591197414 instance=ExtResource("14_8r2m0")]

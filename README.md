@@ -1,5 +1,38 @@
 # SOMBRA
 
+## Juego completo
+
+La escena principal es `scenes/sequences/title.tscn`. El orden de juego es:
+
+1. Tutorial de sombra (fábrica exterior y persecución).
+2. Tutorial del cuerpo (cueva iluminada, calderas y sigilo).
+3. Mundo subterráneo (el cráter).
+4. Dos instalaciones con un fragmento de estrella cada una. La primera es la demo original.
+5. El Núcleo de Extracción (jefe final).
+6. El portal y el final.
+
+Todo está explicado para el equipo en `docs/LEVEL_EDITOR_GUIDE.md` (sección *Juego completo*).
+
+**Controles:**
+- **WASD**: caminar o empujar.
+- **E**: interactuar o esconderse.
+- **Q**: soltar la sombra o volver al cuerpo. Mantenida, recoge la sombra.
+- **A/D y Espacio**: mover y saltar con la sombra.
+- **← →**: girar la cámara.
+- **R**: reiniciar la sala.
+
+**Desarrollo** (solo en builds de depuración):
+- **F1**: menú para empezar cualquier secuencia.
+- **F5**: reiniciar la secuencia.
+- `-- --seq=hub` desde la línea de comandos.
+
+Pruebas completas:
+`& .\Godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tests/sequences_check.gd`
+
+La demo original de 4 salas sigue disponible en `scenes/main.tscn`; los tests antiguos la usan.
+
+---
+
 SOMBRA is a Godot 4.7.2 atmospheric puzzle adventure prototype. Open this folder in Godot or run `scenes/main.tscn` as the project main scene. The two authored, editor-ready rooms are `scenes/rooms/level_01.tscn` and `scenes/rooms/level_02.tscn`; reusable objects (lanterns, crates, gates, levers, floors and walls) live in `scenes/library/`, grouped by category. See `docs/LEVEL_EDITOR_GUIDE.md` to build levels in the editor and `scenes/test/library_test_room.tscn` to try every object. The project renders with Forward+; `docs/VISUAL_DIRECTION.md` describes the art direction, lighting rules and PBR materials (CC0 textures and models from Poly Haven, credited in `assets/third_party/polyhaven/CREDITS.md`).
 
 ## Controls

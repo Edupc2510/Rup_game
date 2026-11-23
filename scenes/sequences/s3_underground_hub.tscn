@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/hub/hub_world.gd" id="1_rw8oq"]
-[ext_resource type="Environment" path="res://materials/environment/sombra_environment.tres" id="2_tstfd"]
+[ext_resource type="Environment" path="res://materials/environment/crater_environment.tres" id="2_tstfd"]
 [ext_resource type="PackedScene" path="res://scenes/library/Environment/cinematic_overlay.tscn" id="3_cq4tx"]
 [ext_resource type="Material" path="res://materials/pbr/aged_stone.tres" id="4_ev703"]
 [ext_resource type="Material" path="res://materials/pbr/stained_concrete_floor.tres" id="5_3vjxh"]
@@ -365,7 +365,7 @@ layer = 0
 [node name="CraterSkylight" type="DirectionalLight3D" parent="Look" unique_id=1632674216]
 transform = Transform3D(0.81915206, 0.50643796, -0.26927787, 0, 0.4694716, 0.88294756, 0.57357645, -0.72326833, 0.38456863, 0, 0, 0)
 light_color = Color(0.5, 0.6, 0.75, 1)
-light_energy = 0.18
+light_energy = 0.45
 shadow_enabled = true
 
 [node name="Ground" type="Node3D" parent="." unique_id=181343334]

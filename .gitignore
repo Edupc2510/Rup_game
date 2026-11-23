@@ -8,3 +8,4 @@ artifacts/*.import
 
 # Exported builds
 demo/
+artifacts/screenshots/
