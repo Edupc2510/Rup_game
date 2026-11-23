@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jlr8u"]
+size = Vector3(6, 20, 6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jmw6g"]
+albedo_color = Color(0.16, 0.15, 0.15, 1)
+roughness = 0.98
+
+[sub_resource type="BoxMesh" id="BoxMesh_ooine"]
+size = Vector3(6.5, 8, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_h76vq"]
+size = Vector3(5, 9, 4.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_chttp"]
+size = Vector3(3.4, 8, 3.2)
+
+[node name="RockSpire" type="StaticBody3D" unique_id=1249986522]
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1831984342]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
+shape = SubResource("BoxShape3D_jlr8u")
+
+[node name="Model" type="Node3D" parent="." unique_id=706053372]
+
+[node name="Base" type="MeshInstance3D" parent="Model" unique_id=80658652]
+transform = Transform3D(0.97576493, -0.06823213, 0.2079117, 0.06975647, 0.9975641, 0, -0.20740524, 0.014503187, 0.9781476, 0, 4, 0)
+material_override = SubResource("StandardMaterial3D_jmw6g")
+mesh = SubResource("BoxMesh_ooine")
+
+[node name="Mid" type="MeshInstance3D" parent="Model" unique_id=655193433]
+transform = Transform3D(0.8515563, 0.10155949, 0.51433223, -0.08703629, 0.9948294, -0.05233596, -0.5169881, -0.00019855797, 0.85599256, 0.4, 11.5, 0.3)
+material_override = SubResource("StandardMaterial3D_jmw6g")
+mesh = SubResource("BoxMesh_h76vq")
+
+[node name="Top" type="MeshInstance3D" parent="Model" unique_id=446405849]
+transform = Transform3D(0.5298957, -0.15338631, 0.8340762, 0.12120174, 0.9871089, 0.104528464, -0.83935726, 0.0457023, 0.5416555, -0.3, 18.5, -0.2)
+material_override = SubResource("StandardMaterial3D_jmw6g")
+mesh = SubResource("BoxMesh_chttp")

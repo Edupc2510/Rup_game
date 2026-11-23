@@ -1,0 +1,198 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/sombra_lantern.gd" id="1_7bweu"]
+[ext_resource type="Texture2D" path="res://assets/generated/level_texture_000.png" id="2_7fyso"]
+[ext_resource type="Texture2D" path="res://assets/generated/level_texture_001.png" id="3_qrohx"]
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="4_52wkd"]
+[ext_resource type="Texture2D" path="res://materials/contact_shadow_texture.tres" id="5_5ya1r"]
+
+[sub_resource type="StandardMaterial3D" id="Ember_Lit"]
+albedo_color = Color(0.95, 0.56, 0.22, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(1.3, 0.50699997, 0.15599999, 1.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nonam"]
+albedo_color = Color(0.21, 0.25, 0.29, 1)
+albedo_texture = ExtResource("2_7fyso")
+roughness = 0.98
+normal_enabled = true
+normal_scale = 0.12
+normal_texture = ExtResource("3_qrohx")
+uv1_scale = Vector3(0.48, 0.48, 0.48)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="CylinderMesh" id="BodyFoot"]
+top_radius = 0.36
+bottom_radius = 0.42
+height = 0.14
+radial_segments = 32
+
+[sub_resource type="CylinderMesh" id="BodyBase"]
+top_radius = 0.29
+bottom_radius = 0.34
+height = 0.24
+radial_segments = 32
+
+[sub_resource type="CylinderMesh" id="BodyCap"]
+top_radius = 0.24
+bottom_radius = 0.33
+height = 0.14
+radial_segments = 32
+
+[sub_resource type="CylinderMesh" id="BodyKnob"]
+top_radius = 0.12
+bottom_radius = 0.2
+height = 0.1
+radial_segments = 24
+
+[sub_resource type="BoxMesh" id="BodyBar"]
+size = Vector3(0.05, 0.66, 0.05)
+
+[sub_resource type="CylinderMesh" id="BodyGlass"]
+top_radius = 0.2
+bottom_radius = 0.2
+height = 0.6
+radial_segments = 24
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bukyt"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.66, 0.34, 0.035)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_i42qr"]
+top_radius = 2.76
+bottom_radius = 0.035
+height = 17.278206
+radial_segments = 48
+rings = 2
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yykyu"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.76, 0.47, 0.05)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_47a32"]
+top_radius = 1.8000001
+bottom_radius = 0.035
+height = 17.278206
+radial_segments = 48
+rings = 2
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jfvek"]
+size = Vector3(0.75, 1.25, 0.75)
+
+[node name="BlinkingLantern" type="StaticBody3D" unique_id=1723583502]
+script = ExtResource("1_7bweu")
+lit = true
+interaction = 0
+light_size = 8.0
+ember_lit_material = SubResource("Ember_Lit")
+ember_unlit_material = SubResource("StandardMaterial3D_nonam")
+blink_on_time = 3.0
+blink_off_time = 2.0
+
+[node name="Foot" type="MeshInstance3D" parent="." unique_id=513904424]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+material_override = ExtResource("4_52wkd")
+mesh = SubResource("BodyFoot")
+
+[node name="Base" type="MeshInstance3D" parent="." unique_id=1111103661]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+material_override = ExtResource("4_52wkd")
+mesh = SubResource("BodyBase")
+
+[node name="Cap" type="MeshInstance3D" parent="." unique_id=742003269]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, 0)
+material_override = ExtResource("4_52wkd")
+mesh = SubResource("BodyCap")
+
+[node name="Knob" type="MeshInstance3D" parent="." unique_id=478144411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.16, 0)
+material_override = ExtResource("4_52wkd")
+mesh = SubResource("BodyKnob")
+
+[node name="CageBar_0" type="MeshInstance3D" parent="." unique_id=1759420413]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 0.2035, 0.67, 0.1175)
+material_override = ExtResource("4_52wkd")
+mesh = SubResource("BodyBar")
+
+[node name="CageBar_1" type="MeshInstance3D" parent="." unique_id=1265444253]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0.67, 0.235)
+material_override = ExtResource("4_52wkd")
+mesh = SubResource("BodyBar")
+
+[node name="CageBar_2" type="MeshInstance3D" parent="." unique_id=1740546004]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -0.2035, 0.67, 0.1175)
+material_override = ExtResource("4_52wkd")
+mesh = SubResource("BodyBar")
+
+[node name="CageBar_3" type="MeshInstance3D" parent="." unique_id=651913058]
+transform = Transform3D(-0.866, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866, -0.2035, 0.67, -0.1175)
+material_override = ExtResource("4_52wkd")
+mesh = SubResource("BodyBar")
+
+[node name="CageBar_4" type="MeshInstance3D" parent="." unique_id=1202512133]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0.67, -0.235)
+material_override = ExtResource("4_52wkd")
+mesh = SubResource("BodyBar")
+
+[node name="CageBar_5" type="MeshInstance3D" parent="." unique_id=2083320067]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 0.2035, 0.67, -0.1175)
+material_override = ExtResource("4_52wkd")
+mesh = SubResource("BodyBar")
+
+[node name="Ember" type="MeshInstance3D" parent="." unique_id=640982550]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.67, 0)
+material_override = SubResource("StandardMaterial3D_nonam")
+mesh = SubResource("BodyGlass")
+
+[node name="VisibleLightBeam" type="Node3D" parent="." unique_id=683328424]
+transform = Transform3D(1, 0, 0, 0, 0.2025672, 0.9792684, 0, -0.9792684, 0.2025672, 0, 2.8, -8.46)
+visible = false
+
+[node name="BeamOuter" type="MeshInstance3D" parent="VisibleLightBeam" unique_id=828500363]
+material_override = SubResource("StandardMaterial3D_bukyt")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_i42qr")
+metadata/radius_ratio = 0.92
+
+[node name="BeamCore" type="MeshInstance3D" parent="VisibleLightBeam" unique_id=1537111295]
+material_override = SubResource("StandardMaterial3D_yykyu")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_47a32")
+metadata/radius_ratio = 0.6
+
+[node name="LanternLight" type="SpotLight3D" parent="." unique_id=126895603]
+transform = Transform3D(1, 0, 0, 0, 0.9792679, -0.2025672, 0, 0.2025672, 0.9792679, 0, 0.67, 0)
+light_color = Color(1, 0.72, 0.43, 1)
+light_energy = 0.0
+light_indirect_energy = 0.32
+shadow_enabled = true
+spot_range = 18.278206
+spot_angle = 19.700035
+spot_angle_attenuation = 1.15
+
+[node name="@CollisionShape3D@13" type="CollisionShape3D" parent="." unique_id=1677850631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+shape = SubResource("BoxShape3D_jfvek")
+
+[node name="ContactShadow" type="Decal" parent="." unique_id=1576362929]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+layers = 524288
+size = Vector3(1.3, 0.5, 1.3)
+texture_albedo = ExtResource("5_5ya1r")
+upper_fade = 0.6
+lower_fade = 0.1
+cull_mask = 1

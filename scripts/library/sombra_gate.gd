@@ -10,8 +10,11 @@ signal closed
 @export var open_offset := Vector3(0, 4.8, 0)
 @export_range(0.05, 5.0, 0.05) var open_duration := 0.95
 @export var start_open := false
+## Number of mechanisms that must be active at once to open it (two levers, a lever and a plate...).
+@export_range(1, 8) var required_inputs := 1
 
 var is_open := false
+var _inputs := 0
 var _closed_position := Vector3.ZERO
 var _tween: Tween
 
@@ -21,7 +24,11 @@ func _ready() -> void:
 
 ## Mechanism protocol used by SombraLever.
 func set_mechanism_active(active: bool) -> void:
-	_set_open(active)
+	if required_inputs <= 1:
+		_set_open(active)
+		return
+	_inputs = maxi(0, _inputs + (1 if active else -1))
+	_set_open(_inputs >= required_inputs)
 
 func open() -> void:
 	_set_open(true)
@@ -35,6 +42,7 @@ func toggle() -> void:
 func reset_state() -> void:
 	if _tween and _tween.is_valid(): _tween.kill()
 	is_open = false
+	_inputs = 0
 	position = _closed_position
 	_set_collision_enabled(true, true)
 	if start_open: _set_open(true, true)

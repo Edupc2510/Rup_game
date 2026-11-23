@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/runner/runner_caster.gd" id="1_ecf6t"]
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="2_chadh"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_f6b13"]
+size = Vector3(2.6, 0.08, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ij7w7"]
+size = Vector3(2.6, 0.26, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2y2cx"]
+size = Vector3(2.6, 0.08, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_08u6x"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_am3n0"]
+size = Vector3(0.04, 8, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k0nm7"]
+size = Vector3(0.04, 8, 0.04)
+
+[node name="RunnerGirder" type="Node3D" unique_id=1150258402]
+script = ExtResource("1_ecf6t")
+size = Vector2(2.6, 0.4)
+
+[node name="Flange" type="MeshInstance3D" parent="." unique_id=929119001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+material_override = ExtResource("2_chadh")
+mesh = SubResource("BoxMesh_f6b13")
+
+[node name="Web" type="MeshInstance3D" parent="." unique_id=2066521860]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+material_override = ExtResource("2_chadh")
+mesh = SubResource("BoxMesh_ij7w7")
+
+[node name="Bottom" type="MeshInstance3D" parent="." unique_id=1214452531]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+material_override = ExtResource("2_chadh")
+mesh = SubResource("BoxMesh_2y2cx")
+
+[node name="Chain_-1" type="MeshInstance3D" parent="." unique_id=1090339379]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 4.4, 0)
+material_override = SubResource("StandardMaterial3D_08u6x")
+mesh = SubResource("BoxMesh_am3n0")
+
+[node name="Chain_1" type="MeshInstance3D" parent="." unique_id=2006244799]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 4.4, 0)
+material_override = SubResource("StandardMaterial3D_08u6x")
+mesh = SubResource("BoxMesh_k0nm7")

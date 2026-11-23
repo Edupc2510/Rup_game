@@ -14,6 +14,13 @@ signal collected
 @export var bob_height := 0.09
 @export var spin_speed := 0.32
 @export_range(0.0, 10.0, 0.1) var glow_energy := 2.4
+## Fragment id stored in GameState ("installation_1", "installation_2"). Empty: the legacy demo
+## ending is shown instead (scenes/main.tscn).
+@export var fragment_id := ""
+## Sequence loaded after the pickup (usually "hub").
+@export var next_sequence := "hub"
+## Hub spawn id the player returns to.
+@export var return_spawn_id := ""
 
 var is_collected := false
 var _time := 0.0

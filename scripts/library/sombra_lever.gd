@@ -23,7 +23,7 @@ signal activated(active: bool)
 @export var projected := false
 ## Pillar lever: the shadow must stand on something (not be mid-jump) to pull it.
 @export var needs_footing := false
-@export_multiline var activation_message := "Iron answers the hand on the far wall."
+@export_multiline var activation_message := "El hierro responde a la mano de la pared."
 
 var is_active := false
 var _handle: Node3D

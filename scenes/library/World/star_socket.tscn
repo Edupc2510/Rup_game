@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/sombra_star_socket.gd" id="1_785t2"]
+[ext_resource type="Material" path="res://materials/pbr/aged_stone.tres" id="2_b18ih"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_aptxo"]
+size = Vector3(1.4, 1.1, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2emx0"]
+size = Vector3(1.4, 1.1, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ejrd6"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+metallic = 0.9
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_ju0yr"]
+size = Vector3(1, 0.06, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ysigj"]
+albedo_color = Color(1, 0.9, 0.6, 1)
+emission_enabled = true
+emission = Color(1, 0.9, 0.6, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_t85p8"]
+size = Vector3(0.18, 0.7, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f78gb"]
+size = Vector3(0.18, 0.7, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fra66"]
+size = Vector3(0.18, 0.7, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_npl0q"]
+size = Vector3(0.18, 0.7, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2wniu"]
+size = Vector3(0.18, 0.7, 0.12)
+
+[node name="StarSocket" type="Node3D" unique_id=1706115540]
+script = ExtResource("1_785t2")
+
+[node name="Plinth" type="MeshInstance3D" parent="." unique_id=1515150990]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+material_override = ExtResource("2_b18ih")
+mesh = SubResource("BoxMesh_aptxo")
+
+[node name="PlinthCollision" type="StaticBody3D" parent="." unique_id=1347001282]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="PlinthCollision" unique_id=1191857561]
+shape = SubResource("BoxShape3D_2emx0")
+
+[node name="Plate" type="MeshInstance3D" parent="." unique_id=1795015862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0)
+material_override = SubResource("StandardMaterial3D_ejrd6")
+mesh = SubResource("BoxMesh_ju0yr")
+
+[node name="Star" type="Node3D" parent="." unique_id=1539230432]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+
+[node name="Ray_0" type="MeshInstance3D" parent="Star" unique_id=907344182]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0206004e-17, 0.33, 0)
+material_override = SubResource("StandardMaterial3D_ysigj")
+mesh = SubResource("BoxMesh_t85p8")
+
+[node name="Ray_1" type="MeshInstance3D" parent="Star" unique_id=863024899]
+transform = Transform3D(0.30901697, -0.95105654, 0, 0.95105654, 0.30901697, 0, 0, 0, 1, -0.31384864, 0.101975605, 0)
+material_override = SubResource("StandardMaterial3D_ysigj")
+mesh = SubResource("BoxMesh_f78gb")
+
+[node name="Ray_2" type="MeshInstance3D" parent="Star" unique_id=536511933]
+transform = Transform3D(-0.80901706, -0.5877852, 0, 0.5877852, -0.80901706, 0, 0, 0, 1, -0.19396913, -0.2669756, 0)
+material_override = SubResource("StandardMaterial3D_ysigj")
+mesh = SubResource("BoxMesh_fra66")
+
+[node name="Ray_3" type="MeshInstance3D" parent="Star" unique_id=2023298737]
+transform = Transform3D(-0.80901706, 0.5877851, 0, -0.5877851, -0.80901706, 0, 0, 0, 1, 0.19396913, -0.2669756, 0)
+material_override = SubResource("StandardMaterial3D_ysigj")
+mesh = SubResource("BoxMesh_npl0q")
+
+[node name="Ray_4" type="MeshInstance3D" parent="Star" unique_id=671174044]
+transform = Transform3D(0.30901712, 0.9510565, 0, -0.9510565, 0.30901712, 0, 0, 0, 1, 0.31384864, 0.101975605, 0)
+material_override = SubResource("StandardMaterial3D_ysigj")
+mesh = SubResource("BoxMesh_2wniu")
+
+[node name="StarLight" type="OmniLight3D" parent="Star" unique_id=472922607]
+light_color = Color(1, 0.9, 0.6, 1)
+light_energy = 3.0
+omni_range = 8.0

@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/runner/runner_caster.gd" id="1_pxxnb"]
+[ext_resource type="Material" path="res://materials/pbr/worn_planks.tres" id="2_yovgp"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_umtom"]
+size = Vector3(1.6, 1.4, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_58aqa"]
+albedo_color = Color(0.2, 0.14, 0.08, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_77odf"]
+size = Vector3(0.1, 1.54, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_r8vl2"]
+size = Vector3(0.1, 1.54, 0.04)
+
+[node name="RunnerCrate" type="Node3D" unique_id=98244037]
+script = ExtResource("1_pxxnb")
+size = Vector2(1.6, 1.4)
+
+[node name="Crate" type="MeshInstance3D" parent="." unique_id=750054246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+material_override = ExtResource("2_yovgp")
+mesh = SubResource("BoxMesh_umtom")
+
+[node name="BraceA" type="MeshInstance3D" parent="." unique_id=1820788624]
+transform = Transform3D(0.76604444, -0.6427876, 0, 0.6427876, 0.76604444, 0, 0, 0, 1, 0, 0.7, 0.81)
+material_override = SubResource("StandardMaterial3D_58aqa")
+mesh = SubResource("BoxMesh_77odf")
+
+[node name="BraceB" type="MeshInstance3D" parent="." unique_id=1487685659]
+transform = Transform3D(0.76604444, 0.6427876, 0, -0.6427876, 0.76604444, 0, 0, 0, 1, 0, 0.7, 0.81)
+material_override = SubResource("StandardMaterial3D_58aqa")
+mesh = SubResource("BoxMesh_r8vl2")

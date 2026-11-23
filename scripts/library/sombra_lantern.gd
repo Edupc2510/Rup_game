@@ -65,6 +65,17 @@ static var _beam_material: ShaderMaterial
 	set(value):
 		ember_unlit_material = value
 		_apply_visual_state()
+@export_group("Intermittent light")
+## Seconds lit and dark in each cycle. Both above 0 make the lantern blink by itself; when it
+## goes dark a deployed shadow returns to the body. It flickers `warning_time` before going out.
+@export_range(0.0, 20.0, 0.05) var blink_on_time := 0.0
+@export_range(0.0, 20.0, 0.05) var blink_off_time := 0.0
+## Shifts this lantern's cycle so several lanterns can blink at different moments.
+@export_range(0.0, 20.0, 0.05) var blink_offset := 0.0
+@export_range(0.0, 2.0, 0.05) var warning_time := 0.6
+## What a lever or pressure plate does: LIGHT sets `lit`; STEADY keeps a blinking lantern lit
+## while the mechanism is active (the body "fixes" the cycle); BLINK makes it blink only while active.
+@export_enum("LIGHT", "STEADY", "BLINK") var mechanism_mode := "LIGHT"
 @export_group("Lighting")
 ## Brightness of the square of light on the receiver wall.
 @export_range(0.0, 16.0, 0.1) var wall_light_energy := 9.0
@@ -76,6 +87,10 @@ var _initial_facing := "BACK"
 var _initial_lit := false
 var _receiver_light: SpotLight3D
 var _square_beam: MeshInstance3D
+var _blink_clock := 0.0
+var _mechanism_active := false
+var _forced_dark := 0.0
+var _lit_before_force := false
 
 static func uses_real_lighting() -> bool:
 	return RenderingServer.get_current_rendering_method() != "gl_compatibility"
@@ -105,9 +120,11 @@ func get_square_beam() -> MeshInstance3D:
 func get_beam() -> Node3D:
 	return get_node_or_null("VisibleLightBeam") as Node3D
 
-## Mechanism protocol used by SombraLever: an activated lever lights the lantern.
+## Mechanism protocol used by SombraLever / SombraPressurePlate (see `mechanism_mode`).
 func set_mechanism_active(active: bool) -> void:
-	lit = active
+	_mechanism_active = active
+	if mechanism_mode == "LIGHT": lit = active
+	elif mechanism_mode == "STEADY" and active: lit = true
 
 func toggle() -> void:
 	lit = not lit
@@ -119,6 +136,51 @@ func reset_state() -> void:
 	transform = _initial_transform
 	facing = _initial_facing
 	lit = _initial_lit
+	_blink_clock = 0.0
+	_mechanism_active = false
+	_forced_dark = 0.0
+
+## True while the lantern runs its own on/off cycle.
+func is_blinking() -> bool:
+	if blink_on_time <= 0.0 or blink_off_time <= 0.0: return false
+	if mechanism_mode == "STEADY" and _mechanism_active: return false
+	if mechanism_mode == "BLINK" and not _mechanism_active: return false
+	return true
+
+## Something (the monster, a power surge) kills the light for `seconds`; it then resumes.
+func force_dark(seconds: float) -> void:
+	if _forced_dark <= 0.0: _lit_before_force = lit
+	_forced_dark = maxf(_forced_dark, seconds)
+	lit = false
+
+## Seconds until the lantern next goes dark (INF when it is not blinking).
+func time_until_dark() -> float:
+	if not is_blinking() or not lit: return INF
+	var t := fmod(_blink_clock + blink_offset, blink_on_time + blink_off_time)
+	return blink_on_time - t
+
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint(): return
+	if _forced_dark > 0.0:
+		_forced_dark -= delta
+		if _forced_dark <= 0.0 and not is_blinking(): lit = _lit_before_force
+		_flicker(0.0)
+		return
+	if not is_blinking():
+		_flicker(0.0)
+		return
+	_blink_clock += delta
+	var t := fmod(_blink_clock + blink_offset, blink_on_time + blink_off_time)
+	var want := t < blink_on_time
+	if want != lit: lit = want
+	# Readable warning: the light stutters just before it goes out.
+	_flicker(1.0 if lit and blink_on_time - t < warning_time else 0.0)
+
+func _flicker(amount: float) -> void:
+	if _receiver_light == null: return
+	var stutter := 1.0
+	if amount > 0.0: stutter = 0.35 + 0.65 * float(sin(_blink_clock * 61.0) > -0.2)
+	_receiver_light.light_energy = wall_light_energy * stutter
 
 ## Called by the push system after the body moves the lantern.
 func notify_moved() -> void:

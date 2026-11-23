@@ -5,8 +5,10 @@ const LIMIT := 10.0
 const SHADOW_WIDTH := 0.8
 const SHADOW_HEIGHT := 1.5
 const CAMERA_RADIUS := 15.0
-const CAMERA_HEIGHT := 6.2
-const CAMERA_FOCUS_HEIGHT := 2.3
+## Orbit camera: lowered slightly (was 6.2 / 2.3) for a closer, more vulnerable framing while
+## the whole floor and the three receiver walls stay readable.
+const CAMERA_HEIGHT := 5.5
+const CAMERA_FOCUS_HEIGHT := 2.15
 const SHADOW_CAMERA_DISTANCE := 10.8
 ## Margin above and below the light square in the shadow-mode frame, in meters.
 const SHADOW_VIEW_MARGIN := 0.9
@@ -62,6 +64,15 @@ var gates: Array[SombraGate] = []
 var levers: Array[SombraLever] = []
 var plates: Array[SombraPressurePlate] = []
 var stars: Array[SombraStarFragment] = []
+var hide_spots: Array[SombraHideSpot] = []
+var hazards: Array[SombraHazard] = []
+var monsters: Array[SombraMonster] = []
+# Hiding place the body is inside (null = not hiding). While hidden the monster cannot see it.
+var hiding_in: SombraHideSpot
+# A catch or a hazard is resolving: input ignored until the room restarts.
+var dying := false
+## Noise added to the monsters' alert meter per second of crate pushing.
+const PUSH_NOISE_PER_SECOND := 34.0
 # Pillar levers whose silhouette a lit lantern currently casts on the active wall: one entry per
 # projected lever ({lever, wall, u, y, handle, knob}); the shadow pulls these, not the lever.
 var lever_shadows: Array[Dictionary] = []
@@ -87,8 +98,15 @@ var frame_material: StandardMaterial3D
 var faded_materials: Dictionary = {}
 # Sound (see scripts/sombra_audio.gd).
 var audio: SombraAudio
+## Emitted after R or a death restored the active room (the boss director re-arms its phase).
+signal room_restarted(index: int)
 ## Title screen shown when the game starts as the main scene (never in tests or sub-scenes).
 @export var show_start_screen := true
+## Full game: id stored in GameState when this sequence's star fragment is picked up
+## ("installation_1"). Used when the fragment itself has no fragment_id. Empty = demo ending.
+@export var fragment_id := ""
+## Hub spawn point the player returns to after the fragment.
+@export var fragment_return_spawn := ""
 var game_started := true
 var title_layer: CanvasLayer
 var title_prompt: Label
@@ -103,6 +121,7 @@ var occlusion_candidates: Array[GeometryInstance3D] = []
 var occluded_meshes: Dictionary = {}
 
 func _ready() -> void:
+	add_to_group("sombra_game")
 	_setup_input()
 	_make_materials()
 	_make_environment()
@@ -120,6 +139,8 @@ func _ready() -> void:
 		game_started = false
 		_build_title_screen()
 	_rebuild_projection()
+	_activate_room_monsters()
+	if not monsters.is_empty(): audio.loop_at("machine_loop", monsters[0], -12.0)
 	get_viewport().size_changed.connect(_on_resize)
 
 func _setup_input() -> void:
@@ -314,6 +335,9 @@ func _bind_authored_world() -> void:
 			(node as SombraPressurePlate).changed.connect(_on_plate_changed.bind(node))
 		elif node is SombraStarFragment:
 			stars.append(node)
+		elif node is SombraHideSpot: hide_spots.append(node)
+		elif node is SombraHazard: hazards.append(node)
+		elif node is SombraMonster: monsters.append(node)
 	for box in boxes:
 		if box is SombraLiftColumn:
 			(box as SombraLiftColumn).moving.connect(_on_mechanism_changed)
@@ -475,6 +499,7 @@ func _build_player() -> void:
 	body.collision_mask = 3
 	add_child(body)
 	body.add_to_group("plate_presser")
+	body.add_to_group("sombra_player")
 	var collider := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.38
@@ -771,6 +796,8 @@ func _build_ui() -> void:
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fade.name = "SubtleVignette"
 	root.add_child(fade)
+	if not monsters.is_empty() and ResourceLoader.exists("res://scenes/ui/stealth_meter.tscn"):
+		root.add_child((load("res://scenes/ui/stealth_meter.tscn") as PackedScene).instantiate())
 
 func _process(delta: float) -> void:
 	if not game_started:
@@ -780,6 +807,10 @@ func _process(delta: float) -> void:
 		_update_ending(delta)
 		return
 	_idle_character(delta)
+	SombraHintTrigger.focus_position = body.global_position if physical_mode else shadow_visual.global_position
+	if dying:
+		_update_camera(delta)
+		return
 	if physical_mode:
 		if Input.is_action_just_pressed("camera_left"): _rotate_camera_quarter_turn(1)
 		if Input.is_action_just_pressed("camera_right"): _rotate_camera_quarter_turn(-1)
@@ -790,7 +821,7 @@ func _process(delta: float) -> void:
 		q_hold_done = false
 	if Input.is_action_pressed("shadow_switch") and q_started >= 0.0 and not q_hold_done and shadow_deployed:
 		if Time.get_ticks_msec() / 1000.0 - q_started >= 0.4:
-			_recall_shadow("The shadow folds back into the cloth.")
+			_recall_shadow("La sombra se pliega de vuelta en la tela.")
 			q_hold_done = true
 	if Input.is_action_just_released("shadow_switch"):
 		if not q_hold_done: _toggle_shadow()
@@ -807,15 +838,16 @@ func _process(delta: float) -> void:
 		message_timer -= delta
 		if message_timer <= 0.0: message.text = ""
 	if shadow_deployed and not _shadow_fits_in_illumination(shadow_u, shadow_y):
-		_recall_shadow("The light thins. The shadow returns to the body.")
+		_recall_shadow("La luz se apaga. La sombra regresa al cuerpo.")
 	_update_camera(delta)
 
 var message_timer := 0.0
 
 func _physics_process(delta: float) -> void:
-	if not game_started or ending: return
+	if not game_started or ending or dying: return
 	if physical_mode:
 		_update_body(delta)
+	_check_hazards()
 	# As in the HTML prototype, a deployed shadow keeps its gravity and platform collision even
 	# while the body is controlled, so moving a crate from under it lets it fall instead of float.
 	if shadow_deployed:
@@ -825,6 +857,10 @@ func _physics_process(delta: float) -> void:
 
 func _update_body(delta: float) -> void:
 	push_moved = false
+	if hiding_in:
+		body.velocity = Vector3.ZERO
+		audio.set_scraping(false)
+		return
 	var input_2d := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var forward := Vector3(-sin(cam_angle), 0, -cos(cam_angle))
 	var right := Vector3(cos(cam_angle), 0, -sin(cam_angle))
@@ -851,6 +887,7 @@ func _update_body(delta: float) -> void:
 	if room.is_final_room and body.global_position.z < room.get_back_z() - 0.5 and not chapter_complete:
 		chapter_complete = true
 		_show_message(room.exit_message, 6.0)
+		if room.next_sequence != "": _go_to_sequence(room.next_sequence, 1.6)
 
 func _try_push(direction: Vector3, delta: float) -> bool:
 	if direction.length_squared() < 0.01: return false
@@ -875,6 +912,9 @@ func _try_push(direction: Vector3, delta: float) -> bool:
 	if not _push_destination_clear(object, movement): return true
 	object.global_position += movement
 	push_moved = true
+	# Scraping crates is loud: it fills the monsters' alert meter.
+	get_tree().call_group("sombra_monster", "hear_noise", object.global_position, PUSH_NOISE_PER_SECOND * delta)
+	get_tree().call_group("sombra_hint", "notify_event", "push")
 	if object.has_method("notify_moved"): object.notify_moved()
 	projection_dirty = true
 	return true
@@ -1248,13 +1288,23 @@ func _toggle_shadow() -> void:
 				shadow_camera_u = shadow_u
 				_stop_body()
 				_sfx("shadow_enter", -9.0)
-				_show_message("The cloth goes still. The wall begins to breathe.", 2.5)
+				_show_message("La tela se queda quieta. La pared empieza a respirar.", 2.5)
 			else:
-				_recall_shadow("No light holds the shadow here.")
+				_recall_shadow("Aquí no hay luz que sostenga la sombra.")
+			return
+		if not _room().shadow_allowed:
+			_show_message(_room().no_shadow_message, 2.6)
 			return
 		var candidate := _nearest_lit_wall_u(body.global_position)
 		if candidate < 0.0:
-			_show_message("A lit wall is needed to let go.", 2.0)
+			if release_blocked_by_room: _show_message(_room().blocked_release_message, 3.0)
+			else: _show_message("Hace falta una pared iluminada para soltar la sombra.", 2.0)
+			return
+		# The silhouette is born on the wall at the body's height: if a crate (or any solid caster)
+		# already throws its shadow there, the spot is occupied. Never stand it on top of the crate.
+		if _release_spot_occupied(candidate):
+			_show_message("Otra sombra ocupa ese lugar de la pared. Busca un hueco libre en la luz.", 2.6)
+			_sfx("shadow_recall", -18.0)
 			return
 		shadow_u = candidate
 		shadow_y = 0.25
@@ -1269,17 +1319,30 @@ func _toggle_shadow() -> void:
 		_place_shadow_visual()
 		shadow_visual.visible = true
 		_sfx("shadow_enter", -9.0)
-		_show_message("A second silhouette stirs in the light.", 2.5)
+		_show_message("Una segunda silueta despierta en la luz.", 2.5)
 	else:
 		physical_mode = true
 		_sfx("shadow_exit", -12.0)
-		_show_message("The shadow remains on the wall.", 1.8)
+		_show_message("La sombra se queda en la pared.", 1.8)
 
 func _stop_body() -> void:
 	# Leaving the body mid-stride would keep its walk wobble playing while it stands still.
 	body.velocity = Vector3.ZERO
 
+## True when the shadow's release rectangle (feet on the floor of the light square) overlaps a
+## solid projected silhouette such as a crate's.
+func _release_spot_occupied(u: float) -> bool:
+	for platform in shadow_platforms:
+		if u - SHADOW_WIDTH * 0.5 < platform.u_max - 0.02 and u + SHADOW_WIDTH * 0.5 > platform.u_min + 0.02 \
+				and platform.y_min < SHADOW_HEIGHT + 0.25 and platform.y_max > 0.02:
+			return true
+	return false
+
+## Set by _nearest_lit_wall_u when a lit wall was found but the room forbids releasing there.
+var release_blocked_by_room := false
+
 func _nearest_lit_wall_u(pos: Vector3) -> float:
+	release_blocked_by_room = false
 	var candidates: Array[Dictionary] = [
 		{"u": ShadowMath.wall_u("LEFT", pos.x, pos.z, _current_back()), "distance": absf(pos.x + LIMIT)},
 		{"u": ShadowMath.wall_u("BACK", pos.x, pos.z, _current_back()), "distance": absf(pos.z - _current_back())},
@@ -1292,6 +1355,10 @@ func _nearest_lit_wall_u(pos: Vector3) -> float:
 		for zone in shadow_zones:
 			var u: float = candidate.u
 			if u >= zone.u_min and u <= zone.u_max and pos.y + 0.75 >= zone.y_min and pos.y + 0.75 <= zone.y_max:
+				# Per-room projection route: a forbidden wall is skipped (the next lit wall may work).
+				if not _room().allows_release(_wall_at(u)):
+					release_blocked_by_room = true
+					continue
 				return clampf(u, zone.u_min + SHADOW_WIDTH * 0.5, zone.u_max - SHADOW_WIDTH * 0.5)
 	return -1.0
 
@@ -1309,22 +1376,115 @@ func _interact() -> void:
 		var lever := _lever_in_reach()
 		if lever: lever.activate()
 		return
+	if hiding_in:
+		_leave_hiding()
+		return
+	var usable := _interactable_in_reach()
+	if usable:
+		var reply: String = usable.interact()
+		if reply != "": _show_message(reply, 3.0)
+		return
+	var spot := _hide_spot_in_reach()
 	var nearest := _nearest_interactive_lamp()
+	if spot and (nearest == null or body.global_position.distance_to(spot.global_position) < body.global_position.distance_to(nearest.global_position)):
+		_enter_hiding(spot)
+		return
 	if nearest == null: return
 	if nearest.interaction == SombraLantern.Interaction.TOGGLE:
 		nearest.toggle()
-		_show_message("The lantern is lit." if nearest.lit else "The lantern goes dark.", 2.0)
+		_show_message("La linterna se enciende." if nearest.lit else "La linterna se apaga.", 2.0)
 		_sfx("lantern_on" if nearest.lit else "lantern_off", -5.0, nearest.global_position)
 	elif not nearest.lit:
 		nearest.lit = true
-		_show_message("The wick catches. Dust turns gold.", 2.5)
+		_show_message("La mecha prende. El polvo se vuelve dorado.", 2.5)
 		_sfx("lantern_on", -5.0, nearest.global_position)
 	else:
 		nearest.rotate_facing()
-		_show_message("The lantern turns toward %s." % nearest.facing, 1.8)
+		_show_message("La linterna gira hacia otra pared.", 1.8)
 		_sfx("lantern_rotate", -7.0, nearest.global_position)
 	_aim_lamp(nearest)
 	projection_dirty = true
+
+## Generic interactables (group "sombra_interactable": can_interact / interact / prompt_text),
+## e.g. the star socket of the final core.
+func _interactable_in_reach() -> Node:
+	for node in get_tree().get_nodes_in_group("sombra_interactable"):
+		if node.can_interact(body.global_position): return node
+	return null
+
+## Only the active room's monster acts and is shown: each room has its own instance of the same
+## Extractor, so it is never in two places at once.
+func _activate_room_monsters() -> void:
+	for monster in monsters:
+		var here := _in_active_room(monster)
+		monster.active = here
+		monster.visible = here
+
+func _hide_spot_in_reach() -> SombraHideSpot:
+	for spot in hide_spots:
+		if _in_active_room(spot) and spot.is_in_reach(body.global_position): return spot
+	return null
+
+func _enter_hiding(spot: SombraHideSpot) -> void:
+	if shadow_deployed: _recall_shadow("La sombra se repliega contigo.")
+	hiding_in = spot
+	spot.set_occupied(true)
+	body.velocity = Vector3.ZERO
+	body.set_meta("hidden", true)
+	body.global_position = Vector3(spot.global_position.x, body.global_position.y, spot.global_position.z)
+	if character_model: character_model.visible = false
+	_sfx("hide_in", -6.0, spot.global_position)
+	get_tree().call_group("sombra_hint", "notify_event", "hide")
+	_show_message("Contienes el aliento.", 2.0)
+
+func _leave_hiding() -> void:
+	if hiding_in == null: return
+	var spot := hiding_in
+	hiding_in = null
+	spot.set_occupied(false)
+	body.set_meta("hidden", false)
+	var out := spot.get_exit_position()
+	body.global_position = Vector3(out.x, body.global_position.y, out.z)
+	if character_model: character_model.visible = true
+	_sfx("hide_out", -6.0, spot.global_position)
+
+## Deadly volumes: the body (and the controlled shadow, for hazards that affect it) restart the room.
+func _check_hazards() -> void:
+	if hazards.is_empty() or hiding_in: return
+	for hazard in hazards:
+		if not hazard.is_active() or not _in_active_room(hazard): continue
+		if hazard.affects_body and hazard.contains_point(body.global_position + Vector3.UP * 0.4):
+			_die(hazard.death_message, Color(0.9, 0.6, 0.35))
+			return
+		if hazard.affects_shadow and shadow_deployed and hazard.contains_point(shadow_visual.global_position + Vector3.UP * SHADOW_HEIGHT * 0.5, 0.15):
+			_recall_shadow("Algo afilado corta la silueta. La sombra vuelve al cuerpo.")
+			return
+
+## Called by SombraMonster (group "sombra_game") when it reaches the body.
+func on_player_caught(_monster: Node) -> void:
+	_die("La máquina te arranca del suelo... Despiertas de nuevo junto a la entrada.", Color(0.55, 0.05, 0.03))
+
+func _die(text: String, color: Color) -> void:
+	if dying or ending: return
+	dying = true
+	if shadow_deployed: _recall_shadow("")
+	body.velocity = Vector3.ZERO
+	audio.set_scraping(false)
+	_sfx("death_sting", -4.0)
+	var game := get_node_or_null("/root/GameState")
+	if game: game.flash(color, 1.2)
+	_show_message(text, 3.5)
+	await get_tree().create_timer(0.7).timeout
+	if not is_inside_tree(): return
+	_restart_room()
+	_show_message(text, 3.0)
+	dying = false
+
+func _go_to_sequence(id: String, delay: float) -> void:
+	var game := get_node_or_null("/root/GameState")
+	if game == null: return
+	await get_tree().create_timer(delay).timeout
+	if is_inside_tree(): game.go_to(id)
 
 func _nearest_interactive_lamp() -> SombraLantern:
 	var nearest: SombraLantern = null
@@ -1436,7 +1596,7 @@ func _on_plate_changed(pressed: bool, plate: SombraPressurePlate) -> void:
 
 func _on_column_move_started(active: bool, column: SombraLiftColumn) -> void:
 	_sfx("column_grind", -3.0, column.global_position + Vector3.UP * 3.0)
-	if active and physical_mode: _show_message("Stone grinds behind the railing.", 2.2)
+	if active and physical_mode: _show_message("La piedra cruje tras la barandilla.", 2.2)
 
 ## The body picks up the star fragment by walking into it: the demo ends.
 func _check_star_pickup() -> void:
@@ -1467,8 +1627,41 @@ func _collect_star(star: SombraStarFragment) -> void:
 	audio.ambience_to(-32.0, 5.0)
 	var hum: Node = star_hums.get(star.get_instance_id())
 	if hum: create_tween().tween_property(hum, "volume_db", -60.0, 2.0)
-	star.collected.connect(_show_ending, CONNECT_ONE_SHOT)
+	var game := get_node_or_null("/root/GameState")
+	var id := star.fragment_id if star.fragment_id != "" else fragment_id
+	if id != "" and game:
+		# Full game: the fragment is stored and the player returns to the underground world.
+		game.collect_fragment(id)
+		var spawn_id := star.return_spawn_id if star.return_spawn_id != "" else fragment_return_spawn
+		if spawn_id != "": game.hub_spawn = spawn_id
+		star.collected.connect(_show_fragment_card.bind(star), CONNECT_ONE_SHOT)
+	else:
+		star.collected.connect(_show_ending, CONNECT_ONE_SHOT)
 	star.collect()
+
+## Fragment obtained inside an installation: a short card, then back to the underground world.
+func _show_fragment_card(star: SombraStarFragment) -> void:
+	var game := get_node_or_null("/root/GameState")
+	var count: int = game.fragment_count() if game else 1
+	ending_layer = CanvasLayer.new()
+	ending_layer.layer = 6
+	add_child(ending_layer)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ending_layer.add_child(root)
+	var line := "Un fragmento de la estrella. Late como un corazón pequeño." if count < 2 else "El segundo fragmento busca al primero. Juntos, vuelven a ser una estrella."
+	var title := _title_label("FRAGMENTO %d DE 2" % count, 40, 14, Color(0.95, 0.86, 0.62), 0.42, 0.52)
+	var sub := _title_label(line, 20, 2, Color(0.86, 0.8, 0.68), 0.53, 0.6)
+	for label in [title, sub]:
+		label.modulate.a = 0.0
+		root.add_child(label)
+	var tween := create_tween()
+	tween.tween_property(title, "modulate:a", 1.0, 1.0)
+	tween.tween_property(sub, "modulate:a", 1.0, 1.0)
+	tween.tween_interval(2.2)
+	tween.tween_callback(func() -> void:
+		if game: game.go_to(star.next_sequence if star.next_sequence != "" else "hub", 1.4))
 
 ## End of the demo: the room washes out in the fragment's light, then fades to the night with a
 ## short closing line. Space plays again from the title.
@@ -1486,9 +1679,9 @@ func _show_ending() -> void:
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(veil)
-	var line_one := _title_label("A third of something that once shone.", 22, 3, Color(0.86, 0.8, 0.68), 0.36, 0.44)
-	var title := _title_label("END OF THE DEMO", 54, 18, Color(0.9, 0.86, 0.76), 0.44, 0.56)
-	ending_prompt = _title_label("PRESS SPACE TO PLAY AGAIN", 15, 8, Color(0.62, 0.6, 0.56), 0.7, 0.76)
+	var line_one := _title_label("Un tercio de algo que una vez brilló.", 22, 3, Color(0.86, 0.8, 0.68), 0.36, 0.44)
+	var title := _title_label("FIN DE LA DEMO", 54, 18, Color(0.9, 0.86, 0.76), 0.44, 0.56)
+	ending_prompt = _title_label("PULSA ESPACIO PARA JUGAR DE NUEVO", 15, 8, Color(0.62, 0.6, 0.56), 0.7, 0.76)
 	for label in [line_one, title, ending_prompt]:
 		label.modulate.a = 0.0
 		root.add_child(label)
@@ -1514,18 +1707,29 @@ func _update_ending(delta: float) -> void:
 
 func _update_prompt() -> void:
 	if not physical_mode:
-		if _lever_in_reach(): prompt.text = "E   Pull the lever"
-		else: prompt.text = "A D   Move     Space   Jump     Q   Back to body     Hold Q   Recall"
+		if _lever_in_reach(): prompt.text = "E   Tirar de la palanca"
+		else: prompt.text = ""
+		return
+	if hiding_in:
+		prompt.text = "E   Salir del escondite"
+		return
+	var usable := _interactable_in_reach()
+	if usable:
+		prompt.text = usable.prompt_text
+		return
+	var spot := _hide_spot_in_reach()
+	if spot:
+		prompt.text = spot.prompt_text
 		return
 	var lamp := _nearest_interactive_lamp()
 	if lamp:
-		if lamp.interaction == SombraLantern.Interaction.TOGGLE: prompt.text = "E   Light / extinguish lantern     Q   Release shadow"
-		elif lamp.pushable: prompt.text = "E   Rotate lantern     W A S D   Push     Q   Release shadow"
-		else: prompt.text = "E   Rotate lantern     Q   Release shadow"
+		if lamp.interaction == SombraLantern.Interaction.TOGGLE: prompt.text = "E   Encender / apagar"
+		elif lamp.pushable: prompt.text = "E   Girar linterna"
+		else: prompt.text = "E   Girar linterna"
 		return
 	for box in boxes:
 		if box.pushable and _in_active_room(box) and body.global_position.distance_to(box.get_collision_aabb().get_center()) < 1.8:
-			prompt.text = "W A S D   Push"
+			prompt.text = ""
 			return
 	prompt.text = ""
 
@@ -1540,6 +1744,7 @@ func _enter_room(index: int) -> void:
 	if shadow_deployed: shadow_visual.visible = false; shadow_deployed = false
 	_set_room_camera(index)
 	projection_dirty = true
+	_activate_room_monsters()
 	if _room().enter_message != "": _show_message(_room().enter_message, 3.2)
 	_sfx("room_transition", -15.0)
 
@@ -1561,11 +1766,21 @@ func _restart_room() -> void:
 			_aim_lamp(lamp)
 	for plate in plates:
 		if _in_active_room(plate): plate.reset_state()
+	if hiding_in: _leave_hiding()
+	for spot in hide_spots: spot.reset_state()
+	body.set_meta("hidden", false)
+	if character_model: character_model.visible = true
+	for monster in monsters:
+		if _in_active_room(monster): monster.reset_state()
+	for hazard in hazards:
+		if _in_active_room(hazard): hazard.reset_state()
 	shadow_deployed = false
 	physical_mode = true
 	shadow_visual.visible = false
 	projection_dirty = true
-	_show_message("The room settles back into place.", 2.2)
+	_activate_room_monsters()
+	_show_message("La sala vuelve a su sitio.", 2.2)
+	room_restarted.emit(room_index)
 
 func _on_resize() -> void:
 	if camera: camera.force_update_transform()
@@ -1625,7 +1840,7 @@ func _build_title_screen() -> void:
 	line.anchor_bottom = 0.527
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(line)
-	title_prompt = _title_label("PRESS SPACE TO START", 17, 9, Color(0.66, 0.63, 0.58), 0.62, 0.68)
+	title_prompt = _title_label("PULSA ESPACIO PARA EMPEZAR", 17, 9, Color(0.66, 0.63, 0.58), 0.62, 0.68)
 	root.add_child(title_prompt)
 
 func _title_label(text: String, size: int, spacing: int, color: Color, top: float, bottom: float) -> Label:

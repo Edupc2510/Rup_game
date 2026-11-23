@@ -62,7 +62,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -7)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 4.2, -9.35)
 targets = Array[NodePath]([NodePath("../RewardLantern")])
 one_shot = false
-activation_message = "Somewhere to the right, a wick catches."
+activation_message = "A la derecha, una mecha prende."
 
 [node name="RewardLantern" parent="TestRoom" instance=ExtResource("5_static_lantern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.05, 6)

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/sombra_spawn_point.gd" id="1_c5viv"]
+
+[node name="SpawnPoint" type="Marker3D" unique_id=1928451840]
+script = ExtResource("1_c5viv")

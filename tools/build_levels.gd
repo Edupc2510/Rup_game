@@ -1,0 +1,631 @@
+extends "res://tools/builder_base.gd"
+## AUTHORING TOOL — writes the first version of every sequence scene in scenes/sequences/.
+## After that, the scenes are edited by hand in Godot: geometry, lights, props and puzzle pieces
+## are ordinary nodes. Re-running does NOT overwrite them (use -- --force only to start over).
+##   Godot --headless --path . --script res://tools/build_levels.gd
+
+const SEQ := "res://scenes/sequences/"
+const ROOM_SCRIPT := "res://scripts/library/sombra_room.gd"
+const MAIN_SCRIPT := "res://scripts/main.gd"
+const AMBER := Color(1.0, 0.68, 0.38)
+const COLD := Color(0.55, 0.65, 0.8)
+const IRON := Color(0.1, 0.1, 0.11)
+
+func _initialize() -> void:
+	_parse_args()
+	build(SEQ + "s1_shadow_tutorial.tscn", _s1_shadow_tutorial)
+	build(SEQ + "s2_body_tutorial.tscn", _s2_body_tutorial)
+	build(SEQ + "s3_underground_hub.tscn", _s3_hub)
+	build(SEQ + "s4_installation_1.tscn", _s4_installation_1)
+	build(SEQ + "s5_installation_2.tscn", _s5_installation_2)
+	build(SEQ + "s6_extraction_core.tscn", _s6_extraction_core)
+	print("Levels done.")
+	quit(0)
+
+# =============================================================================================
+# Shared pieces
+# =============================================================================================
+func look(parent: Node) -> void:
+	var group := node3d(parent, "Look")
+	var env := WorldEnvironment.new()
+	env.environment = load("res://materials/environment/sombra_environment.tres")
+	add(group, env, "WorldEnvironment")
+	inst(group, LIB + "Environment/cinematic_overlay.tscn", "CinematicOverlay")
+
+func hint(parent: Node, id: String, pos: Vector3, drawing: String, caption: String, learned: String, radius: float = 3.5) -> Node:
+	var h := inst(parent, LIB + "Tutorial/hint_note.tscn", "Hint_" + id, pos)
+	h.set("hint_id", id)
+	h.set("drawing", load("res://assets/hints/%s.png" % drawing))
+	h.set("caption", caption)
+	h.set("learned_action", learned)
+	h.set("radius", radius)
+	return h
+
+## A 20x20 SombraRoom centered at z = cz (see docs/LEVEL_EDITOR_GUIDE.md for the rules).
+func room(parent: Node, room_name: String, cz: float, o: Dictionary = {}) -> Node3D:
+	var r := with_script(Node3D.new(), ROOM_SCRIPT) as Node3D
+	r.position = Vector3(0, 0, cz)
+	add(parent, r, room_name)
+	r.set("spawn_offset", o.get("spawn", Vector3(0, 0.08, 7.0)))
+	for key in ["enter_message", "is_final_room", "exit_message", "next_sequence", "shadow_allowed", "no_shadow_message",
+			"release_on_left", "release_on_back", "release_on_right", "blocked_release_message"]:
+		if o.has(key): r.set(key, o[key])
+	inst(r, LIB + "Environment/stone_floor.tscn", "RoomFloor")
+	var wall_mat: Material = o.get("wall_mat", pbr("aged_plaster_wall"))
+	var left := box(r, "LeftReceiver", Vector3(0.5, 10, 20), Vector3(-10.25, 5, 0), wall_mat, true)
+	left.set_meta("receiver_wall", "LEFT")
+	var right := box(r, "RightReceiver", Vector3(0.5, 10, 20), Vector3(10.25, 5, 0), wall_mat, true)
+	right.set_meta("receiver_wall", "RIGHT")
+	var divider: bool = o.get("divider", true)
+	var segments: Array = o.get("back_segments", [[-10.0, 3.5], [7.5, 10.0]])
+	var lintels: Array = o.get("lintels", [[3.5, 7.5]])
+	var i := 0
+	for seg in segments:
+		var piece := box(r, "BackReceiver_%d" % i, Vector3(seg[1] - seg[0], 10, 0.5), Vector3((seg[0] + seg[1]) * 0.5, 5, -10.25), wall_mat, true)
+		piece.set_meta("receiver_wall", "BACK")
+		if divider: piece.set_meta("room1_divider", true)
+		i += 1
+	for seg in lintels:
+		var lintel := box(r, "BackLintel_%d" % i, Vector3(seg[1] - seg[0], 3, 0.5), Vector3((seg[0] + seg[1]) * 0.5, 8.5, -10.25), wall_mat, true)
+		lintel.set_meta("receiver_wall", "BACK")
+		if divider: lintel.set_meta("room1_divider", true)
+		i += 1
+	box(r, "LowVaultCeiling", Vector3(20.5, 0.75, 20.5), Vector3(0, 10.4, 0), col(Color(0.07, 0.07, 0.08)))
+	for k in range(5): box(r, "CeilingCrossBeam_%d" % k, Vector3(20.2, 0.18, 0.3), Vector3(0, 9.98, -8 + k * 4), pbr("rusted_metal"))
+	var cornice := box(r, "BackCornice", Vector3(20, 0.18, 0.32), Vector3(0, 9.65, -9.55), pbr("rusted_metal"))
+	cornice.set_meta("receiver_wall", "BACK")
+	if divider: cornice.set_meta("room1_divider", true)
+	if o.get("first", false): solid(r, "FrontCameraBoundary", Vector3(20.5, 10, 0.3), Vector3(0, 5, 10.4))
+	if o.get("connector", true):
+		inst(r, LIB + "Environment/stone_floor_connector.tscn", "ExitConnectorFloor", Vector3(0, 0, -12))
+		box(r, "ConnectorRailLeft", Vector3(0.5, 10, 4), Vector3(-10.25, 5, -12), wall_mat, true)
+		box(r, "ConnectorRailRight", Vector3(0.5, 10, 4), Vector3(10.25, 5, -12), wall_mat, true)
+	if o.get("backstop", false): solid(r, "ExitBackstop", Vector3(20, 10, 0.3), Vector3(0, 5, -14.2))
+	inst(r, LIB + "Props/dust_motes.tscn", "DustMotes", Vector3(0, 4.6, 0))
+	return r
+
+func door(r: Node3D, door_name: String = "ExitDoor") -> Node:
+	var d := inst(r, LIB + "Gates/sealed_door.tscn", door_name, Vector3(5.5, 0, -9.8))
+	d.set_meta("keep_in_shadow_view", true)
+	return d
+
+func lantern(r: Node3D, lantern_name: String, pos: Vector3, props: Dictionary) -> Node:
+	return inst(r, LIB + "Static_Lanterns/static_lantern.tscn", lantern_name, pos, 0.0, props)
+
+func crate(r: Node3D, crate_name: String, pos: Vector3, tall: bool = false) -> Node:
+	return inst(r, LIB + ("Movable_Boxes/movable_crate_tall.tscn" if tall else "Movable_Boxes/movable_crate.tscn"), crate_name, pos)
+
+## A pillar lever on a post (tall: lever at 3.9 m; short: 0.9 m), targets assigned.
+func pillar_lever(r: Node3D, lever_name: String, pos: Vector3, tall: bool, targets: Array) -> Node:
+	inst(r, LIB + ("Environment/iron_post_stand_tall.tscn" if tall else "Environment/iron_post_stand.tscn"), lever_name + "_Post", Vector3(pos.x, 0, pos.z))
+	var lever := inst(r, LIB + "Levers/pillar_lever.tscn", lever_name, Vector3(pos.x, 3.9 if tall else 0.9, pos.z))
+	lever.set("targets", paths(lever, targets))
+	return lever
+
+func plate(r: Node3D, plate_name: String, pos: Vector3, targets: Array) -> Node:
+	var p := inst(r, LIB + "Levers/pressure_plate.tscn", plate_name, pos)
+	p.set("targets", paths(p, targets))
+	return p
+
+func monster(parent: Node, monster_name: String, pos: Vector3, rot_y: float, props: Dictionary) -> Node:
+	return inst(parent, LIB + "Enemy/extractor.tscn", monster_name, pos, rot_y, props)
+
+func room_light(r: Node3D, light_name: String, pos: Vector3, color: Color, energy: float, light_range: float) -> void:
+	omni(r, light_name, pos, color, energy, light_range)
+
+# =============================================================================================
+# SEQUENCE 1 — Shadow tutorial: the factory wall
+# =============================================================================================
+func _s1_shadow_tutorial() -> Node:
+	var s := begin(Node3D.new(), "ShadowTutorial", "res://scripts/runner/shadow_runner.gd")
+	s.set("start_x", 2.0)
+	look(s)
+	var moon := DirectionalLight3D.new()
+	moon.rotation_degrees = Vector3(-38, 28, 0)
+	moon.light_color = COLD
+	moon.light_energy = 0.28
+	moon.shadow_enabled = true
+	add(s.get_node("Look"), moon, "Moonlight")
+	# ---- Architecture: the long factory wall (receiver plane z = 0) and what surrounds it.
+	var arch := node3d(s, "Architecture")
+	var concrete := pbr("damaged_concrete")
+	var rust := pbr("rusted_metal")
+	for k in range(9):
+		var x0 := -14.0 + k * 24.0
+		box(arch, "FactoryWall_%d" % k, Vector3(24, 16, 1.0), Vector3(x0 + 12.0, 1.5, -0.5), pbr("aged_plaster_wall"))
+		box(arch, "Pilaster_%d" % k, Vector3(0.9, 16, 0.5), Vector3(x0, 1.5, -0.15), concrete)
+		box(arch, "Gutter_%d" % k, Vector3(24, 0.4, 0.6), Vector3(x0 + 12.0, 9.6, -0.1), rust)
+	# Floor in front of the wall, broken where the wall has pits (the shadow falls there).
+	var floor_spans := [[-14.0, 56.0], [79.0, 142.0], [164.0, 176.0], [186.0, 202.0]]
+	var f := 0
+	for span in floor_spans:
+		box(arch, "Floor_%d" % f, Vector3(span[1] - span[0], 1.0, 12.0), Vector3((span[0] + span[1]) * 0.5, -0.5, 6.0), pbr("stained_concrete_floor"))
+		f += 1
+	for pit in [[56.0, 79.0], [142.0, 164.0], [176.0, 186.0]]:
+		box(arch, "PitDark_%d" % int(pit[0]), Vector3(pit[1] - pit[0], 0.2, 12.0), Vector3((pit[0] + pit[1]) * 0.5, -7.0, 6.0), ink(Color(0, 0, 0, 1)))
+	# Far factory silhouettes above the wall.
+	var far := node3d(s, "FarFactory")
+	for k in range(10):
+		var x := -10.0 + k * 22.0
+		cyl(far, "Chimney_%d" % k, 1.6, 2.4, 34.0 + (k % 3) * 8.0, Vector3(x, 10.0, -30.0 - (k % 2) * 12.0), col(Color(0.05, 0.055, 0.065)))
+		box(far, "Shed_%d" % k, Vector3(16, 14 + (k % 4) * 3, 10), Vector3(x + 9.0, 4.0, -22.0), col(Color(0.045, 0.05, 0.06)))
+	omni(far, "FurnaceGlow", Vector3(90, 12, -24), Color(1.0, 0.35, 0.15), 6.0, 40.0)
+	# Foreground: pipes and gears that frame the view (never between camera and the shadow path).
+	var fg := node3d(s, "Foreground")
+	for k in range(6):
+		var x := 18.0 + k * 34.0
+		cyl(fg, "ForegroundPipe_%d" % k, 0.35, 0.35, 18.0, Vector3(x, 4.0, 8.5), rust)
+		inst(fg, LIB + "Industrial/gear_wheel.tscn", "Gear_%d" % k, Vector3(x + 9.0, 1.6, 3.5), 0.0)
+	# The body: limp on the floor in the first light. The shadow leaves without it.
+	var body := inst(s, "res://assets/main_character.glb", "InertBody", Vector3(0.6, 0.15, 2.2))
+	(body as Node3D).rotation_degrees = Vector3(-78, 20, 0)
+	# ---- Gameplay: lit areas, silhouettes, levers, hazards, checkpoints, chase, exit.
+	var lights := node3d(s, "LitAreas")
+	var areas := [[3.0, 14.0, true], [16.0, 12.0, true], [31.25, 13.5, true], [48.25, 15.5, true], [67.5, 23.0, false],
+		[89.5, 21.0, true], [112.0, 24.0, true], [134.0, 16.0, true], [153.0, 22.0, false], [170.0, 12.0, true], [181.0, 10.0, false]]
+	var lamp_nodes := []
+	for k in range(areas.size()):
+		var a: Array = areas[k]
+		var lamp := inst(lights, LIB + "Runner/runner_lamp.tscn", "Lamp_%02d" % k, Vector3(a[0], 0, 0))
+		lamp.set("size", Vector2(a[1], 8.0))
+		lamp.set("has_floor", a[2])
+		lamp_nodes.append(lamp)
+	var casters := node3d(s, "Silhouettes")
+	var c := 0
+	for item in [[8.0, 0.0, false], [12.2, 0.0, false], [14.6, 0.0, true], [47.4, 0.0, false], [108.0, 0.0, false], [117.0, 0.0, false]]:
+		inst(casters, LIB + ("Runner/runner_crate_tall.tscn" if item[2] else "Runner/runner_crate.tscn"), "Crate_%02d" % c, Vector3(item[0], item[1], 1.8))
+		c += 1
+	var g := 0
+	for item in [[30.0, 1.4], [59.5, 0.4], [63.5, 1.2], [67.5, 0.6], [71.5, 1.8], [75.5, 0.8], [145.0, 0.4], [149.0, 1.0], [153.0, 0.4], [157.0, 1.2], [161.0, 0.6]]:
+		var girder := inst(casters, LIB + "Runner/runner_girder.tscn", "Girder_%02d" % g, Vector3(item[0], item[1], 1.2))
+		if g == 3: girder.set("swing", Vector3(0, 0.9, 0)); girder.set("swing_period", 3.2)
+		g += 1
+	var shutter_a := inst(casters, LIB + "Runner/runner_shutter.tscn", "Shutter_A", Vector3(52.0, 0, 0.6))
+	var shutter_b := inst(casters, LIB + "Runner/runner_shutter.tscn", "Shutter_B", Vector3(138.0, 0, 0.6))
+	var levers := node3d(s, "Levers")
+	var lever_a := inst(levers, LIB + "Runner/runner_lever.tscn", "Lever_A", Vector3(48.0, 3.2, 0.0))
+	lever_a.set("targets", paths(lever_a, [shutter_a]))
+	lever_a.set("activation_message", "La persiana de hierro sube con un chirrido.")
+	var lever_b := inst(levers, LIB + "Runner/runner_lever.tscn", "Lever_B", Vector3(134.0, 1.0, 0.0))
+	lever_b.set("targets", paths(lever_b, [shutter_b]))
+	lever_b.set("activation_message", "¡Sigue!")
+	var hazards := node3d(s, "Hazards")
+	inst(hazards, LIB + "Hazards/wall_spikes.tscn", "Spikes_A", Vector3(87.5, 0, 0))
+	inst(hazards, LIB + "Hazards/wall_crusher.tscn", "Crusher_A", Vector3(95.0, 0, 0))
+	inst(hazards, LIB + "Hazards/wall_spikes.tscn", "Spikes_B", Vector3(112.2, 0, 0))
+	var crusher_b := inst(hazards, LIB + "Hazards/wall_crusher.tscn", "Crusher_B", Vector3(129.5, 0, 0))
+	crusher_b.set("active_time", 1.0)
+	crusher_b.set("inactive_time", 1.5)
+	var events := node3d(s, "Events")
+	for x in [25.0, 55.0, 80.0, 101.0, 126.0, 141.5, 164.5]:
+		inst(events, LIB + "Runner/runner_marker.tscn", "Checkpoint_%d" % int(x), Vector3(x, 0, 0))
+	var chase := inst(events, LIB + "Runner/runner_marker.tscn", "ChaseStart", Vector3(104.0, 0, 0))
+	chase.set("kind", 1)
+	chase.set("text", "Un rugido metálico a tu espalda. Algo enorme ha visto la sombra. ¡CORRE!")
+	var msg := inst(events, LIB + "Runner/runner_marker.tscn", "FactoryMessage", Vector3(40.0, 0, 0))
+	msg.set("kind", 2)
+	msg.set("text", "Más adelante, la fábrica respira. Algo se mueve en la oscuridad.")
+	var exit := inst(events, LIB + "Runner/runner_marker.tscn", "TheHole", Vector3(181.0, 0, 0))
+	exit.set("kind", 3)
+	exit.set("width", 10.0)
+	exit.set("text", "El suelo se abre bajo la sombra. Todo cae... muy hondo.")
+	exit.set("next_sequence", "body_tutorial")
+	inst(s, LIB + "Enemy/extractor_silhouette.tscn", "MonsterSilhouette", Vector3(-30, 0, 0.05))
+	var hints := node3d(s, "Hints")
+	hint(hints, "shadow_move", Vector3(3, 1, 0), "hint_move", "A / D para mover la sombra por la luz", "move_right", 4.0)
+	hint(hints, "shadow_jump", Vector3(6.5, 1, 0), "hint_jump", "ESPACIO para saltar sobre las sombras de los objetos", "jump", 2.6)
+	hint(hints, "light", Vector3(20.5, 1, 0), "hint_light", "La sombra solo existe en la luz. Salta los huecos oscuros.", "", 3.0)
+	hint(hints, "lever", Vector3(46.5, 1.5, 0), "hint_lever", "E junto a una palanca para accionarla", "interact", 3.0)
+	hint(hints, "fall", Vector3(55.0, 1, 0), "hint_jump", "Si no alcanzas una plataforma, caes. Calcula el salto.", "", 3.0)
+	hint(hints, "danger", Vector3(84.0, 1, 0), "hint_danger", "Pinchos y prensas desgarran la sombra", "", 3.5)
+	return s
+
+# =============================================================================================
+# SEQUENCE 2 — Body tutorial: the lit cave, the boiler room, the Extractor's storeroom
+# =============================================================================================
+func _s2_body_tutorial() -> Node:
+	var s := begin(Node3D.new(), "BodyTutorial", MAIN_SCRIPT)
+	s.set("show_start_screen", false)
+	var rooms := node3d(s, "Rooms")
+	var stone := col(Color(0.2, 0.19, 0.18), 0.98)
+	# ---- Room A: the lit cave where the body lands. Too bright for any shadow.
+	var a := room(rooms, "A_LitCave", 0.0, {"first": true, "shadow_allowed": false, "wall_mat": pbr("aged_stone"),
+		"enter_message": "Caíste muy hondo. Al tocar el suelo, la sombra volvió a coserse al cuerpo."})
+	for k in range(6):
+		box(a, "Boulder_%d" % k, Vector3(2.2 + k % 3, 1.6 + (k % 2), 2.0), Vector3(-8.6 + (k % 2) * 17.2, 0.8, 6.0 - k * 2.6), stone, true, Vector3(0, k * 23.0, 7))
+	for k in range(8):
+		cyl(a, "Stalactite_%d" % k, 0.3, 0.0, 2.0 + (k % 3), Vector3(-7 + k * 2.0, 9.0, -6 + (k % 4) * 3.0), stone)
+	box(a, "Rubble", Vector3(3.0, 0.8, 2.6), Vector3(-3.6, 0.4, 8.4), stone, false, Vector3(0, 20, 6))
+	spot(a, "FallShaftLight", Vector3(-1.5, 9.8, 7.0), Vector3(-1.5, 0, 7.0), Color(0.9, 0.9, 1.0), 6.0, 14.0, 30.0, true)
+	room_light(a, "CaveLight_1", Vector3(-5, 6, 2), AMBER, 2.2, 14.0)
+	room_light(a, "CaveLight_2", Vector3(5, 6, -4), AMBER, 2.2, 14.0)
+	room_light(a, "CaveLight_3", Vector3(0, 7, 6), Color(1.0, 0.85, 0.65), 1.6, 12.0)
+	var door_a := door(a)
+	crate(a, "Crate", Vector3(-4, 0, 3))
+	plate(a, "Plate", Vector3(-4, 0, -4), [door_a])
+	cyl(a, "LowPipe", 0.4, 0.4, 7.4, Vector3(6.25, 0.4, -1.0), pbr("rusted_metal"), Vector3(0, 0, 90), true)
+	hint(a, "move", Vector3(0, 0, 6.5), "hint_move", "W A S D para caminar", "move_forward", 3.0)
+	hint(a, "push", Vector3(-4, 0, 4.8), "hint_push", "Camina contra una caja para empujarla", "push", 2.6)
+	hint(a, "plate", Vector3(-4, 0, -2.2), "hint_plate", "Las placas abren puertas mientras algo pesa sobre ellas", "", 3.0)
+	hint(a, "no_jump", Vector3(5.0, 0, 1.2), "hint_no_jump", "El cuerpo no puede saltar: rodea los obstáculos", "", 2.6)
+	# ---- Room B: the boiler room. Steam vents to time.
+	var b := room(rooms, "B_BoilerRoom", -24.0, {"shadow_allowed": false, "spawn": Vector3(5.5, 0.08, 8.5),
+		"enter_message": "Calderas viejas. Algo enorme respira detrás de estas paredes."})
+	var rust := pbr("rusted_metal")
+	# Two rows of boilers wall-to-wall; the only way through each row is over a steam vent.
+	var k := 0
+	for bx in [-8.9, -6.9, -3.1, -0.9, 1.3, 3.5, 5.7, 7.9, 9.6]:
+		cyl(b, "BoilerRow1_%d" % k, 1.1, 1.1, 3.0, Vector3(bx, 1.5, 2.0), rust, Vector3.ZERO, true)
+		k += 1
+	for bx in [-9.4, -7.2, -5.0, -2.8, -0.6, 1.6, 6.2, 8.4, 9.6]:
+		cyl(b, "BoilerRow2_%d" % k, 1.1, 1.1, 3.0, Vector3(bx, 1.5, -3.5), rust, Vector3.ZERO, true)
+		k += 1
+	inst(b, LIB + "Hazards/steam_vent.tscn", "SteamVent_A", Vector3(-5.0, 0, 2.0))
+	var vent_b := inst(b, LIB + "Hazards/steam_vent.tscn", "SteamVent_B", Vector3(3.9, 0, -3.5))
+	vent_b.set("cycle_offset", 1.2)
+	vent_b.set("size", Vector3(2.4, 2.4, 1.6))
+	room_light(b, "BoilerGlow_1", Vector3(-6, 5, -1), Color(1.0, 0.5, 0.25), 2.4, 12.0)
+	room_light(b, "BoilerGlow_2", Vector3(6, 5, 4), Color(1.0, 0.55, 0.3), 2.0, 12.0)
+	room_light(b, "BoilerFill", Vector3(0, 8, -7), Color(0.95, 0.85, 0.7), 1.4, 14.0)
+	var door_b := door(b)
+	crate(b, "Crate", Vector3(-2.0, 0, -6.4))
+	plate(b, "Plate", Vector3(3.5, 0, -7.6), [door_b])
+	hint(b, "steam", Vector3(-5.0, 0, 4.6), "hint_danger", "El vapor quema la tela: espera a que se apague para cruzar", "", 3.0)
+	# ---- Room C: the Extractor's storeroom. Stealth.
+	var cz := -48.0
+	var c := room(rooms, "C_ExtractorStore", cz, {"spawn": Vector3(5.5, 0.08, 8.5), "is_final_room": true, "next_sequence": "hub",
+		"shadow_allowed": false, "backstop": true,
+		"back_segments": [[-10.0, -8.0], [-2.0, 3.5], [7.5, 10.0]], "lintels": [[-8.0, -2.0], [3.5, 7.5]],
+		"enter_message": "El almacén de la máquina. Huele a aceite quemado y a algo más.",
+		"exit_message": "Más allá del almacén el aire se abre: un mundo entero bajo la tierra."})
+	# The lair: a dark tunnel behind the breach in the back wall.
+	box(c, "LairFloor", Vector3(8, 0.5, 8), Vector3(-5, -0.25, -14), stone)
+	box(c, "LairWallL", Vector3(0.5, 10, 8), Vector3(-9.25, 5, -14), stone)
+	box(c, "LairWallR", Vector3(0.5, 10, 8), Vector3(-0.75, 5, -14), stone)
+	box(c, "LairBack", Vector3(8, 10, 0.5), Vector3(-5, 5, -18.25), stone)
+	omni(c, "LairEmber", Vector3(-5, 2, -15), Color(1.0, 0.2, 0.08), 2.5, 7.0)
+	var lair := marker(c, "LairPoint", Vector3(-5, 0, -15))
+	var m := monster(c, "Extractor", Vector3(-5, 0, -15), 0.0, {"start_dormant": true, "walk_speed": 1.8,
+		"investigate_speed": 2.4, "chase_speed": 3.3, "vision_range": 11.0, "search_time": 5.0, "hearing_range": 30.0,
+		"bounds": Rect2(-9.0, cz - 16.0, 18.0, 25.0)})
+	m.set("dormant_point", m.get_path_to(lair))
+	var door_c := door(c)
+	crate(c, "Crate", Vector3(-5, 0, 1))
+	plate(c, "Plate", Vector3(4, 0, -6), [door_c])
+	inst(c, LIB + "Hiding/locker.tscn", "Locker_A", Vector3(-9.3, 0, -3.0), 90.0)
+	inst(c, LIB + "Hiding/locker.tscn", "Locker_B", Vector3(9.3, 0, -1.0), -90.0)
+	inst(c, LIB + "Hiding/locker.tscn", "Locker_C", Vector3(-0.6, 0, -9.3), 0.0)
+	for n in range(3): crate(c, "ShelfCrate_%d" % n, Vector3(7.5, 0, 3.5 - n * 2.2)).set("pushable", false)
+	room_light(c, "StoreLight_1", Vector3(-4, 7, 2), Color(0.9, 0.85, 0.7), 1.3, 12.0)
+	room_light(c, "StoreLight_2", Vector3(5, 7, -5), Color(0.9, 0.85, 0.7), 1.1, 12.0)
+	hint(c, "noise", Vector3(-5, 0, 3.2), "hint_noise", "Arrastrar cajas hace ruido. Si el ojo se abre del todo, algo vendrá.", "", 3.0)
+	hint(c, "hide", Vector3(-8.2, 0, -3.0), "hint_hide", "E para esconderte en un armario", "hide", 2.6)
+	look(s)
+	return s
+
+# =============================================================================================
+# SEQUENCE 3 — The underground crater (open world)
+# =============================================================================================
+func _s3_hub() -> Node:
+	var s := begin(Node3D.new(), "UndergroundWorld", "res://scripts/hub/hub_world.gd")
+	look(s)
+	var moon := DirectionalLight3D.new()
+	moon.rotation_degrees = Vector3(-62, -35, 0)
+	moon.light_color = Color(0.5, 0.6, 0.75)
+	moon.light_energy = 0.18
+	moon.shadow_enabled = true
+	add(s.get_node("Look"), moon, "CraterSkylight")
+	var ground := node3d(s, "Ground")
+	var dirt := col(Color(0.16, 0.15, 0.14), 0.98)
+	cyl(ground, "CraterFloor", 62.0, 62.0, 1.0, Vector3(0, -0.5, 0), pbr("aged_stone"), Vector3.ZERO, true, 48)
+	# Paths: worn concrete strips between the places that matter.
+	var path_mat := pbr("stained_concrete_floor")
+	for p in [[Vector3(-34, 0.01, 28), Vector3(0, 0.01, 0)], [Vector3(0, 0.01, 0), Vector3(-36, 0.01, -14)], [Vector3(0, 0.01, 0), Vector3(20, 0.01, -10)],
+			[Vector3(0, 0.01, 0), Vector3(0, 0.01, -26)], [Vector3(0, 0.01, 0), Vector3(6, 0.01, 24)]]:
+		var a: Vector3 = p[0]
+		var b: Vector3 = p[1]
+		var mid := (a + b) * 0.5
+		var length := a.distance_to(b)
+		box(ground, "Path_%d_%d" % [int(b.x), int(b.z)], Vector3(3.2, 0.04, length), mid, path_mat, false, Vector3(0, rad_to_deg(atan2(b.x - a.x, b.z - a.z)), 0))
+	# Plateau with a ramp (installation 2 is up there).
+	box(ground, "Plateau", Vector3(22, 2.5, 22), Vector3(34, 1.25, -10), dirt, true)
+	box(ground, "Ramp", Vector3(8.4, 0.5, 5.0), Vector3(19.5, 1.05, -10), path_mat, true, Vector3(0, 0, 18))
+	# Crater rim: rock spires all around (the natural edge of the world).
+	var rim := node3d(s, "CraterRim")
+	for k in range(30):
+		var angle := TAU * k / 30.0
+		var radius := 58.0 + (k % 3) * 2.0
+		var spire := inst(rim, LIB + "Industrial/rock_spire.tscn", "Spire_%02d" % k, Vector3(cos(angle) * radius, 0, sin(angle) * radius), rad_to_deg(angle) * 1.7)
+		(spire as Node3D).scale = Vector3(1.6, 1.0 + (k % 4) * 0.25, 1.6)
+	# ---- Arrival crater: where the body fell.
+	var arrival := node3d(s, "ArrivalCrater", Vector3(-34, 0, 30))
+	for k in range(7):
+		var angle := deg_to_rad(40.0 + k * 40.0)
+		box(arrival, "Rock_%d" % k, Vector3(3.5, 2.5 + (k % 3), 3.0), Vector3(cos(angle) * 8.0, 1.2, sin(angle) * 8.0), dirt, true, Vector3(0, k * 31.0, 8))
+	box(arrival, "FallenRubble", Vector3(4, 1.2, 3), Vector3(-1, 0.6, 2), dirt, true, Vector3(0, 25, 6))
+	spot(arrival, "LightFromAbove", Vector3(0, 40, 0), Vector3(0, 0, 0), Color(0.8, 0.85, 1.0), 8.0, 50.0, 9.0, true)
+	particles(arrival, "FallingDust", Vector3(0, 12, 0), Color(0.8, 0.8, 0.85, 0.25), 30, 0.4, 20.0, 6.0, 0.12)
+	var spawn := inst(arrival, LIB + "World/spawn_point.tscn", "Spawn_Arrival", Vector3(1, 0.2, -1), -45.0)
+	spawn.set("spawn_id", "arrival")
+	spawn.set("arrival_message", "Un mundo entero bajo la tierra. A lo lejos, una torre respira. En algún lugar esperan los fragmentos de la estrella.")
+	# ---- Secondary crater 1: the first installation.
+	var c1 := node3d(s, "Crater_Installation1", Vector3(-36, 0, -14))
+	for k in range(8):
+		var angle := deg_to_rad(110.0 + k * 34.0)
+		box(c1, "Rock_%d" % k, Vector3(3.2, 3.0 + (k % 2) * 2, 3.2), Vector3(cos(angle) * 10.0, 1.5, sin(angle) * 10.0), dirt, true, Vector3(0, k * 47.0, -6))
+	var e1 := inst(c1, LIB + "World/installation_entrance.tscn", "Entrance_1", Vector3(-4, 0, -4), 45.0)
+	e1.set("target_sequence", "installation_1")
+	e1.set("return_spawn_id", "installation_1")
+	e1.set("guarded_fragment", "installation_1")
+	e1.set("prompt_text", "E   Entrar en la primera instalación")
+	var sp1 := inst(c1, LIB + "World/spawn_point.tscn", "Spawn_Installation1", Vector3(1, 0.2, 1), -135.0)
+	sp1.set("spawn_id", "installation_1")
+	sp1.set("arrival_message", "Sales de la instalación. El fragmento late contra la tela.")
+	inst(c1, LIB + "Industrial/water_tank.tscn", "WaterTank", Vector3(7, 0, -6), 0.0)
+	# ---- Secondary crater 2: the second installation, on the plateau.
+	var c2 := node3d(s, "Crater_Installation2", Vector3(36, 2.5, -10))
+	for k in range(8):
+		var angle := deg_to_rad(-70.0 + k * 34.0)
+		box(c2, "Rock_%d" % k, Vector3(3.2, 3.0 + (k % 2) * 2, 3.2), Vector3(cos(angle) * 9.5, 1.5, sin(angle) * 9.5), dirt, true, Vector3(0, k * 41.0, 5))
+	var e2 := inst(c2, LIB + "World/installation_entrance.tscn", "Entrance_2", Vector3(4, 0, -3), -50.0)
+	e2.set("target_sequence", "installation_2")
+	e2.set("return_spawn_id", "installation_2")
+	e2.set("guarded_fragment", "installation_2")
+	e2.set("prompt_text", "E   Entrar en la segunda instalación")
+	var sp2 := inst(c2, LIB + "World/spawn_point.tscn", "Spawn_Installation2", Vector3(-1, 0.2, 1), 90.0)
+	sp2.set("spawn_id", "installation_2")
+	sp2.set("arrival_message", "Sales de la instalación. Algo en la torre ha notado tu luz.")
+	inst(c2, LIB + "Vehicles/abandoned_truck.tscn", "Truck", Vector3(-4, 0, 5), 70.0)
+	# ---- The central construction: the Extraction Core. Visible from everywhere.
+	var core := node3d(s, "ExtractionCore", Vector3(0, 0, -40))
+	var concrete := pbr("damaged_concrete")
+	var rust := pbr("rusted_metal")
+	box(core, "Base", Vector3(26, 12, 20), Vector3(0, 6, 0), concrete, true)
+	cyl(core, "Tower", 5.0, 7.5, 46.0, Vector3(0, 35, -2), rust)
+	cyl(core, "SoulRing", 9.0, 9.0, 1.6, Vector3(0, 26, -2), glow(Color(0.55, 0.85, 0.75), 1.2))
+	cyl(core, "SoulRingUpper", 7.0, 7.0, 1.0, Vector3(0, 40, -2), glow(Color(0.55, 0.85, 0.75), 0.9))
+	cyl(core, "Crown", 3.0, 6.0, 6.0, Vector3(0, 61, -2), rust)
+	for k in range(4):
+		var side := -1.0 if k % 2 == 0 else 1.0
+		inst(core, LIB + "Industrial/smokestack.tscn", "Stack_%d" % k, Vector3(side * (10 + (k / 2) * 5), 12, -6 + (k / 2) * 4), 0.0)
+	for k in range(6):
+		var angle := deg_to_rad(200.0 + k * 28.0)
+		cyl(core, "FeedPipe_%d" % k, 0.7, 0.7, 30.0, Vector3(cos(angle) * 18.0, 2.0, sin(angle) * 18.0 + 6.0), rust, Vector3(90, 0, rad_to_deg(angle) + 90.0))
+	omni(core, "SoulGlow", Vector3(0, 26, 8), Color(0.55, 0.9, 0.8), 6.0, 45.0)
+	omni(core, "RedBeacon", Vector3(0, 65, -2), Color(1.0, 0.15, 0.08), 8.0, 80.0)
+	inst(core, LIB + "World/core_gate.tscn", "CoreGate", Vector3(0, 0, 10.6), 0.0)
+	# ---- The shanty village: where the factory workers once lived.
+	var village := node3d(s, "Village", Vector3(4, 0, 26))
+	for item in [[Vector3(-8, 0, -2), 20.0], [Vector3(0, 0, 4), -10.0], [Vector3(9, 0, 0), -35.0], [Vector3(2, 0, -8), 170.0]]:
+		inst(village, LIB + "Industrial/shack.tscn", "Shack_%d_%d" % [int(item[0].x), int(item[0].z)], item[0], item[1])
+	inst(village, LIB + "Industrial/lamp_post.tscn", "LampPost_A", Vector3(-3, 0, -4), 0.0)
+	inst(village, LIB + "Industrial/lamp_post.tscn", "LampPost_B", Vector3(5, 0, -3), 180.0)
+	inst(village, LIB + "Hiding/boiler_hideout.tscn", "Hideout_Village", Vector3(-4, 0, 6), 0.0)
+	inst(village, LIB + "Hiding/locker.tscn", "Locker_Village", Vector3(5.4, 0, 2.2), 0.0)
+	# ---- Vehicles, carts, lamps and hiding places along the paths.
+	var props := node3d(s, "Props")
+	inst(props, LIB + "Vehicles/abandoned_truck.tscn", "Truck_A", Vector3(-14, 0, 6), 30.0)
+	inst(props, LIB + "Vehicles/abandoned_truck.tscn", "Truck_B", Vector3(18, 0, 14), -70.0)
+	for x in [-26.0, -18.0, -10.0, -2.0, 6.0, 14.0]:
+		box(props, "Rail_%d" % int(x), Vector3(8, 0.08, 0.12), Vector3(x, 0.04, -4.4), pbr("rusted_metal"))
+		box(props, "RailB_%d" % int(x), Vector3(8, 0.08, 0.12), Vector3(x, 0.04, -5.6), pbr("rusted_metal"))
+	inst(props, LIB + "Vehicles/mine_cart.tscn", "Cart_A", Vector3(-12, 0, -5), 90.0)
+	inst(props, LIB + "Vehicles/mine_cart.tscn", "Cart_B", Vector3(9, 0, -5), 90.0)
+	for item in [[Vector3(-20, 0, 18), 0.0], [Vector3(-12, 0, -12), 0.0], [Vector3(10, 0, -2), 0.0], [Vector3(-2, 0, -18), 0.0], [Vector3(-26, 0, 2), 0.0]]:
+		inst(props, LIB + "Industrial/lamp_post.tscn", "Lamp_%d_%d" % [int(item[0].x), int(item[0].z)], item[0], item[1])
+	inst(props, LIB + "Hiding/locker.tscn", "Locker_Path_A", Vector3(-15.5, 0, 9), 120.0)
+	inst(props, LIB + "Hiding/boiler_hideout.tscn", "Hideout_Center", Vector3(4, 0, 6), 90.0)
+	inst(props, LIB + "Hiding/locker.tscn", "Locker_Path_B", Vector3(-26, 0, -9), 90.0)
+	inst(props, LIB + "Hiding/locker.tscn", "Locker_Path_C", Vector3(15, 0, -6.5), -90.0)
+	inst(props, LIB + "Hiding/boiler_hideout.tscn", "Hideout_Core", Vector3(-8, 0, -24), 0.0)
+	inst(props, LIB + "Industrial/water_tank.tscn", "Tank_Center", Vector3(-6, 0, 12), 0.0)
+	# ---- The Extractor's patrol.
+	var patrol := node3d(s, "PatrolRoute")
+	var points := []
+	for p in [Vector3(-18, 0, 4), Vector3(-6, 0, 16), Vector3(10, 0, 10), Vector3(16, 0, -2), Vector3(4, 0, -16), Vector3(-14, 0, -10)]:
+		points.append(marker(patrol, "Waypoint_%d" % points.size(), p))
+	var m := monster(s, "Extractor", Vector3(-18, 0, 4), 0.0, {"walk_speed": 2.1, "investigate_speed": 2.8, "chase_speed": 3.6,
+		"vision_range": 14.0, "vision_angle": 75.0, "search_time": 6.0, "eye_height": 5.6, "bounds": Rect2(-52.0, -52.0, 104.0, 104.0)})
+	m.set("patrol_points", paths(m, points))
+	hint(s, "hide", Vector3(-15.5, 0, 10.5), "hint_hide", "E para esconderte. La máquina patrulla estos caminos.", "hide", 3.0)
+	return s
+
+# =============================================================================================
+# SEQUENCE 4 — First installation: the original demo rooms
+# =============================================================================================
+func _s4_installation_1() -> Node:
+	var s := begin(Node3D.new(), "Installation1", MAIN_SCRIPT)
+	s.set("show_start_screen", false)
+	s.set("fragment_id", "installation_1")
+	s.set("fragment_return_spawn", "installation_1")
+	var rooms := node3d(s, "Rooms")
+	inst(rooms, "res://scenes/rooms/level_01.tscn", "01_The_Awakening")
+	inst(rooms, "res://scenes/rooms/level_02.tscn", "02_The_Manipulation_of_Light")
+	inst(rooms, "res://scenes/rooms/level_03.tscn", "03_The_Meeting_of_Two_Lights")
+	inst(rooms, "res://scenes/rooms/level_04.tscn", "04_The_Fragment")
+	var hints := node3d(s, "Hints")
+	hint(hints, "lantern", Vector3(-1, 0, 8.5), "hint_light", "E junto a la linterna para encenderla", "interact", 2.4)
+	hint(hints, "release", Vector3(0, 0, 5.5), "hint_release", "Q para soltar la sombra sobre la pared iluminada. Q otra vez vuelve al cuerpo.", "shadow_switch", 3.0)
+	hint(hints, "rotate", Vector3(-2.5, 0, -21.5), "hint_light", "E gira la linterna hacia otra pared. También puedes empujarla.", "interact", 2.4)
+	hint(hints, "route", Vector3(0, 0, -46), "hint_release", "Las tuberías del fondo rompen la silueta: suéltala en la pared izquierda y cruza la esquina.", "", 4.0)
+	look(s)
+	return s
+
+# =============================================================================================
+# SEQUENCE 5 — Second installation: intermittent light
+# =============================================================================================
+func _s5_installation_2() -> Node:
+	var s := begin(Node3D.new(), "Installation2", MAIN_SCRIPT)
+	s.set("show_start_screen", false)
+	s.set("fragment_id", "installation_2")
+	s.set("fragment_return_spawn", "installation_2")
+	var rooms := node3d(s, "Rooms")
+	var wall := pbr("weathered_blue_plaster")
+	# ---- Room 1: the breathing lantern.
+	var r1 := room(rooms, "01_The_Breathing_Lamp", 0.0, {"first": true, "wall_mat": wall,
+		"enter_message": "Un depósito de vehículos. Las lámparas que quedan parpadean como si respiraran."})
+	var d1 := door(r1)
+	lantern(r1, "BreathingLantern", Vector3(0, 0.05, 3), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 8.0, "blink_on_time": 4.0, "blink_off_time": 2.0})
+	crate(r1, "StepCrate", Vector3(0.0, 0, -7.5))
+	crate(r1, "TallCrate", Vector3(2.2, 0, -7.5), true)
+	pillar_lever(r1, "Lever_1", Vector3(3.0, 0, -9.55), true, [d1])
+	inst(r1, LIB + "Vehicles/abandoned_truck.tscn", "Truck", Vector3(-6.5, 0, 6.0), 90.0)
+	room_light(r1, "Fill", Vector3(-5, 7, 4), COLD, 0.6, 12.0)
+	hint(r1, "release", Vector3(-3, 0, -4), "hint_release", "Q para soltar la sombra sobre la pared iluminada", "shadow_switch", 3.5)
+	hint(r1, "blink", Vector3(-3, 0, -5.5), "hint_blink", "Esta luz respira. Si se apaga, la sombra vuelve al cuerpo: espera a que se encienda y date prisa.", "", 4.0)
+	# ---- Room 2: two rhythms that meet in a corner.
+	var r2 := room(rooms, "02_Two_Rhythms", -24.0, {"wall_mat": wall, "spawn": Vector3(5.5, 0.08, 8.5),
+		"enter_message": "Dos lámparas, dos ritmos. Solo a veces se encienden a la vez."})
+	var d2 := door(r2)
+	var lamp_a := lantern(r2, "LeftLantern", Vector3(-6, 0.05, -6), {"facing": "LEFT", "lit": true, "interaction": 0, "light_size": 8.0,
+		"blink_on_time": 3.0, "blink_off_time": 3.0, "mechanism_mode": "STEADY"})
+	lantern(r2, "BackLantern", Vector3(-6, 0.05, -3), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 8.0,
+		"blink_on_time": 3.0, "blink_off_time": 3.0, "blink_offset": 1.5})
+	pillar_lever(r2, "Lever_2", Vector3(-3.0, 0, -9.55), false, [d2])
+	plate(r2, "PowerPlate", Vector3(2, 0, -2), [lamp_a])
+	crate(r2, "Crate", Vector3(5, 0, 2))
+	inst(r2, LIB + "Vehicles/mine_cart.tscn", "Cart", Vector3(7.5, 0, -6), 0.0)
+	room_light(r2, "Fill", Vector3(4, 7, 4), COLD, 0.6, 12.0)
+	hint(r2, "power", Vector3(2, 0, -0.5), "hint_plate", "Esta placa alimenta la lámpara izquierda: con peso encima, deja de parpadear.", "", 3.0)
+	# ---- Room 3: the saw and the cart lamp.
+	var r3 := room(rooms, "03_The_Saw", -48.0, {"wall_mat": wall, "spawn": Vector3(5.5, 0.08, 8.5),
+		"enter_message": "Una sierra muerde la pared del fondo. Y una lámpara de carro tiembla a la derecha."})
+	var d3 := door(r3)
+	d3.set("required_inputs", 2)
+	lantern(r3, "BackLantern", Vector3(0, 0.05, 2), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 10.0})
+	lantern(r3, "CartLantern", Vector3(6, 0.05, 2), {"facing": "RIGHT", "lit": true, "interaction": 0, "light_size": 7.0,
+		"blink_on_time": 2.5, "blink_off_time": 2.5})
+	inst(r3, LIB + "Vehicles/mine_cart.tscn", "LampCart", Vector3(6, 0, 3.6), 0.0)
+	var saw := inst(r3, LIB + "Hazards/wall_saw.tscn", "WallSaw", Vector3(-0.5, 0, -9.75))
+	plate(r3, "SawBrake", Vector3(-3.5, 0, -6.5), [saw])
+	crate(r3, "StepCrate", Vector3(1.4, 0, -7.6))
+	crate(r3, "TallCrate", Vector3(3.4, 0, -7.6), true)
+	pillar_lever(r3, "Lever_3A", Vector3(4.0, 0, -9.55), true, [d3])
+	pillar_lever(r3, "Lever_3B", Vector3(9.55, 0, 4.0), false, [d3])
+	inst(r3, LIB + "Vehicles/abandoned_truck.tscn", "Truck", Vector3(-6.5, 0, 6.5), 90.0)
+	room_light(r3, "Fill", Vector3(-4, 7, 0), COLD, 0.6, 12.0)
+	hint(r3, "saw", Vector3(-3.5, 0, -4.6), "hint_danger", "La sierra corta la sombra. Algo en el suelo la frena...", "", 3.0)
+	# ---- Room 4: the second fragment.
+	var r4 := room(rooms, "04_The_Second_Fragment", -72.0, {"wall_mat": wall, "spawn": Vector3(5.5, 0.08, 8.5), "divider": false,
+		"connector": false, "back_segments": [[-10.0, 10.0]], "lintels": [],
+		"enter_message": "En el centro del depósito, algo brilla sobre un pedestal."})
+	inst(r4, LIB + "Props/stone_plinth.tscn", "Plinth", Vector3(0, 0, -3))
+	inst(r4, LIB + "Props/star_fragment.tscn", "StarFragment", Vector3(0, 1.4, -3))
+	room_light(r4, "FragmentLight", Vector3(0, 5, -1), Color(1.0, 0.85, 0.6), 1.8, 10.0)
+	inst(r4, LIB + "Vehicles/abandoned_truck.tscn", "Truck", Vector3(-6, 0, -5), 20.0)
+	inst(r4, LIB + "Vehicles/mine_cart.tscn", "Cart", Vector3(6.5, 0, -6), 10.0)
+	look(s)
+	return s
+
+# =============================================================================================
+# SEQUENCE 6 — The Extraction Core: the final boss
+# =============================================================================================
+func _s6_extraction_core() -> Node:
+	var s := begin(Node3D.new(), "ExtractionCore", MAIN_SCRIPT)
+	s.set("show_start_screen", false)
+	var rooms := node3d(s, "Rooms")
+	var wall := pbr("damaged_concrete")
+	var rust := pbr("rusted_metal")
+	# ---- Phase 1: the antechamber. The machine watches from behind a grate.
+	var r1 := room(rooms, "01_Antechamber", 0.0, {"first": true, "wall_mat": wall,
+		"back_segments": [[-10.0, -8.0], [-2.0, 3.5], [7.5, 10.0]], "lintels": [[-8.0, -2.0], [3.5, 7.5]]})
+	var bars := node3d(r1, "BreachBars")
+	bars.set_meta("keep_in_shadow_view", true)
+	for k in range(15): box(bars, "Bar_%d" % k, Vector3(0.12, 7.0, 0.12), Vector3(-7.8 + k * 0.4, 3.5, -10.2), rust)
+	var bar_block := solid(bars, "BarsCollision", Vector3(6.0, 7.0, 0.4), Vector3(-5.0, 3.5, -10.2))
+	bar_block.collision_layer = 2
+	box(r1, "PitFloor", Vector3(8, 0.5, 8), Vector3(-5, -0.25, -14.5), col(Color(0.08, 0.08, 0.09)))
+	omni(r1, "PitEmber", Vector3(-5, 3, -15), Color(1.0, 0.2, 0.08), 3.0, 9.0)
+	monster(r1, "Extractor_Phase1", Vector3(-5, 0, -15), 0.0, {"sweep_degrees": 40.0, "sweep_period": 7.0, "ranged_catch": true,
+		"vision_range": 24.0, "vision_angle": 34.0, "notice_time": 0.9, "bounds": Rect2(-6.0, -16.0, 2.0, 2.0)})
+	var d1 := door(r1)
+	var lamp1 := lantern(r1, "Lantern", Vector3(6, 0.05, -2.6), {"facing": "RIGHT", "lit": false, "interaction": 1, "light_size": 8.0})
+	crate(r1, "SmallCrate", Vector3(8.2, 0, 4.5))
+	crate(r1, "TallCrate", Vector3(4.0, 0, -0.6), true)
+	pillar_lever(r1, "Lever_1", Vector3(9.55, 0, 0.6), true, [d1])
+	box(r1, "CoverMachine", Vector3(3.0, 3.6, 3.0), Vector3(0.5, 1.8, 2.5), rust, true)
+	cyl(r1, "CoverBoiler", 1.2, 1.2, 3.2, Vector3(-5, 1.6, 3), rust, Vector3.ZERO, true)
+	box(r1, "CoverPillar", Vector3(1.2, 9, 1.2), Vector3(-2.5, 4.5, -4), wall, true)
+	room_light(r1, "Fill", Vector3(3, 7, 6), Color(0.7, 0.75, 0.85), 0.5, 14.0)
+	# ---- Phase 2: the pump hall. It walks among the pipes and keeps cutting the power.
+	var cz2 := -24.0
+	var r2 := room(rooms, "02_PumpHall", cz2, {"wall_mat": wall, "spawn": Vector3(5.5, 0.08, 8.5)})
+	var d2 := door(r2)
+	d2.set("required_inputs", 2)
+	cyl(r2, "CentralPump", 1.8, 1.8, 6.0, Vector3(0, 3, 0), rust, Vector3.ZERO, true)
+	for k in range(4): cyl(r2, "PumpPipe_%d" % k, 0.3, 0.3, 4.0, Vector3(cos(k * PI / 2) * 2.4, 1.0, sin(k * PI / 2) * 2.4), rust, Vector3(0, -k * 90.0, 90))
+	var route := []
+	for p in [Vector3(-6, 0, -4), Vector3(6, 0, -4), Vector3(6, 0, 5), Vector3(-6, 0, 5)]:
+		route.append(marker(r2, "Waypoint_%d" % route.size(), p))
+	var m2 := monster(r2, "Extractor_Phase2", Vector3(-6, 0, -4), 90.0, {"walk_speed": 1.8, "chase_speed": 3.2, "vision_range": 10.0,
+		"search_time": 5.0, "bounds": Rect2(-9.0, cz2 - 9.0, 18.0, 18.0)})
+	m2.set("patrol_points", paths(m2, route))
+	var lamp_p := lantern(r2, "LeftLantern", Vector3(-6.5, 0.05, -1), {"facing": "LEFT", "lit": true, "interaction": 0, "light_size": 7.0,
+		"blink_on_time": 4.0, "blink_off_time": 2.0})
+	var lamp_q := lantern(r2, "RightLantern", Vector3(6.5, 0.05, 1), {"facing": "RIGHT", "lit": false, "interaction": 0, "light_size": 7.0})
+	pillar_lever(r2, "Lever_2A", Vector3(-9.55, 0, 1.5), false, [d2])
+	pillar_lever(r2, "Lever_2B", Vector3(9.55, 0, 3.0), false, [d2])
+	plate(r2, "PowerPlate", Vector3(3, 0, -6), [lamp_q])
+	crate(r2, "Crate", Vector3(-2, 0, -7))
+	inst(r2, LIB + "Hiding/locker.tscn", "Locker_A", Vector3(-9.3, 0, 6.0), 90.0)
+	inst(r2, LIB + "Hiding/locker.tscn", "Locker_B", Vector3(9.3, 0, -5.0), -90.0)
+	room_light(r2, "Fill", Vector3(0, 8, 6), Color(0.7, 0.75, 0.85), 0.5, 14.0)
+	# ---- Phase 3: the extraction corridor. The final chase.
+	var cz3 := -48.0
+	var r3 := room(rooms, "03_ExtractionCorridor", cz3, {"wall_mat": wall, "spawn": Vector3(5.5, 0.08, 8.5), "shadow_allowed": true})
+	var d3 := door(r3)
+	for item in [[-8.1, 3.8], [-2.2, 3.0], [6.0, 8.0]]:
+		box(r3, "MachineWall_%d" % int(item[0]), Vector3(item[1], 3.0, 1.2), Vector3(item[0], 1.5, 1.0), rust, true)
+	# The two gaps in the machine wall (x -6.2..-3.7 and -0.7..2.0) are fully covered by vents.
+	for gap in [[-4.95, 2.6], [0.65, 2.8]]:
+		var x: float = gap[0]
+		var vent := inst(r3, LIB + "Hazards/steam_vent.tscn", "Vent_%d" % int(x * 10), Vector3(x, 0, 1.0))
+		vent.set("size", Vector3(gap[1], 2.4, 1.6))
+		vent.set("active_time", 1.2)
+		vent.set("inactive_time", 1.6)
+		vent.set("cycle_offset", 0.0 if x < 0.0 else 1.4)
+	lantern(r3, "ExitLantern", Vector3(1, 0.05, -4), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 6.0})
+	pillar_lever(r3, "Lever_3", Vector3(-1.0, 0, -9.55), false, [d3])
+	var m3 := monster(r3, "Extractor_Phase3", Vector3(5.5, 0, 9.0), 180.0, {"chase_speed": 3.0, "ignore_hiding": true,
+		"always_hunt": true, "vision_range": 30.0, "bounds": Rect2(-9.0, cz3 - 9.5, 18.0, 19.0)})
+	room_light(r3, "RedAlarm", Vector3(0, 8, 0), Color(1.0, 0.2, 0.1), 1.6, 16.0)
+	# ---- Phase 4: the core. Place the star.
+	var cz4 := -72.0
+	var r4 := room(rooms, "04_TheCore", cz4, {"wall_mat": wall, "spawn": Vector3(5.5, 0.08, 8.5), "divider": false, "backstop": true,
+		"is_final_room": true, "next_sequence": "ending", "exit_message": "Atraviesas la luz."})
+	var exit_door := door(r4)
+	box(r4, "CoreDais", Vector3(6, 1.5, 3), Vector3(0, 0.75, -8.3), wall, true)
+	var core_monster := monster(r4, "Extractor_Core", Vector3(0, 1.5, -8.3), 0.0, {"sweep_degrees": 50.0, "sweep_period": 8.0,
+		"ranged_catch": true, "vision_range": 22.0, "vision_angle": 30.0, "notice_time": 1.2, "bounds": Rect2(-1.0, cz4 - 9.3, 2.0, 2.0)})
+	(core_monster as Node3D).scale = Vector3.ONE * 1.25
+	cyl(r4, "CorePipeL", 0.6, 0.6, 10, Vector3(-4, 5, -8.8), rust)
+	cyl(r4, "CorePipeR", 0.6, 0.6, 10, Vector3(4, 5, -8.8), rust)
+	var flood := omni(r4, "CoreFlood", Vector3(0, 4, -4), Color(1.0, 0.95, 0.8), 0.0, 24.0)
+	flood.visible = false
+	# The socket in a low cage; a gate opens when the shadow pulls the lever.
+	box(r4, "CageBack", Vector3(4.4, 2.4, 0.3), Vector3(0, 1.2, -2.2), rust, true)
+	box(r4, "CageLeft", Vector3(0.3, 2.4, 4.4), Vector3(-2.2, 1.2, 0), rust, true)
+	box(r4, "CageRight", Vector3(0.3, 2.4, 4.4), Vector3(2.2, 1.2, 0), rust, true)
+	var cage_gate := inst(r4, LIB + "Gates/railing_gate.tscn", "CageGate", Vector3(0, 0, 2.2))
+	var socket := inst(r4, LIB + "World/star_socket.tscn", "StarSocket", Vector3(0, 0, 0))
+	socket.set("requires_open", socket.get_path_to(cage_gate))
+	lantern(r4, "CoreLantern", Vector3(-5, 0.05, 4), {"facing": "LEFT", "lit": true, "interaction": 0, "light_size": 8.0})
+	crate(r4, "StepCrate", Vector3(-7.8, 0, 6.0))
+	crate(r4, "TallCrate", Vector3(-7.8, 0, 3.4), true)
+	pillar_lever(r4, "Lever_Core", Vector3(-9.55, 0, 2.0), true, [cage_gate])
+	for p in [Vector3(4, 0, 3), Vector3(-3.5, 0, 6.5), Vector3(6.5, 0, -3)]:
+		box(r4, "CoverPillar_%d_%d" % [int(p.x), int(p.z)], Vector3(1.2, 8, 1.2), p + Vector3(0, 4, 0), wall, true)
+	var portal := inst(r4, LIB + "World/light_portal.tscn", "Portal", Vector3(5.5, 0, -11.5))
+	room_light(r4, "SoulLight", Vector3(0, 6, -6), Color(0.55, 0.85, 0.75), 2.0, 14.0)
+	# ---- The director.
+	var director := add(s, with_script(Node.new(), "res://scripts/boss/boss_director.gd"), "BossDirector")
+	director.set("p1_lanterns", paths(director, [lamp1]))
+	director.set("p2_lanterns", paths(director, [lamp_p, lamp_q]))
+	director.set("p3_monster", director.get_path_to(m3))
+	director.set("socket", director.get_path_to(socket))
+	director.set("core_monster", director.get_path_to(core_monster))
+	director.set("core_light", director.get_path_to(flood))
+	director.set("exit_gate", director.get_path_to(exit_door))
+	director.set("portal", director.get_path_to(portal))
+	look(s)
+	return s

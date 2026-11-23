@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/sombra_hazard.gd" id="1_wthsg"]
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="2_7p78x"]
+[ext_resource type="AudioStream" path="res://assets/audio/monster_step.wav" id="3_mwc3p"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_8iht0"]
+size = Vector3(2.2, 1, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ejrd6"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+metallic = 0.9
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hsa50"]
+top_radius = 0.18
+bottom_radius = 0.18
+radial_segments = 20
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fkga6"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+metallic = 0.8
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_h1hct"]
+size = Vector3(1.8, 0.6, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wxcjd"]
+albedo_color = Color(0.16, 0.14, 0.12, 1)
+metallic = 0.8
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_uceue"]
+size = Vector3(1.8, 3.1, 1)
+
+[node name="WallCrusher" type="Node3D" unique_id=1232109808]
+script = ExtResource("1_wthsg")
+size = Vector3(1.8, 3.2, 1.4)
+affects_body = false
+affects_shadow = true
+active_time = 1.1
+inactive_time = 1.6
+death_message = "La prensa aplasta la silueta. Cruza cuando suba."
+
+[node name="Housing" type="MeshInstance3D" parent="." unique_id=670021858]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0.6)
+material_override = ExtResource("2_7p78x")
+mesh = SubResource("BoxMesh_8iht0")
+
+[node name="Piston" type="MeshInstance3D" parent="." unique_id=1322561576]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0.6)
+material_override = SubResource("StandardMaterial3D_ejrd6")
+mesh = SubResource("CylinderMesh_hsa50")
+
+[node name="RaisedHead" type="Node3D" parent="." unique_id=336275261]
+
+[node name="Head" type="MeshInstance3D" parent="RaisedHead" unique_id=1813290823]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0.6)
+material_override = SubResource("StandardMaterial3D_fkga6")
+mesh = SubResource("BoxMesh_h1hct")
+
+[node name="ActiveVisual" type="Node3D" parent="." unique_id=561964368]
+
+[node name="Head" type="MeshInstance3D" parent="ActiveVisual" unique_id=1822595936]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.6)
+material_override = SubResource("StandardMaterial3D_wxcjd")
+mesh = SubResource("BoxMesh_uceue")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="." unique_id=468517713]
+stream = ExtResource("3_mwc3p")
+volume_db = -10.0

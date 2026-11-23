@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="1_g0mqn"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tp7iu"]
+size = Vector3(4, 4, 4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_08u6x"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_d85j1"]
+size = Vector3(0.2, 5, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1aty5"]
+size = Vector3(0.2, 5, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sh7t0"]
+size = Vector3(0.2, 5, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_os86h"]
+size = Vector3(0.2, 5, 0.2)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_q3r70"]
+top_radius = 2.2
+bottom_radius = 2.2
+height = 3.4
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ghmo8"]
+top_radius = 0.2
+bottom_radius = 2.3
+height = 0.9
+radial_segments = 20
+
+[node name="WaterTank" type="StaticBody3D" unique_id=1256634700]
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=702571432]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("BoxShape3D_tp7iu")
+
+[node name="Model" type="Node3D" parent="." unique_id=1272476635]
+
+[node name="Leg_-1_-1" type="MeshInstance3D" parent="Model" unique_id=1003240366]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.5, -1.5)
+material_override = SubResource("StandardMaterial3D_08u6x")
+mesh = SubResource("BoxMesh_d85j1")
+
+[node name="Leg_1_-1" type="MeshInstance3D" parent="Model" unique_id=1286931156]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.5, -1.5)
+material_override = SubResource("StandardMaterial3D_08u6x")
+mesh = SubResource("BoxMesh_1aty5")
+
+[node name="Leg_-1_1" type="MeshInstance3D" parent="Model" unique_id=1687268769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.5, 1.5)
+material_override = SubResource("StandardMaterial3D_08u6x")
+mesh = SubResource("BoxMesh_sh7t0")
+
+[node name="Leg_1_1" type="MeshInstance3D" parent="Model" unique_id=791781486]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.5, 1.5)
+material_override = SubResource("StandardMaterial3D_08u6x")
+mesh = SubResource("BoxMesh_os86h")
+
+[node name="Tank" type="MeshInstance3D" parent="Model" unique_id=963859092]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.7, 0)
+material_override = ExtResource("1_g0mqn")
+mesh = SubResource("CylinderMesh_q3r70")
+
+[node name="Cap" type="MeshInstance3D" parent="Model" unique_id=204133767]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.85, 0)
+material_override = ExtResource("1_g0mqn")
+mesh = SubResource("CylinderMesh_ghmo8")

@@ -5,7 +5,7 @@ extends Node
 ## recording of the same name). Two buses: "Ambience" and "SFX" (with a soft empty-room reverb).
 
 const DIR := "res://assets/audio/"
-const LOOPS := ["ambience_loop", "crate_scrape_loop", "shadow_move_loop", "star_hum_loop"]
+const LOOPS := ["ambience_loop", "crate_scrape_loop", "shadow_move_loop", "star_hum_loop", "chase_loop", "wind_loop", "machine_loop"]
 
 var _streams: Dictionary = {}
 var _ambience: AudioStreamPlayer

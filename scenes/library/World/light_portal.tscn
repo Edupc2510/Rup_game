@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eu1x3"]
+albedo_color = Color(1, 0.92, 0.7, 1)
+emission_enabled = true
+emission = Color(1, 0.92, 0.7, 1)
+emission_energy_multiplier = 6.0
+
+[sub_resource type="TorusMesh" id="TorusMesh_gqr3q"]
+inner_radius = 2.0
+outer_radius = 2.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gsta5"]
+transparency = 1
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(1, 0.95, 0.82, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_drxx4"]
+size = Vector3(4, 4, 0.02)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_qrti3"]
+direction = Vector3(0, 1, 0)
+spread = 30.0
+initial_velocity_min = 0.84
+initial_velocity_max = 1.2
+gravity = Vector3(0, 0.3, 0)
+scale_min = 0.6
+scale_max = 1.4
+color = Color(1, 0.9, 0.6, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_12e4o"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 1, 1, 0.6)
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_ehpqb"]
+material = SubResource("StandardMaterial3D_12e4o")
+size = Vector2(0.12, 0.12)
+
+[node name="LightPortal" type="Node3D" unique_id=1537364374]
+
+[node name="Ring" type="MeshInstance3D" parent="." unique_id=1898758586]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 2.6, 0)
+material_override = SubResource("StandardMaterial3D_eu1x3")
+mesh = SubResource("TorusMesh_gqr3q")
+
+[node name="Veil" type="MeshInstance3D" parent="." unique_id=201770275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+material_override = SubResource("StandardMaterial3D_gsta5")
+mesh = SubResource("BoxMesh_drxx4")
+
+[node name="PortalLight" type="OmniLight3D" parent="." unique_id=639338515]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 1)
+light_color = Color(1, 0.92, 0.7, 1)
+light_energy = 6.0
+omni_range = 16.0
+
+[node name="Motes" type="GPUParticles3D" parent="." unique_id=1325201995]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+amount = 30
+lifetime = 3.0
+process_material = SubResource("ParticleProcessMaterial_qrti3")
+draw_pass_1 = SubResource("QuadMesh_ehpqb")

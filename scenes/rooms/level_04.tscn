@@ -78,7 +78,7 @@ size = Vector3(0.5, 10, 4)
 script = ExtResource("1_sg2vp")
 center_offset_z = -72.0
 spawn_offset = Vector3(5.5, 0.08, 8.5)
-enter_message = "The air hums here. Something still remembers the light."
+enter_message = "El aire vibra aquí. Algo todavía recuerda la luz."
 
 [node name="RoomFloor" parent="." unique_id=660049482 instance=ExtResource("2_1q8vc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -72)

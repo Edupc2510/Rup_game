@@ -1,0 +1,137 @@
+extends Node
+## Final boss choreography for scenes/sequences/s6_extraction_core.tscn. Child of the main.gd
+## root. Each phase belongs to one room; everything it touches is assigned in the Inspector.
+##   Phase 1 (presentation): the Extractor watches from behind a grate and chokes the lanterns
+##     every `p1_surge_interval` seconds; its searchlight kills on sight (ranged_catch).
+##   Phase 2 (puzzles under pressure): it patrols the pump hall and keeps cutting the power.
+##   Phase 3 (final chase): it hunts the body through the extraction corridor.
+##   Phase 4 (the core): placing the complete star overloads the core, the machine dies and the
+##     portal opens (the room is is_final_room with next_sequence = "ending").
+
+@export_group("Phase 1 · Presentation")
+@export var p1_room := 1
+@export var p1_lanterns: Array[NodePath] = []
+@export var p1_surge_interval := 9.0
+@export var p1_surge_duration := 2.4
+@export_multiline var p1_intro := "Algo enorme respira tras la reja. Su ojo barre la sala: no dejes que te vea."
+@export_multiline var p1_surge_message := "La máquina ahoga la luz. Aprovecha los momentos en que vuelve."
+@export_group("Phase 2 · Pressure")
+@export var p2_room := 2
+@export var p2_lanterns: Array[NodePath] = []
+@export var p2_surge_interval := 12.0
+@export var p2_surge_duration := 1.6
+@export_multiline var p2_intro := "La sala de bombas. La máquina camina entre las tuberías."
+@export_group("Phase 3 · Chase")
+@export var p3_room := 3
+@export var p3_monster: NodePath
+@export var p3_delay := 1.4
+@export_multiline var p3_intro := "El suelo tiembla detrás de ti. ¡CORRE!"
+@export_group("Phase 4 · Core")
+@export var p4_room := 4
+@export var socket: NodePath
+@export var core_monster: NodePath
+@export var core_light: NodePath
+@export var exit_gate: NodePath
+@export var portal: NodePath
+@export_multiline var p4_intro := "El corazón de la máquina. Aquí guarda todo lo que ha arrancado."
+@export_multiline var finale_message := "La estrella arde. La luz entra en cada engranaje y la máquina se queda sin sombra."
+@export_multiline var portal_message := "Donde estaba la máquina, se abre un portal de luz."
+
+var _game: Node
+var _room := -1
+var _surge_timer := 0.0
+var _warned := false
+var _first_surge_done := false
+var _finale_done := false
+
+func _ready() -> void:
+	_game = get_parent()
+	var s := get_node_or_null(socket)
+	if s: s.star_placed.connect(_on_star_placed)
+	var p := get_node_or_null(portal) as Node3D
+	if p: p.visible = false
+	if _game.has_signal("room_restarted"): _game.room_restarted.connect(_on_room_restarted)
+
+func _process(delta: float) -> void:
+	if _game == null or not ("room_index" in _game): return
+	if _game.room_index != _room:
+		_room = _game.room_index
+		_enter(_room)
+	if _game.dying: return
+	if _room == p1_room: _surges(delta, p1_lanterns, p1_surge_interval, p1_surge_duration)
+	elif _room == p2_room: _surges(delta, p2_lanterns, p2_surge_interval, p2_surge_duration)
+
+func _enter(index: int) -> void:
+	_surge_timer = 0.0
+	_warned = false
+	if index == p1_room:
+		_say(p1_intro, 5.0)
+		_game._sfx("monster_growl", -2.0)
+		_surge_timer = p1_surge_interval - 4.0
+	elif index == p2_room: _say(p2_intro, 4.0)
+	elif index == p3_room: _start_chase()
+	elif index == p4_room: _say(p4_intro, 4.5)
+
+func _on_room_restarted(index: int) -> void:
+	_surge_timer = 0.0
+	_warned = false
+	if index == p3_room: _start_chase()
+
+func _start_chase() -> void:
+	var monster := get_node_or_null(p3_monster) as SombraMonster
+	if monster == null: return
+	monster.active = false
+	await get_tree().create_timer(p3_delay).timeout
+	if not is_inside_tree() or _game.room_index != p3_room: return
+	monster.active = true
+	monster.visible = true
+	monster.always_hunt = true
+	monster.force_chase()
+	_say(p3_intro, 3.0)
+
+func _surges(delta: float, lanterns: Array[NodePath], interval: float, duration: float) -> void:
+	_surge_timer += delta
+	if not _warned and _surge_timer > interval - 1.2:
+		_warned = true
+		_game._sfx("monster_growl", -3.0)
+	if _surge_timer < interval: return
+	_surge_timer = 0.0
+	_warned = false
+	for path in lanterns:
+		var lamp := get_node_or_null(path)
+		if lamp and lamp.has_method("force_dark"): lamp.force_dark(duration)
+	_game._sfx("lantern_off", -2.0)
+	if not _first_surge_done:
+		_first_surge_done = true
+		_say(p1_surge_message, 4.0)
+
+func _on_star_placed() -> void:
+	if _finale_done: return
+	_finale_done = true
+	_say(finale_message, 6.0)
+	_game._sfx("star_combine", -2.0)
+	_game._sfx("portal_open", -3.0)
+	var light := get_node_or_null(core_light) as Light3D
+	if light:
+		light.visible = true
+		create_tween().tween_property(light, "light_energy", 16.0, 3.0)
+	var monster := get_node_or_null(core_monster) as Node3D
+	if monster:
+		if monster is SombraMonster: (monster as SombraMonster).active = false
+		_game._sfx("death_sting", -2.0)
+		var tween := create_tween().set_parallel(true)
+		tween.tween_property(monster, "position:y", monster.position.y - 7.0, 4.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tween.tween_property(monster, "rotation:z", 0.5, 4.0)
+	await get_tree().create_timer(3.5).timeout
+	if not is_inside_tree(): return
+	var gate := get_node_or_null(exit_gate)
+	if gate and gate.has_method("open"): gate.open()
+	var p := get_node_or_null(portal) as Node3D
+	if p:
+		p.visible = true
+		p.scale = Vector3.ONE * 0.05
+		create_tween().tween_property(p, "scale", Vector3.ONE, 1.6).set_trans(Tween.TRANS_BACK)
+	_say(portal_message, 6.0)
+
+func _say(text: String, seconds: float) -> void:
+	if text != "": _game._show_message(text, seconds)

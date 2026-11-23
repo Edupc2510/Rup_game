@@ -185,7 +185,7 @@ size = Vector3(0.42, 10, 0.5)
 script = ExtResource("room_script")
 center_offset_z = -24.0
 spawn_offset = Vector3(0, 0.08, 7.7)
-enter_message = "The chamber narrows into the old works."
+enter_message = "La cámara se estrecha hacia los viejos talleres."
 
 [node name="LowVaultCeiling" type="MeshInstance3D" parent="." unique_id=144966109]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.4, -24)

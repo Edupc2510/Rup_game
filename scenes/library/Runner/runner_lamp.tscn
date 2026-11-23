@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/runner/runner_light.gd" id="1_ddgvu"]
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="2_nveod"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ox0yr"]
+top_radius = 0.12
+bottom_radius = 0.55
+height = 0.45
+radial_segments = 20
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0myaq"]
+albedo_color = Color(1, 0.68, 0.38, 1)
+emission_enabled = true
+emission = Color(1, 0.68, 0.38, 1)
+emission_energy_multiplier = 5.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_xoncc"]
+radius = 0.16
+height = 0.32
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_08u6x"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_bn4nb"]
+size = Vector3(0.04, 6, 0.04)
+
+[node name="RunnerLamp" type="Node3D" unique_id=770930379]
+script = ExtResource("1_ddgvu")
+
+[node name="Lamp" type="SpotLight3D" parent="." unique_id=89968335]
+light_color = Color(1, 0.68, 0.38, 1)
+light_energy = 9.0
+spot_attenuation = 0.6
+
+[node name="LampModel" type="Node3D" parent="." unique_id=1485745120]
+
+[node name="Shade" type="MeshInstance3D" parent="LampModel" unique_id=388263224]
+material_override = ExtResource("2_nveod")
+mesh = SubResource("CylinderMesh_ox0yr")
+
+[node name="Bulb" type="MeshInstance3D" parent="LampModel" unique_id=1490940157]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+material_override = SubResource("StandardMaterial3D_0myaq")
+mesh = SubResource("SphereMesh_xoncc")
+
+[node name="Chain" type="MeshInstance3D" parent="LampModel" unique_id=710486661]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+material_override = SubResource("StandardMaterial3D_08u6x")
+mesh = SubResource("BoxMesh_bn4nb")

@@ -1,0 +1,436 @@
+@tool
+class_name SombraMonster
+extends Node3D
+## The Extractor: the single enemy of the whole game (stealth rooms, the underground world and the
+## final boss all use this script with different settings).
+##
+## States: DORMANT (waits out of sight at `dormant_point` until noise fills its alert meter),
+## PATROL (walks `patrol_points` in order), INVESTIGATE (goes to a noise), CHASE (sees the body),
+## SEARCH (looks around the last known position for `search_time`), RETURN (back to its route).
+##
+## The player is the node in group "sombra_player"; it is invisible to the monster while it has
+## metadata hidden = true (inside a SombraHideSpot). Vision is a cone (`vision_range`,
+## `vision_angle`) with a line-of-sight ray against collision layer 1, so crates, walls and
+## machinery give cover. Noise arrives through hear_noise(position, amount) (pushing crates).
+## Catching the body calls on_player_caught(monster) on group "sombra_game".
+##
+## Movement is kinematic (no navmesh): keep patrol routes clear and set `bounds` to the playable
+## area. Visual children are optional and replaceable: "Body" (bobs), "Legs/*" (swing),
+## "Arm" (reaches while chasing), "Eye" (MeshInstance3D, recolored by state) and
+## "Searchlight" (SpotLight3D that shows where it looks).
+
+signal state_changed(new_state: int)
+signal caught_player
+
+enum State { DORMANT, PATROL, INVESTIGATE, CHASE, SEARCH, RETURN }
+const STATE_NAMES := ["DORMANT", "PATROL", "INVESTIGATE", "CHASE", "SEARCH", "RETURN"]
+
+@export var active := true
+## Marker3D (or any Node3D) waypoints, walked in order and looped.
+@export var patrol_points: Array[NodePath] = []
+## Pause at each waypoint, in seconds.
+@export var waypoint_pause := 1.4
+## Start asleep out of sight; only noise (or `wake()`) brings it in.
+@export var start_dormant := false
+## Where it waits while dormant and goes back to after a search. Empty: its start position.
+@export var dormant_point: NodePath
+@export_group("Senses")
+@export var vision_range := 12.0
+@export_range(10.0, 180.0) var vision_angle := 70.0
+## Height of the eye, used for the line-of-sight ray.
+@export var eye_height := 4.2
+## Seconds of continuous sight needed to start a chase at mid range (faster when close).
+@export var notice_time := 0.8
+## The player is always noticed inside this distance (if not hidden), whatever the angle.
+@export var sense_radius := 2.6
+@export var hearing_range := 40.0
+## Alert meter: noise fills it; full = it comes to the noise. Decays per second.
+@export var alert_threshold := 100.0
+@export var alert_decay := 9.0
+## Final chase: always knows where the body is (hiding still works unless `ignore_hiding`).
+@export var always_hunt := false
+@export var ignore_hiding := false
+## Standing guard (no patrol points): sweeps its gaze left and right by this angle.
+@export var sweep_degrees := 0.0
+@export var sweep_period := 7.0
+## Strikes the moment it spots the body, wherever it is (a claw through a grate, the boss).
+@export var ranged_catch := false
+@export_group("Movement")
+@export var walk_speed := 2.0
+@export var investigate_speed := 2.8
+@export var chase_speed := 3.5
+@export var turn_speed := 3.0
+@export var catch_distance := 1.9
+@export var lose_sight_time := 2.2
+@export var search_time := 6.0
+## Playable area (XZ, world). Size 0 disables the clamp.
+@export var bounds := Rect2(0, 0, 0, 0)
+@export_group("Sound")
+@export var step_stride := 2.2
+@export var growl_interval := Vector2(9.0, 17.0)
+
+var state: int = State.PATROL
+var alert := 0.0
+var sight := 0.0
+var last_known := Vector3.ZERO
+var player: Node3D
+
+var _waypoint := 0
+var _pause := 0.0
+var _lost := 0.0
+var _search_left := 0.0
+var _search_target := Vector3.ZERO
+var _catch_cooldown := 0.0
+var _counted_chase := false
+var _initial_transform: Transform3D
+var _walk_phase := 0.0
+var _step_accum := 0.0
+var _growl_timer := 10.0
+var _eye_material: StandardMaterial3D
+var _arm_rest := Vector3.ZERO
+var _body_rest := Vector3.ZERO
+var _step_player: AudioStreamPlayer3D
+var _growl_player: AudioStreamPlayer3D
+var _chase_player: AudioStreamPlayer
+var _moving := false
+var _sweep_clock := 0.0
+
+func _ready() -> void:
+	if Engine.is_editor_hint(): return
+	add_to_group("sombra_monster")
+	_initial_transform = global_transform
+	var eye := find_child("Eye", true, false) as MeshInstance3D
+	if eye and eye.material_override is StandardMaterial3D:
+		_eye_material = (eye.material_override as StandardMaterial3D).duplicate()
+		eye.material_override = _eye_material
+	var arm := find_child("Arm", true, false) as Node3D
+	if arm: _arm_rest = arm.rotation
+	var body := get_node_or_null("Body") as Node3D
+	if body: _body_rest = body.position
+	_step_player = _make_3d_player("monster_step", -2.0, 60.0)
+	_growl_player = _make_3d_player("monster_growl", 0.0, 90.0)
+	_chase_player = AudioStreamPlayer.new()
+	_chase_player.stream = _load_sound("chase_loop")
+	_chase_player.volume_db = -60.0
+	_chase_player.bus = "SFX" if AudioServer.get_bus_index("SFX") >= 0 else "Master"
+	add_child(_chase_player)
+	_reset_runtime()
+
+func _reset_runtime() -> void:
+	alert = 0.0
+	sight = 0.0
+	_waypoint = 0
+	_pause = 0.0
+	_catch_cooldown = 0.0
+	if start_dormant:
+		global_position = _dormant_position()
+		_set_state(State.DORMANT)
+	else:
+		_set_state(State.PATROL)
+
+func reset_state() -> void:
+	if Engine.is_editor_hint(): return
+	global_transform = _initial_transform
+	_reset_runtime()
+
+## Noise from the world (pushing a crate, a dropped object). `amount` is added to the alert meter
+## at the source, fading with distance.
+func hear_noise(at: Vector3, amount: float) -> void:
+	if not active or state == State.CHASE: return
+	var falloff := clampf(1.0 - global_position.distance_to(at) / hearing_range, 0.25, 1.0)
+	alert = minf(alert_threshold * 1.05, alert + amount * falloff)
+	if alert >= alert_threshold:
+		last_known = player.global_position if is_instance_valid(player) else at
+		alert = alert_threshold
+		_play_growl()
+		if state != State.INVESTIGATE: _set_state(State.INVESTIGATE)
+
+## Brings a dormant monster in toward `at` (scripted moments, the boss).
+func wake(at: Vector3) -> void:
+	last_known = at
+	_set_state(State.INVESTIGATE)
+
+func force_chase() -> void:
+	if is_instance_valid(player): last_known = player.global_position
+	_set_state(State.CHASE)
+
+func get_state_name() -> String:
+	return STATE_NAMES[state]
+
+func is_chasing() -> bool:
+	return state == State.CHASE
+
+## 0..1 for the stealth meter: the highest of noise alert and sight.
+func get_threat() -> float:
+	if state == State.CHASE: return 1.0
+	return clampf(maxf(alert / alert_threshold, sight), 0.0, 1.0)
+
+func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint() or not active: return
+	player = _find_player()
+	_catch_cooldown = maxf(0.0, _catch_cooldown - delta)
+	if state != State.CHASE and state != State.INVESTIGATE: alert = maxf(0.0, alert - alert_decay * delta)
+	var sees := _sees_player()
+	_moving = false
+	match state:
+		State.DORMANT:
+			if sees: _notice(delta, 1.0)
+		State.PATROL:
+			_patrol(delta)
+			_notice(delta, 1.0 if sees else -1.0)
+		State.INVESTIGATE:
+			if _move_to(last_known, investigate_speed, delta, 1.2): _start_search()
+			_notice(delta, 1.6 if sees else -0.5)
+		State.CHASE:
+			_chase(delta, sees)
+		State.SEARCH:
+			_search(delta)
+			_notice(delta, 2.0 if sees else -0.6)
+		State.RETURN:
+			if _move_to(_home_position(), walk_speed, delta, 1.0):
+				_set_state(State.DORMANT if start_dormant else State.PATROL)
+			_notice(delta, 1.0 if sees else -1.0)
+	_animate(delta)
+	_sounds(delta)
+
+func _notice(delta: float, direction: float) -> void:
+	if direction > 0.0:
+		var distance := global_position.distance_to(player.global_position)
+		var closeness := clampf(1.6 - distance / vision_range, 0.6, 1.6)
+		sight += delta * direction * closeness / maxf(0.05, notice_time)
+		if sight >= 1.0:
+			if ranged_catch:
+				_play_one_shot_2d("monster_alert", -4.0)
+				_catch()
+			else: force_chase()
+	else:
+		sight = maxf(0.0, sight + delta * direction * 0.6)
+
+func _patrol(delta: float) -> void:
+	var points := _patrol_positions()
+	if points.is_empty():
+		if sweep_degrees > 0.0:
+			_sweep_clock += delta
+			var base := _initial_transform.basis.get_euler().y
+			rotation.y = base + deg_to_rad(sweep_degrees) * sin(TAU * _sweep_clock / maxf(0.5, sweep_period))
+		return
+	if _pause > 0.0:
+		_pause -= delta
+		return
+	_waypoint = _waypoint % points.size()
+	if _move_to(points[_waypoint], walk_speed, delta, 0.6):
+		_waypoint = (_waypoint + 1) % points.size()
+		_pause = waypoint_pause
+
+func _chase(delta: float, sees: bool) -> void:
+	var hidden := _player_hidden()
+	if is_instance_valid(player) and (sees or (always_hunt and not hidden)):
+		last_known = player.global_position
+		_lost = 0.0
+	else:
+		_lost += delta
+	if hidden or _lost > lose_sight_time:
+		_start_search()
+		return
+	_move_to(last_known, chase_speed, delta, 0.2)
+	if is_instance_valid(player) and not hidden and _catch_cooldown <= 0.0:
+		var flat := Vector2(player.global_position.x - global_position.x, player.global_position.z - global_position.z)
+		if flat.length() < catch_distance: _catch()
+
+func _catch() -> void:
+	_catch_cooldown = 3.0
+	sight = 0.0
+	alert = 0.0
+	caught_player.emit()
+	get_tree().call_group("sombra_game", "on_player_caught", self)
+	_set_state(State.RETURN)
+
+func _start_search() -> void:
+	_search_left = search_time
+	_search_target = last_known
+	_set_state(State.SEARCH)
+
+func _search(delta: float) -> void:
+	_search_left -= delta
+	if _search_left <= 0.0:
+		_set_state(State.RETURN)
+		return
+	if _move_to(_search_target, investigate_speed * 0.8, delta, 0.8):
+		# Sniff around: a new nearby point every time it reaches one.
+		var angle := randf() * TAU
+		_search_target = last_known + Vector3(cos(angle), 0, sin(angle)) * randf_range(2.0, 4.5)
+		_search_target = _clamp_to_bounds(_search_target)
+
+## Moves toward `target` on the ground plane, steering around walls. True once within `arrive`.
+func _move_to(target: Vector3, speed: float, delta: float, arrive: float) -> bool:
+	var to := Vector3(target.x - global_position.x, 0.0, target.z - global_position.z)
+	if to.length() <= arrive: return true
+	var direction := _steer(to.normalized())
+	var yaw := atan2(direction.x, direction.z)
+	rotation.y = lerp_angle(rotation.y, yaw, minf(1.0, delta * turn_speed))
+	var step := minf(speed * delta, to.length())
+	var next := global_position + direction * step
+	global_position = _clamp_to_bounds(next)
+	_moving = true
+	_walk_phase += step
+	_step_accum += step
+	return false
+
+func _steer(wanted: Vector3) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var origin := global_position + Vector3.UP * 1.4
+	var best := wanted
+	for angle in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]:
+		var dir := wanted.rotated(Vector3.UP, angle)
+		var query := PhysicsRayQueryParameters3D.create(origin, origin + dir * 2.6, 1)
+		query.exclude = _exclusions()
+		if space.intersect_ray(query).is_empty():
+			best = dir
+			break
+	return best
+
+func _sees_player() -> bool:
+	if not is_instance_valid(player) or (_player_hidden()): return false
+	var eye := global_position + Vector3.UP * eye_height
+	var chest := player.global_position + Vector3.UP * 0.8
+	var to := chest - eye
+	var flat := Vector2(to.x, to.z)
+	if flat.length() > vision_range: return false
+	var forward := Vector2(sin(rotation.y), cos(rotation.y))
+	var in_cone := flat.length() < sense_radius or rad_to_deg(forward.angle_to(flat.normalized())) < vision_angle * 0.5
+	if not in_cone and state != State.CHASE: return false
+	var query := PhysicsRayQueryParameters3D.create(eye, chest, 1)
+	query.exclude = _exclusions()
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.is_empty() or hit.collider == player
+
+func _player_hidden() -> bool:
+	return is_instance_valid(player) and bool(player.get_meta("hidden", false)) and not ignore_hiding
+
+func _exclusions() -> Array[RID]:
+	var result: Array[RID] = []
+	if is_instance_valid(player) and player is CollisionObject3D: result.append((player as CollisionObject3D).get_rid())
+	return result
+
+func _find_player() -> Node3D:
+	if is_instance_valid(player) and player.is_inside_tree(): return player
+	return get_tree().get_first_node_in_group("sombra_player") as Node3D
+
+func _patrol_positions() -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	for path in patrol_points:
+		var node := get_node_or_null(path) as Node3D
+		if node: result.append(node.global_position)
+	return result
+
+func _dormant_position() -> Vector3:
+	var node := get_node_or_null(dormant_point) as Node3D
+	return node.global_position if node else _initial_transform.origin
+
+func _home_position() -> Vector3:
+	if start_dormant: return _dormant_position()
+	var points := _patrol_positions()
+	if points.is_empty(): return _initial_transform.origin
+	var best := points[0]
+	for p in points:
+		if p.distance_to(global_position) < best.distance_to(global_position): best = p
+	return best
+
+func _clamp_to_bounds(p: Vector3) -> Vector3:
+	if bounds.size.x <= 0.0 or bounds.size.y <= 0.0: return p
+	p.x = clampf(p.x, bounds.position.x, bounds.end.x)
+	p.z = clampf(p.z, bounds.position.y, bounds.end.y)
+	return p
+
+func _set_state(new_state: int) -> void:
+	var was_chasing := state == State.CHASE
+	state = new_state
+	if new_state == State.CHASE:
+		sight = 1.0
+		_lost = 0.0
+		if not was_chasing:
+			_play_one_shot_2d("monster_alert", -4.0)
+			_play_growl()
+	elif new_state != State.SEARCH:
+		sight = minf(sight, 0.5)
+	_update_chase_count(new_state == State.CHASE)
+	if _eye_material:
+		var color := Color(1.0, 0.16, 0.08) if new_state == State.CHASE else (Color(1.0, 0.55, 0.15) if new_state in [State.INVESTIGATE, State.SEARCH] else Color(0.85, 0.75, 0.45))
+		_eye_material.emission = color
+		_eye_material.albedo_color = color
+	var light := find_child("Searchlight", true, false) as SpotLight3D
+	if light:
+		light.light_color = Color(1.0, 0.25, 0.15) if new_state == State.CHASE else Color(1.0, 0.85, 0.6)
+		light.visible = new_state != State.DORMANT
+	state_changed.emit(new_state)
+
+func _update_chase_count(chasing: bool) -> void:
+	var game := get_node_or_null("/root/GameState")
+	if chasing == _counted_chase: return
+	_counted_chase = chasing
+	if game: game.chasers = maxi(0, game.chasers + (1 if chasing else -1))
+
+func _exit_tree() -> void:
+	if not Engine.is_editor_hint(): _update_chase_count(false)
+
+func _animate(delta: float) -> void:
+	var legs := get_node_or_null("Legs")
+	if legs:
+		var i := 0
+		for leg in legs.get_children():
+			if leg is Node3D:
+				var swing := sin(_walk_phase * 1.6 + float(i) * PI) * (0.32 if _moving else 0.0)
+				(leg as Node3D).rotation.x = lerpf((leg as Node3D).rotation.x, swing, minf(1.0, delta * 8.0))
+				i += 1
+	var body := get_node_or_null("Body") as Node3D
+	if body: body.position = _body_rest + Vector3.UP * (absf(sin(_walk_phase * 1.6)) * 0.18 if _moving else sin(Time.get_ticks_msec() * 0.0012) * 0.05)
+	var arm := find_child("Arm", true, false) as Node3D
+	if arm:
+		var reach := -0.9 if state == State.CHASE else 0.0
+		arm.rotation.x = lerpf(arm.rotation.x, _arm_rest.x + reach + sin(Time.get_ticks_msec() * 0.004) * 0.08, minf(1.0, delta * 3.0))
+	if _chase_player:
+		var target := -9.0 if state == State.CHASE else -60.0
+		_chase_player.volume_db = lerpf(_chase_player.volume_db, target, minf(1.0, delta * (3.0 if state == State.CHASE else 0.8)))
+		if _chase_player.stream and _chase_player.volume_db > -55.0 and not _chase_player.playing: _chase_player.play()
+		elif _chase_player.volume_db <= -58.0 and _chase_player.playing: _chase_player.stop()
+
+func _sounds(delta: float) -> void:
+	if _moving and _step_accum >= step_stride:
+		_step_accum = 0.0
+		if _step_player and _step_player.stream:
+			_step_player.pitch_scale = randf_range(0.85, 1.05)
+			_step_player.play()
+	if state != State.DORMANT:
+		_growl_timer -= delta
+		if _growl_timer <= 0.0:
+			_growl_timer = randf_range(growl_interval.x, growl_interval.y)
+			_play_growl()
+
+func _play_growl() -> void:
+	if _growl_player and _growl_player.stream:
+		_growl_player.pitch_scale = randf_range(0.8, 1.0)
+		_growl_player.play()
+
+func _play_one_shot_2d(key: String, volume_db: float) -> void:
+	var stream := _load_sound(key)
+	if stream == null: return
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.volume_db = volume_db
+	add_child(p)
+	p.play()
+	p.finished.connect(p.queue_free)
+
+func _make_3d_player(key: String, volume_db: float, max_distance: float) -> AudioStreamPlayer3D:
+	var p := AudioStreamPlayer3D.new()
+	p.stream = _load_sound(key)
+	p.volume_db = volume_db
+	p.max_distance = max_distance
+	p.unit_size = 8.0
+	p.position = Vector3.UP * 2.0
+	add_child(p)
+	return p
+
+static func _load_sound(key: String) -> AudioStream:
+	var path := "res://assets/audio/%s.wav" % key
+	return load(path) as AudioStream if ResourceLoader.exists(path) else null

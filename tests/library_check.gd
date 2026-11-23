@@ -121,8 +121,16 @@ func _check_test_room() -> void:
 	_check(static_lantern.lit and game.shadow_zones.size() == 2, "E lights the static lantern and adds its light square (the movable lantern starts lit)")
 	for platform in game.shadow_platforms:
 		_check(not (platform.u_min < 23.5 and platform.u_max > 21.5), "Decorative crates never project shadow platforms")
+	# The duplicated crate (x = -4) throws its silhouette where the body stands: that spot is
+	# occupied, so the shadow is NOT released on top of the crate.
+	game.body.position = Vector3(-4.2, 0.08, 7.6)
+	await physics_frame
 	game._toggle_shadow()
-	_check(game.shadow_deployed and is_equal_approx(game.shadow_u, 25.0), "The shadow appears on the lit BACK square")
+	_check(not game.shadow_deployed and game.physical_mode, "The shadow is never released on top of a crate's silhouette")
+	game.body.position = Vector3(-5.6, 0.08, 7.6)
+	await physics_frame
+	game._toggle_shadow()
+	_check(game.shadow_deployed and absf(game.shadow_u - (30.0 + game.body.global_position.x)) < 0.05, "The shadow appears on a free spot of the lit BACK square")
 	_check(game._lever_in_reach() == grate_lever, "The low lever is in reach of the floor-level shadow")
 	game._interact()
 	await physics_frame

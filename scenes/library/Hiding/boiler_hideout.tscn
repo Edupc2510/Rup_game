@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/sombra_hide_spot.gd" id="1_eu100"]
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="2_doo14"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_vx4qr"]
+height = 2.8
+radius = 1.15
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_66bfu"]
+top_radius = 1.15
+bottom_radius = 1.15
+height = 2.8
+radial_segments = 20
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pa536"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+metallic = 0.8
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_k1mqq"]
+top_radius = 1.2
+bottom_radius = 1.2
+height = 0.12
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_vendi"]
+top_radius = 1.2
+bottom_radius = 1.2
+height = 0.12
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ry6jc"]
+top_radius = 1.2
+bottom_radius = 1.2
+height = 0.12
+radial_segments = 20
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_08u6x"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_jr4ms"]
+size = Vector3(0.3, 0.5, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_62shj"]
+size = Vector3(0.3, 0.5, 2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gtml2"]
+albedo_color = Color(0.18, 0.15, 0.12, 1)
+metallic = 0.6
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_ueubd"]
+size = Vector3(0.9, 0.9, 0.06)
+
+[node name="BoilerHideout" type="StaticBody3D" unique_id=260915622]
+script = ExtResource("1_eu100")
+exit_offset = Vector3(0, 0, 1.7)
+prompt_text = "E   Meterse en la caldera"
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1847465592]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("CylinderShape3D_vx4qr")
+
+[node name="Model" type="Node3D" parent="." unique_id=885773580]
+
+[node name="Drum" type="MeshInstance3D" parent="Model" unique_id=1810463206]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 1.15, 0)
+material_override = ExtResource("2_doo14")
+mesh = SubResource("CylinderMesh_66bfu")
+
+[node name="Band_-11" type="MeshInstance3D" parent="Model" unique_id=1716831953]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -1.1, 1.15, 0)
+material_override = SubResource("StandardMaterial3D_pa536")
+mesh = SubResource("CylinderMesh_k1mqq")
+
+[node name="Band_0" type="MeshInstance3D" parent="Model" unique_id=9190152]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 1.15, 0)
+material_override = SubResource("StandardMaterial3D_pa536")
+mesh = SubResource("CylinderMesh_vendi")
+
+[node name="Band_11" type="MeshInstance3D" parent="Model" unique_id=1466197923]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 1.1, 1.15, 0)
+material_override = SubResource("StandardMaterial3D_pa536")
+mesh = SubResource("CylinderMesh_ry6jc")
+
+[node name="CradleL" type="MeshInstance3D" parent="Model" unique_id=1008217798]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0.25, 0)
+material_override = SubResource("StandardMaterial3D_08u6x")
+mesh = SubResource("BoxMesh_jr4ms")
+
+[node name="CradleR" type="MeshInstance3D" parent="Model" unique_id=822318331]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.25, 0)
+material_override = SubResource("StandardMaterial3D_08u6x")
+mesh = SubResource("BoxMesh_62shj")
+
+[node name="Door" type="Node3D" parent="." unique_id=1522334842]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.7, 1.15)
+
+[node name="Hatch" type="MeshInstance3D" parent="Door" unique_id=906130428]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.45, 0)
+material_override = SubResource("StandardMaterial3D_gtml2")
+mesh = SubResource("BoxMesh_ueubd")

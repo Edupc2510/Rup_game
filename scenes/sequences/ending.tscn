@@ -1,0 +1,81 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/story_card.gd" id="1_card"]
+
+[node name="Ending" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_card")
+next_sequence = "title"
+fade_step = 1.8
+pulse_label = NodePath("Prompt")
+music_key = "portal_open"
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.022, 0.03, 1)
+
+[node name="Line1" type="Label" parent="."]
+layout_mode = 1
+anchor_top = 0.22
+anchor_right = 1.0
+anchor_bottom = 0.3
+theme_override_colors/font_color = Color(0.86, 0.8, 0.68, 1)
+theme_override_font_sizes/font_size = 22
+text = "La estrella encontró su luz y la máquina se quedó sin sombra."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Line2" type="Label" parent="."]
+layout_mode = 1
+anchor_top = 0.3
+anchor_right = 1.0
+anchor_bottom = 0.38
+theme_override_colors/font_color = Color(0.86, 0.8, 0.68, 1)
+theme_override_font_sizes/font_size = 22
+text = "Por el portal entra una claridad que nadie aquí abajo recordaba."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Line3" type="Label" parent="."]
+layout_mode = 1
+anchor_top = 0.38
+anchor_right = 1.0
+anchor_bottom = 0.46
+theme_override_colors/font_color = Color(0.86, 0.8, 0.68, 1)
+theme_override_font_sizes/font_size = 22
+text = "Un cuerpo de tela y su sombra la cruzan juntos."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TheEnd" type="Label" parent="."]
+layout_mode = 1
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.64
+theme_override_colors/font_color = Color(0.95, 0.88, 0.7, 1)
+theme_override_font_sizes/font_size = 64
+text = "S O M B R A"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Prompt" type="Label" parent="."]
+layout_mode = 1
+anchor_top = 0.76
+anchor_right = 1.0
+anchor_bottom = 0.82
+theme_override_colors/font_color = Color(0.62, 0.6, 0.56, 1)
+theme_override_font_sizes/font_size = 15
+text = "GRACIAS POR JUGAR · PULSA ESPACIO"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/sombra_hide_spot.gd" id="1_6h630"]
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="2_ovpvg"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v6vit"]
+size = Vector3(1.1, 2.3, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_r46ym"]
+size = Vector3(1.1, 2.3, 0.75)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m7r3r"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+metallic = 0.7
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_iwrda"]
+size = Vector3(1.16, 0.06, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c28hx"]
+albedo_color = Color(0.2, 0.22, 0.2, 1)
+metallic = 0.6
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_g4kp4"]
+size = Vector3(1.08, 2.2, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6tpti"]
+albedo_color = Color(0.02, 0.02, 0.02, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_pc7af"]
+size = Vector3(0.6, 0.035, 0.02)
+
+[sub_resource type="BoxMesh" id="BoxMesh_04gtt"]
+size = Vector3(0.6, 0.035, 0.02)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wtn56"]
+size = Vector3(0.6, 0.035, 0.02)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wd5sh"]
+size = Vector3(0.6, 0.035, 0.02)
+
+[sub_resource type="BoxMesh" id="BoxMesh_an1bm"]
+size = Vector3(0.6, 0.035, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ejrd6"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+metallic = 0.9
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_ylfak"]
+size = Vector3(0.05, 0.2, 0.05)
+
+[node name="Locker" type="StaticBody3D" unique_id=452796678]
+script = ExtResource("1_6h630")
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=743618479]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("BoxShape3D_v6vit")
+
+[node name="Model" type="Node3D" parent="." unique_id=1713986220]
+
+[node name="Cabinet" type="MeshInstance3D" parent="Model" unique_id=1815027743]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, -0.02)
+material_override = ExtResource("2_ovpvg")
+mesh = SubResource("BoxMesh_r46ym")
+
+[node name="Top" type="MeshInstance3D" parent="Model" unique_id=322488008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.32, 0)
+material_override = SubResource("StandardMaterial3D_m7r3r")
+mesh = SubResource("BoxMesh_iwrda")
+
+[node name="Door" type="Node3D" parent="." unique_id=462067023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, 0.38)
+
+[node name="Panel" type="MeshInstance3D" parent="Door" unique_id=125843524]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 1.12, 0)
+material_override = SubResource("StandardMaterial3D_c28hx")
+mesh = SubResource("BoxMesh_g4kp4")
+
+[node name="Vent_0" type="MeshInstance3D" parent="Door" unique_id=680765262]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 1.75, 0.03)
+material_override = SubResource("StandardMaterial3D_6tpti")
+mesh = SubResource("BoxMesh_pc7af")
+
+[node name="Vent_1" type="MeshInstance3D" parent="Door" unique_id=1833551452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 1.82, 0.03)
+material_override = SubResource("StandardMaterial3D_6tpti")
+mesh = SubResource("BoxMesh_04gtt")
+
+[node name="Vent_2" type="MeshInstance3D" parent="Door" unique_id=933284439]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 1.89, 0.03)
+material_override = SubResource("StandardMaterial3D_6tpti")
+mesh = SubResource("BoxMesh_wtn56")
+
+[node name="Vent_3" type="MeshInstance3D" parent="Door" unique_id=800878444]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 1.96, 0.03)
+material_override = SubResource("StandardMaterial3D_6tpti")
+mesh = SubResource("BoxMesh_wd5sh")
+
+[node name="Vent_4" type="MeshInstance3D" parent="Door" unique_id=42716712]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 2.03, 0.03)
+material_override = SubResource("StandardMaterial3D_6tpti")
+mesh = SubResource("BoxMesh_an1bm")
+
+[node name="Handle" type="MeshInstance3D" parent="Door" unique_id=117248300]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.1, 0.05)
+material_override = SubResource("StandardMaterial3D_ejrd6")
+mesh = SubResource("BoxMesh_ylfak")

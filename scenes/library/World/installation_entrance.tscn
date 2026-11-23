@@ -1,0 +1,126 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/sombra_sequence_door.gd" id="1_uf130"]
+[ext_resource type="Material" path="res://materials/pbr/damaged_concrete.tres" id="2_223qr"]
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="3_cslhm"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_5hcur"]
+size = Vector3(1, 5.5, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m6qv7"]
+size = Vector3(1, 5.5, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g1h1u"]
+size = Vector3(1, 5.5, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m1ftg"]
+size = Vector3(1, 5.5, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hmw2c"]
+size = Vector3(6.4, 1.2, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a57qk"]
+size = Vector3(6.4, 1.2, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_teen0"]
+transparency = 1
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_w6lcp"]
+size = Vector3(4.2, 5.4, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ibdqd"]
+size = Vector3(6.4, 7, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gocbl"]
+size = Vector3(6.4, 7, 0.6)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pp6a1"]
+top_radius = 0.1
+bottom_radius = 0.4
+height = 0.35
+radial_segments = 20
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0myaq"]
+albedo_color = Color(1, 0.68, 0.38, 1)
+emission_enabled = true
+emission = Color(1, 0.68, 0.38, 1)
+emission_energy_multiplier = 5.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_xspcb"]
+radius = 0.14
+height = 0.28
+
+[node name="InstallationEntrance" type="Node3D" unique_id=889927649]
+script = ExtResource("1_uf130")
+available_visuals = Array[NodePath]([NodePath("Model/EntranceLight"), NodePath("Model/Bulb")])
+
+[node name="Model" type="Node3D" parent="." unique_id=695333066]
+
+[node name="PillarL" type="MeshInstance3D" parent="Model" unique_id=711227701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 2.75, -0.6)
+material_override = ExtResource("2_223qr")
+mesh = SubResource("BoxMesh_5hcur")
+
+[node name="PillarLCollision" type="StaticBody3D" parent="Model" unique_id=1087995231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 2.75, -0.6)
+
+[node name="Shape" type="CollisionShape3D" parent="Model/PillarLCollision" unique_id=1526717053]
+shape = SubResource("BoxShape3D_m6qv7")
+
+[node name="PillarR" type="MeshInstance3D" parent="Model" unique_id=1797212435]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 2.75, -0.6)
+material_override = ExtResource("2_223qr")
+mesh = SubResource("BoxMesh_g1h1u")
+
+[node name="PillarRCollision" type="StaticBody3D" parent="Model" unique_id=1952621713]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 2.75, -0.6)
+
+[node name="Shape" type="CollisionShape3D" parent="Model/PillarRCollision" unique_id=1336476422]
+shape = SubResource("BoxShape3D_m1ftg")
+
+[node name="Lintel" type="MeshInstance3D" parent="Model" unique_id=1504810084]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -0.6)
+material_override = ExtResource("3_cslhm")
+mesh = SubResource("BoxMesh_hmw2c")
+
+[node name="LintelCollision" type="StaticBody3D" parent="Model" unique_id=2012329067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -0.6)
+
+[node name="Shape" type="CollisionShape3D" parent="Model/LintelCollision" unique_id=799093088]
+shape = SubResource("BoxShape3D_a57qk")
+
+[node name="Void" type="MeshInstance3D" parent="Model" unique_id=862854632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -1.2)
+material_override = SubResource("StandardMaterial3D_teen0")
+mesh = SubResource("BoxMesh_w6lcp")
+
+[node name="Back" type="MeshInstance3D" parent="Model" unique_id=91412102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -1.5)
+material_override = ExtResource("2_223qr")
+mesh = SubResource("BoxMesh_ibdqd")
+
+[node name="BackCollision" type="StaticBody3D" parent="Model" unique_id=1523119161]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -1.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Model/BackCollision" unique_id=1513374241]
+shape = SubResource("BoxShape3D_gocbl")
+
+[node name="Shade" type="MeshInstance3D" parent="Model" unique_id=597836713]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.9, 0.2)
+material_override = ExtResource("3_cslhm")
+mesh = SubResource("CylinderMesh_pp6a1")
+
+[node name="Bulb" type="MeshInstance3D" parent="Model" unique_id=906974831]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.7, 0.2)
+material_override = SubResource("StandardMaterial3D_0myaq")
+mesh = SubResource("SphereMesh_xspcb")
+
+[node name="EntranceLight" type="OmniLight3D" parent="Model" unique_id=425410394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 1.2)
+light_color = Color(1, 0.68, 0.38, 1)
+light_energy = 2.2
+shadow_enabled = true
+omni_range = 9.0

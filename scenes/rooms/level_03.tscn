@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/library/sombra_room.gd" id="1_3inf2"]
+[ext_resource type="PackedScene" path="res://scenes/library/Industrial/wall_pipe_bank.tscn" id="route_pipes"]
 [ext_resource type="PackedScene" path="res://scenes/library/Environment/stone_floor.tscn" id="2_ljta7"]
 [ext_resource type="Material" path="res://materials/pbr/weathered_blue_plaster.tres" id="3_228do"]
 [ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="4_a3ylc"]
@@ -145,7 +146,9 @@ size = Vector3(0.08, 0.06, 0.96)
 script = ExtResource("1_3inf2")
 center_offset_z = -48.0
 spawn_offset = Vector3(5.5, 0.08, 8.6)
-enter_message = "Two lanterns in the old storeroom, each turned to its own wall."
+enter_message = "Dos linternas en el viejo almacén, cada una mirando a su pared."
+release_on_back = false
+blocked_release_message = "Las tuberías del fondo rompen la silueta. Suéltala en la pared izquierda y cruza la esquina."
 
 [node name="RoomFloor" parent="." unique_id=1017257427 instance=ExtResource("2_ljta7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -48)
@@ -398,7 +401,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, -57)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6, 0)
 targets = Array[NodePath]([NodePath("../../RailingGate"), NodePath("../../../SealedDoor_3")])
 needs_footing = true
-activation_message = "The railing sinks. Beyond the door, something hums."
+activation_message = "La barandilla se hunde. Tras la puerta, algo zumba."
 
 [node name="ColumnFloorSleeve" type="Node3D" parent="Puzzle" unique_id=1439805211]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, -57)
@@ -523,3 +526,6 @@ spot_range = 14.0
 spot_attenuation = 0.5
 spot_angle = 15.0
 spot_angle_attenuation = 2.0
+
+[node name="RoutePipeBank" parent="." instance=ExtResource("route_pipes")]
+transform = Transform3D(0.55, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -58)
