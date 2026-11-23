@@ -220,8 +220,32 @@ func particles(parent: Node, node_name: String, pos: Vector3, color: Color, amou
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = soft_dot()
 	m.albedo_color = Color(1, 1, 1, color.a)
 	quad.material = m
 	p.draw_pass_1 = quad
 	add(parent, p, node_name)
 	return p
+
+var _soft_dot: GradientTexture2D
+## Round, soft-edged particle sprite (smoke, dust, motes).
+func soft_dot() -> GradientTexture2D:
+	if _soft_dot: return _soft_dot
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1, 1, 1, 1))
+	gradient.set_color(1, Color(1, 1, 1, 0))
+	_soft_dot = GradientTexture2D.new()
+	_soft_dot.gradient = gradient
+	_soft_dot.fill = GradientTexture2D.FILL_RADIAL
+	_soft_dot.fill_from = Vector2(0.5, 0.5)
+	_soft_dot.fill_to = Vector2(1.0, 0.5)
+	_soft_dot.width = 64
+	_soft_dot.height = 64
+	return _soft_dot
+
+## Soft moving smoke for vent columns and pipe jets (shaders/smoke_volume.gdshader).
+func smoke_material(color: Color = Color(0.42, 0.4, 0.37, 0.55)) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/smoke_volume.gdshader")
+	m.set_shader_parameter("smoke_color", color)
+	return m

@@ -207,3 +207,75 @@ La primera instalación instancia directamente `scenes/rooms/level_01..04.tscn` 
 ```
 Recorre las 6 secuencias: un bot juega el tutorial de sombra completo; el resto se comprueba sala a
 sala (palancas alcanzables, luces intermitentes, ruido, escondites, capturas, fragmentos, jefe y portal).
+
+---
+
+# Refinamiento: cámara, sombras, humo, luces rojas y personajes 2.5D
+
+**Orden del juego:** título → tutorial de sombra → tutorial del cuerpo (humo) → tutorial cuerpo + sombra
+(`s2b_interaction_tutorial.tscn`) → mundo subterráneo → instalaciones → núcleo → final.
+
+## Cámara (`SombraRoom` › Camera)
+
+- **`camera_mode = FRONT`** (por defecto en las secuencias nuevas):
+  - Cámara elevada y frontal a la pared del fondo. Sigue al cuerpo en horizontal y no rota.
+  - Ajustes: `front_camera_height`, `front_camera_distance` y `front_camera_follow`.
+  - Diseña los puzzles a lo largo de la pared del fondo. Las paredes laterales siguen funcionando.
+- **`ORBIT`:** la cámara antigua, que gira 90° con las flechas. Solo la usa la demo de `scenes/main.tscn`.
+- **Modo sombra:** la cámara siempre queda frontal a la pared activa.
+
+## Sombras
+
+- Todas usan `shaders/shadow_silhouette.gdshader`: la figura, las cajas, las palancas y el tutorial de sombra.
+- Comparten el mismo color y solo aparecen donde hay luz, con borde suave. Nunca hay manchas negras en la oscuridad.
+- **Viajar con la caja:** si la sombra está sobre la silueta de una caja y el cuerpo empuja esa caja, la sombra viaja con ella.
+- **Tutorial de sombra:** la cámara no dibuja el mundo físico. Las plataformas, el suelo y los peligros son siluetas.
+  `SombraRunnerLight.visual_bottom` decide hasta dónde se ve la masa de suelo bajo la línea del suelo.
+- **Persecución:** al morir, se reinicia entera desde donde apareció el monstruo.
+
+## Humo (`SombraHazard`; escenas `Hazards/smoke_vent.tscn` y `smoke_pipe.tscn`)
+
+- **Ciclo:** `active_time`, `inactive_time`, `cycle_offset` y `warning_time`. Con `inactive_time = 0` el humo no para nunca.
+- **Lectura:**
+  - El testigo `StateLamp` se pone verde (seguro), ámbar (va a soplar) o rojo (sopla).
+  - Una marca rayada en el suelo muestra la zona letal.
+  - `WarningVisual` muestra bocanadas antes de que sople.
+- **Control por mecanismos (`mechanism_mode`):**
+  - `DISABLE`: una palanca o placa lo apaga.
+  - `PAUSE`: cada tirón lo detiene `pause_time` segundos; el testigo parpadea antes de volver.
+  - `ENABLE`: solo sopla cuando un mecanismo lo enciende.
+- **`blockable_by_crates`:** una caja empujada encima lo tapona.
+
+## Luces rojas de detección (`SombraRedLight`; `Hazards/red_searchlight.tscn`, `red_window_lights.tscn`)
+
+- **Patrones (`pattern`):**
+  - `SWEEP`: el círculo rojo barre de `sweep_from` a `sweep_to`.
+  - `WINDOWS`: la luz salta entre los hijos `Window*`. Cada uno ilumina a lo largo de su eje -Z, así que basta con girarlo en el editor. La siguiente ventana parpadea antes de encenderse.
+  - `FIXED`: foco fijo.
+- **Detección:** `radius` y `exposure_time`. Dentro del círculo y con línea de visión, el medidor sube; al salir, baja.
+- **Qué pasa al llenarse (`on_detect`):** `ALERT_MONSTER` (el monstruo viene a perseguirte) o `CATCH` (golpe inmediato).
+- **Mecanismos:** como el humo (`DISABLE`, `PAUSE`, `ENABLE`).
+- **Medidor:** la exposición alimenta el mismo ojo de sigilo de la pantalla.
+
+## Monstruo
+
+- El ojo es un sensor rojo y su foco tiene el ángulo y el alcance reales de su visión.
+- Un abanico rojo en el suelo marca exactamente su zona de detección y se intensifica al llenarse el medidor.
+- Barre con la cabeza (`scan_degrees`, `scan_period`).
+- La detección es progresiva (`notice_time`) y hay un periodo de gracia al entrar en su sala (`grace_time`).
+- `show_vision = false` lo deja como presencia decorativa.
+
+## Personajes 2.5D (`scenes/characters/protagonist_visual.tscn`, `SombraCharacterVisual`)
+
+- Ahora usa el GLB como placeholder.
+- **Para los sprites:** asigna un `SpriteFrames` con animaciones `idle_down`, `walk_left`, `push_right`, etc. (estados idle/walk/push y direcciones down/up/left/right).
+- El cuerpo, la sombra y el tutorial de sombra lo usan automáticamente; la sombra se dibuja como silueta. No hay que tocar la lógica.
+
+## Pistas en el escenario
+
+- `SombraHintTrigger.show_in_world = true` dibuja la nota en la escena, como un cartel en la pared, en lugar de una tarjeta en pantalla.
+- Su posición y tamaño se ajustan con `world_offset` y `world_size`.
+
+## Mundo subterráneo
+
+- Las instalaciones se abren con agujeros de descenso (`World/descent_hole.tscn`), no con puertas.

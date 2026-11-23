@@ -309,10 +309,10 @@ size = Vector3(0.5, 10, 4)
 size = Vector3(0.5, 10, 4)
 
 [sub_resource type="BoxMesh" id="BoxMesh_lat62"]
-size = Vector3(3.2, 2.4, 1)
+size = Vector3(3.2, 1.3, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_b0imx"]
-size = Vector3(3.2, 2.4, 1)
+size = Vector3(3.2, 1.3, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8evnr"]
 albedo_color = Color(0.1, 0.1, 0.11, 1)
@@ -322,139 +322,139 @@ roughness = 0.6
 [sub_resource type="CylinderMesh" id="CylinderMesh_o3myc"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="BoxMesh" id="BoxMesh_xhjp5"]
-size = Vector3(13.2, 2.4, 1)
+size = Vector3(13.2, 1.3, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_gceu3"]
-size = Vector3(13.2, 2.4, 1)
+size = Vector3(13.2, 1.3, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_kjbrw"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_rar3r"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_jlecq"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_2n6vt"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_eeg4u"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="BoxMesh" id="BoxMesh_dswok"]
-size = Vector3(10.2, 2.4, 1)
+size = Vector3(10.2, 1.3, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tqwnr"]
-size = Vector3(10.2, 2.4, 1)
+size = Vector3(10.2, 1.3, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_o3gtu"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_vnqmn"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_45tm8"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_j4viw"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="BoxMesh" id="BoxMesh_e3qxi"]
-size = Vector3(6.2, 2.4, 1)
+size = Vector3(6.2, 1.3, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_22ife"]
-size = Vector3(6.2, 2.4, 1)
+size = Vector3(6.2, 1.3, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_qrqg5"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_md2iq"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="BoxMesh" id="BoxMesh_f0xjv"]
-size = Vector3(6.2, 2.4, 1)
+size = Vector3(6.2, 1.3, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_518hv"]
-size = Vector3(6.2, 2.4, 1)
+size = Vector3(6.2, 1.3, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_jjmjx"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_wsiuv"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="BoxMesh" id="BoxMesh_rmqvq"]
-size = Vector3(10.2, 2.4, 1)
+size = Vector3(10.2, 1.3, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_djpkw"]
-size = Vector3(10.2, 2.4, 1)
+size = Vector3(10.2, 1.3, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_1pxau"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_3mmb0"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_va41r"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_32ig8"]
 top_radius = 0.12
 bottom_radius = 0.12
-height = 3.0
+height = 1.9
 radial_segments = 20
 
 [sub_resource type="BoxMesh" id="BoxMesh_p12k2"]
@@ -547,152 +547,152 @@ size = Vector3(0.5, 10, 8)
 [sub_resource type="BoxMesh" id="BoxMesh_ry778"]
 size = Vector3(8, 10, 0.5)
 
-[node name="BodyTutorial" type="Node3D" unique_id=1219658172]
+[node name="BodyTutorial" type="Node3D" unique_id=495181736]
 script = ExtResource("1_3nrhd")
 show_start_screen = false
 
-[node name="Rooms" type="Node3D" parent="." unique_id=155222719]
+[node name="Rooms" type="Node3D" parent="." unique_id=2022716157]
 
-[node name="A_LitCave" type="Node3D" parent="Rooms" unique_id=1772936870]
+[node name="A_LitCave" type="Node3D" parent="Rooms" unique_id=544344445]
 script = ExtResource("2_a55dk")
 enter_message = "Caíste muy hondo. Al tocar el suelo, la sombra volvió a coserse al cuerpo."
 camera_mode = "FRONT"
 shadow_allowed = false
 
-[node name="RoomFloor" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=274395063 instance=ExtResource("3_gkahp")]
+[node name="RoomFloor" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=1076663656 instance=ExtResource("3_gkahp")]
 
-[node name="LeftReceiver" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1025438374]
+[node name="LeftReceiver" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1521691093]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, 0)
 material_override = ExtResource("4_kl3xo")
 mesh = SubResource("BoxMesh_fcj73")
 metadata/receiver_wall = "LEFT"
 
-[node name="LeftReceiverCollision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=1390757955]
+[node name="LeftReceiverCollision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=1467364691]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/LeftReceiverCollision" unique_id=219341239]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/LeftReceiverCollision" unique_id=1116238339]
 shape = SubResource("BoxShape3D_tudbr")
 
-[node name="RightReceiver" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1667545851]
+[node name="RightReceiver" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1238229549]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, 0)
 material_override = ExtResource("4_kl3xo")
 mesh = SubResource("BoxMesh_fh6rg")
 metadata/receiver_wall = "RIGHT"
 
-[node name="RightReceiverCollision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=1849506084]
+[node name="RightReceiverCollision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=1976310641]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/RightReceiverCollision" unique_id=794206700]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/RightReceiverCollision" unique_id=22429779]
 shape = SubResource("BoxShape3D_cnkl5")
 
-[node name="BackReceiver_0" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1581335041]
+[node name="BackReceiver_0" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1905012030]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 5, -10.25)
 material_override = ExtResource("4_kl3xo")
 mesh = SubResource("BoxMesh_q6j6r")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackReceiver_0Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=937887193]
+[node name="BackReceiver_0Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=1670815813]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/BackReceiver_0Collision" unique_id=1007852324]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/BackReceiver_0Collision" unique_id=712331316]
 shape = SubResource("BoxShape3D_ofn4m")
 
-[node name="BackReceiver_1" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1533793019]
+[node name="BackReceiver_1" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=980953006]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 5, -10.25)
 material_override = ExtResource("4_kl3xo")
 mesh = SubResource("BoxMesh_qpav7")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackReceiver_1Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=1950652564]
+[node name="BackReceiver_1Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=461178538]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/BackReceiver_1Collision" unique_id=411437734]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/BackReceiver_1Collision" unique_id=1290331744]
 shape = SubResource("BoxShape3D_vpjd1")
 
-[node name="BackLintel_2" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1993799647]
+[node name="BackLintel_2" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=377208162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 8.5, -10.25)
 material_override = ExtResource("4_kl3xo")
 mesh = SubResource("BoxMesh_tyx7k")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackLintel_2Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=998599636]
+[node name="BackLintel_2Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=229908508]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 8.5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/BackLintel_2Collision" unique_id=629830995]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/BackLintel_2Collision" unique_id=1212921567]
 shape = SubResource("BoxShape3D_1lktv")
 
-[node name="LowVaultCeiling" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=2077857284]
+[node name="LowVaultCeiling" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=557708661]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.4, 0)
 material_override = SubResource("StandardMaterial3D_6435c")
 mesh = SubResource("BoxMesh_qwrts")
 
-[node name="CeilingCrossBeam_0" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1888963927]
+[node name="CeilingCrossBeam_0" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=986477501]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, -8)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_vy2a2")
 
-[node name="CeilingCrossBeam_1" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=142075799]
+[node name="CeilingCrossBeam_1" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1812923915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, -4)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_0vgdh")
 
-[node name="CeilingCrossBeam_2" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=682861311]
+[node name="CeilingCrossBeam_2" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=879429459]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 0)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_soi53")
 
-[node name="CeilingCrossBeam_3" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=722507287]
+[node name="CeilingCrossBeam_3" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1793755596]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 4)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_ny4th")
 
-[node name="CeilingCrossBeam_4" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=267269099]
+[node name="CeilingCrossBeam_4" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=812789910]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 8)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_4c7oi")
 
-[node name="BackCornice" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=2125708059]
+[node name="BackCornice" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=679927063]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.65, -9.55)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_jtyxu")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="FrontCameraBoundary" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=1578973956]
+[node name="FrontCameraBoundary" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=205041352]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 10.4)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/FrontCameraBoundary" unique_id=734323301]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/FrontCameraBoundary" unique_id=1848578336]
 shape = SubResource("BoxShape3D_dp2qt")
 
-[node name="ExitConnectorFloor" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=947733932 instance=ExtResource("6_owh3y")]
+[node name="ExitConnectorFloor" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=761596306 instance=ExtResource("6_owh3y")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
 
-[node name="ConnectorRailLeft" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=454116163]
+[node name="ConnectorRailLeft" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1051419566]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, -12)
 material_override = ExtResource("4_kl3xo")
 mesh = SubResource("BoxMesh_gnhqa")
 
-[node name="ConnectorRailLeftCollision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=115497079]
+[node name="ConnectorRailLeftCollision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=852431266]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, -12)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/ConnectorRailLeftCollision" unique_id=1897303548]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/ConnectorRailLeftCollision" unique_id=184310741]
 shape = SubResource("BoxShape3D_8pk0k")
 
-[node name="ConnectorRailRight" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1315642543]
+[node name="ConnectorRailRight" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1510085309]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, -12)
 material_override = ExtResource("4_kl3xo")
 mesh = SubResource("BoxMesh_psg70")
 
-[node name="ConnectorRailRightCollision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=1702177798]
+[node name="ConnectorRailRightCollision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=190137818]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, -12)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/ConnectorRailRightCollision" unique_id=1010712270]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/ConnectorRailRightCollision" unique_id=1455159046]
 shape = SubResource("BoxShape3D_vi66a")
 
-[node name="DustMotes" type="GPUParticles3D" parent="Rooms/A_LitCave" unique_id=1591241689 instance=ExtResource("7_ottno")]
+[node name="DustMotes" type="GPUParticles3D" parent="Rooms/A_LitCave" unique_id=593894425 instance=ExtResource("7_ottno")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
 cast_shadow = 0
 amount = 450
@@ -702,118 +702,118 @@ visibility_aabb = AABB(-11, -5, -11, 22, 10, 22)
 process_material = SubResource("Motion")
 draw_pass_1 = SubResource("MoteMesh")
 
-[node name="Boulder_0" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=612841424]
+[node name="Boulder_0" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1827129044]
 transform = Transform3D(0.99254614, -0.12186935, 0, 0.12186935, 0.99254614, 0, 0, 0, 1, -8.6, 0.8, 6)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("BoxMesh_vxs0m")
 
-[node name="Boulder_0Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=1936203599]
+[node name="Boulder_0Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=1712463053]
 transform = Transform3D(0.99254614, -0.12186935, 0, 0.12186935, 0.99254614, 0, 0, 0, 1, -8.6, 0.8, 6)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/Boulder_0Collision" unique_id=765145862]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/Boulder_0Collision" unique_id=739327365]
 shape = SubResource("BoxShape3D_vk2wc")
 
-[node name="Boulder_1" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1621203727]
+[node name="Boulder_1" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=440811502]
 transform = Transform3D(0.91364354, -0.11218133, 0.39073113, 0.12186935, 0.99254614, 0, -0.38781866, 0.047618147, 0.92050487, 8.6, 0.8, 3.4)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("BoxMesh_tcw6o")
 
-[node name="Boulder_1Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=1942522586]
+[node name="Boulder_1Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=32949759]
 transform = Transform3D(0.91364354, -0.11218133, 0.39073113, 0.12186935, 0.99254614, 0, -0.38781866, 0.047618147, 0.92050487, 8.6, 0.8, 3.4)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/Boulder_1Collision" unique_id=1663580229]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/Boulder_1Collision" unique_id=530726007]
 shape = SubResource("BoxShape3D_rss3b")
 
-[node name="Boulder_2" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=124160546]
+[node name="Boulder_2" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=498693561]
 transform = Transform3D(0.6894805, -0.084657565, 0.7193398, 0.12186935, 0.99254614, 0, -0.71397793, 0.08766547, 0.6946584, -8.6, 0.8, 0.8)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("BoxMesh_7fh3u")
 
-[node name="Boulder_2Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=869351058]
+[node name="Boulder_2Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=884784823]
 transform = Transform3D(0.6894805, -0.084657565, 0.7193398, 0.12186935, 0.99254614, 0, -0.71397793, 0.08766547, 0.6946584, -8.6, 0.8, 0.8)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/Boulder_2Collision" unique_id=1632262049]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/Boulder_2Collision" unique_id=1049682824]
 shape = SubResource("BoxShape3D_5oh3t")
 
-[node name="Boulder_3" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=619767995]
+[node name="Boulder_3" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1643511184]
 transform = Transform3D(0.35569677, -0.04367407, 0.9335804, 0.12186935, 0.99254614, 0, -0.9266216, 0.113774836, 0.35836798, 8.6, 0.8, -1.8)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("BoxMesh_d47er")
 
-[node name="Boulder_3Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=734090399]
+[node name="Boulder_3Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=1772617781]
 transform = Transform3D(0.35569677, -0.04367407, 0.9335804, 0.12186935, 0.99254614, 0, -0.9266216, 0.113774836, 0.35836798, 8.6, 0.8, -1.8)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/Boulder_3Collision" unique_id=1875437360]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/Boulder_3Collision" unique_id=1331302484]
 shape = SubResource("BoxShape3D_vynxm")
 
-[node name="Boulder_4" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=20122509]
+[node name="Boulder_4" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1180008653]
 transform = Transform3D(-0.034639325, 0.0042531746, 0.99939084, 0.12186935, 0.99254614, 0, -0.9919415, 0.12179511, -0.034899462, -8.6, 0.8, -4.4)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("BoxMesh_qwr6o")
 
-[node name="Boulder_4Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=1082972619]
+[node name="Boulder_4Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=626865023]
 transform = Transform3D(-0.034639325, 0.0042531746, 0.99939084, 0.12186935, 0.99254614, 0, -0.9919415, 0.12179511, -0.034899462, -8.6, 0.8, -4.4)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/Boulder_4Collision" unique_id=215544159]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/Boulder_4Collision" unique_id=694156759]
 shape = SubResource("BoxShape3D_75nvn")
 
-[node name="Boulder_5" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1901362763]
+[node name="Boulder_5" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1364555525]
 transform = Transform3D(-0.4194682, 0.05150422, 0.90630776, 0.12186935, 0.99254614, 0, -0.8995523, 0.11045113, -0.42261833, 8.6, 0.8, -7)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("BoxMesh_wmt7y")
 
-[node name="Boulder_5Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=2064390284]
+[node name="Boulder_5Collision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=1790712440]
 transform = Transform3D(-0.4194682, 0.05150422, 0.90630776, 0.12186935, 0.99254614, 0, -0.8995523, 0.11045113, -0.42261833, 8.6, 0.8, -7)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/Boulder_5Collision" unique_id=1371879139]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/Boulder_5Collision" unique_id=1124530340]
 shape = SubResource("BoxShape3D_1njlm")
 
-[node name="Stalactite_0" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=540984922]
+[node name="Stalactite_0" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=995502679]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 9, -6)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("CylinderMesh_j111c")
 
-[node name="Stalactite_1" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=884032591]
+[node name="Stalactite_1" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1553248764]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 9, -3)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("CylinderMesh_mkogo")
 
-[node name="Stalactite_2" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1209073145]
+[node name="Stalactite_2" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1643950108]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 9, 0)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("CylinderMesh_wu6c3")
 
-[node name="Stalactite_3" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=381857415]
+[node name="Stalactite_3" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1290988337]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 9, 3)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("CylinderMesh_2wph8")
 
-[node name="Stalactite_4" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=130682370]
+[node name="Stalactite_4" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=54957307]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 9, -6)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("CylinderMesh_6fh5g")
 
-[node name="Stalactite_5" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=2104312649]
+[node name="Stalactite_5" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1126735868]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 9, -3)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("CylinderMesh_x8w86")
 
-[node name="Stalactite_6" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=708252591]
+[node name="Stalactite_6" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1095598224]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 9, 0)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("CylinderMesh_4q522")
 
-[node name="Stalactite_7" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=1300954297]
+[node name="Stalactite_7" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=865676444]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 9, 3)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("CylinderMesh_3o8wr")
 
-[node name="Rubble" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=2136396854]
+[node name="Rubble" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=459957253]
 transform = Transform3D(0.9345449, -0.098224625, 0.34202012, 0.104528464, 0.9945219, 0, -0.3401465, 0.03575084, 0.9396926, -3.6, 0.4, 8.4)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("BoxMesh_31lhh")
 
-[node name="FallShaftLight" type="SpotLight3D" parent="Rooms/A_LitCave" unique_id=1255084230]
+[node name="FallShaftLight" type="SpotLight3D" parent="Rooms/A_LitCave" unique_id=618704854]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -1.5, 9.8, 7)
 light_color = Color(0.9, 0.9, 1, 1)
 light_energy = 6.0
@@ -821,19 +821,19 @@ shadow_enabled = true
 spot_range = 14.0
 spot_angle = 30.0
 
-[node name="CaveLight_1" type="OmniLight3D" parent="Rooms/A_LitCave" unique_id=1389124668]
+[node name="CaveLight_1" type="OmniLight3D" parent="Rooms/A_LitCave" unique_id=1028156950]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 6, 2)
 light_color = Color(1, 0.68, 0.38, 1)
 light_energy = 4.8
 omni_range = 17.0
 
-[node name="CaveLight_2" type="OmniLight3D" parent="Rooms/A_LitCave" unique_id=1082520673]
+[node name="CaveLight_2" type="OmniLight3D" parent="Rooms/A_LitCave" unique_id=785145920]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 6, -4)
 light_color = Color(1, 0.68, 0.38, 1)
 light_energy = 4.8
 omni_range = 17.0
 
-[node name="CaveLight_3" type="OmniLight3D" parent="Rooms/A_LitCave" unique_id=831738164]
+[node name="CaveLight_3" type="OmniLight3D" parent="Rooms/A_LitCave" unique_id=1159099059]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 6)
 light_color = Color(1, 0.85, 0.65, 1)
 light_energy = 3.5
@@ -853,18 +853,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -4)
 script = ExtResource("13_xggw4")
 targets = Array[NodePath]([NodePath("../ExitDoor")])
 
-[node name="LowPipe" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=2012102427]
+[node name="LowPipe" type="MeshInstance3D" parent="Rooms/A_LitCave" unique_id=2090716977]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 6.25, 0.4, -1)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("CylinderMesh_k4e3q")
 
-[node name="LowPipeCollision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=1556124884]
+[node name="LowPipeCollision" type="StaticBody3D" parent="Rooms/A_LitCave" unique_id=12575074]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 6.25, 0.4, -1)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/LowPipeCollision" unique_id=305283462]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/A_LitCave/LowPipeCollision" unique_id=2004440596]
 shape = SubResource("CylinderShape3D_tjonh")
 
-[node name="FirstVent" type="Node3D" parent="Rooms/A_LitCave" unique_id=1372580273 instance=ExtResource("14_4skmp")]
+[node name="FirstVent" type="Node3D" parent="Rooms/A_LitCave" unique_id=176258055 instance=ExtResource("14_4skmp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -7.6)
 script = ExtResource("15_dq5a4")
 size = Vector3(4.2, 3, 1.8)
@@ -882,7 +882,7 @@ caption = "W A S D para caminar"
 radius = 3.0
 learned_action = "move_forward"
 
-[node name="Hint_push" type="Node3D" parent="Rooms/A_LitCave" unique_id=1064092240 instance=ExtResource("16_t514t")]
+[node name="Hint_push" type="Node3D" parent="Rooms/A_LitCave" unique_id=1436764205 instance=ExtResource("16_t514t")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 4.8)
 script = ExtResource("17_o6kjm")
 hint_id = "push"
@@ -891,7 +891,7 @@ caption = "Camina contra una caja para empujarla"
 radius = 2.6
 learned_action = "push"
 
-[node name="Hint_plate" type="Node3D" parent="Rooms/A_LitCave" unique_id=107180546 instance=ExtResource("16_t514t")]
+[node name="Hint_plate" type="Node3D" parent="Rooms/A_LitCave" unique_id=1863799934 instance=ExtResource("16_t514t")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -2.2)
 script = ExtResource("17_o6kjm")
 hint_id = "plate"
@@ -900,7 +900,7 @@ caption = "Las placas abren puertas mientras algo pesa sobre ellas"
 radius = 3.0
 learned_action = ""
 
-[node name="Hint_no_jump" type="Node3D" parent="Rooms/A_LitCave" unique_id=1967830972 instance=ExtResource("16_t514t")]
+[node name="Hint_no_jump" type="Node3D" parent="Rooms/A_LitCave" unique_id=1974380730 instance=ExtResource("16_t514t")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 1.2)
 script = ExtResource("17_o6kjm")
 hint_id = "no_jump"
@@ -909,7 +909,7 @@ caption = "El cuerpo no puede saltar: rodea los obstáculos"
 radius = 2.6
 learned_action = ""
 
-[node name="Hint_smoke" type="Node3D" parent="Rooms/A_LitCave" unique_id=1159863963 instance=ExtResource("16_t514t")]
+[node name="Hint_smoke" type="Node3D" parent="Rooms/A_LitCave" unique_id=393203615 instance=ExtResource("16_t514t")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -4.8)
 script = ExtResource("17_o6kjm")
 hint_id = "smoke"
@@ -917,8 +917,10 @@ drawing = ExtResource("22_p6tfp")
 caption = "El humo quema la tela. Mira la luz del conducto: verde, se puede pasar; ámbar, va a soplar."
 radius = 3.2
 learned_action = ""
+show_in_world = true
+world_offset = Vector3(-2.2, 4.6, -4.5)
 
-[node name="B_SmokeConduits" type="Node3D" parent="Rooms" unique_id=1447484437]
+[node name="B_SmokeConduits" type="Node3D" parent="Rooms" unique_id=652645378]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
 script = ExtResource("2_a55dk")
 spawn_offset = Vector3(5.5, 0.08, 8.5)
@@ -926,134 +928,134 @@ enter_message = "Conductos viejos. Cada uno respira a su ritmo."
 camera_mode = "FRONT"
 shadow_allowed = false
 
-[node name="RoomFloor" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1240541621 instance=ExtResource("3_gkahp")]
+[node name="RoomFloor" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=909579527 instance=ExtResource("3_gkahp")]
 
-[node name="LeftReceiver" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=2046077273]
+[node name="LeftReceiver" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=703710086]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, 0)
 material_override = ExtResource("23_swoq3")
 mesh = SubResource("BoxMesh_7g7br")
 metadata/receiver_wall = "LEFT"
 
-[node name="LeftReceiverCollision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1330485060]
+[node name="LeftReceiverCollision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=551369102]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/LeftReceiverCollision" unique_id=919356693]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/LeftReceiverCollision" unique_id=984173448]
 shape = SubResource("BoxShape3D_88ylo")
 
-[node name="RightReceiver" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=48683455]
+[node name="RightReceiver" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=443751724]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, 0)
 material_override = ExtResource("23_swoq3")
 mesh = SubResource("BoxMesh_7ig6f")
 metadata/receiver_wall = "RIGHT"
 
-[node name="RightReceiverCollision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1557224919]
+[node name="RightReceiverCollision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1505006988]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/RightReceiverCollision" unique_id=614471944]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/RightReceiverCollision" unique_id=1302341617]
 shape = SubResource("BoxShape3D_omghp")
 
-[node name="BackReceiver_0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=207518535]
+[node name="BackReceiver_0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1401595468]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 5, -10.25)
 material_override = ExtResource("23_swoq3")
 mesh = SubResource("BoxMesh_22h2w")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackReceiver_0Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=363507724]
+[node name="BackReceiver_0Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=2119287305]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/BackReceiver_0Collision" unique_id=1370857947]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/BackReceiver_0Collision" unique_id=236787988]
 shape = SubResource("BoxShape3D_vy8fo")
 
-[node name="BackReceiver_1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=970094419]
+[node name="BackReceiver_1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=23978945]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 5, -10.25)
 material_override = ExtResource("23_swoq3")
 mesh = SubResource("BoxMesh_tpw47")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackReceiver_1Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1914469813]
+[node name="BackReceiver_1Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1022520087]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/BackReceiver_1Collision" unique_id=1270096031]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/BackReceiver_1Collision" unique_id=2083770556]
 shape = SubResource("BoxShape3D_px88w")
 
-[node name="BackLintel_2" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=262360436]
+[node name="BackLintel_2" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=897535388]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 8.5, -10.25)
 material_override = ExtResource("23_swoq3")
 mesh = SubResource("BoxMesh_ymqqm")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackLintel_2Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=2094311303]
+[node name="BackLintel_2Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1279938598]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 8.5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/BackLintel_2Collision" unique_id=1413018645]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/BackLintel_2Collision" unique_id=1881952932]
 shape = SubResource("BoxShape3D_kv1qn")
 
-[node name="LowVaultCeiling" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=303475020]
+[node name="LowVaultCeiling" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=596262196]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.4, 0)
 material_override = SubResource("StandardMaterial3D_6435c")
 mesh = SubResource("BoxMesh_okc8s")
 
-[node name="CeilingCrossBeam_0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=336203856]
+[node name="CeilingCrossBeam_0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1172696431]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, -8)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_0f4nu")
 
-[node name="CeilingCrossBeam_1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1895384250]
+[node name="CeilingCrossBeam_1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=25881579]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, -4)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_kv6ar")
 
-[node name="CeilingCrossBeam_2" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=93524965]
+[node name="CeilingCrossBeam_2" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1650920853]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 0)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_71vii")
 
-[node name="CeilingCrossBeam_3" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=697947388]
+[node name="CeilingCrossBeam_3" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=249029]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 4)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_x8g53")
 
-[node name="CeilingCrossBeam_4" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1040665397]
+[node name="CeilingCrossBeam_4" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=552113360]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 8)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_o66rj")
 
-[node name="BackCornice" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=2103755600]
+[node name="BackCornice" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=714520967]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.65, -9.55)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_gmgst")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="ExitConnectorFloor" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1582025366 instance=ExtResource("6_owh3y")]
+[node name="ExitConnectorFloor" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1352096549 instance=ExtResource("6_owh3y")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
 
-[node name="ConnectorRailLeft" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=2095404311]
+[node name="ConnectorRailLeft" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=989417633]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, -12)
 material_override = ExtResource("23_swoq3")
 mesh = SubResource("BoxMesh_v5a15")
 
-[node name="ConnectorRailLeftCollision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1045748031]
+[node name="ConnectorRailLeftCollision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1989498540]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, -12)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/ConnectorRailLeftCollision" unique_id=40593471]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/ConnectorRailLeftCollision" unique_id=2109544513]
 shape = SubResource("BoxShape3D_jsm1e")
 
-[node name="ConnectorRailRight" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=87644137]
+[node name="ConnectorRailRight" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=333318582]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, -12)
 material_override = ExtResource("23_swoq3")
 mesh = SubResource("BoxMesh_n42h6")
 
-[node name="ConnectorRailRightCollision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=419369708]
+[node name="ConnectorRailRightCollision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1728499757]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, -12)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/ConnectorRailRightCollision" unique_id=1558693462]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/ConnectorRailRightCollision" unique_id=1930566996]
 shape = SubResource("BoxShape3D_u0sqd")
 
-[node name="DustMotes" type="GPUParticles3D" parent="Rooms/B_SmokeConduits" unique_id=1892203682 instance=ExtResource("7_ottno")]
+[node name="DustMotes" type="GPUParticles3D" parent="Rooms/B_SmokeConduits" unique_id=1768843863 instance=ExtResource("7_ottno")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
 cast_shadow = 0
 amount = 450
@@ -1063,59 +1065,59 @@ visibility_aabb = AABB(-11, -5, -11, 22, 10, 22)
 process_material = SubResource("Motion")
 draw_pass_1 = SubResource("MoteMesh")
 
-[node name="RowA_0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=621293785]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 1.2, 4)
+[node name="RowA_0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=710253554]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 0.65, 4)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_lat62")
 
-[node name="RowA_0Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=355317512]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 1.2, 4)
+[node name="RowA_0Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1276579942]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 0.65, 4)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/RowA_0Collision" unique_id=1115641043]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/RowA_0Collision" unique_id=1188218442]
 shape = SubResource("BoxShape3D_b0imx")
 
-[node name="RowA_0_Pipe0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1870070372]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 1.5, 4.55)
+[node name="RowA_0_Pipe0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=455149380]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 0.95, 4.55)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_o3myc")
 
-[node name="RowA_1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=661751651]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 1.2, 4)
+[node name="RowA_1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1061072669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.65, 4)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_xhjp5")
 
-[node name="RowA_1Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=2016957913]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 1.2, 4)
+[node name="RowA_1Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1361697830]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.65, 4)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/RowA_1Collision" unique_id=443708537]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/RowA_1Collision" unique_id=625525322]
 shape = SubResource("BoxShape3D_gceu3")
 
-[node name="RowA_1_Pipe0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=2055581852]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.5, 4.55)
+[node name="RowA_1_Pipe0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=349373256]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.95, 4.55)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_kjbrw")
 
-[node name="RowA_1_Pipe1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=206587241]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.5, 4.55)
+[node name="RowA_1_Pipe1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1862951405]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.95, 4.55)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_rar3r")
 
-[node name="RowA_1_Pipe2" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=391653378]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.5, 4.55)
+[node name="RowA_1_Pipe2" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1438352395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.95, 4.55)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_jlecq")
 
-[node name="RowA_1_Pipe3" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=930021835]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.5, 4.55)
+[node name="RowA_1_Pipe3" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1477289287]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.95, 4.55)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_2n6vt")
 
-[node name="RowA_1_Pipe4" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1064390741]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.5, 4.55)
+[node name="RowA_1_Pipe4" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1554364209]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.95, 4.55)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_eeg4u")
 
-[node name="VentA" type="Node3D" parent="Rooms/B_SmokeConduits" unique_id=262843809 instance=ExtResource("14_4skmp")]
+[node name="VentA" type="Node3D" parent="Rooms/B_SmokeConduits" unique_id=198125823 instance=ExtResource("14_4skmp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 4)
 script = ExtResource("15_dq5a4")
 size = Vector3(3.6, 3, 1.8)
@@ -1124,59 +1126,59 @@ inactive_time = 2.4
 death_message = "El humo quema la tela. Observa el conducto: cuando la luz está verde, se puede pasar."
 blockable_by_crates = true
 
-[node name="RowB_0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=768037849]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 1.2, -0.5)
+[node name="RowB_0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=216699703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 0.65, -0.5)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_dswok")
 
-[node name="RowB_0Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1078638948]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 1.2, -0.5)
+[node name="RowB_0Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=51298705]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 0.65, -0.5)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/RowB_0Collision" unique_id=1075383402]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/RowB_0Collision" unique_id=1670398024]
 shape = SubResource("BoxShape3D_tqwnr")
 
-[node name="RowB_0_Pipe0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=401751727]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 1.5, 0.05)
+[node name="RowB_0_Pipe0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=408603208]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 0.95, 0.05)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_o3gtu")
 
-[node name="RowB_0_Pipe1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1158298098]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 1.5, 0.05)
+[node name="RowB_0_Pipe1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1898348889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0.95, 0.05)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_vnqmn")
 
-[node name="RowB_0_Pipe2" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=305420837]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 1.5, 0.05)
+[node name="RowB_0_Pipe2" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1214687921]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0.95, 0.05)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_45tm8")
 
-[node name="RowB_0_Pipe3" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=966256368]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1.5, 0.05)
+[node name="RowB_0_Pipe3" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=789127752]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.95, 0.05)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_j4viw")
 
-[node name="RowB_1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1110538735]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 1.2, -0.5)
+[node name="RowB_1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1060129392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 0.65, -0.5)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_e3qxi")
 
-[node name="RowB_1Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1935991837]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 1.2, -0.5)
+[node name="RowB_1Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1174686655]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 0.65, -0.5)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/RowB_1Collision" unique_id=716963295]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/RowB_1Collision" unique_id=1138325371]
 shape = SubResource("BoxShape3D_22ife")
 
-[node name="RowB_1_Pipe0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1405576221]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.5, 0.05)
+[node name="RowB_1_Pipe0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1913970129]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.95, 0.05)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_qrqg5")
 
-[node name="RowB_1_Pipe1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=2145412859]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.5, 0.05)
+[node name="RowB_1_Pipe1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1537930268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.95, 0.05)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_md2iq")
 
-[node name="PipeB" type="Node3D" parent="Rooms/B_SmokeConduits" unique_id=835962745 instance=ExtResource("24_3o215")]
+[node name="PipeB" type="Node3D" parent="Rooms/B_SmokeConduits" unique_id=1233704102 instance=ExtResource("24_3o215")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -0.5)
 script = ExtResource("15_dq5a4")
 size = Vector3(3.6, 2.4, 1.8)
@@ -1185,88 +1187,88 @@ inactive_time = 1.8
 cycle_offset = 1.0
 death_message = "El chorro de humo te alcanza. Espera a que el conducto se apague."
 
-[node name="RowC_0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=580548565]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 1.2, -5)
+[node name="RowC_0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1837718245]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 0.65, -5)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_f0xjv")
 
-[node name="RowC_0Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=931787459]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 1.2, -5)
+[node name="RowC_0Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=26135617]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 0.65, -5)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/RowC_0Collision" unique_id=860916081]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/RowC_0Collision" unique_id=50036483]
 shape = SubResource("BoxShape3D_518hv")
 
-[node name="RowC_0_Pipe0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=667765079]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 1.5, -4.45)
+[node name="RowC_0_Pipe0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=99239745]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 0.95, -4.45)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_jjmjx")
 
-[node name="RowC_0_Pipe1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=158557620]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 1.5, -4.45)
+[node name="RowC_0_Pipe1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=30876670]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0.95, -4.45)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_wsiuv")
 
-[node name="RowC_1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=927682517]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 1.2, -5)
+[node name="RowC_1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1068861629]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 0.65, -5)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_rmqvq")
 
-[node name="RowC_1Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=2122337755]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 1.2, -5)
+[node name="RowC_1Collision" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=598504206]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 0.65, -5)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/RowC_1Collision" unique_id=3917595]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/B_SmokeConduits/RowC_1Collision" unique_id=1856175594]
 shape = SubResource("BoxShape3D_djpkw")
 
-[node name="RowC_1_Pipe0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=13977737]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.5, -4.45)
+[node name="RowC_1_Pipe0" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1791895300]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.95, -4.45)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_1pxau")
 
-[node name="RowC_1_Pipe1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1751049797]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 1.5, -4.45)
+[node name="RowC_1_Pipe1" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1425381001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.95, -4.45)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_3mmb0")
 
-[node name="RowC_1_Pipe2" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=301183537]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, -4.45)
+[node name="RowC_1_Pipe2" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1860910383]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.95, -4.45)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_va41r")
 
-[node name="RowC_1_Pipe3" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=146240636]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 1.5, -4.45)
+[node name="RowC_1_Pipe3" type="MeshInstance3D" parent="Rooms/B_SmokeConduits" unique_id=1676249113]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.95, -4.45)
 material_override = SubResource("StandardMaterial3D_8evnr")
 mesh = SubResource("CylinderMesh_32ig8")
 
-[node name="PluggableVent" type="Node3D" parent="Rooms/B_SmokeConduits" unique_id=842771983 instance=ExtResource("14_4skmp")]
+[node name="PluggableVent" type="Node3D" parent="Rooms/B_SmokeConduits" unique_id=1324704409 instance=ExtResource("14_4skmp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -5)
 script = ExtResource("15_dq5a4")
 size = Vector3(3.6, 3, 1.8)
 death_message = "Este conducto no para nunca. Algo pesado podría taparlo."
 blockable_by_crates = true
 
-[node name="PlugCrate" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=1707066893 instance=ExtResource("10_f2a40")]
+[node name="PlugCrate" type="StaticBody3D" parent="Rooms/B_SmokeConduits" unique_id=250332454 instance=ExtResource("10_f2a40")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -2.6)
 script = ExtResource("11_txdxb")
 
-[node name="BoilerGlow_1" type="OmniLight3D" parent="Rooms/B_SmokeConduits" unique_id=1074468053]
+[node name="BoilerGlow_1" type="OmniLight3D" parent="Rooms/B_SmokeConduits" unique_id=645959888]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 5, 1)
 light_color = Color(1, 0.5, 0.25, 1)
 light_energy = 2.6
 omni_range = 12.0
 
-[node name="BoilerGlow_2" type="OmniLight3D" parent="Rooms/B_SmokeConduits" unique_id=1223487598]
+[node name="BoilerGlow_2" type="OmniLight3D" parent="Rooms/B_SmokeConduits" unique_id=2113237865]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5, 5)
 light_color = Color(1, 0.55, 0.3, 1)
 light_energy = 2.4
 omni_range = 12.0
 
-[node name="Fill" type="OmniLight3D" parent="Rooms/B_SmokeConduits" unique_id=1584672890]
+[node name="Fill" type="OmniLight3D" parent="Rooms/B_SmokeConduits" unique_id=2048846418]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -7)
 light_color = Color(0.95, 0.85, 0.7, 1)
 light_energy = 2.0
 omni_range = 14.0
 
-[node name="Hint_rhythm" type="Node3D" parent="Rooms/B_SmokeConduits" unique_id=411556879 instance=ExtResource("16_t514t")]
+[node name="Hint_rhythm" type="Node3D" parent="Rooms/B_SmokeConduits" unique_id=931166901 instance=ExtResource("16_t514t")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 6.5)
 script = ExtResource("17_o6kjm")
 hint_id = "rhythm"
@@ -1275,7 +1277,7 @@ caption = "Cada conducto tiene su ritmo. Espera en el suelo seguro entre una fil
 radius = 3.0
 learned_action = ""
 
-[node name="Hint_plug" type="Node3D" parent="Rooms/B_SmokeConduits" unique_id=1740872040 instance=ExtResource("16_t514t")]
+[node name="Hint_plug" type="Node3D" parent="Rooms/B_SmokeConduits" unique_id=1920488056 instance=ExtResource("16_t514t")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -1.2)
 script = ExtResource("17_o6kjm")
 hint_id = "plug"
@@ -1284,7 +1286,7 @@ caption = "Una caja encima tapa un conducto de humo"
 radius = 2.6
 learned_action = "push"
 
-[node name="C_ExtractorStore" type="Node3D" parent="Rooms" unique_id=1387670322]
+[node name="C_ExtractorStore" type="Node3D" parent="Rooms" unique_id=1315376290]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -48)
 script = ExtResource("2_a55dk")
 spawn_offset = Vector3(5.5, 0.08, 8.5)
@@ -1295,166 +1297,166 @@ next_sequence = "interaction_tutorial"
 camera_mode = "FRONT"
 shadow_allowed = false
 
-[node name="RoomFloor" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1761427177 instance=ExtResource("3_gkahp")]
+[node name="RoomFloor" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=233409454 instance=ExtResource("3_gkahp")]
 
-[node name="LeftReceiver" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=979176090]
+[node name="LeftReceiver" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1254221793]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, 0)
 material_override = ExtResource("23_swoq3")
 mesh = SubResource("BoxMesh_p12k2")
 metadata/receiver_wall = "LEFT"
 
-[node name="LeftReceiverCollision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=910871037]
+[node name="LeftReceiverCollision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=316865602]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/LeftReceiverCollision" unique_id=1158205100]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/LeftReceiverCollision" unique_id=530487062]
 shape = SubResource("BoxShape3D_f26g2")
 
-[node name="RightReceiver" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=2024005451]
+[node name="RightReceiver" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=2072890653]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, 0)
 material_override = ExtResource("23_swoq3")
 mesh = SubResource("BoxMesh_0dnab")
 metadata/receiver_wall = "RIGHT"
 
-[node name="RightReceiverCollision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=592475981]
+[node name="RightReceiverCollision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1913867461]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/RightReceiverCollision" unique_id=767248896]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/RightReceiverCollision" unique_id=1818948346]
 shape = SubResource("BoxShape3D_t10jb")
 
-[node name="BackReceiver_0" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1733274390]
+[node name="BackReceiver_0" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1324668587]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 5, -10.25)
 material_override = ExtResource("23_swoq3")
 mesh = SubResource("BoxMesh_nbn51")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackReceiver_0Collision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1701603480]
+[node name="BackReceiver_0Collision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=231389754]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/BackReceiver_0Collision" unique_id=520075576]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/BackReceiver_0Collision" unique_id=432315098]
 shape = SubResource("BoxShape3D_bo36o")
 
-[node name="BackReceiver_1" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=409594393]
+[node name="BackReceiver_1" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=153573585]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 5, -10.25)
 material_override = ExtResource("23_swoq3")
 mesh = SubResource("BoxMesh_aol2s")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackReceiver_1Collision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=2081758966]
+[node name="BackReceiver_1Collision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1312041093]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/BackReceiver_1Collision" unique_id=502407251]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/BackReceiver_1Collision" unique_id=1800560881]
 shape = SubResource("BoxShape3D_tixn4")
 
-[node name="BackReceiver_2" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=919650995]
+[node name="BackReceiver_2" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=816645608]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 5, -10.25)
 material_override = ExtResource("23_swoq3")
 mesh = SubResource("BoxMesh_7xyea")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackReceiver_2Collision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=2097270774]
+[node name="BackReceiver_2Collision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1696718020]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/BackReceiver_2Collision" unique_id=123685112]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/BackReceiver_2Collision" unique_id=436972591]
 shape = SubResource("BoxShape3D_2dfok")
 
-[node name="BackLintel_3" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=79614559]
+[node name="BackLintel_3" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=663404561]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 8.5, -10.25)
 material_override = ExtResource("23_swoq3")
 mesh = SubResource("BoxMesh_ebvdt")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackLintel_3Collision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1116108104]
+[node name="BackLintel_3Collision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1592051708]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 8.5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/BackLintel_3Collision" unique_id=856226877]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/BackLintel_3Collision" unique_id=1393618744]
 shape = SubResource("BoxShape3D_kqged")
 
-[node name="BackLintel_4" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1707029420]
+[node name="BackLintel_4" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1726383557]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 8.5, -10.25)
 material_override = ExtResource("23_swoq3")
 mesh = SubResource("BoxMesh_8klha")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackLintel_4Collision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=260390456]
+[node name="BackLintel_4Collision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=2001859717]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 8.5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/BackLintel_4Collision" unique_id=88615415]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/BackLintel_4Collision" unique_id=285672881]
 shape = SubResource("BoxShape3D_a8kp6")
 
-[node name="LowVaultCeiling" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1604444615]
+[node name="LowVaultCeiling" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1730740571]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.4, 0)
 material_override = SubResource("StandardMaterial3D_6435c")
 mesh = SubResource("BoxMesh_jjeag")
 
-[node name="CeilingCrossBeam_0" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=101896079]
+[node name="CeilingCrossBeam_0" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1278057205]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, -8)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_c70yt")
 
-[node name="CeilingCrossBeam_1" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1325363226]
+[node name="CeilingCrossBeam_1" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=2018992502]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, -4)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_1bdf1")
 
-[node name="CeilingCrossBeam_2" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=472265178]
+[node name="CeilingCrossBeam_2" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1694295671]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 0)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_ucdlh")
 
-[node name="CeilingCrossBeam_3" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=2129019876]
+[node name="CeilingCrossBeam_3" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=729814060]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 4)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_o3jrd")
 
-[node name="CeilingCrossBeam_4" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1731570034]
+[node name="CeilingCrossBeam_4" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1168239754]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 8)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_aunq4")
 
-[node name="BackCornice" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=177682394]
+[node name="BackCornice" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=66213079]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.65, -9.55)
 material_override = ExtResource("5_ms20u")
 mesh = SubResource("BoxMesh_tho0q")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="ExitConnectorFloor" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1245547570 instance=ExtResource("6_owh3y")]
+[node name="ExitConnectorFloor" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1102271596 instance=ExtResource("6_owh3y")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
 
-[node name="ConnectorRailLeft" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1384608718]
+[node name="ConnectorRailLeft" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1830310765]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, -12)
 material_override = ExtResource("23_swoq3")
 mesh = SubResource("BoxMesh_ql6pr")
 
-[node name="ConnectorRailLeftCollision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1922854688]
+[node name="ConnectorRailLeftCollision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=2092796060]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, -12)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/ConnectorRailLeftCollision" unique_id=1780418669]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/ConnectorRailLeftCollision" unique_id=2140356611]
 shape = SubResource("BoxShape3D_ab0ci")
 
-[node name="ConnectorRailRight" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1097122947]
+[node name="ConnectorRailRight" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=825491863]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, -12)
 material_override = ExtResource("23_swoq3")
 mesh = SubResource("BoxMesh_qys6v")
 
-[node name="ConnectorRailRightCollision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1568877968]
+[node name="ConnectorRailRightCollision" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1794227535]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, -12)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/ConnectorRailRightCollision" unique_id=1817817064]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/ConnectorRailRightCollision" unique_id=395007468]
 shape = SubResource("BoxShape3D_l72gy")
 
-[node name="ExitBackstop" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=476010388]
+[node name="ExitBackstop" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=2086508484]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -14.2)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/ExitBackstop" unique_id=1011484812]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/C_ExtractorStore/ExitBackstop" unique_id=235937420]
 shape = SubResource("BoxShape3D_5cl4w")
 
-[node name="DustMotes" type="GPUParticles3D" parent="Rooms/C_ExtractorStore" unique_id=337965873 instance=ExtResource("7_ottno")]
+[node name="DustMotes" type="GPUParticles3D" parent="Rooms/C_ExtractorStore" unique_id=400061645 instance=ExtResource("7_ottno")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
 cast_shadow = 0
 amount = 450
@@ -1464,33 +1466,33 @@ visibility_aabb = AABB(-11, -5, -11, 22, 10, 22)
 process_material = SubResource("Motion")
 draw_pass_1 = SubResource("MoteMesh")
 
-[node name="LairFloor" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1061360009]
+[node name="LairFloor" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=581060505]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -0.25, -14)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("BoxMesh_dmpg6")
 
-[node name="LairWallL" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=370727179]
+[node name="LairWallL" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1488523650]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.25, 5, -14)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("BoxMesh_goola")
 
-[node name="LairWallR" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=254981763]
+[node name="LairWallR" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=2094944577]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 5, -14)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("BoxMesh_dk38y")
 
-[node name="LairBack" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=714883485]
+[node name="LairBack" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=1169544934]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 5, -18.25)
 material_override = SubResource("StandardMaterial3D_t17kf")
 mesh = SubResource("BoxMesh_ry778")
 
-[node name="LairEmber" type="OmniLight3D" parent="Rooms/C_ExtractorStore" unique_id=616467181]
+[node name="LairEmber" type="OmniLight3D" parent="Rooms/C_ExtractorStore" unique_id=1794004832]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2, -15)
 light_color = Color(1, 0.2, 0.08, 1)
 light_energy = 2.5
 omni_range = 7.0
 
-[node name="LairPoint" type="Marker3D" parent="Rooms/C_ExtractorStore" unique_id=522118614]
+[node name="LairPoint" type="Marker3D" parent="Rooms/C_ExtractorStore" unique_id=827591920]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -15)
 
 [node name="Extractor" type="Node3D" parent="Rooms/C_ExtractorStore" unique_id=1157502450 instance=ExtResource("26_p0kd4")]
@@ -1507,21 +1509,21 @@ search_time = 5.0
 bounds = Rect2(-9, -64, 18, 25)
 metadata/keep_in_shadow_view = true
 
-[node name="ExitDoor" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1076405515 instance=ExtResource("8_pvinc")]
+[node name="ExitDoor" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=717612335 instance=ExtResource("8_pvinc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -9.8)
 script = ExtResource("9_qp87n")
 metadata/keep_in_shadow_view = true
 
-[node name="Crate" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=649638731 instance=ExtResource("10_f2a40")]
+[node name="Crate" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=867255272 instance=ExtResource("10_f2a40")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 1)
 script = ExtResource("11_txdxb")
 
-[node name="Plate" type="Node3D" parent="Rooms/C_ExtractorStore" unique_id=1762183427 instance=ExtResource("12_8r2m0")]
+[node name="Plate" type="Node3D" parent="Rooms/C_ExtractorStore" unique_id=1569626330 instance=ExtResource("12_8r2m0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -6)
 script = ExtResource("13_xggw4")
 targets = Array[NodePath]([NodePath("../ExitDoor")])
 
-[node name="StoreVent" type="Node3D" parent="Rooms/C_ExtractorStore" unique_id=967658444 instance=ExtResource("14_4skmp")]
+[node name="StoreVent" type="Node3D" parent="Rooms/C_ExtractorStore" unique_id=1867467903 instance=ExtResource("14_4skmp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -2.4)
 script = ExtResource("15_dq5a4")
 size = Vector3(2.6, 3, 1.8)
@@ -1534,42 +1536,42 @@ blockable_by_crates = true
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9.3, 0, -3)
 script = ExtResource("29_w5sm7")
 
-[node name="Locker_B" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1996806714 instance=ExtResource("28_t4gaw")]
+[node name="Locker_B" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1849279576 instance=ExtResource("28_t4gaw")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.3, 0, -1)
 script = ExtResource("29_w5sm7")
 
-[node name="Locker_C" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=131491422 instance=ExtResource("28_t4gaw")]
+[node name="Locker_C" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=561843794 instance=ExtResource("28_t4gaw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -9.3)
 script = ExtResource("29_w5sm7")
 
-[node name="ShelfCrate_0" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1463946281 instance=ExtResource("10_f2a40")]
+[node name="ShelfCrate_0" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=246724828 instance=ExtResource("10_f2a40")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 3.5)
 script = ExtResource("11_txdxb")
 pushable = false
 
-[node name="ShelfCrate_1" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1728782677 instance=ExtResource("10_f2a40")]
+[node name="ShelfCrate_1" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=47301607 instance=ExtResource("10_f2a40")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 1.3)
 script = ExtResource("11_txdxb")
 pushable = false
 
-[node name="ShelfCrate_2" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=1955787222 instance=ExtResource("10_f2a40")]
+[node name="ShelfCrate_2" type="StaticBody3D" parent="Rooms/C_ExtractorStore" unique_id=2076083724 instance=ExtResource("10_f2a40")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -0.9)
 script = ExtResource("11_txdxb")
 pushable = false
 
-[node name="StoreLight_1" type="OmniLight3D" parent="Rooms/C_ExtractorStore" unique_id=1508404179]
+[node name="StoreLight_1" type="OmniLight3D" parent="Rooms/C_ExtractorStore" unique_id=1751740809]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7, 2)
 light_color = Color(0.9, 0.85, 0.7, 1)
 light_energy = 1.9
 omni_range = 12.0
 
-[node name="StoreLight_2" type="OmniLight3D" parent="Rooms/C_ExtractorStore" unique_id=486878980]
+[node name="StoreLight_2" type="OmniLight3D" parent="Rooms/C_ExtractorStore" unique_id=2011945414]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 7, -5)
 light_color = Color(0.9, 0.85, 0.7, 1)
 light_energy = 1.7
 omni_range = 12.0
 
-[node name="Hint_noise" type="Node3D" parent="Rooms/C_ExtractorStore" unique_id=2138042519 instance=ExtResource("16_t514t")]
+[node name="Hint_noise" type="Node3D" parent="Rooms/C_ExtractorStore" unique_id=745273425 instance=ExtResource("16_t514t")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 3.2)
 script = ExtResource("17_o6kjm")
 hint_id = "noise"
@@ -1578,7 +1580,7 @@ caption = "Arrastrar cajas hace ruido. Si el ojo se abre del todo, algo vendrá.
 radius = 3.0
 learned_action = ""
 
-[node name="Hint_hide" type="Node3D" parent="Rooms/C_ExtractorStore" unique_id=375305334 instance=ExtResource("16_t514t")]
+[node name="Hint_hide" type="Node3D" parent="Rooms/C_ExtractorStore" unique_id=1841705267 instance=ExtResource("16_t514t")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 0, -3)
 script = ExtResource("17_o6kjm")
 hint_id = "hide"
@@ -1587,10 +1589,10 @@ caption = "E para esconderte en un armario"
 radius = 2.6
 learned_action = "hide"
 
-[node name="Look" type="Node3D" parent="." unique_id=894039248]
+[node name="Look" type="Node3D" parent="." unique_id=956279788]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Look" unique_id=1789054440]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Look" unique_id=1217383392]
 environment = ExtResource("32_8tfvn")
 
-[node name="CinematicOverlay" type="CanvasLayer" parent="Look" unique_id=672663799 instance=ExtResource("33_qsge8")]
+[node name="CinematicOverlay" type="CanvasLayer" parent="Look" unique_id=1614644274 instance=ExtResource("33_qsge8")]
 layer = 0

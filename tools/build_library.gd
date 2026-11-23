@@ -148,7 +148,7 @@ func _steam_vent() -> Node:
 	for i in range(5): box(hazard, "Slat_%d" % i, Vector3(1.5, 0.07, 0.08), Vector3(0, 0.05, -0.6 + i * 0.3), col(Color(0.02, 0.02, 0.02)))
 	var active := node3d(hazard, "ActiveVisual")
 	particles(active, "Steam", Vector3(0, 0.1, 0), Color(0.85, 0.88, 0.9, 0.35), 40, 4.0, 12.0, 0.8, 0.8)
-	var column := cyl(active, "SteamColumn", 0.75, 0.55, 2.4, Vector3(0, 1.2, 0), ink(Color(0.85, 0.87, 0.9, 0.16)))
+	var column := cyl(active, "SteamColumn", 0.75, 0.55, 2.4, Vector3(0, 1.2, 0), smoke_material(Color(0.85, 0.87, 0.9, 0.4)))
 	column.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	omni(active, "Glow", Vector3(0, 0.6, 0), Color(0.9, 0.85, 0.7), 0.6, 3.0)
 	var sound := AudioStreamPlayer3D.new()
@@ -508,7 +508,7 @@ func _smoke_vent() -> Node:
 	_smoke_state_lamp(hazard, Vector3(0.95, 1.3, -0.95))
 	var active := node3d(hazard, "ActiveVisual")
 	particles(active, "Smoke", Vector3(0, 0.15, 0), SMOKE, 70, 5.0, 14.0, 1.0, 1.4)
-	var column := cyl(active, "SmokeColumn", 1.0, 0.75, 3.0, Vector3(0, 1.5, 0), ink(Color(0.3, 0.28, 0.25, 0.35)))
+	var column := cyl(active, "SmokeColumn", 1.0, 0.75, 3.0, Vector3(0, 1.5, 0), smoke_material())
 	column.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var warning := node3d(hazard, "WarningVisual")
 	particles(warning, "Puffs", Vector3(0, 0.15, 0), Color(0.4, 0.38, 0.34, 0.35), 12, 1.6, 25.0, 0.6, 0.6)
@@ -534,7 +534,7 @@ func _smoke_pipe() -> Node:
 	var jet := particles(active, "Jet", Vector3(-2.6, 1.1, 0), SMOKE, 80, 9.0, 8.0, 0.7, 1.2)
 	(jet.process_material as ParticleProcessMaterial).direction = Vector3.RIGHT
 	(jet.process_material as ParticleProcessMaterial).gravity = Vector3(0, 0.6, 0)
-	var core := cyl(active, "JetCore", 1.0, 0.5, 5.6, Vector3(0.2, 1.1, 0), ink(Color(0.3, 0.28, 0.25, 0.3)), Vector3(0, 0, -90))
+	var core := cyl(active, "JetCore", 1.0, 0.5, 5.6, Vector3(0.2, 1.1, 0), smoke_material(), Vector3(0, 0, -90))
 	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var warning := node3d(hazard, "WarningVisual")
 	var puffs := particles(warning, "Puffs", Vector3(-2.6, 1.1, 0), Color(0.4, 0.38, 0.34, 0.35), 14, 2.0, 20.0, 0.5, 0.5)

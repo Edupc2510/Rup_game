@@ -233,7 +233,7 @@ func _s1_shadow_tutorial() -> Node:
 
 ## A low wall of machinery across the room at local z, wall to wall, open only at `gaps`
 ## ([x_from, x_to] pairs). Each gap is where a smoke vent or pipe guards the way.
-func machine_row(r: Node3D, row_name: String, z: float, gaps: Array, height: float = 2.4) -> void:
+func machine_row(r: Node3D, row_name: String, z: float, gaps: Array, height: float = 1.3) -> void:
 	var cuts: Array = [-10.0]
 	for gap in gaps: cuts.append_array([gap[0], gap[1]])
 	cuts.append(10.0)
@@ -310,7 +310,9 @@ func _s2_body_tutorial() -> Node:
 	hint(a, "push", Vector3(-4, 0, 4.8), "hint_push", "Camina contra una caja para empujarla", "push", 2.6)
 	hint(a, "plate", Vector3(-4, 0, -2.2), "hint_plate", "Las placas abren puertas mientras algo pesa sobre ellas", "", 3.0)
 	hint(a, "no_jump", Vector3(5.0, 0, 1.2), "hint_no_jump", "El cuerpo no puede saltar: rodea los obstáculos", "", 2.6)
-	hint(a, "smoke", Vector3(5.5, 0, -4.8), "hint_danger", "El humo quema la tela. Mira la luz del conducto: verde, se puede pasar; ámbar, va a soplar.", "", 3.2)
+	var smoke_note := hint(a, "smoke", Vector3(5.5, 0, -4.8), "hint_danger", "El humo quema la tela. Mira la luz del conducto: verde, se puede pasar; ámbar, va a soplar.", "", 3.2)
+	smoke_note.set("show_in_world", true)
+	smoke_note.set("world_offset", Vector3(-2.2, 4.6, -4.5))
 	# ---- Room B: the smoke conduits. Three rows, three rhythms, safe ground between them.
 	var b := room(rooms, "B_SmokeConduits", -24.0, {"shadow_allowed": false, "spawn": Vector3(5.5, 0.08, 8.5), "camera_mode": "FRONT",
 		"enter_message": "Conductos viejos. Cada uno respira a su ritmo."})
@@ -385,7 +387,9 @@ func _s2b_interaction_tutorial() -> Node:
 	room_light(r1, "Fill", Vector3(4, 7, 4), Color(0.95, 0.85, 0.7), 1.4, 14.0)
 	hint(r1, "lantern", Vector3(-4, 0, 3.6), "hint_light", "E junto a la linterna para encenderla", "interact", 2.4)
 	hint(r1, "release", Vector3(-3, 0, -5.0), "hint_release", "Q suelta la sombra sobre la pared iluminada. Q otra vez vuelve al cuerpo.", "shadow_switch", 3.0)
-	hint(r1, "shadow_lever", Vector3(1.0, 0, -5.0), "hint_lever", "La sombra alcanza palancas que el cuerpo no puede tocar. Esta apaga el humo un momento.", "", 3.0)
+	var wall_note := hint(r1, "shadow_lever", Vector3(1.0, 0, -5.0), "hint_lever", "La sombra alcanza palancas que el cuerpo no puede tocar. Esta apaga el humo un momento.", "", 3.0)
+	wall_note.set("show_in_world", true)
+	wall_note.set("world_offset", Vector3(1.5, 6.0, -4.3))
 	# ---- Room 2: the body prepares the wall for the shadow (crates into the light).
 	var r2 := room(rooms, "02_TheBodyBuildsTheWay", -24.0, {"wall_mat": plaster, "spawn": Vector3(5.5, 0.08, 8.5), "camera_mode": "FRONT",
 		"enter_message": "Una palanca demasiado alta. La sombra necesitará escalones."})
@@ -765,10 +769,11 @@ func _s6_extraction_core() -> Node:
 	crate(r4, "TallCrate", Vector3(-7.8, 0, 3.4), true)
 	pillar_lever(r4, "Lever_Core", Vector3(-9.55, 0, 2.0), true, [cage_gate])
 	for p in [Vector3(4, 0, 3), Vector3(-3.5, 0, 6.5), Vector3(6.5, 0, -3)]:
-		box(r4, "CoverPillar_%d_%d" % [int(p.x), int(p.z)], Vector3(1.2, 8, 1.2), p + Vector3(0, 4, 0), wall, true)
+		box(r4, "CoverPillar_%d_%d" % [int(p.x), int(p.z)], Vector3(1.2, 2.6, 1.2), p + Vector3(0, 1.3, 0), rust, true)
 	inst(r4, LIB + "Vehicles/abandoned_truck.tscn", "EntryCoverTruck", Vector3(5, 0, 6.3), 90.0)
 	var portal := inst(r4, LIB + "World/light_portal.tscn", "Portal", Vector3(5.5, 0, -11.5))
-	room_light(r4, "SoulLight", Vector3(0, 6, -6), Color(0.55, 0.85, 0.75), 2.0, 14.0)
+	room_light(r4, "SoulLight", Vector3(0, 6, -6), Color(0.55, 0.85, 0.75), 2.6, 16.0)
+	room_light(r4, "Fill", Vector3(0, 8, 5), Color(0.7, 0.75, 0.85), 1.4, 16.0)
 	# ---- The director.
 	var director := add(s, with_script(Node.new(), "res://scripts/boss/boss_director.gd"), "BossDirector")
 	director.set("p1_lanterns", paths(director, [lamp1]))

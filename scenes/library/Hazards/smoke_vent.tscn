@@ -1,29 +1,24 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/library/sombra_hazard.gd" id="1_xxa1r"]
-[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="2_o2j41"]
-[ext_resource type="AudioStream" path="res://assets/audio/steam_hiss.wav" id="3_2ptvx"]
+[ext_resource type="Script" path="res://scripts/library/sombra_hazard.gd" id="1_o2j41"]
+[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="2_2ptvx"]
+[ext_resource type="Shader" path="res://shaders/smoke_volume.gdshader" id="3_tn4bi"]
+[ext_resource type="AudioStream" path="res://assets/audio/steam_hiss.wav" id="4_pealp"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_tn4bi"]
+[sub_resource type="BoxMesh" id="BoxMesh_ohekj"]
 size = Vector3(1.8, 0.12, 1.8)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pealp"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5sisd"]
 albedo_color = Color(0.03, 0.03, 0.03, 1)
 roughness = 0.9
 
-[sub_resource type="BoxMesh" id="BoxMesh_ohekj"]
+[sub_resource type="BoxMesh" id="BoxMesh_xfmam"]
 size = Vector3(1.5, 0.14, 1.5)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5sisd"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2oiej"]
 albedo_color = Color(0.1, 0.1, 0.11, 1)
 metallic = 0.8
 roughness = 0.5
-
-[sub_resource type="BoxMesh" id="BoxMesh_xfmam"]
-size = Vector3(1.5, 0.15, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2oiej"]
-size = Vector3(1.5, 0.15, 0.08)
 
 [sub_resource type="BoxMesh" id="BoxMesh_hl2pd"]
 size = Vector3(1.5, 0.15, 0.08)
@@ -34,26 +29,32 @@ size = Vector3(1.5, 0.15, 0.08)
 [sub_resource type="BoxMesh" id="BoxMesh_kyjgg"]
 size = Vector3(1.5, 0.15, 0.08)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jkt3v"]
+[sub_resource type="BoxMesh" id="BoxMesh_jkt3v"]
+size = Vector3(1.5, 0.15, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ues5f"]
+size = Vector3(1.5, 0.15, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3qvlx"]
 albedo_color = Color(0.1, 0.1, 0.11, 1)
 roughness = 0.9
 
-[sub_resource type="BoxMesh" id="BoxMesh_ues5f"]
+[sub_resource type="BoxMesh" id="BoxMesh_s8j7b"]
 size = Vector3(0.08, 1.2, 0.08)
 
-[sub_resource type="BoxMesh" id="BoxMesh_3qvlx"]
+[sub_resource type="BoxMesh" id="BoxMesh_6ctk6"]
 size = Vector3(0.3, 0.3, 0.2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s8j7b"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tivpf"]
 albedo_color = Color(0.35, 0.8, 0.45, 1)
 emission_enabled = true
 emission = Color(0.35, 0.8, 0.45, 1)
 
-[sub_resource type="SphereMesh" id="SphereMesh_6ctk6"]
+[sub_resource type="SphereMesh" id="SphereMesh_bj0rt"]
 radius = 0.11
 height = 0.22
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_tivpf"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_mm16h"]
 direction = Vector3(0, 1, 0)
 spread = 14.0
 initial_velocity_min = 3.5
@@ -63,33 +64,44 @@ scale_min = 0.6
 scale_max = 1.4
 color = Color(0.32, 0.3, 0.27, 0.5)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bj0rt"]
+[sub_resource type="Gradient" id="Gradient_gah0b"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_mhri6"]
+gradient = SubResource("Gradient_gah0b")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4dixg"]
 transparency = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
 albedo_color = Color(1, 1, 1, 0.5)
+albedo_texture = SubResource("GradientTexture2D_mhri6")
 billboard_mode = 3
 particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_mm16h"]
-material = SubResource("StandardMaterial3D_bj0rt")
+[sub_resource type="QuadMesh" id="QuadMesh_tpwfg"]
+material = SubResource("StandardMaterial3D_4dixg")
 size = Vector2(1.4, 1.4)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gah0b"]
-transparency = 1
-shading_mode = 0
-disable_fog = true
-albedo_color = Color(0.3, 0.28, 0.25, 0.35)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_g7n37"]
+render_priority = 0
+shader = ExtResource("3_tn4bi")
+shader_parameter/smoke_color = Color(0.42, 0.4, 0.37, 0.55)
+shader_parameter/speed = null
+shader_parameter/scale = null
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_mhri6"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_2ep7k"]
 top_radius = 1.0
 bottom_radius = 0.75
 height = 3.0
 radial_segments = 20
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_4dixg"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_cpfiv"]
 direction = Vector3(0, 1, 0)
 spread = 25.0
 initial_velocity_min = 1.12
@@ -99,101 +111,102 @@ scale_min = 0.6
 scale_max = 1.4
 color = Color(0.4, 0.38, 0.34, 0.35)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tpwfg"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nes7g"]
 transparency = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
 albedo_color = Color(1, 1, 1, 0.35)
+albedo_texture = SubResource("GradientTexture2D_mhri6")
 billboard_mode = 3
 particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_g7n37"]
-material = SubResource("StandardMaterial3D_tpwfg")
+[sub_resource type="QuadMesh" id="QuadMesh_07wli"]
+material = SubResource("StandardMaterial3D_nes7g")
 size = Vector2(0.6, 0.6)
 
-[node name="SmokeVent" type="Node3D" unique_id=1372580273]
-script = ExtResource("1_xxa1r")
+[node name="SmokeVent" type="Node3D" unique_id=176258055]
+script = ExtResource("1_o2j41")
 size = Vector3(1.8, 3, 1.8)
 active_time = 2.0
 inactive_time = 2.5
 death_message = "El humo quema la tela. Observa el conducto: cuando la luz está verde, se puede pasar."
 blockable_by_crates = true
 
-[node name="Frame" type="MeshInstance3D" parent="." unique_id=639591436]
+[node name="Frame" type="MeshInstance3D" parent="." unique_id=750312871]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
-material_override = ExtResource("2_o2j41")
-mesh = SubResource("BoxMesh_tn4bi")
-
-[node name="Grate" type="MeshInstance3D" parent="." unique_id=273291257]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
-material_override = SubResource("StandardMaterial3D_pealp")
+material_override = ExtResource("2_2ptvx")
 mesh = SubResource("BoxMesh_ohekj")
 
-[node name="Slat_0" type="MeshInstance3D" parent="." unique_id=487646937]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.6)
+[node name="Grate" type="MeshInstance3D" parent="." unique_id=1146018753]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
 material_override = SubResource("StandardMaterial3D_5sisd")
 mesh = SubResource("BoxMesh_xfmam")
 
-[node name="Slat_1" type="MeshInstance3D" parent="." unique_id=1515188717]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.3)
-material_override = SubResource("StandardMaterial3D_5sisd")
-mesh = SubResource("BoxMesh_2oiej")
-
-[node name="Slat_2" type="MeshInstance3D" parent="." unique_id=1964251809]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
-material_override = SubResource("StandardMaterial3D_5sisd")
+[node name="Slat_0" type="MeshInstance3D" parent="." unique_id=533339971]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.6)
+material_override = SubResource("StandardMaterial3D_2oiej")
 mesh = SubResource("BoxMesh_hl2pd")
 
-[node name="Slat_3" type="MeshInstance3D" parent="." unique_id=1034744877]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.3)
-material_override = SubResource("StandardMaterial3D_5sisd")
+[node name="Slat_1" type="MeshInstance3D" parent="." unique_id=90767309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.3)
+material_override = SubResource("StandardMaterial3D_2oiej")
 mesh = SubResource("BoxMesh_j3vnl")
 
-[node name="Slat_4" type="MeshInstance3D" parent="." unique_id=828937686]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.6)
-material_override = SubResource("StandardMaterial3D_5sisd")
+[node name="Slat_2" type="MeshInstance3D" parent="." unique_id=1596646296]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+material_override = SubResource("StandardMaterial3D_2oiej")
 mesh = SubResource("BoxMesh_kyjgg")
 
-[node name="LampPost" type="MeshInstance3D" parent="." unique_id=195434458]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.6, -0.95)
-material_override = SubResource("StandardMaterial3D_jkt3v")
+[node name="Slat_3" type="MeshInstance3D" parent="." unique_id=269918661]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.3)
+material_override = SubResource("StandardMaterial3D_2oiej")
+mesh = SubResource("BoxMesh_jkt3v")
+
+[node name="Slat_4" type="MeshInstance3D" parent="." unique_id=733307855]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.6)
+material_override = SubResource("StandardMaterial3D_2oiej")
 mesh = SubResource("BoxMesh_ues5f")
 
-[node name="LampHousing" type="MeshInstance3D" parent="." unique_id=1732364529]
+[node name="LampPost" type="MeshInstance3D" parent="." unique_id=2115386040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.6, -0.95)
+material_override = SubResource("StandardMaterial3D_3qvlx")
+mesh = SubResource("BoxMesh_s8j7b")
+
+[node name="LampHousing" type="MeshInstance3D" parent="." unique_id=1410438984]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.3, -1.01)
-material_override = SubResource("StandardMaterial3D_5sisd")
-mesh = SubResource("BoxMesh_3qvlx")
+material_override = SubResource("StandardMaterial3D_2oiej")
+mesh = SubResource("BoxMesh_6ctk6")
 
-[node name="StateLamp" type="MeshInstance3D" parent="." unique_id=1959514982]
+[node name="StateLamp" type="MeshInstance3D" parent="." unique_id=807176690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.3, -0.9)
-material_override = SubResource("StandardMaterial3D_s8j7b")
-mesh = SubResource("SphereMesh_6ctk6")
+material_override = SubResource("StandardMaterial3D_tivpf")
+mesh = SubResource("SphereMesh_bj0rt")
 
-[node name="ActiveVisual" type="Node3D" parent="." unique_id=1806084246]
+[node name="ActiveVisual" type="Node3D" parent="." unique_id=1702796726]
 
-[node name="Smoke" type="GPUParticles3D" parent="ActiveVisual" unique_id=1758287736]
+[node name="Smoke" type="GPUParticles3D" parent="ActiveVisual" unique_id=1906741658]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 amount = 70
-process_material = SubResource("ParticleProcessMaterial_tivpf")
-draw_pass_1 = SubResource("QuadMesh_mm16h")
+process_material = SubResource("ParticleProcessMaterial_mm16h")
+draw_pass_1 = SubResource("QuadMesh_tpwfg")
 
-[node name="SmokeColumn" type="MeshInstance3D" parent="ActiveVisual" unique_id=563542857]
+[node name="SmokeColumn" type="MeshInstance3D" parent="ActiveVisual" unique_id=449103762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-material_override = SubResource("StandardMaterial3D_gah0b")
+material_override = SubResource("ShaderMaterial_g7n37")
 cast_shadow = 0
-mesh = SubResource("CylinderMesh_mhri6")
+mesh = SubResource("CylinderMesh_2ep7k")
 
-[node name="WarningVisual" type="Node3D" parent="." unique_id=107524956]
+[node name="WarningVisual" type="Node3D" parent="." unique_id=1147160463]
 
-[node name="Puffs" type="GPUParticles3D" parent="WarningVisual" unique_id=1279230178]
+[node name="Puffs" type="GPUParticles3D" parent="WarningVisual" unique_id=1492864765]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 amount = 12
 lifetime = 0.6
-process_material = SubResource("ParticleProcessMaterial_4dixg")
-draw_pass_1 = SubResource("QuadMesh_g7n37")
+process_material = SubResource("ParticleProcessMaterial_cpfiv")
+draw_pass_1 = SubResource("QuadMesh_07wli")
 
-[node name="Sound" type="AudioStreamPlayer3D" parent="." unique_id=1126456498]
-stream = ExtResource("3_2ptvx")
+[node name="Sound" type="AudioStreamPlayer3D" parent="." unique_id=2080499637]
+stream = ExtResource("4_pealp")
 volume_db = -4.0
