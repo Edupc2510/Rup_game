@@ -337,11 +337,14 @@ func _update_reveal() -> void:
 				continue
 		if rects.size() < 16: rects.append(r)
 	var count := rects.size()
+	var strengths: Array[float] = []
+	for i in range(16): strengths.append(1.0 if i < count else 0.0)
 	while rects.size() < 16: rects.append(Vector4.ZERO)
 	for m in [platform_material, figure_material]:
 		if m == null: continue
 		m.set_shader_parameter("zones", rects)
 		m.set_shader_parameter("zone_count", count)
+		m.set_shader_parameter("zone_strength", strengths)
 
 ## The shadow world only: physical objects (crates, girders, the limp body, floor, lamps,
 ## foreground machinery) are not drawn by this camera and cast no real shadows. Their logical

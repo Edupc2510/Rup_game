@@ -303,7 +303,7 @@ metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
 [node name="MoveableLantern" parent="." unique_id=962463022 instance=ExtResource("8_4wjhe")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.05, -23)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.05, -23)
 
 [node name="PushableCrate" parent="." unique_id=1555366037 instance=ExtResource("9_we8xf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -27)

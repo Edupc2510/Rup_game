@@ -40,7 +40,7 @@ func _run() -> void:
 	await _walk_to(Vector2(-1.0, 8.0))
 	await _tap("interact")
 	_check(game.shadow_zones.size() == 1, "E lights the first lantern")
-	await _walk_to(Vector2(0.0, 7.6))
+	await _walk_path([Vector2(0.6, 8.0), Vector2(0.6, 4.6), Vector2(-1.0, 4.6)])
 	await _tap("shadow_switch")
 	_check(game.shadow_deployed and not game.physical_mode, "Q releases the shadow onto the lit wall")
 	for i in range(40): await physics_frame
@@ -62,7 +62,7 @@ func _run() -> void:
 	var lamp_two: SombraLantern = game.get_node("Rooms/02_The_Manipulation_of_Light/MoveableLantern")
 	var small: SombraMovableBox = game.get_node("Rooms/02_The_Manipulation_of_Light/PushableCrate")
 	var door_two: SombraGate = game.get_node("Rooms/02_The_Manipulation_of_Light/SealedDoor_2")
-	await _walk_path([Vector2(5.5, -21.0), Vector2(-2.5, -21.0), Vector2(-2.5, -22.2)])
+	await _walk_path([Vector2(5.5, -21.0), Vector2(-6.0, -21.0), Vector2(-6.0, -22.2)])
 	await _tap("interact")
 	_check(lamp_two.facing == "BACK", "E turns the room-two lantern to the BACK wall")
 	await _walk_path([Vector2(-1.0, -22.0), Vector2(3.0, -22.0), Vector2(3.0, -27.0), Vector2(2.6, -27.0)])

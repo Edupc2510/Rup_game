@@ -319,6 +319,9 @@ func _bind_authored_world() -> void:
 	projection_root = Node3D.new()
 	projection_root.name = "ProjectedShadowPlatforms"
 	add_child(projection_root)
+	silhouette_root = Node3D.new()
+	silhouette_root.name = "ObjectSilhouettes"
+	add_child(silhouette_root)
 	for node in find_children("*", "Node3D", true, false):
 		if node is SombraRoom: rooms.append(node)
 	assert(not rooms.is_empty(), "SOMBRA needs at least one SombraRoom (scripts/library/sombra_room.gd) in the scene.")
@@ -700,6 +703,7 @@ func _update_view_occlusion(hidden_wall: String) -> void:
 	var targets: Array = []
 	targets.append_array(occlusion_candidates)
 	targets.append_array(projection_root.get_children())
+	targets.append_array(silhouette_root.get_children())
 	for node in targets:
 		var mesh := node as GeometryInstance3D
 		if mesh == null or not is_instance_valid(mesh): continue
@@ -858,6 +862,10 @@ func _process(delta: float) -> void:
 	if projection_dirty:
 		_rebuild_projection()
 	_update_lever_shadows()
+	_sync_silhouettes(delta)
+	_update_lever_presence(delta)
+	_update_shadow_reveal()
+	_update_shadow_preview(delta)
 	_check_star_pickup()
 	if ending: return
 	_update_prompt()
@@ -1092,19 +1100,15 @@ func _rebuild_projection() -> void:
 	shadow_platforms.clear()
 	lever_shadows.clear()
 	for visual in projection_root.get_children(): visual.free()
+	# Object silhouettes persist between rebuilds and fade in/out instead of popping.
+	for entry in silhouettes.values(): entry.target = 0.0
 	var back := _current_back()
 	for lamp in lamps:
 		if not _in_active_room(lamp) or not lamp.lit: continue
 		_aim_lamp(lamp)
 		var wall: String = lamp.facing
-		var center: float = ShadowMath.wall_u(wall, lamp.global_position.x, lamp.global_position.z, back)
-		var zone_size := lamp.light_size
-		var zone: Dictionary = ShadowMath.zone(center, zone_size * 0.5, zone_size, zone_size)
-		# The square is real light on one wall: the part past a corner never reaches the next wall.
-		var wall_start := 0.0 if wall == "LEFT" else (20.0 if wall == "BACK" else 40.0)
-		zone.u_min = maxf(zone.u_min, wall_start)
-		zone.u_max = minf(zone.u_max, wall_start + 20.0)
-		if zone.u_max - zone.u_min < 0.05: continue
+		var zone := _lamp_zone(lamp)
+		if zone.is_empty(): continue
 		shadow_zones.append(zone)
 		_add_zone_visual(zone)
 		if wall == "BACK" or wall == "LEFT" or wall == "RIGHT":
@@ -1126,7 +1130,7 @@ func _rebuild_projection() -> void:
 						# Thin objects (a pipe stand) draw their shadow but never block the figure.
 						platform["id"] = box.get_instance_id()
 						if box.solid_shadow: shadow_platforms.append(platform)
-						_add_platform_visual(platform)
+						_keep_silhouette("%d:%d" % [box.get_instance_id(), lamp.get_instance_id()], platform)
 			for lever in levers:
 				if lever.projected and _in_active_room(lever): _project_lever(lever, lamp, wall, zone, back)
 	_carry_riding_shadow(riding)
@@ -1322,19 +1326,100 @@ func _make_platform_material() -> ShaderMaterial:
 	material.render_priority = 1
 	return material
 
-## Feeds the lit areas of the active room to every shadow material, so shadows only show (and
-## fade in) where light actually falls.
+## The square a lantern paints on its wall (computed also while its light fades out), or {}.
+## Carries the lantern and the wall so the light path can be checked later.
+func _lamp_zone(lamp: SombraLantern) -> Dictionary:
+	var back := _current_back()
+	var wall: String = lamp.facing
+	var center: float = ShadowMath.wall_u(wall, lamp.global_position.x, lamp.global_position.z, back)
+	var zone: Dictionary = ShadowMath.zone(center, lamp.light_size * 0.5, lamp.light_size, lamp.light_size)
+	# The square is real light on one wall: the part past a corner never reaches the next wall.
+	var wall_start := 0.0 if wall == "LEFT" else (20.0 if wall == "BACK" else 40.0)
+	zone.u_min = maxf(zone.u_min, wall_start)
+	zone.u_max = minf(zone.u_max, wall_start + 20.0)
+	if zone.u_max - zone.u_min < 0.05: return {}
+	zone["lamp"] = lamp
+	zone["wall"] = wall
+	return zone
+
+## Feeds every lantern square of the active room to the shadow materials WITH its current light
+## (SombraLantern.get_glow): shadows fade in exactly as the light comes up, and out as it dies.
 func _update_shadow_reveal() -> void:
 	var rects: Array[Vector4] = []
-	for zone in shadow_zones:
-		if rects.size() < 16: rects.append(Vector4(zone.u_min, zone.u_max, zone.y_min, zone.y_max))
+	var strengths: Array[float] = []
+	for lamp in lamps:
+		if rects.size() >= 16 or not _in_active_room(lamp): continue
+		var glow := lamp.get_glow()
+		if glow <= 0.001: continue
+		var zone := _lamp_zone(lamp)
+		if zone.is_empty(): continue
+		rects.append(Vector4(zone.u_min, zone.u_max, zone.y_min, zone.y_max))
+		strengths.append(glow)
+	var count := rects.size()
 	while rects.size() < 16: rects.append(Vector4.ZERO)
+	while strengths.size() < 16: strengths.append(0.0)
 	if platform_material == null: platform_material = _make_platform_material()
-	for material in [platform_material, figure_material]:
+	for material in [platform_material, figure_material, preview_material]:
 		if material == null: continue
 		material.set_shader_parameter("back_z", _current_back())
 		material.set_shader_parameter("zones", rects)
-		material.set_shader_parameter("zone_count", mini(shadow_zones.size(), 16))
+		material.set_shader_parameter("zone_strength", strengths)
+		material.set_shader_parameter("zone_count", count)
+
+## Object silhouettes (crates, columns, stands) are persistent, keyed by object and lantern. When
+## an object enters a light path its silhouette grows in; when it leaves, it fades out where it was.
+var silhouettes: Dictionary = {}
+var silhouette_root: Node3D
+const SILHOUETTE_FADE_TIME := 0.3
+
+func _keep_silhouette(key: String, platform: Dictionary) -> void:
+	if not silhouettes.has(key):
+		var mesh := MeshInstance3D.new()
+		mesh.mesh = QuadMesh.new()
+		if platform_material == null: platform_material = _make_platform_material()
+		mesh.material_override = platform_material
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mesh.name = "BoxShadowPlatform"
+		mesh.set_instance_shader_parameter("presence", 0.0)
+		silhouette_root.add_child(mesh, true)
+		silhouettes[key] = {"node": mesh, "presence": 0.0, "target": 1.0, "platform": platform}
+	var entry: Dictionary = silhouettes[key]
+	entry.platform = platform
+	entry.target = 1.0
+	_place_platform_quad(entry.node, platform)
+
+func _place_platform_quad(mesh: MeshInstance3D, platform: Dictionary) -> void:
+	var span: float = platform.u_max - platform.u_min
+	var center_u: float = (platform.u_min + platform.u_max) * 0.5
+	var wall := _wall_at(center_u)
+	var dimensions := Vector2(span, platform.y_max - platform.y_min)
+	(mesh.mesh as QuadMesh).size = dimensions
+	mesh.set_instance_shader_parameter("size_m", dimensions)
+	var mapped: Dictionary = ShadowMath.u_to_world(center_u, _current_back())
+	mesh.position = mapped.position
+	mesh.position.y = (platform.y_min + platform.y_max) * 0.5
+	mesh.rotation = Vector3(0, mapped.rotation, 0)
+	if wall == "BACK": mesh.position.z += 0.05
+	elif wall == "LEFT": mesh.position.x += 0.05
+	else: mesh.position.x -= 0.05
+
+func _sync_silhouettes(delta: float) -> void:
+	for key in silhouettes.keys():
+		var entry: Dictionary = silhouettes[key]
+		entry.presence = move_toward(entry.presence, entry.target, delta / SILHOUETTE_FADE_TIME)
+		var mesh: MeshInstance3D = entry.node
+		if not is_instance_valid(mesh):
+			silhouettes.erase(key)
+			continue
+		mesh.set_instance_shader_parameter("presence", entry.presence)
+		if entry.presence <= 0.0 and entry.target <= 0.0:
+			mesh.queue_free()
+			silhouettes.erase(key)
+
+func _clear_silhouettes() -> void:
+	for entry in silhouettes.values():
+		if is_instance_valid(entry.node): entry.node.queue_free()
+	silhouettes.clear()
 
 func _toggle_shadow() -> void:
 	if physical_mode:
@@ -1354,6 +1439,7 @@ func _toggle_shadow() -> void:
 		var candidate := _nearest_lit_wall_u(body.global_position)
 		if candidate < 0.0:
 			if release_blocked_by_room: _show_message(_room().blocked_release_message, 3.0)
+			elif release_outside_beam: _show_message("Tu sombra cae fuera de la luz. Ponte entre el farol y la pared.", 2.6)
 			else: _show_message("Hace falta una pared iluminada para soltar la sombra.", 2.0)
 			return
 		# The silhouette is born on the wall at the body's height: if a crate (or any solid caster)
@@ -1396,9 +1482,12 @@ func _release_spot_occupied(u: float) -> bool:
 
 ## Set by _nearest_lit_wall_u when a lit wall was found but the room forbids releasing there.
 var release_blocked_by_room := false
+## Set when a lit wall faces the body but the body is not inside that lantern's beam.
+var release_outside_beam := false
 
 func _nearest_lit_wall_u(pos: Vector3) -> float:
 	release_blocked_by_room = false
+	release_outside_beam = false
 	var candidates: Array[Dictionary] = [
 		{"u": ShadowMath.wall_u("LEFT", pos.x, pos.z, _current_back()), "distance": absf(pos.x + LIMIT)},
 		{"u": ShadowMath.wall_u("BACK", pos.x, pos.z, _current_back()), "distance": absf(pos.z - _current_back())},
@@ -1411,12 +1500,62 @@ func _nearest_lit_wall_u(pos: Vector3) -> float:
 		for zone in shadow_zones:
 			var u: float = candidate.u
 			if u >= zone.u_min and u <= zone.u_max and pos.y + 0.75 >= zone.y_min and pos.y + 0.75 <= zone.y_max:
+				# Light -> body -> wall: the body casts on this wall only from inside the lantern's
+				# beam, between the lantern and the wall (never from behind or beside the lantern).
+				var lamp: SombraLantern = zone.get("lamp")
+				var body_box := AABB(pos + Vector3(-0.38, 0.0, -0.38), Vector3(0.76, 1.45, 0.76))
+				if lamp and not _box_in_light_path(body_box, lamp, zone.wall, zone, _current_back()):
+					release_outside_beam = true
+					continue
 				# Per-room projection route: a forbidden wall is skipped (the next lit wall may work).
 				if not _room().allows_release(_wall_at(u)):
 					release_blocked_by_room = true
 					continue
 				return clampf(u, zone.u_min + SHADOW_WIDTH * 0.5, zone.u_max - SHADOW_WIDTH * 0.5)
 	return -1.0
+
+## While the body is controlled, its shadow is already drawn where it falls (only when the body
+## stands in a lantern's beam): the player sees where Q will put it. Dimmed if that spot is taken.
+var preview_visual: Node3D
+var preview_material: ShaderMaterial
+var _preview_alpha := 0.0
+
+func _update_shadow_preview(delta: float) -> void:
+	if preview_visual == null: _build_shadow_preview()
+	var target := 0.0
+	if physical_mode and not shadow_deployed and hiding_in == null and not dying and _room().shadow_allowed:
+		var u := _nearest_lit_wall_u(body.global_position)
+		if u >= 0.0:
+			target = 0.35 if _release_spot_occupied(u) else 0.85
+			_place_figure_on_wall(preview_visual, u, maxf(0.0, body.global_position.y - _room().global_position.y), 0.065)
+	_preview_alpha = move_toward(_preview_alpha, target, delta * 4.0)
+	preview_material.set_shader_parameter("fade", _preview_alpha)
+	preview_visual.visible = _preview_alpha > 0.01
+
+func _build_shadow_preview() -> void:
+	preview_visual = Node3D.new()
+	preview_visual.name = "ShadowPreview"
+	add_child(preview_visual)
+	var silhouette := (load("res://scenes/characters/protagonist_visual.tscn") as PackedScene).instantiate() as SombraCharacterVisual
+	preview_visual.add_child(silhouette)
+	silhouette.scale = Vector3(0.85, 0.85, 0.04)
+	silhouette.position.y = 0.02
+	preview_material = ShaderMaterial.new()
+	preview_material.shader = load("res://shaders/shadow_silhouette.gdshader")
+	preview_material.render_priority = 2
+	preview_material.set_shader_parameter("fade", 0.0)
+	silhouette.set_silhouette(preview_material)
+	preview_visual.visible = false
+
+## Puts a figure flat on the active room's receiver wall at (u, feet y).
+func _place_figure_on_wall(node: Node3D, u: float, y: float, offset: float) -> void:
+	node.position = _u_to_world(u)
+	node.position.y += y
+	node.rotation.y = _wall_rotation(u)
+	var wall := _wall_at(u)
+	if wall == "BACK": node.position.z += offset
+	elif wall == "LEFT": node.position.x += offset
+	else: node.position.x -= offset
 
 func _recall_shadow(text: String) -> void:
 	shadow_deployed = false
@@ -1624,7 +1763,7 @@ func _project_lever(lever: SombraLever, lamp: SombraLantern, wall: String, zone:
 		var b := housing.global_transform * housing.get_aabb()
 		var c := b.get_center()
 		var width := b.size.x if wall == "BACK" else b.size.z
-		_add_shadow_quad(Vector2(ShadowMath.wall_u(wall, c.x, c.z, back), c.y), Vector2(width, b.size.y), 0.0)
+		entry["housing"] = _add_shadow_quad(Vector2(ShadowMath.wall_u(wall, c.x, c.z, back), c.y), Vector2(width, b.size.y), 0.0)
 	entry["handle"] = _add_shadow_quad(Vector2(u, pivot.y), Vector2(0.6, 0.085), 0.0)
 	entry["knob"] = _add_shadow_quad(Vector2(u, pivot.y), Vector2(0.16, 0.2), 0.0)
 	lever_shadows.append(entry)
@@ -1663,6 +1802,7 @@ func _add_shadow_quad(at: Vector2, size: Vector2, angle: float) -> MeshInstance3
 	mesh.set_instance_shader_parameter("size_m", size)
 	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh.name = "LeverShadow"
+	mesh.set_instance_shader_parameter("presence", 0.0)
 	projection_root.add_child(mesh, true)
 	_place_on_wall(mesh, at, angle)
 	return mesh
@@ -1833,6 +1973,7 @@ func _enter_room(index: int) -> void:
 	physical_mode = true
 	if shadow_deployed: shadow_visual.visible = false; shadow_deployed = false
 	_set_room_camera(index)
+	_clear_silhouettes()
 	projection_dirty = true
 	_activate_room_monsters()
 	if _room().enter_message != "": _show_message(_room().enter_message, 3.2)
@@ -1996,3 +2137,20 @@ func _make_wave_stream(frequency: float, duration: float, amplitude: float, loop
 		stream.loop_begin = 0
 		stream.loop_end = frames
 	return stream
+
+## Lever silhouettes grow in as a lever enters the light path (and keep their value across the
+## frequent rebuilds while crates move), like every other object silhouette.
+var lever_presence: Dictionary = {}
+
+func _update_lever_presence(delta: float) -> void:
+	var present: Dictionary = {}
+	for entry in lever_shadows:
+		var id: int = (entry.lever as Node).get_instance_id()
+		present[id] = true
+		var value := move_toward(float(lever_presence.get(id, 0.0)), 1.0, delta / SILHOUETTE_FADE_TIME)
+		lever_presence[id] = value
+		for part in ["housing", "handle", "knob"]:
+			var quad = entry.get(part)
+			if quad != null and is_instance_valid(quad): (quad as GeometryInstance3D).set_instance_shader_parameter("presence", value)
+	for id in lever_presence.keys():
+		if not present.has(id): lever_presence[id] = 0.0

@@ -13,12 +13,16 @@ uniform float back_z = 0.0;
 // Lit areas as (u_min, u_max, y_min, y_max).
 uniform vec4 zones[16];
 uniform int zone_count = 0;
+// How much light each area receives right now (0..1): follows the real light as it fades in/out.
+uniform float zone_strength[16];
 uniform float feather = 0.22;
 // Fades the whole shadow in/out (recall, death).
 uniform float fade : hint_range(0.0, 1.0) = 1.0;
 // Quads only: irregular, torn-paper edges (0 = clean rectangle).
 instance uniform vec2 size_m = vec2(1.0);
 instance uniform float edge_noise = 0.0;
+// Per silhouette: grows from 0 to 1 as the object enters the light path (and back), never pops.
+instance uniform float presence = 1.0;
 
 varying vec3 world_pos;
 
@@ -47,13 +51,13 @@ float light_at(vec3 p) {
 	for (int i = 0; i < zone_count; i++) {
 		vec4 z = zones[i];
 		float inside = min(min(u - z.x, z.y - u), min(p.y - z.z, z.w - p.y));
-		best = max(best, smoothstep(-0.02, feather, inside));
+		best = max(best, smoothstep(-0.02, feather, inside) * zone_strength[i]);
 	}
 	return best;
 }
 
 void fragment() {
-	float alpha = shadow_color.a * light_at(world_pos) * fade;
+	float alpha = shadow_color.a * light_at(world_pos) * fade * presence;
 	if (edge_noise > 0.0) {
 		vec2 to_edge = min(UV, vec2(1.0) - UV) * size_m;
 		float d = min(to_edge.x, to_edge.y);

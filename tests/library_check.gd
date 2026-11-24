@@ -113,7 +113,8 @@ func _check_test_room() -> void:
 	_check(Vector2(game.body.global_position.x, game.body.global_position.z).is_equal_approx(Vector2(0, 7.5)), "The body spawns at the room spawn point")
 	_check(game.get_tree().get_nodes_in_group("room_wall_BACK").size() > 0 and game.get_tree().get_nodes_in_group("room_wall_LEFT").size() > 0, "AUTO receiver walls are classified")
 
-	# 1. Static lantern (E toggles) -> shadow -> low lever opens the grate.
+	# 1. Static lantern (E toggles) -> shadow -> low lever opens the grate. The body casts only
+	# when it stands between the lantern (z = 6) and the BACK wall.
 	game.body.position = Vector3(-5, 0.08, 7.6)
 	await physics_frame
 	game._interact()
@@ -123,11 +124,11 @@ func _check_test_room() -> void:
 		_check(not (platform.u_min < 23.5 and platform.u_max > 21.5), "Decorative crates never project shadow platforms")
 	# The duplicated crate (x = -4) throws its silhouette where the body stands: that spot is
 	# occupied, so the shadow is NOT released on top of the crate.
-	game.body.position = Vector3(-4.2, 0.08, 7.6)
+	game.body.position = Vector3(-4.2, 0.08, 4.6)
 	await physics_frame
 	game._toggle_shadow()
 	_check(not game.shadow_deployed and game.physical_mode, "The shadow is never released on top of a crate's silhouette")
-	game.body.position = Vector3(-5.6, 0.08, 7.6)
+	game.body.position = Vector3(-5.6, 0.08, 4.6)
 	await physics_frame
 	game._toggle_shadow()
 	_check(game.shadow_deployed and absf(game.shadow_u - (30.0 + game.body.global_position.x)) < 0.05, "The shadow appears on a free spot of the lit BACK square")

@@ -90,10 +90,14 @@ func _run() -> void:
 	room.body.position = Vector3(0, 0.08, 1.0)
 	room._interact()
 	assert(not grate.is_open, "The body cannot activate the far-side lever from behind the grate")
-	room.body.position = Vector3(0, 0.08, 7.0)
+	# Behind the lantern (z = 7) the body throws no shadow on BACK: it must stand in the light.
+	room.body.position = Vector3(0, 0.08, 7.6)
+	room._toggle_shadow()
+	assert(not room.shadow_deployed and room.physical_mode, "A body behind the lantern casts no shadow on the wall it lights")
+	room.body.position = Vector3(-1.0, 0.08, 4.6)
 	room._toggle_shadow()
 	assert(room.shadow_deployed and not room.physical_mode)
-	assert(is_equal_approx(room.shadow_u, 30.0), "The body should deploy onto the only illuminated wall square")
+	assert(is_equal_approx(room.shadow_u, 29.0), "The body should deploy onto the only illuminated wall square, right where it stands")
 	room._update_shadow(1.0 / 60.0)
 	for frame in range(90): room._update_camera(1.0 / 60.0)
 	assert((-room.camera.global_basis.z).normalized().dot(Vector3(0, 0, -1)) > 0.995, "Shadow control on BACK should frame the wall frontally")
@@ -121,6 +125,7 @@ func _run() -> void:
 	room._toggle_shadow()
 	room._update_camera(1.0 / 60.0)
 	assert((room.camera.cull_mask & bar_layers) != 0, "Returning to the body shows every object again")
+	room.body.position = Vector3(0, 0.08, 7.0)
 	room._interact()
 	room._rebuild_projection()
 	room._process(0.016)
@@ -128,6 +133,7 @@ func _run() -> void:
 	_check_lit_lantern(room_one_lamps[0], -10.0, false)
 	room._interact()
 	room._rebuild_projection()
+	room.body.position = Vector3(-1.0, 0.08, 4.6)
 	room._toggle_shadow()
 	room.shadow_u = 30.0
 	room.shadow_y = 0.0
@@ -243,21 +249,21 @@ func _run() -> void:
 		receiver_point.y = room_two_lamps[0].beam_target_height()
 		assert((-room_two_light.global_basis.z).normalized().dot((receiver_point - room_two_light.global_position).normalized()) > 0.995, "The lamp should aim at each wall rather than perpendicular to it")
 	var box = room_two_boxes[0]
-	# Crate position relative to the lantern (facing BACK, at x = -2.5, z = -23): only a crate that
+	# Crate position relative to the lantern (facing BACK, at x = -6, z = -23): only a crate that
 	# lies wholly beyond the lantern AND inside the light pyramid casts a usable platform.
 	var box_start: Vector3 = box.global_position
 	var placements := [
-		[Vector3(-2.5, 0, -26.0), true, "directly in front of the lantern, toward the wall"],
-		[Vector3(-0.6, 0, -23.6), false, "almost beside the lantern"],
-		[Vector3(1.4, 0, -24.8), false, "beyond the lantern but slightly off to the side"],
-		[Vector3(-2.5, 0, -20.0), false, "behind the lantern"],
+		[Vector3(-6.0, 0, -26.0), true, "directly in front of the lantern, toward the wall"],
+		[Vector3(-4.1, 0, -23.6), false, "almost beside the lantern"],
+		[Vector3(-2.1, 0, -24.8), false, "beyond the lantern but slightly off to the side"],
+		[Vector3(-6.0, 0, -20.0), false, "behind the lantern"],
 	]
 	for placement in placements:
 		box.global_position = placement[0]
 		room._rebuild_projection()
 		var casts := false
 		for platform in room.shadow_platforms:
-			if absf((platform.u_min + platform.u_max) * 0.5 - (30.0 + placement[0].x)) < 0.95: casts = true
+			if platform.get("id") == box.get_instance_id(): casts = true
 		assert(casts == placement[1], "Crate %s: platform expected = %s" % [placement[2], placement[1]])
 	box.global_position = box_start
 	room._rebuild_projection()
@@ -371,6 +377,8 @@ func _run() -> void:
 ## Real lighting (Forward+): the lantern really emits, and its receiver projector covers exactly
 ## the logical light square. Compatibility: the physical spot stays dark and the mesh beam shows.
 func _check_lit_lantern(lamp: SombraLantern, back_z: float, expect_lit: bool) -> void:
+	# Lanterns ease their light in and out (no pop): let the fade finish before measuring.
+	lamp._process(SombraLantern.LIGHT_FADE_TIME + 0.05)
 	if not SombraLantern.uses_real_lighting():
 		assert((lamp.get_beam() as Node3D).visible == expect_lit, "The mesh beam follows the lit state")
 		if expect_lit: assert(is_zero_approx(lamp.get_light().light_energy), "Compatibility keeps the round spot dark so only the square reads")

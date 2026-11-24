@@ -91,6 +91,9 @@ var _blink_clock := 0.0
 var _mechanism_active := false
 var _forced_dark := 0.0
 var _lit_before_force := false
+var _glow := 0.0
+## Seconds for the light to come up or die out.
+const LIGHT_FADE_TIME := 0.35
 
 static func uses_real_lighting() -> bool:
 	return RenderingServer.get_current_rendering_method() != "gl_compatibility"
@@ -101,6 +104,7 @@ func _ready() -> void:
 	_initial_transform = transform
 	_initial_facing = facing
 	_initial_lit = lit
+	_glow = 1.0 if lit else 0.0
 	if pushable: add_to_group("pushable")
 	# Beam cone meshes are shared sub-resources of the library scene; give each instance its own
 	# copy so two lanterns of the same type can aim at different walls.
@@ -161,6 +165,8 @@ func time_until_dark() -> float:
 
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint(): return
+	# The light ramps up and down (never pops); shadows on the wall follow this value.
+	_glow = move_toward(_glow, 1.0 if lit else 0.0, delta / LIGHT_FADE_TIME)
 	if _forced_dark > 0.0:
 		_forced_dark -= delta
 		if _forced_dark <= 0.0 and not is_blinking(): lit = _lit_before_force
@@ -180,7 +186,9 @@ func _flicker(amount: float) -> void:
 	if _receiver_light == null: return
 	var stutter := 1.0
 	if amount > 0.0: stutter = 0.35 + 0.65 * float(sin(_blink_clock * 61.0) > -0.2)
-	_receiver_light.light_energy = wall_light_energy * stutter
+	_receiver_light.light_energy = wall_light_energy * stutter * _glow
+	_receiver_light.visible = _glow > 0.005
+	if _square_beam: _square_beam.set_instance_shader_parameter("opacity", beam_opacity * _glow)
 
 ## Called by the push system after the body moves the lantern.
 func notify_moved() -> void:
@@ -381,8 +389,8 @@ func _apply_visual_state() -> void:
 	var light := get_light()
 	if light and real: light.visible = false
 	if _receiver_light:
-		_receiver_light.visible = lit
-		_receiver_light.light_energy = wall_light_energy
+		_receiver_light.visible = lit or _glow > 0.005
+		_receiver_light.light_energy = wall_light_energy * _glow
 	if _square_beam:
 		_square_beam.visible = lit and beam_opacity > 0.0
 		_square_beam.set_instance_shader_parameter("opacity", beam_opacity)
@@ -390,3 +398,7 @@ func _apply_visual_state() -> void:
 func _emit_changed() -> void:
 	if is_inside_tree() and not Engine.is_editor_hint():
 		state_changed.emit()
+
+## 0..1: how much light the lantern is giving right now (ramps with `lit`).
+func get_glow() -> float:
+	return _glow

@@ -1386,11 +1386,11 @@ script = ExtResource("37_lmkty")
 metadata/keep_in_shadow_view = true
 
 [node name="Lantern" type="StaticBody3D" parent="Rooms/03_Together" unique_id=1565450609 instance=ExtResource("10_neftp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.05, 6)
 script = ExtResource("11_4y8am")
 lit = true
 interaction = 0
-light_size = 15.0
+light_size = 16.0
 ember_lit_material = SubResource("Ember_Lit")
 ember_unlit_material = SubResource("StandardMaterial3D_nonam")
 

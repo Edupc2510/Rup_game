@@ -476,7 +476,8 @@ func _s2b_interaction_tutorial() -> Node:
 		"enter_message": "Ninguna de las dos partes puede sola.",
 		"exit_message": "Al otro lado, el aire se abre: un mundo entero bajo la tierra."})
 	var d3 := door(r3)
-	lantern(r3, "Lantern", Vector3(0, 0.05, 2), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 15.0})
+	# Set back near the camera so its beam spreads over the ledge (release spot) and the high lever.
+	lantern(r3, "Lantern", Vector3(-2.5, 0.05, 6), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 16.0})
 	crate(r3, "Ledge", Vector3(-5.5, 0, -7.5)).set("pushable", false)
 	crate(r3, "RideCrate", Vector3(-3.6, 0, -7.0), true)
 	pillar_lever(r3, "HighLever", Vector3(4.5, 0, -9.55), true, [d3])
