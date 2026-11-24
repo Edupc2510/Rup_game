@@ -305,3 +305,24 @@ sala (palancas alcanzables, luces intermitentes, ruido, escondites, capturas, fr
   - Si el cuerpo se esconde, el monstruo busca. Después se aleja durante `p3_resume_delay` antes de volver a cazar.
   - La salida es una cortina de humo que la sombra pausa con una palanca.
 - **Monstruo del hub:** patrulla a 3 m/s, barre más amplio y más rápido al detenerse u oír algo, y oye los pasos del cuerpo cuando está cerca (`FOOTSTEP_NOISE` en `hub_world.gd`).
+
+## Projection rules, levers and chase routes (iteration 5)
+
+- **Light → body → wall.** The body releases its shadow only from inside a lantern's beam, between
+  the lantern and the receiver wall. While the body is controlled, its shadow is already drawn on the
+  wall (a preview, dimmed if the spot is taken). When placing a release spot, stand it in front of the
+  lantern, toward the wall: the beam is narrow near the lantern and widens toward the wall.
+- **Progressive reveal.** Lanterns ease their light in and out (`SombraLantern.LIGHT_FADE_TIME`).
+  Crate and lever silhouettes fade in and out with the light; nothing pops.
+- **Levers stand free.** Pillar levers stand at least 3 m from every receiver wall
+  (`tests/sequences_check.gd` checks this). Short levers sit on `Levers/machine_stand.tscn`; tall ones
+  sit on `Levers/lever_tower.tscn` (Blender model `lever_tower`, deck at 3 m, lever at y = 3.9).
+  The lever must lie inside its lantern's beam. Known exception: the demo room-3 lever on its lift
+  column.
+- **Monster chase routes.** `SombraMonster.chase_route` takes Marker3D nodes in order. The monster
+  runs straight at the body only through a clear corridor; otherwise it follows the route, so it never
+  grinds against (or passes through) walls and machine rows. Boss phase 3 uses `ChaseRoute_0..8`.
+- **Lighting recipe** (`dress_room`): cool blue ambient (`interior_environment.tres`), a cold
+  ceiling-crack shaft (`shaft`) and a high side-window key (`window`). Both cast floor shadows and stay
+  off the receiver walls. Warm hanging-lamp pools give the warm/cold contrast. Pass
+  `{"shaft": Vector3.ZERO}` or `{"window": Vector3.ZERO}` to drop one, or give a position to move it.

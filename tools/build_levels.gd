@@ -298,6 +298,20 @@ func dress_room(r: Node3D, o: Dictionary = {}) -> void:
 	for p in o.get("lamps", [Vector3(-4.5, 9.8, 4.0), Vector3(5.0, 9.8, -2.0)]):
 		inst(d, LIB + "Props/hanging_lamp.tscn", "HangingLamp_%d_%d" % [int(p.x), int(p.z)], p)
 		omni(d, "LampPool_%d_%d" % [int(p.x), int(p.z)], p + Vector3(0, -3.0, 0), Color(1.0, 0.72, 0.45), 2.6, 9.0)
+	# Motivated cold light (the 'ambience' reference, like demo level 1): a shaft through a crack in
+	# the vault and a high side window. Both cast real shadows on the FLOOR (trusses, rows, crates,
+	# the body) and never on the receiver walls, so lantern squares stay the only places to cast.
+	var shaft: Vector3 = o.get("shaft", Vector3(-3.0, 9.7, 1.0))
+	if shaft != Vector3.ZERO:
+		var s := spot(d, "CeilingCrackShaft", shaft, Vector3(shaft.x + 0.8, 0.0, shaft.z + 0.6), Color(0.68, 0.78, 1.0), 22.0, 13.0, 22.0, true)
+		s.light_volumetric_fog_energy = 1.4
+		s.spot_angle_attenuation = 2.2
+	var window: Vector3 = o.get("window", Vector3(-9.4, 7.2, -3.0))
+	if window != Vector3.ZERO:
+		var target := Vector3(window.x * 0.15, 0.0, window.z + 3.5)
+		var w := spot(d, "HighWindowKey", window, target, Color(0.62, 0.72, 0.95), 14.0, 22.0, 30.0, true)
+		w.light_volumetric_fog_energy = 0.7
+		w.spot_angle_attenuation = 1.4
 	if o.get("side_pipes", true):
 		var left := inst(d, LIB + "Industrial/kit_pipe_rack.tscn", "PipeRackLeft", Vector3(-9.75, 8.2, 2.0), 90.0)
 		(left as Node3D).scale = Vector3(2.2, 1.0, 1.0)
@@ -880,8 +894,9 @@ func _s6_extraction_core() -> Node:
 	room_light(r4, "Fill", Vector3(0, 8, 5), Color(0.7, 0.75, 0.85), 1.4, 16.0)
 	dress_room(r1, {"entrance_x": 99.0})
 	vignette(r1, "machine", Vector3(-7.3, 0, 7.4), 90.0)
-	dress_room(r2)
-	vignette(r2, "boiler", Vector3(8.2, 0, 7.6))
+	# The vault crack falls beside the pump (not on it) so the hall has a cold pool to cross.
+	dress_room(r2, {"shaft": Vector3(-4.5, 9.7, 3.5)})
+	vignette(r2, "boiler", Vector3(8.2, 0, -7.0))
 	var walk := inst(r2, LIB + "Industrial/kit_catwalk.tscn", "Catwalk", Vector3(-4.0, 3.0, -8.6))
 	dress_room(r3, {"lamps": [Vector3(0, 9.8, 4.0)]})
 	inst(r3, LIB + "Industrial/kit_control_cabinet.tscn", "Cabinet", Vector3(8.6, 0, 5.0), -90.0)
