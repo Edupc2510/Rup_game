@@ -198,5 +198,41 @@ def girder_truss():
         box("Web_%d" % k, (0.06, 0.1, 0.95), (x, 0, 0.4), RUST, 0.0, (0, 32 if k % 2 else -32, 0))
     export("girder_truss")
 
-for build in (lever_machine, spike_strip, machine_press, control_cabinet, pipe_rack, catwalk, observation_window, boiler_tank, girder_truss):
+def lever_tower():
+    # A free-standing steel tower that lifts a lever machine to 3 m, far from any wall: four
+    # angle-iron legs, cross-braced on every face in three bays, a riveted deck and a ladder.
+    reset()
+    h = 3.0
+    w = 0.52
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box("Leg_%d_%d" % (sx, sy), (0.1, 0.1, h), (sx * w, sy * w, h * 0.5), DARK, 0.01)
+            box("Foot_%d_%d" % (sx, sy), (0.26, 0.26, 0.05), (sx * w, sy * w, 0.025), RUST, 0.01)
+    bays = 3
+    step = (h - 0.2) / bays
+    for b in range(bays + 1):
+        z = 0.12 + b * step
+        for side in (-1, 1):
+            box("RingX_%d_%d" % (b, side), (2 * w, 0.06, 0.07), (0, side * w, z), RUST, 0.005)
+            box("RingY_%d_%d" % (b, side), (0.06, 2 * w, 0.07), (side * w, 0, z), RUST, 0.005)
+    length = math.hypot(2 * w, step)
+    ang = math.degrees(math.atan2(step, 2 * w))
+    for b in range(bays):
+        zm = 0.12 + (b + 0.5) * step
+        for side in (-1, 1):
+            for sgn in (-1, 1):
+                box("BraceX_%d_%d_%d" % (b, side, sgn), (length, 0.035, 0.05), (0, side * w, zm), DARK, 0.0, (0, sgn * ang, 0))
+                box("BraceY_%d_%d_%d" % (b, side, sgn), (0.035, length, 0.05), (side * w, 0, zm), DARK, 0.0, (sgn * ang, 0, 0))
+    box("Deck", (1.25, 1.15, 0.1), (0, 0, h - 0.05), RUST, 0.02)
+    box("DeckLip", (1.3, 0.06, 0.16), (0, -0.58, h - 0.04), DARK, 0.01)
+    for x in (-0.55, 0.55):
+        for y in (-0.5, 0.5):
+            cyl("DeckRivet_%d_%d" % (x * 10, y * 10), 0.03, 0.03, (x, y, h + 0.01), RUST, (0, 0, 0), 6)
+    for x in (-0.18, 0.18):
+        box("LadderRail_%d" % (x * 10), (0.04, 0.04, h), (x, -w - 0.2, h * 0.5), RUST, 0.0)
+    for k in range(9):
+        box("Rung_%d" % k, (0.36, 0.03, 0.03), (0, -w - 0.2, 0.3 + k * 0.3), DARK, 0.0)
+    export("lever_tower")
+
+for build in (lever_machine, spike_strip, machine_press, control_cabinet, pipe_rack, catwalk, observation_window, boiler_tank, girder_truss, lever_tower):
     build()

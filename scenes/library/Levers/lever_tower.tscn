@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/sombra_movable_box.gd" id="1_20ljo"]
+[ext_resource type="PackedScene" path="res://scenes/library/Industrial/kit_lever_tower.tscn" id="2_2vdnt"]
+[ext_resource type="Script" path="res://scripts/library/model_skin.gd" id="3_yjiml"]
+[ext_resource type="PackedScene" path="res://scenes/library/Industrial/kit_lever_machine.tscn" id="4_jjh4m"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8nstc"]
+size = Vector3(1.2, 3.88, 1.1)
+
+[node name="LeverTower" type="StaticBody3D" unique_id=2068752068]
+script = ExtResource("1_20ljo")
+pushable = false
+solid_shadow = false
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1898396659]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.94, 0)
+shape = SubResource("BoxShape3D_8nstc")
+
+[node name="Tower" type="Node3D" parent="." unique_id=1249044743 instance=ExtResource("2_2vdnt")]
+script = ExtResource("3_yjiml")
+
+[node name="Machine" type="StaticBody3D" parent="." unique_id=311320270 instance=ExtResource("4_jjh4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+script = ExtResource("3_yjiml")

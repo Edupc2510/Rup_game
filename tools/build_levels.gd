@@ -99,7 +99,7 @@ func crate(r: Node3D, crate_name: String, pos: Vector3, tall: bool = false) -> N
 
 ## A pillar lever on a post (tall: lever at 3.9 m; short: 0.9 m), targets assigned.
 func pillar_lever(r: Node3D, lever_name: String, pos: Vector3, tall: bool, targets: Array) -> Node:
-	inst(r, LIB + ("Environment/iron_post_stand_tall.tscn" if tall else "Levers/machine_stand.tscn"), lever_name + "_Post", Vector3(pos.x, 0, pos.z), 0.0 if absf(pos.x) < 9.0 else 90.0)
+	inst(r, LIB + ("Levers/lever_tower.tscn" if tall else "Levers/machine_stand.tscn"), lever_name + "_Post", Vector3(pos.x, 0, pos.z), 0.0 if absf(pos.x) < 9.0 else 90.0)
 	var lever := inst(r, LIB + "Levers/pillar_lever.tscn", lever_name, Vector3(pos.x, 3.9 if tall else 0.9, pos.z))
 	lever.set("targets", paths(lever, targets))
 	return lever
@@ -450,7 +450,7 @@ func _s2b_interaction_tutorial() -> Node:
 			{"mechanism_mode": "PAUSE", "pause_time": 7.0, "death_message": "El humo no se detiene solo. Busca qué lo controla."}))
 	machine_row(r1, "Barrier", -7.0, [[1.5, 9.5]])
 	lantern(r1, "Lantern", Vector3(-4, 0.05, 2), {"facing": "BACK", "lit": false, "interaction": 1, "light_size": 8.0})
-	var lever1 := pillar_lever(r1, "SmokeLever", Vector3(-2.0, 0, -9.55), false, vents)
+	var lever1 := pillar_lever(r1, "SmokeLever", Vector3(-2.0, 0, -6.0), false, vents)
 	lever1.set("one_shot", false)
 	lever1.set("activation_message", "El humo se detiene. Vuelve al cuerpo (Q) y cruza antes de que vuelva.")
 	room_light(r1, "Fill", Vector3(4, 7, 4), Color(0.95, 0.85, 0.7), 1.4, 14.0)
@@ -466,7 +466,7 @@ func _s2b_interaction_tutorial() -> Node:
 	lantern(r2, "Lantern", Vector3(0, 0.05, 2), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 10.0})
 	crate(r2, "StepCrate", Vector3(-8.0, 0, -7.5))
 	crate(r2, "TallCrate", Vector3(8.0, 0, -7.5), true)
-	pillar_lever(r2, "HighLever", Vector3(3.0, 0, -9.55), true, [d2])
+	pillar_lever(r2, "HighLever", Vector3(3.0, 0, -6.0), true, [d2])
 	smoke_vent(r2, "PushVent", Vector3(9.1, 0, -7.5), 1.8, 1.8, 2.6)
 	room_light(r2, "Fill", Vector3(-4, 7, 4), Color(0.95, 0.85, 0.7), 1.4, 14.0)
 	hint(r2, "steps", Vector3(-6.0, 0, -5.0), "hint_push", "Empuja las cajas hasta la luz: su sombra será un escalón para la sombra", "push", 3.0)
@@ -477,10 +477,10 @@ func _s2b_interaction_tutorial() -> Node:
 		"exit_message": "Al otro lado, el aire se abre: un mundo entero bajo la tierra."})
 	var d3 := door(r3)
 	# Set back near the camera so its beam spreads over the ledge (release spot) and the high lever.
-	lantern(r3, "Lantern", Vector3(-2.5, 0.05, 6), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 16.0})
+	lantern(r3, "Lantern", Vector3(-1.5, 0.05, 6), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 18.0})
 	crate(r3, "Ledge", Vector3(-5.5, 0, -7.5)).set("pushable", false)
 	crate(r3, "RideCrate", Vector3(-3.6, 0, -7.0), true)
-	pillar_lever(r3, "HighLever", Vector3(4.5, 0, -9.55), true, [d3])
+	pillar_lever(r3, "HighLever", Vector3(4.5, 0, -5.4), true, [d3])
 	smoke_vent(r3, "LaneVent_A", Vector3(0.0, 0, -5.4), 1.8, 1.8, 3.0)
 	smoke_vent(r3, "LaneVent_B", Vector3(2.4, 0, -5.4), 1.8, 1.8, 3.0, 1.5)
 	room_light(r3, "Fill", Vector3(-4, 7, 4), Color(0.95, 0.85, 0.7), 1.4, 14.0)
@@ -666,10 +666,10 @@ func _s5_installation_2() -> Node:
 	var r1 := room(rooms, "01_The_Breathing_Lamp", 0.0, {"first": true, "wall_mat": wall,
 		"enter_message": "Un depósito de vehículos. Las lámparas que quedan parpadean como si respiraran."})
 	var d1 := door(r1)
-	lantern(r1, "BreathingLantern", Vector3(0, 0.05, 3), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 8.0, "blink_on_time": 4.0, "blink_off_time": 2.0})
+	lantern(r1, "BreathingLantern", Vector3(0, 0.05, 3), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 10.0, "blink_on_time": 4.0, "blink_off_time": 2.0})
 	crate(r1, "StepCrate", Vector3(0.0, 0, -7.5))
 	crate(r1, "TallCrate", Vector3(2.2, 0, -7.5), true)
-	pillar_lever(r1, "Lever_1", Vector3(3.0, 0, -9.55), true, [d1])
+	pillar_lever(r1, "Lever_1", Vector3(3.0, 0, -6.0), true, [d1])
 	inst(r1, LIB + "Vehicles/abandoned_truck.tscn", "Truck", Vector3(-6.5, 0, 6.0), 90.0)
 	room_light(r1, "Fill", Vector3(-5, 7, 4), COLD, 0.6, 12.0)
 	hint(r1, "release", Vector3(-3, 0, -4), "hint_release", "Q para soltar la sombra sobre la pared iluminada", "shadow_switch", 3.5)
@@ -682,7 +682,7 @@ func _s5_installation_2() -> Node:
 		"blink_on_time": 3.0, "blink_off_time": 3.0, "mechanism_mode": "STEADY"})
 	lantern(r2, "BackLantern", Vector3(-6, 0.05, -3), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 8.0,
 		"blink_on_time": 3.0, "blink_off_time": 3.0, "blink_offset": 1.5})
-	pillar_lever(r2, "Lever_2", Vector3(-3.0, 0, -9.55), false, [d2])
+	pillar_lever(r2, "Lever_2", Vector3(-4.5, 0, -6.6), false, [d2])
 	plate(r2, "PowerPlate", Vector3(2, 0, -2), [lamp_a])
 	crate(r2, "Crate", Vector3(5, 0, 2))
 	inst(r2, LIB + "Vehicles/mine_cart.tscn", "Cart", Vector3(7.5, 0, -6), 0.0)
@@ -699,7 +699,7 @@ func _s5_installation_2() -> Node:
 	machine_row(r3, "Barrier", -7.0, [[1.5, 9.5]])
 	lantern(r3, "BlinkingLamp", Vector3(-5, 0.05, 2), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 7.0,
 		"blink_on_time": 3.5, "blink_off_time": 2.0})
-	var lever3 := pillar_lever(r3, "SmokeLever", Vector3(-6.0, 0, -9.55), false, curtain)
+	var lever3 := pillar_lever(r3, "SmokeLever", Vector3(-6.0, 0, -5.6), false, curtain)
 	lever3.set("one_shot", false)
 	lever3.set("activation_message", "El humo se corta. ¡Ahora, con el cuerpo!")
 	red_windows(r3, "RedWindows", [
@@ -756,10 +756,10 @@ func _s6_extraction_core() -> Node:
 	monster(r1, "Extractor_Phase1", Vector3(-5, 0, -15), 0.0, {"sweep_degrees": 25.0, "sweep_period": 6.0,
 		"vision_range": 0.5, "show_vision": false, "bounds": Rect2(-6.0, -16.0, 2.0, 2.0)})
 	var d1 := door(r1)
-	var lamp1 := lantern(r1, "Lantern", Vector3(6, 0.05, -2.6), {"facing": "RIGHT", "lit": false, "interaction": 1, "light_size": 8.0})
+	var lamp1 := lantern(r1, "Lantern", Vector3(2.5, 0.05, -1.0), {"facing": "RIGHT", "lit": false, "interaction": 1, "light_size": 9.0})
 	crate(r1, "SmallCrate", Vector3(8.2, 0, -3.5)).set("pushable", false)
 	crate(r1, "TallCrate", Vector3(8.2, 0, -0.6), true).set("pushable", false)
-	pillar_lever(r1, "Lever_1", Vector3(9.55, 0, 0.6), true, [d1])
+	pillar_lever(r1, "Lever_1", Vector3(6.5, 0, 0.6), true, [d1])
 	red_windows(r1, "RedWindows", [
 		[Vector3(1.5, 7.0, -9.7), Vector3(5.6, 0, -0.6)],
 		[Vector3(-1.5, 7.0, -9.7), Vector3(1.0, 0, 4.2)],
@@ -778,16 +778,16 @@ func _s6_extraction_core() -> Node:
 	cyl(r2, "CentralPump", 1.8, 1.8, 6.0, Vector3(0, 3, 0), rust, Vector3.ZERO, true)
 	for k in range(4): cyl(r2, "PumpPipe_%d" % k, 0.3, 0.3, 4.0, Vector3(cos(k * PI / 2) * 2.4, 1.0, sin(k * PI / 2) * 2.4), rust, Vector3(0, -k * 90.0, 90))
 	var route := []
-	for p in [Vector3(-6, 0, -4), Vector3(6, 0, -4), Vector3(6, 0, 5), Vector3(-6, 0, 5)]:
+	for p in [Vector3(-5, 0, -4), Vector3(5, 0, -4), Vector3(5, 0, 5), Vector3(-5, 0, 5)]:
 		route.append(marker(r2, "Waypoint_%d" % route.size(), p))
-	var m2 := monster(r2, "Extractor_Phase2", Vector3(-6, 0, -4), 90.0, {"walk_speed": 1.8, "chase_speed": 3.2, "vision_range": 10.0,
+	var m2 := monster(r2, "Extractor_Phase2", Vector3(-5, 0, -4), 90.0, {"walk_speed": 1.8, "chase_speed": 3.2, "vision_range": 10.0,
 		"search_time": 5.0, "bounds": Rect2(-9.0, cz2 - 9.0, 18.0, 18.0)})
 	m2.set("patrol_points", paths(m2, route))
-	var lamp_p := lantern(r2, "LeftLantern", Vector3(-6.5, 0.05, -1), {"facing": "LEFT", "lit": true, "interaction": 0, "light_size": 7.0,
+	var lamp_p := lantern(r2, "LeftLantern", Vector3(-3.0, 0.05, -1), {"facing": "LEFT", "lit": true, "interaction": 0, "light_size": 7.0,
 		"blink_on_time": 4.0, "blink_off_time": 2.0})
-	var lamp_q := lantern(r2, "RightLantern", Vector3(6.5, 0.05, 1), {"facing": "RIGHT", "lit": false, "interaction": 0, "light_size": 7.0})
-	pillar_lever(r2, "Lever_2A", Vector3(-9.55, 0, 1.5), false, [d2])
-	pillar_lever(r2, "Lever_2B", Vector3(9.55, 0, 3.0), false, [d2])
+	var lamp_q := lantern(r2, "RightLantern", Vector3(3.0, 0.05, 1), {"facing": "RIGHT", "lit": false, "interaction": 0, "light_size": 7.0})
+	pillar_lever(r2, "Lever_2A", Vector3(-6.5, 0, 0.5), false, [d2])
+	pillar_lever(r2, "Lever_2B", Vector3(6.5, 0, 2.5), false, [d2])
 	plate(r2, "PowerPlate", Vector3(3, 0, -6), [lamp_q])
 	crate(r2, "Crate", Vector3(-2, 0, -7))
 	# A red searchlight sweeps the middle of the hall: caught in it, the machine comes running.
@@ -826,7 +826,7 @@ func _s6_extraction_core() -> Node:
 	machine_row(r3, "RowB", -1.0, [[-6.8, -3.2]], 2.0)
 	smoke_vent(r3, "RowBVent", Vector3(-5.0, 0, -1.0), 3.6, 1.4, 1.8, 0.9)
 	lantern(r3, "GalleryLantern", Vector3(-3.5, 0.05, -3.0), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 7.0})
-	var lever3 := pillar_lever(r3, "CurtainLever", Vector3(-2.2, 0, -9.55), false, curtain3)
+	var lever3 := pillar_lever(r3, "CurtainLever", Vector3(-2.2, 0, -6.5), false, curtain3)
 	lever3.set("one_shot", false)
 	lever3.set("activation_message", "El humo se detiene. ¡Vuelve al cuerpo y corre!")
 	inst(r3, LIB + "Hiding/locker.tscn", "Locker_A", Vector3(-9.3, 0, 1.6), 90.0)
@@ -861,10 +861,10 @@ func _s6_extraction_core() -> Node:
 	var cage_gate := inst(r4, LIB + "Gates/railing_gate.tscn", "CageGate", Vector3(0, 0, 2.2))
 	var socket := inst(r4, LIB + "World/star_socket.tscn", "StarSocket", Vector3(0, 0, 0))
 	socket.set("requires_open", socket.get_path_to(cage_gate))
-	lantern(r4, "CoreLantern", Vector3(-5, 0.05, 4), {"facing": "LEFT", "lit": true, "interaction": 0, "light_size": 8.0})
+	lantern(r4, "CoreLantern", Vector3(-2.5, 0.05, 4), {"facing": "LEFT", "lit": true, "interaction": 0, "light_size": 9.0})
 	crate(r4, "StepCrate", Vector3(-7.8, 0, 6.0))
 	crate(r4, "TallCrate", Vector3(-7.8, 0, 3.4), true)
-	pillar_lever(r4, "Lever_Core", Vector3(-9.55, 0, 2.0), true, [cage_gate])
+	pillar_lever(r4, "Lever_Core", Vector3(-6.0, 0, 2.0), true, [cage_gate])
 	for p in [Vector3(4, 0, 3), Vector3(-3.5, 0, 6.5), Vector3(6.5, 0, -3)]:
 		box(r4, "CoverPillar_%d_%d" % [int(p.x), int(p.z)], Vector3(1.2, 2.6, 1.2), p + Vector3(0, 1.3, 0), rust, true)
 	inst(r4, LIB + "Vehicles/abandoned_truck.tscn", "EntryCoverTruck", Vector3(5, 0, 6.3), 90.0)

@@ -39,7 +39,7 @@
 [ext_resource type="Script" path="res://scripts/library/sombra_gate.gd" id="37_lmkty"]
 [ext_resource type="PackedScene" path="res://scenes/library/Movable_Boxes/movable_crate.tscn" id="38_wguu8"]
 [ext_resource type="PackedScene" path="res://scenes/library/Movable_Boxes/movable_crate_tall.tscn" id="39_xnwn2"]
-[ext_resource type="PackedScene" path="res://scenes/library/Environment/iron_post_stand_tall.tscn" id="40_1u7fe"]
+[ext_resource type="PackedScene" path="res://scenes/library/Levers/lever_tower.tscn" id="40_1u7fe"]
 [ext_resource type="Texture2D" path="res://assets/hints/hint_push.png" id="41_1nymc"]
 [ext_resource type="PackedScene" path="res://scenes/library/Industrial/kit_boiler_tank.tscn" id="42_na41i"]
 [ext_resource type="PackedScene" path="res://scenes/library/Props/old_shelf.tscn" id="43_gnpd7"]
@@ -433,151 +433,151 @@ size = Vector3(20, 0.012, 0.05)
 [sub_resource type="BoxMesh" id="BoxMesh_qb8ap"]
 size = Vector3(20, 0.012, 0.05)
 
-[node name="InteractionTutorial" type="Node3D" unique_id=499845238]
+[node name="InteractionTutorial" type="Node3D" unique_id=1626550479]
 script = ExtResource("1_omk4g")
 show_start_screen = false
 
-[node name="Rooms" type="Node3D" parent="." unique_id=64969187]
+[node name="Rooms" type="Node3D" parent="." unique_id=31586578]
 
-[node name="01_TheShadowStopsTheSmoke" type="Node3D" parent="Rooms" unique_id=762281103]
+[node name="01_TheShadowStopsTheSmoke" type="Node3D" parent="Rooms" unique_id=384472015]
 script = ExtResource("2_yx4w7")
 enter_message = "La sala de máquinas. Hay luz otra vez: la sombra puede volver a salir."
 camera_mode = "FRONT"
 
-[node name="RoomFloor" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1982243749 instance=ExtResource("3_uinis")]
+[node name="RoomFloor" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1551761196 instance=ExtResource("3_uinis")]
 
-[node name="LeftReceiver" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=581235281]
+[node name="LeftReceiver" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1416001819]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, 0)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_qqulk")
 metadata/receiver_wall = "LEFT"
 
-[node name="LeftReceiverCollision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1044438783]
+[node name="LeftReceiverCollision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=44491768]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/LeftReceiverCollision" unique_id=1363794979]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/LeftReceiverCollision" unique_id=398395310]
 shape = SubResource("BoxShape3D_7esxx")
 
-[node name="RightReceiver" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=744576903]
+[node name="RightReceiver" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1338599553]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, 0)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_wwhci")
 metadata/receiver_wall = "RIGHT"
 
-[node name="RightReceiverCollision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1210156522]
+[node name="RightReceiverCollision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1385186505]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/RightReceiverCollision" unique_id=727646766]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/RightReceiverCollision" unique_id=1027650735]
 shape = SubResource("BoxShape3D_f23i4")
 
-[node name="BackReceiver_0" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=269689135]
+[node name="BackReceiver_0" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1092892008]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 5, -10.25)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_ooh1v")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackReceiver_0Collision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=219001035]
+[node name="BackReceiver_0Collision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1139032901]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/BackReceiver_0Collision" unique_id=168765703]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/BackReceiver_0Collision" unique_id=1028320995]
 shape = SubResource("BoxShape3D_ker1j")
 
-[node name="BackReceiver_1" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1334034080]
+[node name="BackReceiver_1" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1319376593]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 5, -10.25)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_aqlt6")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackReceiver_1Collision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1492293180]
+[node name="BackReceiver_1Collision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1362253367]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/BackReceiver_1Collision" unique_id=1566006226]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/BackReceiver_1Collision" unique_id=255461643]
 shape = SubResource("BoxShape3D_3ah8g")
 
-[node name="BackLintel_2" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1852430100]
+[node name="BackLintel_2" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1786646875]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 8.5, -10.25)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_08np8")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackLintel_2Collision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1431140646]
+[node name="BackLintel_2Collision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1526933874]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 8.5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/BackLintel_2Collision" unique_id=1608959143]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/BackLintel_2Collision" unique_id=198868018]
 shape = SubResource("BoxShape3D_2oyuh")
 
-[node name="LowVaultCeiling" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1912647906]
+[node name="LowVaultCeiling" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=852866275]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.4, 0)
 material_override = SubResource("StandardMaterial3D_1vhxv")
 mesh = SubResource("BoxMesh_e084b")
 
-[node name="CeilingCrossBeam_0" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1520454233]
+[node name="CeilingCrossBeam_0" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=671311022]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, -8)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_xwlr1")
 
-[node name="CeilingCrossBeam_1" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=327990029]
+[node name="CeilingCrossBeam_1" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=992399031]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, -4)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_usiiy")
 
-[node name="CeilingCrossBeam_2" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=371648780]
+[node name="CeilingCrossBeam_2" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1159624375]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 0)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_ygxgx")
 
-[node name="CeilingCrossBeam_3" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1216274292]
+[node name="CeilingCrossBeam_3" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=720183049]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 4)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_rx5py")
 
-[node name="CeilingCrossBeam_4" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1612171706]
+[node name="CeilingCrossBeam_4" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=2098460842]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 8)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_afn5e")
 
-[node name="BackCornice" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1050241102]
+[node name="BackCornice" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=904510719]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.65, -9.55)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_0ov73")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="FrontCameraBoundary" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=2126394143]
+[node name="FrontCameraBoundary" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=327896786]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 10.4)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/FrontCameraBoundary" unique_id=1383736230]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/FrontCameraBoundary" unique_id=596907305]
 shape = SubResource("BoxShape3D_7h5wh")
 
-[node name="ExitConnectorFloor" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=865325258 instance=ExtResource("6_mtuxl")]
+[node name="ExitConnectorFloor" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=2002748951 instance=ExtResource("6_mtuxl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
 
-[node name="ConnectorRailLeft" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1389012808]
+[node name="ConnectorRailLeft" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=637805578]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, -12)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_umugc")
 
-[node name="ConnectorRailLeftCollision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1385507939]
+[node name="ConnectorRailLeftCollision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=96731457]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, -12)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/ConnectorRailLeftCollision" unique_id=267367489]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/ConnectorRailLeftCollision" unique_id=1486329024]
 shape = SubResource("BoxShape3D_lr4bf")
 
-[node name="ConnectorRailRight" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1576908032]
+[node name="ConnectorRailRight" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=179585384]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, -12)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_ubm1a")
 
-[node name="ConnectorRailRightCollision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=120494301]
+[node name="ConnectorRailRightCollision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=549427691]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, -12)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/ConnectorRailRightCollision" unique_id=535215275]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/ConnectorRailRightCollision" unique_id=648319495]
 shape = SubResource("BoxShape3D_hv1ff")
 
-[node name="DustMotes" type="GPUParticles3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1574745451 instance=ExtResource("7_x2q4o")]
+[node name="DustMotes" type="GPUParticles3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=355283375 instance=ExtResource("7_x2q4o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
 cast_shadow = 0
 amount = 450
@@ -596,7 +596,7 @@ mechanism_mode = "PAUSE"
 pause_time = 7.0
 blockable_by_crates = true
 
-[node name="CurtainVent_1" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1152360738 instance=ExtResource("8_gbn2m")]
+[node name="CurtainVent_1" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=836728985 instance=ExtResource("8_gbn2m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -7)
 script = ExtResource("9_qckph")
 size = Vector3(2.65, 3, 1.8)
@@ -605,7 +605,7 @@ mechanism_mode = "PAUSE"
 pause_time = 7.0
 blockable_by_crates = true
 
-[node name="CurtainVent_2" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1666236525 instance=ExtResource("8_gbn2m")]
+[node name="CurtainVent_2" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1614151678 instance=ExtResource("8_gbn2m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.15, 0, -7)
 script = ExtResource("9_qckph")
 size = Vector3(2.65, 3, 1.8)
@@ -614,46 +614,46 @@ mechanism_mode = "PAUSE"
 pause_time = 7.0
 blockable_by_crates = true
 
-[node name="Barrier_0" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=13567266]
+[node name="Barrier_0" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=369944077]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 0.65, -7)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_gae00")
 
-[node name="Barrier_0Collision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=2043171383]
+[node name="Barrier_0Collision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1248925615]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 0.65, -7)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/Barrier_0Collision" unique_id=272757561]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/Barrier_0Collision" unique_id=509085828]
 shape = SubResource("BoxShape3D_wfmvt")
 
-[node name="Barrier_0_Pipe0" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1874966240]
+[node name="Barrier_0_Pipe0" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1042160576]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 0.95, -6.45)
 material_override = SubResource("StandardMaterial3D_7ais8")
 mesh = SubResource("CylinderMesh_fnebm")
 
-[node name="Barrier_0_Pipe1" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1400920644]
+[node name="Barrier_0_Pipe1" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1312721929]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0.95, -6.45)
 material_override = SubResource("StandardMaterial3D_7ais8")
 mesh = SubResource("CylinderMesh_hq7di")
 
-[node name="Barrier_0_Pipe2" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=130364774]
+[node name="Barrier_0_Pipe2" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1310907882]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0.95, -6.45)
 material_override = SubResource("StandardMaterial3D_7ais8")
 mesh = SubResource("CylinderMesh_k6mpa")
 
-[node name="Barrier_0_Pipe3" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1918534629]
+[node name="Barrier_0_Pipe3" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1782419905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.95, -6.45)
 material_override = SubResource("StandardMaterial3D_7ais8")
 mesh = SubResource("CylinderMesh_hxtr2")
 
-[node name="Barrier_1" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1925549430]
+[node name="Barrier_1" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=448149613]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 0.65, -7)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_frgfi")
 
-[node name="Barrier_1Collision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=781392267]
+[node name="Barrier_1Collision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1167924135]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 0.65, -7)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/Barrier_1Collision" unique_id=1634762158]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/Barrier_1Collision" unique_id=1632521613]
 shape = SubResource("BoxShape3D_6y0ox")
 
 [node name="Lantern" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1723583502 instance=ExtResource("10_neftp")]
@@ -664,20 +664,20 @@ ember_lit_material = SubResource("Ember_Lit")
 ember_unlit_material = SubResource("StandardMaterial3D_nonam")
 
 [node name="SmokeLever_Post" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=388083274 instance=ExtResource("14_3gjq2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -9.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -6)
 script = ExtResource("15_vitxf")
 pushable = false
 solid_shadow = false
 
 [node name="SmokeLever" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=857853257 instance=ExtResource("16_h4kxx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.9, -9.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.9, -6)
 script = ExtResource("17_hvljm")
 targets = Array[NodePath]([NodePath("../CurtainVent_0"), NodePath("../CurtainVent_1"), NodePath("../CurtainVent_2")])
 one_shot = false
 projected = true
 activation_message = "El humo se detiene. Vuelve al cuerpo (Q) y cruza antes de que vuelva."
 
-[node name="Fill" type="OmniLight3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1910792452]
+[node name="Fill" type="OmniLight3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=2078292574]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7, 4)
 light_color = Color(0.95, 0.85, 0.7, 1)
 light_energy = 1.4
@@ -691,7 +691,7 @@ drawing = ExtResource("20_esrpi")
 caption = "E junto a la linterna para encenderla"
 radius = 2.4
 
-[node name="Hint_release" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1703478829 instance=ExtResource("18_5ec2s")]
+[node name="Hint_release" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1643685051 instance=ExtResource("18_5ec2s")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -5)
 script = ExtResource("19_2l3ix")
 hint_id = "release"
@@ -700,7 +700,7 @@ caption = "Q suelta la sombra sobre la pared iluminada. Q otra vez vuelve al cue
 radius = 3.0
 learned_action = "shadow_switch"
 
-[node name="Hint_shadow_lever" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=997674466 instance=ExtResource("18_5ec2s")]
+[node name="Hint_shadow_lever" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=157037834 instance=ExtResource("18_5ec2s")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -5)
 script = ExtResource("19_2l3ix")
 hint_id = "shadow_lever"
@@ -711,76 +711,76 @@ learned_action = ""
 show_in_world = true
 world_offset = Vector3(1.5, 6, -4.3)
 
-[node name="Dressing" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=131052171]
+[node name="Dressing" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=930408077]
 
 [node name="ForeRail_0" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1598885999 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 9.75)
 
-[node name="ForeRail_1" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=2091811647 instance=ExtResource("23_boypl")]
+[node name="ForeRail_1" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1923841201 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 9.75)
 
-[node name="ForeRail_2" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=2044177865 instance=ExtResource("23_boypl")]
+[node name="ForeRail_2" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=2019863500 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 9.75)
 
-[node name="ForeRail_3" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1703715529 instance=ExtResource("23_boypl")]
+[node name="ForeRail_3" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1719479983 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 9.75)
 
-[node name="ForeRail_4" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=2133573497 instance=ExtResource("23_boypl")]
+[node name="ForeRail_4" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=688407272 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 9.75)
 
-[node name="ForeRail_5" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=161437614 instance=ExtResource("23_boypl")]
+[node name="ForeRail_5" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1713059372 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 9.75)
 
-[node name="ForeRail_9" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1347418420 instance=ExtResource("23_boypl")]
+[node name="ForeRail_9" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=926081411 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 9.75)
 
-[node name="CornerPost_-9" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=136985644]
+[node name="CornerPost_-9" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=182224079]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.7, 5, 9.6)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_hsy3j")
 
-[node name="CornerPost_-9Collision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=659936913]
+[node name="CornerPost_-9Collision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=479988303]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.7, 5, 9.6)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing/CornerPost_-9Collision" unique_id=1244679167]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing/CornerPost_-9Collision" unique_id=1016296250]
 shape = SubResource("BoxShape3D_tbw8t")
 
-[node name="CornerPost_9" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1950331202]
+[node name="CornerPost_9" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=389920310]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 5, 9.6)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_wq276")
 
-[node name="CornerPost_9Collision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1526390667]
+[node name="CornerPost_9Collision" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=255803280]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 5, 9.6)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing/CornerPost_9Collision" unique_id=2017567618]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing/CornerPost_9Collision" unique_id=2023212098]
 shape = SubResource("BoxShape3D_63v0h")
 
 [node name="Truss_-6" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=2052201146 instance=ExtResource("24_5q73b")]
 transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.9, -6.5)
 script = ExtResource("25_ysw5h")
 
-[node name="Truss_0" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=425886728 instance=ExtResource("24_5q73b")]
+[node name="Truss_0" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=782185131 instance=ExtResource("24_5q73b")]
 transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.9, 0)
 script = ExtResource("25_ysw5h")
 
-[node name="Truss_6" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1372212521 instance=ExtResource("24_5q73b")]
+[node name="Truss_6" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1449710198 instance=ExtResource("24_5q73b")]
 transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.9, 6.5)
 script = ExtResource("25_ysw5h")
 
-[node name="HangingLamp_-4_4" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1680461145 instance=ExtResource("26_14aln")]
+[node name="HangingLamp_-4_4" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1175662613 instance=ExtResource("26_14aln")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 9.8, 4)
 
-[node name="LampPool_-4_4" type="OmniLight3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=552789654]
+[node name="LampPool_-4_4" type="OmniLight3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=142650795]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 6.8, 4)
 light_color = Color(1, 0.72, 0.45, 1)
 light_energy = 2.6
 omni_range = 9.0
 
-[node name="HangingLamp_5_-2" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1777310539 instance=ExtResource("26_14aln")]
+[node name="HangingLamp_5_-2" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=764989048 instance=ExtResource("26_14aln")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 9.8, -2)
 
-[node name="LampPool_5_-2" type="OmniLight3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1617850208]
+[node name="LampPool_5_-2" type="OmniLight3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1274557585]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 6.8, -2)
 light_color = Color(1, 0.72, 0.45, 1)
 light_energy = 2.6
@@ -790,11 +790,11 @@ omni_range = 9.0
 transform = Transform3D(-9.616505e-08, 0, 1, 0, 1, 0, -2.2, 0, -4.371139e-08, -9.75, 8.2, 2)
 script = ExtResource("25_ysw5h")
 
-[node name="PipeRackRight" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=887126888 instance=ExtResource("27_l6r1b")]
+[node name="PipeRackRight" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=554644680 instance=ExtResource("27_l6r1b")]
 transform = Transform3D(-9.616505e-08, 0, -1, 0, 1, 0, 2.2, 0, -4.371139e-08, 9.75, 8.2, -2)
 script = ExtResource("25_ysw5h")
 
-[node name="BackGrime_0" type="Decal" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1879911896 instance=ExtResource("28_g3rjp")]
+[node name="BackGrime_0" type="Decal" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=790928357 instance=ExtResource("28_g3rjp")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -6, 0.8, -10)
 size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
@@ -802,7 +802,7 @@ upper_fade = 0.2
 lower_fade = 0.2
 cull_mask = 1
 
-[node name="BackGrime_1" type="Decal" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=338394898 instance=ExtResource("28_g3rjp")]
+[node name="BackGrime_1" type="Decal" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=658997144 instance=ExtResource("28_g3rjp")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.8, -10)
 size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
@@ -810,7 +810,7 @@ upper_fade = 0.2
 lower_fade = 0.2
 cull_mask = 1
 
-[node name="BackGrime_2" type="Decal" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=608289987 instance=ExtResource("28_g3rjp")]
+[node name="BackGrime_2" type="Decal" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=109083611 instance=ExtResource("28_g3rjp")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 6, 0.8, -10)
 size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
@@ -818,44 +818,44 @@ upper_fade = 0.2
 lower_fade = 0.2
 cull_mask = 1
 
-[node name="FloorSeam_0" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=198874097]
+[node name="FloorSeam_0" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=415415943]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, -7.5)
 material_override = SubResource("StandardMaterial3D_1118d")
 mesh = SubResource("BoxMesh_s1mg6")
 
-[node name="FloorSeam_1" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1268827620]
+[node name="FloorSeam_1" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=111810517]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, -2.5)
 material_override = SubResource("StandardMaterial3D_1118d")
 mesh = SubResource("BoxMesh_cl7h1")
 
-[node name="FloorSeam_2" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1062510251]
+[node name="FloorSeam_2" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=239887531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 2.5)
 material_override = SubResource("StandardMaterial3D_1118d")
 mesh = SubResource("BoxMesh_h2q3g")
 
-[node name="FloorSeam_3" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=655186266]
+[node name="FloorSeam_3" type="MeshInstance3D" parent="Rooms/01_TheShadowStopsTheSmoke/Dressing" unique_id=1888747385]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 7.5)
 material_override = SubResource("StandardMaterial3D_1118d")
 mesh = SubResource("BoxMesh_72423")
 
-[node name="Vignette_workshop_-7_7" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1498196042]
+[node name="Vignette_workshop_-7_7" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=1300958093]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.6, 0, 7.4)
 
-[node name="Workbench" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Vignette_workshop_-7_7" unique_id=1717645550 instance=ExtResource("29_82q3a")]
+[node name="Workbench" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Vignette_workshop_-7_7" unique_id=1561452159 instance=ExtResource("29_82q3a")]
 
-[node name="Vice" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Vignette_workshop_-7_7" unique_id=1550009549 instance=ExtResource("30_331ra")]
+[node name="Vice" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Vignette_workshop_-7_7" unique_id=1366306119 instance=ExtResource("30_331ra")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.5, 0)
 
-[node name="OilTin" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Vignette_workshop_-7_7" unique_id=1671247079 instance=ExtResource("31_quoym")]
+[node name="OilTin" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Vignette_workshop_-7_7" unique_id=776767089 instance=ExtResource("31_quoym")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.5, 0.1)
 
-[node name="Wrench" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Vignette_workshop_-7_7" unique_id=257486179 instance=ExtResource("32_id40i")]
+[node name="Wrench" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Vignette_workshop_-7_7" unique_id=627133063 instance=ExtResource("32_id40i")]
 transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 0.2, 1.5, 0.2)
 
-[node name="Sledgehammer" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Vignette_workshop_-7_7" unique_id=1055427250 instance=ExtResource("33_sfoe8")]
+[node name="Sledgehammer" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke/Vignette_workshop_-7_7" unique_id=1087069432 instance=ExtResource("33_sfoe8")]
 transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, 1.5, 0, 0.5)
 
-[node name="Vignette_machine_7_6" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=388747698]
+[node name="Vignette_machine_7_6" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=658690628]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.3, 0, 6.6)
 
 [node name="Press" type="StaticBody3D" parent="Rooms/01_TheShadowStopsTheSmoke/Vignette_machine_7_6" unique_id=1508052413 instance=ExtResource("34_8yvj4")]
@@ -865,147 +865,147 @@ script = ExtResource("25_ysw5h")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0.3)
 script = ExtResource("25_ysw5h")
 
-[node name="IndicatorGlow" type="OmniLight3D" parent="Rooms/01_TheShadowStopsTheSmoke/Vignette_machine_7_6" unique_id=282744849]
+[node name="IndicatorGlow" type="OmniLight3D" parent="Rooms/01_TheShadowStopsTheSmoke/Vignette_machine_7_6" unique_id=1024066458]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.4, -1.2)
 light_color = Color(1, 0.2, 0.1, 1)
 light_energy = 0.6
 omni_range = 3.0
 
-[node name="02_TheBodyBuildsTheWay" type="Node3D" parent="Rooms" unique_id=500634501]
+[node name="02_TheBodyBuildsTheWay" type="Node3D" parent="Rooms" unique_id=371165512]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
 script = ExtResource("2_yx4w7")
 spawn_offset = Vector3(5.5, 0.08, 8.5)
 enter_message = "Una palanca demasiado alta. La sombra necesitará escalones."
 camera_mode = "FRONT"
 
-[node name="RoomFloor" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=407989897 instance=ExtResource("3_uinis")]
+[node name="RoomFloor" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1928298340 instance=ExtResource("3_uinis")]
 
-[node name="LeftReceiver" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=350785728]
+[node name="LeftReceiver" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1102301420]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, 0)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_gvhnd")
 metadata/receiver_wall = "LEFT"
 
-[node name="LeftReceiverCollision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=2063109794]
+[node name="LeftReceiverCollision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=814031042]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/LeftReceiverCollision" unique_id=1788608004]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/LeftReceiverCollision" unique_id=2120329784]
 shape = SubResource("BoxShape3D_lw4sv")
 
-[node name="RightReceiver" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1351881293]
+[node name="RightReceiver" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1525460984]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, 0)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_aujsk")
 metadata/receiver_wall = "RIGHT"
 
-[node name="RightReceiverCollision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1504241202]
+[node name="RightReceiverCollision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1570312473]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/RightReceiverCollision" unique_id=1941071855]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/RightReceiverCollision" unique_id=1374699859]
 shape = SubResource("BoxShape3D_y8k6b")
 
-[node name="BackReceiver_0" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=723369245]
+[node name="BackReceiver_0" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=90969149]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 5, -10.25)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_aw4ww")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackReceiver_0Collision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=4587936]
+[node name="BackReceiver_0Collision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1781370386]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/BackReceiver_0Collision" unique_id=1684088297]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/BackReceiver_0Collision" unique_id=975464849]
 shape = SubResource("BoxShape3D_a5uq5")
 
-[node name="BackReceiver_1" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1757639861]
+[node name="BackReceiver_1" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=274266090]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 5, -10.25)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_dya8p")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackReceiver_1Collision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=935230869]
+[node name="BackReceiver_1Collision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=721499477]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/BackReceiver_1Collision" unique_id=2098869907]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/BackReceiver_1Collision" unique_id=1951306850]
 shape = SubResource("BoxShape3D_7tel4")
 
-[node name="BackLintel_2" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1729255219]
+[node name="BackLintel_2" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=560127928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 8.5, -10.25)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_6121l")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackLintel_2Collision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=808586808]
+[node name="BackLintel_2Collision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=322380544]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 8.5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/BackLintel_2Collision" unique_id=1520783213]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/BackLintel_2Collision" unique_id=439299963]
 shape = SubResource("BoxShape3D_jekom")
 
-[node name="LowVaultCeiling" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1759635461]
+[node name="LowVaultCeiling" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=288903489]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.4, 0)
 material_override = SubResource("StandardMaterial3D_1vhxv")
 mesh = SubResource("BoxMesh_2j5iw")
 
-[node name="CeilingCrossBeam_0" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=323165845]
+[node name="CeilingCrossBeam_0" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=877145250]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, -8)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_6nyxp")
 
-[node name="CeilingCrossBeam_1" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1649644119]
+[node name="CeilingCrossBeam_1" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1686985834]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, -4)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_8liuj")
 
-[node name="CeilingCrossBeam_2" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=735936876]
+[node name="CeilingCrossBeam_2" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1124206840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 0)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_4kjdt")
 
-[node name="CeilingCrossBeam_3" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1891111484]
+[node name="CeilingCrossBeam_3" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1145041831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 4)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_27i61")
 
-[node name="CeilingCrossBeam_4" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1474457460]
+[node name="CeilingCrossBeam_4" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1494897772]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 8)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_lwgkb")
 
-[node name="BackCornice" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1558264999]
+[node name="BackCornice" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=730277826]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.65, -9.55)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_etvrn")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="ExitConnectorFloor" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=56077189 instance=ExtResource("6_mtuxl")]
+[node name="ExitConnectorFloor" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=781922095 instance=ExtResource("6_mtuxl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
 
-[node name="ConnectorRailLeft" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1829413056]
+[node name="ConnectorRailLeft" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1910082549]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, -12)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_wdr24")
 
-[node name="ConnectorRailLeftCollision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=972761242]
+[node name="ConnectorRailLeftCollision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=827953988]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, -12)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/ConnectorRailLeftCollision" unique_id=553295144]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/ConnectorRailLeftCollision" unique_id=714261398]
 shape = SubResource("BoxShape3D_pi2kk")
 
-[node name="ConnectorRailRight" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1744473579]
+[node name="ConnectorRailRight" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1684957814]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, -12)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_waxei")
 
-[node name="ConnectorRailRightCollision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=2133239717]
+[node name="ConnectorRailRightCollision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1201158281]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, -12)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/ConnectorRailRightCollision" unique_id=310601266]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/ConnectorRailRightCollision" unique_id=2060382643]
 shape = SubResource("BoxShape3D_xl2ge")
 
-[node name="DustMotes" type="GPUParticles3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=315853546 instance=ExtResource("7_x2q4o")]
+[node name="DustMotes" type="GPUParticles3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=559568853 instance=ExtResource("7_x2q4o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
 cast_shadow = 0
 amount = 450
@@ -1020,7 +1020,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -9.8)
 script = ExtResource("37_lmkty")
 metadata/keep_in_shadow_view = true
 
-[node name="Lantern" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1322001467 instance=ExtResource("10_neftp")]
+[node name="Lantern" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=2048609778 instance=ExtResource("10_neftp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 2)
 script = ExtResource("11_4y8am")
 lit = true
@@ -1037,20 +1037,20 @@ script = ExtResource("15_vitxf")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -7.5)
 script = ExtResource("15_vitxf")
 
-[node name="HighLever_Post" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=199187278 instance=ExtResource("40_1u7fe")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -9.55)
+[node name="HighLever_Post" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=2068752068 instance=ExtResource("40_1u7fe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -6)
 script = ExtResource("15_vitxf")
 pushable = false
 solid_shadow = false
 
-[node name="HighLever" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=107786237 instance=ExtResource("16_h4kxx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.9, -9.55)
+[node name="HighLever" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=287803762 instance=ExtResource("16_h4kxx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.9, -6)
 script = ExtResource("17_hvljm")
 targets = Array[NodePath]([NodePath("../ExitDoor")])
 projected = true
 activation_message = "El hierro responde a la mano de la sombra."
 
-[node name="PushVent" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=8026462 instance=ExtResource("8_gbn2m")]
+[node name="PushVent" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1199219685 instance=ExtResource("8_gbn2m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, 0, -7.5)
 script = ExtResource("9_qckph")
 size = Vector3(1.8, 3, 1.8)
@@ -1059,13 +1059,13 @@ inactive_time = 2.6
 death_message = "El humo quema la tela. Observa el conducto: cuando la luz está verde, se puede pasar."
 blockable_by_crates = true
 
-[node name="Fill" type="OmniLight3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1983719768]
+[node name="Fill" type="OmniLight3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=7756374]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7, 4)
 light_color = Color(0.95, 0.85, 0.7, 1)
 light_energy = 1.4
 omni_range = 14.0
 
-[node name="Hint_steps" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1758568937 instance=ExtResource("18_5ec2s")]
+[node name="Hint_steps" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1563428400 instance=ExtResource("18_5ec2s")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -5)
 script = ExtResource("19_2l3ix")
 hint_id = "steps"
@@ -1074,90 +1074,90 @@ caption = "Empuja las cajas hasta la luz: su sombra será un escalón para la so
 radius = 3.0
 learned_action = "push"
 
-[node name="Dressing" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=2024824981]
+[node name="Dressing" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1734229250]
 
-[node name="ForeRail_0" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=442768977 instance=ExtResource("23_boypl")]
+[node name="ForeRail_0" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1187045046 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 9.75)
 
-[node name="ForeRail_1" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=92515303 instance=ExtResource("23_boypl")]
+[node name="ForeRail_1" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=2073345183 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 9.75)
 
-[node name="ForeRail_2" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1245115915 instance=ExtResource("23_boypl")]
+[node name="ForeRail_2" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=76871977 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 9.75)
 
-[node name="ForeRail_3" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1087697669 instance=ExtResource("23_boypl")]
+[node name="ForeRail_3" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1784857527 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 9.75)
 
-[node name="ForeRail_4" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=825226549 instance=ExtResource("23_boypl")]
+[node name="ForeRail_4" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1652024354 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 9.75)
 
-[node name="ForeRail_5" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1314230874 instance=ExtResource("23_boypl")]
+[node name="ForeRail_5" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1557215950 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 9.75)
 
-[node name="ForeRail_9" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1428814224 instance=ExtResource("23_boypl")]
+[node name="ForeRail_9" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=66995903 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 9.75)
 
-[node name="CornerPost_-9" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1304922936]
+[node name="CornerPost_-9" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=49912707]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.7, 5, 9.6)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_l66vx")
 
-[node name="CornerPost_-9Collision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1403510951]
+[node name="CornerPost_-9Collision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=90335344]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.7, 5, 9.6)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing/CornerPost_-9Collision" unique_id=1952015270]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing/CornerPost_-9Collision" unique_id=1994336287]
 shape = SubResource("BoxShape3D_rwrg8")
 
-[node name="CornerPost_9" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=817134888]
+[node name="CornerPost_9" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1727900516]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 5, 9.6)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_6enlf")
 
-[node name="CornerPost_9Collision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=986741013]
+[node name="CornerPost_9Collision" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=987379273]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 5, 9.6)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing/CornerPost_9Collision" unique_id=226084813]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing/CornerPost_9Collision" unique_id=996083365]
 shape = SubResource("BoxShape3D_tw1rk")
 
-[node name="Truss_-6" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1164181066 instance=ExtResource("24_5q73b")]
+[node name="Truss_-6" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=510285442 instance=ExtResource("24_5q73b")]
 transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.9, -6.5)
 script = ExtResource("25_ysw5h")
 
-[node name="Truss_0" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=898910239 instance=ExtResource("24_5q73b")]
+[node name="Truss_0" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1484689875 instance=ExtResource("24_5q73b")]
 transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.9, 0)
 script = ExtResource("25_ysw5h")
 
-[node name="Truss_6" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1736693355 instance=ExtResource("24_5q73b")]
+[node name="Truss_6" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=2146159776 instance=ExtResource("24_5q73b")]
 transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.9, 6.5)
 script = ExtResource("25_ysw5h")
 
-[node name="HangingLamp_-4_4" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=326725182 instance=ExtResource("26_14aln")]
+[node name="HangingLamp_-4_4" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1395305029 instance=ExtResource("26_14aln")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 9.8, 4)
 
-[node name="LampPool_-4_4" type="OmniLight3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1892208547]
+[node name="LampPool_-4_4" type="OmniLight3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1224808625]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 6.8, 4)
 light_color = Color(1, 0.72, 0.45, 1)
 light_energy = 2.6
 omni_range = 9.0
 
-[node name="HangingLamp_5_-2" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1035543773 instance=ExtResource("26_14aln")]
+[node name="HangingLamp_5_-2" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1093169476 instance=ExtResource("26_14aln")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 9.8, -2)
 
-[node name="LampPool_5_-2" type="OmniLight3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1948746418]
+[node name="LampPool_5_-2" type="OmniLight3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1356602491]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 6.8, -2)
 light_color = Color(1, 0.72, 0.45, 1)
 light_energy = 2.6
 omni_range = 9.0
 
-[node name="PipeRackLeft" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=997958479 instance=ExtResource("27_l6r1b")]
+[node name="PipeRackLeft" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=505722782 instance=ExtResource("27_l6r1b")]
 transform = Transform3D(-9.616505e-08, 0, 1, 0, 1, 0, -2.2, 0, -4.371139e-08, -9.75, 8.2, 2)
 script = ExtResource("25_ysw5h")
 
-[node name="PipeRackRight" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=243750931 instance=ExtResource("27_l6r1b")]
+[node name="PipeRackRight" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1712620584 instance=ExtResource("27_l6r1b")]
 transform = Transform3D(-9.616505e-08, 0, -1, 0, 1, 0, 2.2, 0, -4.371139e-08, 9.75, 8.2, -2)
 script = ExtResource("25_ysw5h")
 
-[node name="BackGrime_0" type="Decal" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=547379760 instance=ExtResource("28_g3rjp")]
+[node name="BackGrime_0" type="Decal" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1900809178 instance=ExtResource("28_g3rjp")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -6, 0.8, -10)
 size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
@@ -1165,7 +1165,7 @@ upper_fade = 0.2
 lower_fade = 0.2
 cull_mask = 1
 
-[node name="BackGrime_1" type="Decal" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=2077826109 instance=ExtResource("28_g3rjp")]
+[node name="BackGrime_1" type="Decal" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=249090873 instance=ExtResource("28_g3rjp")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.8, -10)
 size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
@@ -1173,7 +1173,7 @@ upper_fade = 0.2
 lower_fade = 0.2
 cull_mask = 1
 
-[node name="BackGrime_2" type="Decal" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=820842761 instance=ExtResource("28_g3rjp")]
+[node name="BackGrime_2" type="Decal" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1458795320 instance=ExtResource("28_g3rjp")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 6, 0.8, -10)
 size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
@@ -1181,53 +1181,53 @@ upper_fade = 0.2
 lower_fade = 0.2
 cull_mask = 1
 
-[node name="FloorSeam_0" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=908633913]
+[node name="FloorSeam_0" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=667108213]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, -7.5)
 material_override = SubResource("StandardMaterial3D_1118d")
 mesh = SubResource("BoxMesh_7ciwj")
 
-[node name="FloorSeam_1" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1564901470]
+[node name="FloorSeam_1" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=2130379504]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, -2.5)
 material_override = SubResource("StandardMaterial3D_1118d")
 mesh = SubResource("BoxMesh_xsbsq")
 
-[node name="FloorSeam_2" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1176406900]
+[node name="FloorSeam_2" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=538615099]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 2.5)
 material_override = SubResource("StandardMaterial3D_1118d")
 mesh = SubResource("BoxMesh_j3eih")
 
-[node name="FloorSeam_3" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=1740365160]
+[node name="FloorSeam_3" type="MeshInstance3D" parent="Rooms/02_TheBodyBuildsTheWay/Dressing" unique_id=2032882503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 7.5)
 material_override = SubResource("StandardMaterial3D_1118d")
 mesh = SubResource("BoxMesh_yonmu")
 
-[node name="Vignette_boiler_-7_6" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1298353901]
+[node name="Vignette_boiler_-7_6" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=2077205622]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0, 6.4)
 
 [node name="Boiler" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Vignette_boiler_-7_6" unique_id=561309713 instance=ExtResource("42_na41i")]
 script = ExtResource("25_ysw5h")
 
-[node name="OilTin" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Vignette_boiler_-7_6" unique_id=1598230788 instance=ExtResource("31_quoym")]
+[node name="OilTin" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Vignette_boiler_-7_6" unique_id=978310385 instance=ExtResource("31_quoym")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 0.6)
 
-[node name="OilTin2" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Vignette_boiler_-7_6" unique_id=862956884 instance=ExtResource("31_quoym")]
+[node name="OilTin2" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay/Vignette_boiler_-7_6" unique_id=926734479 instance=ExtResource("31_quoym")]
 transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, 1.4, 0, 0.1)
 
-[node name="Vignette_storage_7_6" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=1514469857]
+[node name="Vignette_storage_7_6" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=894929312]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.8, 0, 6.8)
 
-[node name="Shelf" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Vignette_storage_7_6" unique_id=863609476 instance=ExtResource("43_gnpd7")]
+[node name="Shelf" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Vignette_storage_7_6" unique_id=1551550995 instance=ExtResource("43_gnpd7")]
 
-[node name="Box" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Vignette_storage_7_6" unique_id=1965445315 instance=ExtResource("44_tv03p")]
+[node name="Box" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Vignette_storage_7_6" unique_id=1092823554 instance=ExtResource("44_tv03p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0, 0.4)
 
-[node name="Box2" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Vignette_storage_7_6" unique_id=248934382 instance=ExtResource("44_tv03p")]
+[node name="Box2" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Vignette_storage_7_6" unique_id=212087550 instance=ExtResource("44_tv03p")]
 transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 1.3, 0.62, 0.4)
 
-[node name="Suitcases" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Vignette_storage_7_6" unique_id=1112978502 instance=ExtResource("45_v8ti5")]
+[node name="Suitcases" type="StaticBody3D" parent="Rooms/02_TheBodyBuildsTheWay/Vignette_storage_7_6" unique_id=226958833 instance=ExtResource("45_v8ti5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 0.3)
 
-[node name="03_Together" type="Node3D" parent="Rooms" unique_id=380819688]
+[node name="03_Together" type="Node3D" parent="Rooms" unique_id=1107504386]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -48)
 script = ExtResource("2_yx4w7")
 spawn_offset = Vector3(5.5, 0.08, 8.5)
@@ -1237,140 +1237,140 @@ exit_message = "Al otro lado, el aire se abre: un mundo entero bajo la tierra."
 next_sequence = "hub"
 camera_mode = "FRONT"
 
-[node name="RoomFloor" type="StaticBody3D" parent="Rooms/03_Together" unique_id=752185016 instance=ExtResource("3_uinis")]
+[node name="RoomFloor" type="StaticBody3D" parent="Rooms/03_Together" unique_id=1699611107 instance=ExtResource("3_uinis")]
 
-[node name="LeftReceiver" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=309957250]
+[node name="LeftReceiver" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=1023875809]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, 0)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_s3brx")
 metadata/receiver_wall = "LEFT"
 
-[node name="LeftReceiverCollision" type="StaticBody3D" parent="Rooms/03_Together" unique_id=708521464]
+[node name="LeftReceiverCollision" type="StaticBody3D" parent="Rooms/03_Together" unique_id=352503413]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/LeftReceiverCollision" unique_id=1615193694]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/LeftReceiverCollision" unique_id=1253516114]
 shape = SubResource("BoxShape3D_m8ty8")
 
-[node name="RightReceiver" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=1073485141]
+[node name="RightReceiver" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=1564125889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, 0)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_jno1a")
 metadata/receiver_wall = "RIGHT"
 
-[node name="RightReceiverCollision" type="StaticBody3D" parent="Rooms/03_Together" unique_id=991689975]
+[node name="RightReceiverCollision" type="StaticBody3D" parent="Rooms/03_Together" unique_id=253403559]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/RightReceiverCollision" unique_id=1092641360]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/RightReceiverCollision" unique_id=1846963007]
 shape = SubResource("BoxShape3D_4t4d7")
 
-[node name="BackReceiver_0" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=731705929]
+[node name="BackReceiver_0" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=944026406]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 5, -10.25)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_qhja6")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackReceiver_0Collision" type="StaticBody3D" parent="Rooms/03_Together" unique_id=1412125506]
+[node name="BackReceiver_0Collision" type="StaticBody3D" parent="Rooms/03_Together" unique_id=1314785042]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/BackReceiver_0Collision" unique_id=1025587096]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/BackReceiver_0Collision" unique_id=639476180]
 shape = SubResource("BoxShape3D_llsr1")
 
-[node name="BackReceiver_1" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=1779042064]
+[node name="BackReceiver_1" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=1350981367]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 5, -10.25)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_og7md")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackReceiver_1Collision" type="StaticBody3D" parent="Rooms/03_Together" unique_id=1592070629]
+[node name="BackReceiver_1Collision" type="StaticBody3D" parent="Rooms/03_Together" unique_id=179072986]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/BackReceiver_1Collision" unique_id=1900648125]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/BackReceiver_1Collision" unique_id=1826379221]
 shape = SubResource("BoxShape3D_e7y50")
 
-[node name="BackLintel_2" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=2097816816]
+[node name="BackLintel_2" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=1513219433]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 8.5, -10.25)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_jhat1")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="BackLintel_2Collision" type="StaticBody3D" parent="Rooms/03_Together" unique_id=618996565]
+[node name="BackLintel_2Collision" type="StaticBody3D" parent="Rooms/03_Together" unique_id=2110062527]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 8.5, -10.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/BackLintel_2Collision" unique_id=510395695]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/BackLintel_2Collision" unique_id=705546101]
 shape = SubResource("BoxShape3D_5nrrl")
 
-[node name="LowVaultCeiling" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=1928825457]
+[node name="LowVaultCeiling" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=2028330096]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.4, 0)
 material_override = SubResource("StandardMaterial3D_1vhxv")
 mesh = SubResource("BoxMesh_kegac")
 
-[node name="CeilingCrossBeam_0" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=2028225061]
+[node name="CeilingCrossBeam_0" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=1901589980]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, -8)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_22mes")
 
-[node name="CeilingCrossBeam_1" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=520395989]
+[node name="CeilingCrossBeam_1" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=260005352]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, -4)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_bhgqj")
 
-[node name="CeilingCrossBeam_2" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=1193076699]
+[node name="CeilingCrossBeam_2" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=1758668204]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 0)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_ohhvn")
 
-[node name="CeilingCrossBeam_3" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=1926498611]
+[node name="CeilingCrossBeam_3" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=978338524]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 4)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_jwuis")
 
-[node name="CeilingCrossBeam_4" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=70725269]
+[node name="CeilingCrossBeam_4" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=1001867448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.98, 8)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_sccwi")
 
-[node name="BackCornice" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=2001838063]
+[node name="BackCornice" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=1571472441]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.65, -9.55)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_8se0x")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="ExitConnectorFloor" type="StaticBody3D" parent="Rooms/03_Together" unique_id=1802486361 instance=ExtResource("6_mtuxl")]
+[node name="ExitConnectorFloor" type="StaticBody3D" parent="Rooms/03_Together" unique_id=981289199 instance=ExtResource("6_mtuxl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
 
-[node name="ConnectorRailLeft" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=1797206488]
+[node name="ConnectorRailLeft" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=846596056]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, -12)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_2ykgd")
 
-[node name="ConnectorRailLeftCollision" type="StaticBody3D" parent="Rooms/03_Together" unique_id=628854175]
+[node name="ConnectorRailLeftCollision" type="StaticBody3D" parent="Rooms/03_Together" unique_id=985125701]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, -12)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/ConnectorRailLeftCollision" unique_id=1919328682]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/ConnectorRailLeftCollision" unique_id=123984660]
 shape = SubResource("BoxShape3D_16mn0")
 
-[node name="ConnectorRailRight" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=985610419]
+[node name="ConnectorRailRight" type="MeshInstance3D" parent="Rooms/03_Together" unique_id=913387134]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, -12)
 material_override = ExtResource("4_ydo5m")
 mesh = SubResource("BoxMesh_2fb0o")
 
-[node name="ConnectorRailRightCollision" type="StaticBody3D" parent="Rooms/03_Together" unique_id=920476757]
+[node name="ConnectorRailRightCollision" type="StaticBody3D" parent="Rooms/03_Together" unique_id=1298189762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, -12)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/ConnectorRailRightCollision" unique_id=1671229069]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/ConnectorRailRightCollision" unique_id=997311567]
 shape = SubResource("BoxShape3D_ket51")
 
-[node name="ExitBackstop" type="StaticBody3D" parent="Rooms/03_Together" unique_id=818166573]
+[node name="ExitBackstop" type="StaticBody3D" parent="Rooms/03_Together" unique_id=950964948]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -14.2)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/ExitBackstop" unique_id=1270311778]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/ExitBackstop" unique_id=2099794213]
 shape = SubResource("BoxShape3D_enpko")
 
-[node name="DustMotes" type="GPUParticles3D" parent="Rooms/03_Together" unique_id=1402243480 instance=ExtResource("7_x2q4o")]
+[node name="DustMotes" type="GPUParticles3D" parent="Rooms/03_Together" unique_id=1858463014 instance=ExtResource("7_x2q4o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
 cast_shadow = 0
 amount = 450
@@ -1380,43 +1380,43 @@ visibility_aabb = AABB(-11, -5, -11, 22, 10, 22)
 process_material = SubResource("Motion")
 draw_pass_1 = SubResource("MoteMesh")
 
-[node name="ExitDoor" type="StaticBody3D" parent="Rooms/03_Together" unique_id=663692232 instance=ExtResource("36_mol7r")]
+[node name="ExitDoor" type="StaticBody3D" parent="Rooms/03_Together" unique_id=1819005102 instance=ExtResource("36_mol7r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -9.8)
 script = ExtResource("37_lmkty")
 metadata/keep_in_shadow_view = true
 
-[node name="Lantern" type="StaticBody3D" parent="Rooms/03_Together" unique_id=1565450609 instance=ExtResource("10_neftp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.05, 6)
+[node name="Lantern" type="StaticBody3D" parent="Rooms/03_Together" unique_id=171492966 instance=ExtResource("10_neftp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.05, 6)
 script = ExtResource("11_4y8am")
 lit = true
 interaction = 0
-light_size = 16.0
+light_size = 18.0
 ember_lit_material = SubResource("Ember_Lit")
 ember_unlit_material = SubResource("StandardMaterial3D_nonam")
 
-[node name="Ledge" type="StaticBody3D" parent="Rooms/03_Together" unique_id=1721924066 instance=ExtResource("38_wguu8")]
+[node name="Ledge" type="StaticBody3D" parent="Rooms/03_Together" unique_id=1059500867 instance=ExtResource("38_wguu8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -7.5)
 script = ExtResource("15_vitxf")
 pushable = false
 
-[node name="RideCrate" type="StaticBody3D" parent="Rooms/03_Together" unique_id=262270054 instance=ExtResource("39_xnwn2")]
+[node name="RideCrate" type="StaticBody3D" parent="Rooms/03_Together" unique_id=1557992704 instance=ExtResource("39_xnwn2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, -7)
 script = ExtResource("15_vitxf")
 
-[node name="HighLever_Post" type="StaticBody3D" parent="Rooms/03_Together" unique_id=575470623 instance=ExtResource("40_1u7fe")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -9.55)
+[node name="HighLever_Post" type="StaticBody3D" parent="Rooms/03_Together" unique_id=101766943 instance=ExtResource("40_1u7fe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -5.4)
 script = ExtResource("15_vitxf")
 pushable = false
 solid_shadow = false
 
-[node name="HighLever" type="Node3D" parent="Rooms/03_Together" unique_id=2107270335 instance=ExtResource("16_h4kxx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 3.9, -9.55)
+[node name="HighLever" type="Node3D" parent="Rooms/03_Together" unique_id=1345499348 instance=ExtResource("16_h4kxx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 3.9, -5.4)
 script = ExtResource("17_hvljm")
 targets = Array[NodePath]([NodePath("../ExitDoor")])
 projected = true
 activation_message = "El hierro responde a la mano de la sombra."
 
-[node name="LaneVent_A" type="Node3D" parent="Rooms/03_Together" unique_id=1231086007 instance=ExtResource("8_gbn2m")]
+[node name="LaneVent_A" type="Node3D" parent="Rooms/03_Together" unique_id=670919244 instance=ExtResource("8_gbn2m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5.4)
 script = ExtResource("9_qckph")
 size = Vector3(1.8, 3, 1.8)
@@ -1425,7 +1425,7 @@ inactive_time = 3.0
 death_message = "El humo quema la tela. Observa el conducto: cuando la luz está verde, se puede pasar."
 blockable_by_crates = true
 
-[node name="LaneVent_B" type="Node3D" parent="Rooms/03_Together" unique_id=1701977579 instance=ExtResource("8_gbn2m")]
+[node name="LaneVent_B" type="Node3D" parent="Rooms/03_Together" unique_id=31305677 instance=ExtResource("8_gbn2m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, -5.4)
 script = ExtResource("9_qckph")
 size = Vector3(1.8, 3, 1.8)
@@ -1435,13 +1435,13 @@ cycle_offset = 1.5
 death_message = "El humo quema la tela. Observa el conducto: cuando la luz está verde, se puede pasar."
 blockable_by_crates = true
 
-[node name="Fill" type="OmniLight3D" parent="Rooms/03_Together" unique_id=1618977944]
+[node name="Fill" type="OmniLight3D" parent="Rooms/03_Together" unique_id=521986996]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7, 4)
 light_color = Color(0.95, 0.85, 0.7, 1)
 light_energy = 1.4
 omni_range = 14.0
 
-[node name="Hint_ride" type="Node3D" parent="Rooms/03_Together" unique_id=1860344022 instance=ExtResource("18_5ec2s")]
+[node name="Hint_ride" type="Node3D" parent="Rooms/03_Together" unique_id=1242395565 instance=ExtResource("18_5ec2s")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, -3.8)
 script = ExtResource("19_2l3ix")
 hint_id = "ride"
@@ -1450,90 +1450,90 @@ caption = "Si la sombra está sobre una caja, el cuerpo puede empujarla: la somb
 radius = 3.2
 learned_action = ""
 
-[node name="Dressing" type="Node3D" parent="Rooms/03_Together" unique_id=511598140]
+[node name="Dressing" type="Node3D" parent="Rooms/03_Together" unique_id=108057571]
 
-[node name="ForeRail_0" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=1414828955 instance=ExtResource("23_boypl")]
+[node name="ForeRail_0" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=1079266832 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 9.75)
 
-[node name="ForeRail_1" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=324400099 instance=ExtResource("23_boypl")]
+[node name="ForeRail_1" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=1254161397 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 9.75)
 
-[node name="ForeRail_2" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=91427200 instance=ExtResource("23_boypl")]
+[node name="ForeRail_2" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=197532462 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 9.75)
 
-[node name="ForeRail_3" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=1334963314 instance=ExtResource("23_boypl")]
+[node name="ForeRail_3" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=1793088304 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 9.75)
 
-[node name="ForeRail_4" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=355686711 instance=ExtResource("23_boypl")]
+[node name="ForeRail_4" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=473549720 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 9.75)
 
-[node name="ForeRail_5" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=1708442031 instance=ExtResource("23_boypl")]
+[node name="ForeRail_5" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=321254896 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 9.75)
 
-[node name="ForeRail_9" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=1976714637 instance=ExtResource("23_boypl")]
+[node name="ForeRail_9" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=2051401904 instance=ExtResource("23_boypl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 9.75)
 
-[node name="CornerPost_-9" type="MeshInstance3D" parent="Rooms/03_Together/Dressing" unique_id=530142535]
+[node name="CornerPost_-9" type="MeshInstance3D" parent="Rooms/03_Together/Dressing" unique_id=538498728]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.7, 5, 9.6)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_klty0")
 
-[node name="CornerPost_-9Collision" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=1058994444]
+[node name="CornerPost_-9Collision" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=1063110268]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.7, 5, 9.6)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/Dressing/CornerPost_-9Collision" unique_id=1012264822]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/Dressing/CornerPost_-9Collision" unique_id=1904179883]
 shape = SubResource("BoxShape3D_0tgn5")
 
-[node name="CornerPost_9" type="MeshInstance3D" parent="Rooms/03_Together/Dressing" unique_id=1684971178]
+[node name="CornerPost_9" type="MeshInstance3D" parent="Rooms/03_Together/Dressing" unique_id=1047808658]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 5, 9.6)
 material_override = ExtResource("5_2ncdc")
 mesh = SubResource("BoxMesh_8u4yl")
 
-[node name="CornerPost_9Collision" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=1398335979]
+[node name="CornerPost_9Collision" type="StaticBody3D" parent="Rooms/03_Together/Dressing" unique_id=1418057890]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 5, 9.6)
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/Dressing/CornerPost_9Collision" unique_id=40255128]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/03_Together/Dressing/CornerPost_9Collision" unique_id=1932712707]
 shape = SubResource("BoxShape3D_rbbkr")
 
-[node name="Truss_-6" type="Node3D" parent="Rooms/03_Together/Dressing" unique_id=850149792 instance=ExtResource("24_5q73b")]
+[node name="Truss_-6" type="Node3D" parent="Rooms/03_Together/Dressing" unique_id=1615570663 instance=ExtResource("24_5q73b")]
 transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.9, -6.5)
 script = ExtResource("25_ysw5h")
 
-[node name="Truss_0" type="Node3D" parent="Rooms/03_Together/Dressing" unique_id=1267163491 instance=ExtResource("24_5q73b")]
+[node name="Truss_0" type="Node3D" parent="Rooms/03_Together/Dressing" unique_id=1604889151 instance=ExtResource("24_5q73b")]
 transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.9, 0)
 script = ExtResource("25_ysw5h")
 
-[node name="Truss_6" type="Node3D" parent="Rooms/03_Together/Dressing" unique_id=1870120543 instance=ExtResource("24_5q73b")]
+[node name="Truss_6" type="Node3D" parent="Rooms/03_Together/Dressing" unique_id=1981431552 instance=ExtResource("24_5q73b")]
 transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.9, 6.5)
 script = ExtResource("25_ysw5h")
 
-[node name="HangingLamp_-4_4" type="Node3D" parent="Rooms/03_Together/Dressing" unique_id=971915547 instance=ExtResource("26_14aln")]
+[node name="HangingLamp_-4_4" type="Node3D" parent="Rooms/03_Together/Dressing" unique_id=1483974646 instance=ExtResource("26_14aln")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 9.8, 4)
 
-[node name="LampPool_-4_4" type="OmniLight3D" parent="Rooms/03_Together/Dressing" unique_id=1587047966]
+[node name="LampPool_-4_4" type="OmniLight3D" parent="Rooms/03_Together/Dressing" unique_id=1381201845]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 6.8, 4)
 light_color = Color(1, 0.72, 0.45, 1)
 light_energy = 2.6
 omni_range = 9.0
 
-[node name="HangingLamp_5_-2" type="Node3D" parent="Rooms/03_Together/Dressing" unique_id=1462880231 instance=ExtResource("26_14aln")]
+[node name="HangingLamp_5_-2" type="Node3D" parent="Rooms/03_Together/Dressing" unique_id=293223941 instance=ExtResource("26_14aln")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 9.8, -2)
 
-[node name="LampPool_5_-2" type="OmniLight3D" parent="Rooms/03_Together/Dressing" unique_id=343908726]
+[node name="LampPool_5_-2" type="OmniLight3D" parent="Rooms/03_Together/Dressing" unique_id=2083181277]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 6.8, -2)
 light_color = Color(1, 0.72, 0.45, 1)
 light_energy = 2.6
 omni_range = 9.0
 
-[node name="PipeRackLeft" type="Node3D" parent="Rooms/03_Together/Dressing" unique_id=1690817402 instance=ExtResource("27_l6r1b")]
+[node name="PipeRackLeft" type="Node3D" parent="Rooms/03_Together/Dressing" unique_id=1177429810 instance=ExtResource("27_l6r1b")]
 transform = Transform3D(-9.616505e-08, 0, 1, 0, 1, 0, -2.2, 0, -4.371139e-08, -9.75, 8.2, 2)
 script = ExtResource("25_ysw5h")
 
-[node name="PipeRackRight" type="Node3D" parent="Rooms/03_Together/Dressing" unique_id=178037859 instance=ExtResource("27_l6r1b")]
+[node name="PipeRackRight" type="Node3D" parent="Rooms/03_Together/Dressing" unique_id=973847281 instance=ExtResource("27_l6r1b")]
 transform = Transform3D(-9.616505e-08, 0, -1, 0, 1, 0, 2.2, 0, -4.371139e-08, 9.75, 8.2, -2)
 script = ExtResource("25_ysw5h")
 
-[node name="BackGrime_0" type="Decal" parent="Rooms/03_Together/Dressing" unique_id=817746601 instance=ExtResource("28_g3rjp")]
+[node name="BackGrime_0" type="Decal" parent="Rooms/03_Together/Dressing" unique_id=1163483804 instance=ExtResource("28_g3rjp")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -6, 0.8, -10)
 size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
@@ -1541,7 +1541,7 @@ upper_fade = 0.2
 lower_fade = 0.2
 cull_mask = 1
 
-[node name="BackGrime_1" type="Decal" parent="Rooms/03_Together/Dressing" unique_id=923451719 instance=ExtResource("28_g3rjp")]
+[node name="BackGrime_1" type="Decal" parent="Rooms/03_Together/Dressing" unique_id=1506281116 instance=ExtResource("28_g3rjp")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.8, -10)
 size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
@@ -1549,7 +1549,7 @@ upper_fade = 0.2
 lower_fade = 0.2
 cull_mask = 1
 
-[node name="BackGrime_2" type="Decal" parent="Rooms/03_Together/Dressing" unique_id=1622425614 instance=ExtResource("28_g3rjp")]
+[node name="BackGrime_2" type="Decal" parent="Rooms/03_Together/Dressing" unique_id=1728213534 instance=ExtResource("28_g3rjp")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 6, 0.8, -10)
 size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
@@ -1557,63 +1557,63 @@ upper_fade = 0.2
 lower_fade = 0.2
 cull_mask = 1
 
-[node name="FloorSeam_0" type="MeshInstance3D" parent="Rooms/03_Together/Dressing" unique_id=1245961668]
+[node name="FloorSeam_0" type="MeshInstance3D" parent="Rooms/03_Together/Dressing" unique_id=1025675681]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, -7.5)
 material_override = SubResource("StandardMaterial3D_1118d")
 mesh = SubResource("BoxMesh_5bxut")
 
-[node name="FloorSeam_1" type="MeshInstance3D" parent="Rooms/03_Together/Dressing" unique_id=1774495738]
+[node name="FloorSeam_1" type="MeshInstance3D" parent="Rooms/03_Together/Dressing" unique_id=230313659]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, -2.5)
 material_override = SubResource("StandardMaterial3D_1118d")
 mesh = SubResource("BoxMesh_2o3wr")
 
-[node name="FloorSeam_2" type="MeshInstance3D" parent="Rooms/03_Together/Dressing" unique_id=2138359094]
+[node name="FloorSeam_2" type="MeshInstance3D" parent="Rooms/03_Together/Dressing" unique_id=33794663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 2.5)
 material_override = SubResource("StandardMaterial3D_1118d")
 mesh = SubResource("BoxMesh_xjyuy")
 
-[node name="FloorSeam_3" type="MeshInstance3D" parent="Rooms/03_Together/Dressing" unique_id=511235623]
+[node name="FloorSeam_3" type="MeshInstance3D" parent="Rooms/03_Together/Dressing" unique_id=1270266338]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 7.5)
 material_override = SubResource("StandardMaterial3D_1118d")
 mesh = SubResource("BoxMesh_qb8ap")
 
-[node name="Vignette_machine_-7_6" type="Node3D" parent="Rooms/03_Together" unique_id=502050831]
+[node name="Vignette_machine_-7_6" type="Node3D" parent="Rooms/03_Together" unique_id=1685389928]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.3, 0, 6.8)
 
-[node name="Press" type="StaticBody3D" parent="Rooms/03_Together/Vignette_machine_-7_6" unique_id=778508842 instance=ExtResource("34_8yvj4")]
+[node name="Press" type="StaticBody3D" parent="Rooms/03_Together/Vignette_machine_-7_6" unique_id=1027499948 instance=ExtResource("34_8yvj4")]
 script = ExtResource("25_ysw5h")
 
-[node name="Cabinet" type="StaticBody3D" parent="Rooms/03_Together/Vignette_machine_-7_6" unique_id=494124539 instance=ExtResource("35_k1dbr")]
+[node name="Cabinet" type="StaticBody3D" parent="Rooms/03_Together/Vignette_machine_-7_6" unique_id=2023626566 instance=ExtResource("35_k1dbr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0.3)
 script = ExtResource("25_ysw5h")
 
-[node name="IndicatorGlow" type="OmniLight3D" parent="Rooms/03_Together/Vignette_machine_-7_6" unique_id=153801920]
+[node name="IndicatorGlow" type="OmniLight3D" parent="Rooms/03_Together/Vignette_machine_-7_6" unique_id=919966710]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.4, -1.2)
 light_color = Color(1, 0.2, 0.1, 1)
 light_energy = 0.6
 omni_range = 3.0
 
-[node name="Vignette_workshop_8_7" type="Node3D" parent="Rooms/03_Together" unique_id=1493161531]
+[node name="Vignette_workshop_8_7" type="Node3D" parent="Rooms/03_Together" unique_id=1092856698]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8, 0, 7.2)
 
-[node name="Workbench" type="StaticBody3D" parent="Rooms/03_Together/Vignette_workshop_8_7" unique_id=1125885235 instance=ExtResource("29_82q3a")]
+[node name="Workbench" type="StaticBody3D" parent="Rooms/03_Together/Vignette_workshop_8_7" unique_id=1998364979 instance=ExtResource("29_82q3a")]
 
-[node name="Vice" type="Node3D" parent="Rooms/03_Together/Vignette_workshop_8_7" unique_id=673759520 instance=ExtResource("30_331ra")]
+[node name="Vice" type="Node3D" parent="Rooms/03_Together/Vignette_workshop_8_7" unique_id=1746090125 instance=ExtResource("30_331ra")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.5, 0)
 
-[node name="OilTin" type="Node3D" parent="Rooms/03_Together/Vignette_workshop_8_7" unique_id=1493212718 instance=ExtResource("31_quoym")]
+[node name="OilTin" type="Node3D" parent="Rooms/03_Together/Vignette_workshop_8_7" unique_id=904603880 instance=ExtResource("31_quoym")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.5, 0.1)
 
-[node name="Wrench" type="Node3D" parent="Rooms/03_Together/Vignette_workshop_8_7" unique_id=2071651547 instance=ExtResource("32_id40i")]
+[node name="Wrench" type="Node3D" parent="Rooms/03_Together/Vignette_workshop_8_7" unique_id=1783403259 instance=ExtResource("32_id40i")]
 transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 0.2, 1.5, 0.2)
 
-[node name="Sledgehammer" type="Node3D" parent="Rooms/03_Together/Vignette_workshop_8_7" unique_id=1736987132 instance=ExtResource("33_sfoe8")]
+[node name="Sledgehammer" type="Node3D" parent="Rooms/03_Together/Vignette_workshop_8_7" unique_id=1031500247 instance=ExtResource("33_sfoe8")]
 transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, 1.5, 0, 0.5)
 
-[node name="Look" type="Node3D" parent="." unique_id=86219864]
+[node name="Look" type="Node3D" parent="." unique_id=2066697214]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Look" unique_id=2050991899]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Look" unique_id=1190544591]
 environment = ExtResource("46_e4hs2")
 
-[node name="CinematicOverlay" type="CanvasLayer" parent="Look" unique_id=801709503 instance=ExtResource("47_8n60x")]
+[node name="CinematicOverlay" type="CanvasLayer" parent="Look" unique_id=822855367 instance=ExtResource("47_8n60x")]
 layer = 0

@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/library/Gates/iron_grate.tscn" id="5_4p3ey"]
 [ext_resource type="PackedScene" path="res://scenes/library/Static_Lanterns/static_lantern.tscn" id="6_d4cgx"]
 [ext_resource type="PackedScene" path="res://scenes/library/Levers/pillar_lever.tscn" id="7_5qay1"]
-[ext_resource type="PackedScene" path="res://scenes/library/Environment/iron_post_stand.tscn" id="lever_post"]
+[ext_resource type="PackedScene" path="res://scenes/library/Levers/machine_stand.tscn" id="lever_post"]
 [ext_resource type="PackedScene" path="res://scenes/library/Environment/stone_floor.tscn" id="8_floor"]
 [ext_resource type="PackedScene" path="res://scenes/library/Environment/stone_floor_connector.tscn" id="9_connector"]
 [ext_resource type="Script" path="res://scripts/library/sombra_room.gd" id="room_script"]
@@ -366,11 +366,11 @@ mesh = SubResource("BoxMesh_0mw05")
 [node name="FirstLantern" parent="." unique_id=1723583502 instance=ExtResource("6_d4cgx")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.05, 7)
 
-[node name="LeverPost_1" parent="." instance=ExtResource("lever_post")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.55)
+[node name="LeverMachine_1" parent="." instance=ExtResource("lever_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6.5)
 
 [node name="ShadowLever_1" parent="." instance=ExtResource("7_5qay1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -9.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -6.5)
 targets = Array[NodePath]([NodePath("../ImpassableIronGrate")])
 
 [node name="Niche_1_0" type="MeshInstance3D" parent="." unique_id=185988883]

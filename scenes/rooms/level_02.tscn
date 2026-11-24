@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/library/Movable_Lanterns/movable_lantern.tscn" id="8_4wjhe"]
 [ext_resource type="PackedScene" path="res://scenes/library/Movable_Boxes/movable_crate.tscn" id="9_we8xf"]
 [ext_resource type="PackedScene" path="res://scenes/library/Levers/pillar_lever.tscn" id="10_3xdca"]
-[ext_resource type="PackedScene" path="res://scenes/library/Environment/iron_post_stand_tall.tscn" id="lever_post_tall"]
+[ext_resource type="PackedScene" path="res://scenes/library/Levers/lever_tower.tscn" id="lever_post_tall"]
 [ext_resource type="PackedScene" path="res://scenes/library/Movable_Boxes/movable_crate_tall.tscn" id="10_yns5w"]
 [ext_resource type="PackedScene" path="res://scenes/library/Gates/sealed_door.tscn" id="11_u0ig7"]
 [ext_resource type="PackedScene" path="res://scenes/library/Environment/stone_floor.tscn" id="12_floor"]
@@ -309,13 +309,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.05, -23)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -27)
 
 [node name="TallPushableCrate" parent="." unique_id=1334241577 instance=ExtResource("10_yns5w")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -30.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -31.5)
 
-[node name="LeverPost_2" parent="." instance=ExtResource("lever_post_tall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -33.55)
+[node name="LeverTower_2" parent="." instance=ExtResource("lever_post_tall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -29)
 
 [node name="ShadowLever_2" parent="." instance=ExtResource("10_3xdca")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 3.9, -33.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 3.9, -29)
 targets = Array[NodePath]([NodePath("../SealedDoor_2")])
 
 [node name="SealedDoor_2" parent="." unique_id=338211854 instance=ExtResource("11_u0ig7")]

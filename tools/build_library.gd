@@ -48,6 +48,7 @@ func _initialize() -> void:
 	build(LIB + "Hazards/red_window_lights.tscn", _red_windows)
 	build(LIB + "World/descent_hole.tscn", _descent_hole)
 	build(LIB + "Levers/machine_stand.tscn", _machine_stand)
+	build(LIB + "Levers/lever_tower.tscn", _lever_tower)
 	for item in KIT:
 		build(LIB + "Industrial/kit_%s.tscn" % item[0], _kit.bind(item[0], item[1], item[2]))
 	print("Library done.")
@@ -613,6 +614,7 @@ const KIT := [
 	["observation_window", Vector3.ZERO, Vector3.ZERO],
 	["girder_truss", Vector3.ZERO, Vector3.ZERO],
 	["spike_strip", Vector3.ZERO, Vector3.ZERO],
+	["lever_tower", Vector3.ZERO, Vector3.ZERO],
 ]
 
 func _kit(model: String, collision: Vector3, center: Vector3) -> Node:
@@ -642,3 +644,21 @@ func _machine_stand() -> Node:
 	add(stand, shape, "Collision")
 	inst(stand, LIB + "Industrial/kit_lever_machine.tscn", "Machine")
 	return stand
+
+func _lever_tower() -> Node:
+	# A tall lever support that stands free in the room (never against a wall): a braced steel
+	# tower whose deck carries the lever machine, so a pillar lever placed at y = 3.9 sits on top.
+	# Like the machine stand it is a fixed, non-solid shadow caster: its silhouette is scenery
+	# the figure passes in front of, while the lever on top throws its own silhouette.
+	var tower := begin(StaticBody3D.new(), "LeverTower", "res://scripts/library/sombra_movable_box.gd")
+	tower.set("pushable", false)
+	tower.set("solid_shadow", false)
+	var shape := CollisionShape3D.new()
+	var s := BoxShape3D.new()
+	s.size = Vector3(1.2, 3.88, 1.1)
+	shape.shape = s
+	shape.position = Vector3(0, 1.94, 0)
+	add(tower, shape, "Collision")
+	inst(tower, LIB + "Industrial/kit_lever_tower.tscn", "Tower")
+	inst(tower, LIB + "Industrial/kit_lever_machine.tscn", "Machine", Vector3(0, 3.0, 0))
+	return tower

@@ -333,7 +333,7 @@ func _run() -> void:
 	assert(room.body.position.z < -34.5 and room.room_index == 2, "The body should walk through room two's opened exit, toward room three")
 	room._restart_room()
 	assert(not room_two_door.is_open and not room.chapter_complete and not room_two_door.get_node("DoorCollision").disabled, "Restarting room two should relock the authored door")
-	assert(room_two_boxes[1].position.is_equal_approx(Vector3(-3.5, 0, -30.5)), "Restarting room two should restore the authored tall crate position")
+	assert(room_two_boxes[1].position.is_equal_approx(Vector3(-3.5, 0, -31.5)), "Restarting room two should restore the authored tall crate position")
 	assert(room_two_boxes[0].position.is_equal_approx(Vector3(1.5, 0, -27.0)), "Restarting room two should restore the small crate")
 
 	# The second lantern can be pushed like a crate (HTML behaviour) and its light square follows it.

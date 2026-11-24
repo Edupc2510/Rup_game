@@ -41,6 +41,19 @@ func _load(id: String) -> void:
 	await physics_frame
 	game = current_scene
 	state.current_sequence = id
+	_check_lever_clearance(id)
+
+## Levers are independent objects standing in the room: every pillar lever keeps at least 3 m
+## between itself and the receiver walls of its room, so its silhouette is really projected.
+func _check_lever_clearance(id: String) -> void:
+	for lever in current_scene.find_children("*", "SombraLever", true, false):
+		if not lever.projected: continue
+		var room: Node = lever.get_parent()
+		while room != null and not (room is SombraRoom): room = room.get_parent()
+		if room == null: continue
+		var local: Vector3 = (room as Node3D).to_local(lever.global_position)
+		var clearance := minf(minf(10.0 + local.x, 10.0 - local.x), local.z + 10.0)
+		_check(clearance >= 3.0, "%s: lever %s stands %.1f m from a wall (needs 3 m)" % [id, lever.name, clearance])
 
 func _run() -> void:
 	state = root.get_node_or_null("GameState")
@@ -616,14 +629,14 @@ func _boss() -> void:
 		if game.dying: spot_free = false; break
 	_check(spot_free, "Phase 1: the entrance is out of every red window")
 	var lamp: SombraLantern = r1.get_node("Lantern")
-	game.body.global_position = Vector3(6.0, 0.1, -1.2)
+	game.body.global_position = Vector3(2.5, 0.1, 0.4)
 	eyes1.active = false
 	await _frames(2)
 	game._interact()
 	game.projection_dirty = true
 	await _frames(2)
 	_check(lamp.lit, "Phase 1: E lights the lantern")
-	await _release_from(Vector3(8.6, 0.1, -5.6))
+	await _release_from(Vector3(8.6, 0.1, -4.8))
 	_check(game.shadow_deployed and game._wall_at(game.shadow_u) == "RIGHT", "Phase 1: the shadow goes onto the right wall")
 	game.shadow_u = 49.6
 	game.shadow_y = 3.5
