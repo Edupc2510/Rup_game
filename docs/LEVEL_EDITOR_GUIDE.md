@@ -279,3 +279,29 @@ sala (palancas alcanzables, luces intermitentes, ruido, escondites, capturas, fr
 ## Mundo subterráneo
 
 - Las instalaciones se abren con agujeros de descenso (`World/descent_hole.tscn`), no con puertas.
+
+---
+
+# Iteración de niveles y dirección artística
+
+- **Kit industrial de Blender:** `tools/blender/build_industrial_kit.py` genera `assets/models/industrial/*.glb`. Incluye base de palanca, tira de pinchos, prensa, armario eléctrico, estante de tuberías, pasarela, ventana de observación, caldera y cercha.
+  - Envoltorios editables: `scenes/library/Industrial/kit_*.tscn`.
+  - `SombraModelSkin` aplica los materiales PBR según el nombre del material de Blender (`rust`, `concrete`, `dark_metal`, `glass`, `glow_red`).
+  - Para regenerar: `blender --background --python tools/blender/build_industrial_kit.py`.
+- **Composición de salas** (constructor de niveles):
+  - `dress_room()` añade las capas comunes: barandilla en primer plano con la entrada libre, postes, cerchas, lámparas colgantes con charco de luz, tuberías altas, suciedad y juntas.
+  - `vignette()` coloca rincones con historia: taller, máquinas, caldera y almacén.
+  - Todo son nodos normales: muévelos o bórralos en el editor.
+- **Cámara FRONT cercana** (`front_camera_close`, por defecto): sigue al cuerpo y encuadra solo un trozo de sala, con la pared del fondo siempre detrás.
+- **Tutorial de sombra:**
+  - Cada zona iluminada es un proyector rectangular con la proporción exacta de su área (`SombraRunnerLight._rect_projector`). Los focos redondos eran la causa de los círculos.
+  - Solo se encienden los proyectores cercanos a la cámara, porque el atlas de sombras admite pocos a la vez.
+  - Toda la ruta está iluminada; los saltos son agujeros (zonas con `has_floor = false`).
+  - Las palancas están sobre una máquina frente a la pared y su silueta se dibuja en el mundo de sombra.
+- **Palancas bajas en las salas:** se apoyan en `Levers/machine_stand.tscn`, cuya silueta no es sólida.
+- **Ventanas rojas:** son ventanas de observación de hormigón con barrotes. El ojo de la máquina brilla dentro cuando mira por esa ventana.
+- **Jefe, fase 3** (`BossDirector`):
+  - La galería está en calma hasta que el cuerpo cruza `p3_trigger_offset`; entonces la máquina irrumpe.
+  - Si el cuerpo se esconde, el monstruo busca. Después se aleja durante `p3_resume_delay` antes de volver a cazar.
+  - La salida es una cortina de humo que la sombra pausa con una palanca.
+- **Monstruo del hub:** patrulla a 3 m/s, barre más amplio y más rápido al detenerse u oír algo, y oye los pasos del cuerpo cuando está cerca (`FOOTSTEP_NOISE` en `hub_world.gd`).

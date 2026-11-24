@@ -521,7 +521,10 @@ func _s3_hub() -> Node:
 		var length := a.distance_to(b)
 		box(ground, "Path_%d_%d" % [int(b.x), int(b.z)], Vector3(3.2, 0.04, length), mid, path_mat, false, Vector3(0, rad_to_deg(atan2(b.x - a.x, b.z - a.z)), 0))
 	# Plateau with a ramp (installation 2 is up there).
-	box(ground, "Plateau", Vector3(22, 2.5, 22), Vector3(34, 1.25, -10), dirt, true)
+	box(ground, "Plateau", Vector3(22, 2.5, 22), Vector3(34, 1.25, -10), pbr("aged_stone"), true)
+	# Lamp posts lead the eye up the ramp to the second hole.
+	for p in [Vector3(14.5, 0, -6.4), Vector3(23.6, 2.5, -6.4), Vector3(31.0, 2.5, -6.0)]:
+		inst(ground, LIB + "Industrial/lamp_post.tscn", "RampLamp_%d" % int(p.x), p, 180.0)
 	# A wide, gentle ramp up to the plateau (installation 2); its landing is kept clear.
 	box(ground, "Ramp", Vector3(11.2, 0.5, 6.0), Vector3(17.9, 0.99, -10), path_mat, true, Vector3(0, 0, 14))
 	# Crater rim: rock spires all around (the natural edge of the world).
