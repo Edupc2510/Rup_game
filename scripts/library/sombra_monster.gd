@@ -77,6 +77,10 @@ const STATE_NAMES := ["DORMANT", "PATROL", "INVESTIGATE", "CHASE", "SEARCH", "RE
 @export var search_time := 6.0
 ## Playable area (XZ, world). Size 0 disables the clamp.
 @export var bounds := Rect2(0, 0, 0, 0)
+## Optional chase route (Marker3D, in order) threading the room's openings. While chasing, the
+## monster runs straight at the body only when the way is clear; otherwise it walks the route
+## toward the body's stretch of it, so it never grinds against walls or machine rows.
+@export var chase_route: Array[NodePath] = []
 @export_group("Sound")
 @export var step_stride := 2.2
 @export var growl_interval := Vector2(9.0, 17.0)
@@ -111,11 +115,16 @@ var _scan_clock := 0.0
 var _fan: MeshInstance3D
 var _fan_material: StandardMaterial3D
 var _grace := 0.0
+var _route_points: Array[Vector3] = []
+var _route_index := -1
 
 func _ready() -> void:
 	if Engine.is_editor_hint(): return
 	add_to_group("sombra_monster")
 	_initial_transform = global_transform
+	for path in chase_route:
+		var point := get_node_or_null(path) as Node3D
+		if point: _route_points.append(point.global_position)
 	var eye := find_child("Eye", true, false) as MeshInstance3D
 	if eye and eye.material_override is StandardMaterial3D:
 		_eye_material = (eye.material_override as StandardMaterial3D).duplicate()
@@ -147,6 +156,7 @@ func _reset_runtime() -> void:
 	_waypoint = 0
 	_pause = 0.0
 	_catch_cooldown = 0.0
+	_route_index = -1
 	if start_dormant:
 		global_position = _dormant_position()
 		_set_state(State.DORMANT)
@@ -307,10 +317,62 @@ func _chase(delta: float, sees: bool) -> void:
 	if hidden or _lost > lose_sight_time:
 		_start_search()
 		return
-	_move_to(last_known, chase_speed, delta, 0.2)
+	_move_to(_chase_target(last_known), chase_speed, delta, 0.2)
 	if is_instance_valid(player) and not hidden and _catch_cooldown <= 0.0:
 		var flat := Vector2(player.global_position.x - global_position.x, player.global_position.z - global_position.z)
 		if flat.length() < catch_distance: _catch()
+
+## Where to run this frame: the body itself when nothing stands between, else the next point of
+## the chase route that leads toward the stretch of route closest to the body.
+func _chase_target(goal: Vector3) -> Vector3:
+	if _route_points.is_empty() or _path_clear(goal):
+		_route_index = -1
+		return goal
+	if _route_index < 0: _route_index = _closest_route_point(global_position)
+	var goal_at := _route_param(goal)
+	var here := _route_points[_route_index]
+	if Vector2(here.x - global_position.x, here.z - global_position.z).length() < 0.8:
+		if float(_route_index) + 1.0 <= goal_at: _route_index += 1
+		elif float(_route_index) - 1.0 >= goal_at: _route_index -= 1
+		else: return goal
+	return _route_points[_route_index]
+
+## True when a body-wide corridor to `goal` is free of solid scenery.
+func _path_clear(goal: Vector3) -> bool:
+	var space := get_world_3d().direct_space_state
+	var to := Vector3(goal.x - global_position.x, 0.0, goal.z - global_position.z)
+	if to.length() < 0.5: return true
+	var side := to.normalized().cross(Vector3.UP) * 0.6
+	for offset in [Vector3.ZERO, side, -side]:
+		var from: Vector3 = global_position + Vector3.UP * 1.0 + offset
+		var query := PhysicsRayQueryParameters3D.create(from, from + to, 1)
+		query.exclude = _exclusions()
+		if not space.intersect_ray(query).is_empty(): return false
+	return true
+
+func _closest_route_point(at: Vector3) -> int:
+	var best := 0
+	for i in range(_route_points.size()):
+		if _flat_distance(_route_points[i], at) < _flat_distance(_route_points[best], at): best = i
+	return best
+
+## Position of `at` along the route, as a fractional waypoint index.
+func _route_param(at: Vector3) -> float:
+	var best := 0.0
+	var best_distance := INF
+	for i in range(_route_points.size() - 1):
+		var a := Vector2(_route_points[i].x, _route_points[i].z)
+		var b := Vector2(_route_points[i + 1].x, _route_points[i + 1].z)
+		var p := Vector2(at.x, at.z)
+		var t := clampf((p - a).dot(b - a) / maxf(0.0001, (b - a).length_squared()), 0.0, 1.0)
+		var d := p.distance_to(a.lerp(b, t))
+		if d < best_distance:
+			best_distance = d
+			best = i + t
+	return best
+
+func _flat_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
 
 func _catch() -> void:
 	_catch_cooldown = 3.0

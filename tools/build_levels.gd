@@ -833,6 +833,13 @@ func _s6_extraction_core() -> Node:
 	inst(r3, LIB + "Hiding/locker.tscn", "Locker_B", Vector3(9.3, 0, -4.0), -90.0)
 	var m3 := monster(r3, "Extractor_Phase3", Vector3(-7.0, 0, 8.5), 90.0, {"chase_speed": 2.7, "investigate_speed": 2.7,
 		"always_hunt": true, "vision_range": 30.0, "search_time": 3.5, "bounds": Rect2(-9.0, cz3 - 9.5, 18.0, 19.0)})
+	# Its chase route threads the gaps of the machine rows (RowA x 6, RowB x -5, the exit lane), so
+	# when a row stands between it and the body it runs round through the opening, never into it.
+	var chase3 := []
+	for p in [Vector3(-6.5, 0, 7.0), Vector3(6.0, 0, 7.0), Vector3(6.0, 0, 4.0), Vector3(6.0, 0, 1.5), Vector3(-5.0, 0, 1.5),
+			Vector3(-5.0, 0, -1.0), Vector3(-5.0, 0, -4.5), Vector3(0.0, 0, -5.0), Vector3(5.0, 0, -5.5)]:
+		chase3.append(marker(r3, "ChaseRoute_%d" % chase3.size(), p))
+	m3.set("chase_route", paths(m3, chase3))
 	room_light(r3, "RedAlarm", Vector3(0, 8, 0), Color(1.0, 0.2, 0.1), 1.6, 16.0)
 	# ---- Phase 4: the core. Place the star.
 	var cz4 := -72.0
