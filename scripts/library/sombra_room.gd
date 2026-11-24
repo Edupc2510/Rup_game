@@ -33,9 +33,12 @@ const HALF_SIZE := 10.0
 ## body sideways and never rotates. Best for puzzles laid out along the BACK wall.
 @export_enum("ORBIT", "FRONT") var camera_mode := "ORBIT"
 ## FRONT camera: height, distance in front of the room center and how much it follows the body.
-@export var front_camera_height := 8.6
-@export var front_camera_distance := 12.4
-@export_range(0.0, 1.0, 0.05) var front_camera_follow := 0.5
+## CLOSE: follows the body at a short distance (default). Off: frames the whole room.
+@export var front_camera_close := true
+@export var front_camera_height := 6.6
+## Close: distance in front of the body. Wide: distance in front of the room center.
+@export var front_camera_distance := 8.8
+@export_range(0.0, 1.0, 0.05) var front_camera_follow := 0.85
 
 @export_group("Shadow rules")
 ## Off in rooms flooded with light: no distinct silhouette forms, so Q cannot release the shadow.

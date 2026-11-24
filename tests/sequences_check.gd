@@ -377,8 +377,25 @@ func _hub() -> void:
 	await _frames(60)
 	Input.action_release("move_right")
 	_check(game.body.global_position.distance_to(start) > 2.0, "WASD walks the body through the crater")
-	# The patrol moves; being seen leads to capture and respawn.
+	# The plateau of the second installation is reachable on foot, up the ramp, to its hole.
 	var monster: SombraMonster = get_first_node_in_group("sombra_monster")
+	monster.active = false
+	game.body.global_position = Vector3(10.0, 0.4, -10.0)
+	await _frames(5)
+	Input.action_press("move_right")
+	for i in range(600):
+		await physics_frame
+		if game.body.global_position.x > 34.5 and game._door_in_reach() != null: break
+	Input.action_release("move_right")
+	await _frames(5)
+	var hole_2: SombraSequenceDoor = null
+	for d in doors:
+		if d.target_sequence == "installation_2": hole_2 = d
+	_check(game.body.global_position.x > 34.0 and game.body.global_position.y > 2.2, "Walking up the ramp reaches the plateau (x %.1f, y %.1f)" % [game.body.global_position.x, game.body.global_position.y])
+	_check(game._door_in_reach() == hole_2, "The second hole can be reached on foot")
+	game._place_at_spawn()
+	monster.active = true
+	# The patrol moves; being seen leads to capture and respawn.
 	var m_start := monster.global_position
 	await _frames(120)
 	_check(monster.global_position.distance_to(m_start) > 1.0 and monster.state == SombraMonster.State.PATROL, "The Extractor patrols its route")

@@ -566,10 +566,17 @@ func _build_camera() -> void:
 ## the body. Returns [position, look target].
 func _front_camera_pose(room: SombraRoom) -> Array:
 	var cz := room.get_center_z()
-	var x := 0.0
-	if is_instance_valid(body): x = clampf(body.global_position.x * room.front_camera_follow, -5.0, 5.0)
-	var pos := Vector3(x, room.front_camera_height, cz + room.front_camera_distance)
-	return [_keep_camera_in_room(pos), Vector3(x * 0.85, 1.4, cz - 3.0)]
+	var target := Vector3(0, 0, cz)
+	if is_instance_valid(body): target = body.global_position
+	if room.front_camera_close:
+		# Close, Shady-Part-of-Me-like framing that follows the body: a slice of the room, with
+		# the BACK wall always in view behind the character.
+		var x := clampf(target.x * room.front_camera_follow, -6.0, 6.0)
+		var z := clampf(target.z + room.front_camera_distance, cz - 2.0, cz + 12.9)
+		var look := Vector3(x * 0.92, 1.3, minf(target.z - 3.2, cz + 4.0))
+		return [_keep_camera_in_room(Vector3(x, room.front_camera_height, z)), look]
+	var fx := clampf(target.x * room.front_camera_follow, -5.0, 5.0)
+	return [_keep_camera_in_room(Vector3(fx, room.front_camera_height, cz + room.front_camera_distance)), Vector3(fx * 0.85, 1.4, cz - 3.0)]
 
 func _set_room_camera(room_num: int) -> void:
 	var center_z := _room(room_num).get_center_z()

@@ -10,6 +10,8 @@ extends Node3D
 ## The shadow cannot be released here: the crater has no surface that holds a silhouette.
 
 const BODY_SPEED := 3.8
+## Noise per second of walking (the monster only fills its meter with it when nearby).
+const FOOTSTEP_NOISE := 15.0
 ## Low, slightly tilted follow camera: the crater horizon and the central tower stay in frame.
 const CAMERA_OFFSET := Vector3(0, 5.0, 10.0)
 const CAMERA_LOOK_HEIGHT := 2.4
@@ -189,6 +191,8 @@ func _physics_process(delta: float) -> void:
 	body.move_and_slide()
 	var moved := Vector2(body.velocity.x, body.velocity.z).length() * delta
 	if body.is_on_floor() and moved > 0.0005:
+		# Footsteps on scrap are faint, but the Extractor hears them when it is close.
+		get_tree().call_group("sombra_monster", "hear_noise", body.global_position, FOOTSTEP_NOISE * delta)
 		step_distance += moved
 		if step_distance > 0.72:
 			step_distance = 0.0

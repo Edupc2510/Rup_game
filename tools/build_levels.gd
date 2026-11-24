@@ -270,11 +270,68 @@ func red_windows(r: Node3D, light_name: String, windows: Array, props: Dictionar
 		var window := Node3D.new()
 		window.transform = Transform3D(Basis.looking_at(target - at, Vector3.UP), at)
 		add(light, window, "Window%d" % i)
-		var frame := box(window, "Frame", Vector3(1.6, 1.2, 0.15), Vector3.ZERO, col(IRON, 0.6, 0.7))
-		frame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var pane := box(window, "Pane", Vector3(1.3, 0.9, 0.05), Vector3(0, 0, -0.1), glow(Color(1.0, 0.1, 0.06), 0.4))
+		# The window itself is architecture: a deep concrete opening with bars, upright in the
+		# wall (the aim node above is tilted). Inside, the machine's eye glows when it looks out.
+		var frame := inst(light, LIB + "Industrial/kit_observation_window.tscn", "Frame_%d" % i, at + Vector3(0, -0.8, -0.05))
+		if absf(at.x) > 9.0: (frame as Node3D).rotation_degrees.y = 90.0 if at.x < 0.0 else -90.0
+		var pane := ball(window, "Pane", 0.22, Vector3(0, 0, 0.35), glow(Color(1.0, 0.1, 0.06), 0.4))
 		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return light
+
+## Shared composition layers of a room (level-1 standard): a foreground railing at the camera edge
+## with the entrance left open, corner posts, ceiling trusses with warm hanging lamps, high pipe
+## racks on the side walls, grime on the back wall and floor seams.
+func dress_room(r: Node3D, o: Dictionary = {}) -> void:
+	var d := node3d(r, "Dressing")
+	var rust := pbr("rusted_metal")
+	var gap: float = o.get("entrance_x", 5.5)
+	if o.get("foreground", true):
+		for k in range(10):
+			var x := -9.0 + k * 2.0
+			if absf(x - gap) < 2.6: continue
+			inst(d, LIB + "Environment/iron_railing.tscn", "ForeRail_%d" % k, Vector3(x, 0, 9.75))
+	for x in [-9.7, 9.7]:
+		box(d, "CornerPost_%d" % int(x), Vector3(0.5, 10, 0.6), Vector3(x, 5, 9.6), rust, true)
+	for z in [-6.5, 0.0, 6.5]:
+		var truss := inst(d, LIB + "Industrial/kit_girder_truss.tscn", "Truss_%d" % int(z), Vector3(0, 8.9, z), 0.0)
+		(truss as Node3D).scale = Vector3(5.0, 1.0, 1.0)
+	for p in o.get("lamps", [Vector3(-4.5, 9.8, 4.0), Vector3(5.0, 9.8, -2.0)]):
+		inst(d, LIB + "Props/hanging_lamp.tscn", "HangingLamp_%d_%d" % [int(p.x), int(p.z)], p)
+		omni(d, "LampPool_%d_%d" % [int(p.x), int(p.z)], p + Vector3(0, -3.0, 0), Color(1.0, 0.72, 0.45), 2.6, 9.0)
+	if o.get("side_pipes", true):
+		var left := inst(d, LIB + "Industrial/kit_pipe_rack.tscn", "PipeRackLeft", Vector3(-9.75, 8.2, 2.0), 90.0)
+		(left as Node3D).scale = Vector3(2.2, 1.0, 1.0)
+		var right := inst(d, LIB + "Industrial/kit_pipe_rack.tscn", "PipeRackRight", Vector3(9.75, 8.2, -2.0), -90.0)
+		(right as Node3D).scale = Vector3(2.2, 1.0, 1.0)
+	for k in range(3):
+		var grime := inst(d, LIB + "Environment/wall_grime_decal.tscn", "BackGrime_%d" % k, Vector3(-6.0 + k * 6.0, 0.8, -10.0))
+		(grime as Node3D).rotation_degrees = Vector3(90, 0, 0)
+	for k in range(4):
+		box(d, "FloorSeam_%d" % k, Vector3(20, 0.012, 0.05), Vector3(0, 0.006, -7.5 + k * 5.0), col(Color(0.05, 0.05, 0.05)))
+
+## A small scene that tells a story: who worked or lived here. Placed by hand per room.
+func vignette(r: Node3D, kind: String, pos: Vector3, rot_y: float = 0.0) -> void:
+	var v := node3d(r, "Vignette_%s_%d_%d" % [kind, int(pos.x), int(pos.z)], pos, Vector3(0, rot_y, 0))
+	match kind:
+		"workshop":
+			inst(v, LIB + "Props/workbench.tscn", "Workbench")
+			inst(v, LIB + "Props/bench_vice.tscn", "Vice", Vector3(-0.7, 1.5, 0.0))
+			inst(v, LIB + "Props/oil_tin.tscn", "OilTin", Vector3(0.8, 1.5, 0.1))
+			inst(v, LIB + "Props/pipe_wrench.tscn", "Wrench", Vector3(0.2, 1.5, 0.2), 30.0)
+			inst(v, LIB + "Props/sledgehammer.tscn", "Sledgehammer", Vector3(1.5, 0, 0.5), 70.0)
+		"machine":
+			inst(v, LIB + "Industrial/kit_machine_press.tscn", "Press")
+			inst(v, LIB + "Industrial/kit_control_cabinet.tscn", "Cabinet", Vector3(2.0, 0, 0.3))
+			omni(v, "IndicatorGlow", Vector3(0.7, 1.4, -1.2), Color(1.0, 0.2, 0.1), 0.6, 3.0)
+		"boiler":
+			inst(v, LIB + "Industrial/kit_boiler_tank.tscn", "Boiler")
+			inst(v, LIB + "Props/oil_tin.tscn", "OilTin", Vector3(1.2, 0, 0.6))
+			inst(v, LIB + "Props/oil_tin.tscn", "OilTin2", Vector3(1.4, 0, 0.1), 40.0)
+		"storage":
+			inst(v, LIB + "Props/old_shelf.tscn", "Shelf")
+			inst(v, LIB + "Props/cardboard_box.tscn", "Box", Vector3(1.3, 0, 0.4))
+			inst(v, LIB + "Props/cardboard_box.tscn", "Box2", Vector3(1.3, 0.62, 0.4), 15.0)
+			inst(v, LIB + "Props/vintage_suitcases.tscn", "Suitcases", Vector3(-2.0, 0, 0.3))
 
 func smoke_vent(r: Node3D, vent_name: String, pos: Vector3, width: float, on: float, off: float, offset: float = 0.0, props: Dictionary = {}) -> Node:
 	var v := inst(r, LIB + "Hazards/smoke_vent.tscn", vent_name, pos)
@@ -365,6 +422,14 @@ func _s2_body_tutorial() -> Node:
 	room_light(c, "StoreLight_2", Vector3(5, 7, -5), Color(0.9, 0.85, 0.7), 1.7, 12.0)
 	hint(c, "noise", Vector3(-5, 0, 3.2), "hint_noise", "Arrastrar cajas hace ruido. Si el ojo se abre del todo, algo vendrá.", "", 3.0)
 	hint(c, "hide", Vector3(-8.2, 0, -3.0), "hint_hide", "E para esconderte en un armario", "hide", 2.6)
+	# Composition: foreground layer, ceiling, lamps and lived-in corners (see dress_room).
+	dress_room(a, {"side_pipes": false, "lamps": []})
+	dress_room(b)
+	vignette(b, "machine", Vector3(-7.3, 0, 7.4), 90.0)
+	vignette(b, "boiler", Vector3(8.2, 0, 6.8))
+	dress_room(c)
+	vignette(c, "storage", Vector3(-7.6, 0, 7.6), 90.0)
+	vignette(c, "workshop", Vector3(8.0, 0, 7.6), -90.0)
 	look(s, "res://materials/environment/body_tutorial_environment.tres")
 	return s
 
@@ -419,6 +484,15 @@ func _s2b_interaction_tutorial() -> Node:
 	smoke_vent(r3, "LaneVent_B", Vector3(2.4, 0, -5.4), 1.8, 1.8, 3.0, 1.5)
 	room_light(r3, "Fill", Vector3(-4, 7, 4), Color(0.95, 0.85, 0.7), 1.4, 14.0)
 	hint(r3, "ride", Vector3(-3.6, 0, -3.8), "hint_push", "Si la sombra está sobre una caja, el cuerpo puede empujarla: la sombra viaja con ella.", "", 3.2)
+	dress_room(r1)
+	vignette(r1, "workshop", Vector3(-7.6, 0, 7.4), 90.0)
+	vignette(r1, "machine", Vector3(7.3, 0, 6.6), -90.0)
+	dress_room(r2)
+	vignette(r2, "boiler", Vector3(-7.8, 0, 6.4))
+	vignette(r2, "storage", Vector3(7.8, 0, 6.8), -90.0)
+	dress_room(r3)
+	vignette(r3, "machine", Vector3(-7.3, 0, 6.8), 90.0)
+	vignette(r3, "workshop", Vector3(8.0, 0, 7.2), -90.0)
 	look(s, "res://materials/environment/body_tutorial_environment.tres")
 	return s
 
@@ -448,7 +522,8 @@ func _s3_hub() -> Node:
 		box(ground, "Path_%d_%d" % [int(b.x), int(b.z)], Vector3(3.2, 0.04, length), mid, path_mat, false, Vector3(0, rad_to_deg(atan2(b.x - a.x, b.z - a.z)), 0))
 	# Plateau with a ramp (installation 2 is up there).
 	box(ground, "Plateau", Vector3(22, 2.5, 22), Vector3(34, 1.25, -10), dirt, true)
-	box(ground, "Ramp", Vector3(8.4, 0.5, 5.0), Vector3(19.5, 1.05, -10), path_mat, true, Vector3(0, 0, 18))
+	# A wide, gentle ramp up to the plateau (installation 2); its landing is kept clear.
+	box(ground, "Ramp", Vector3(11.2, 0.5, 6.0), Vector3(17.9, 0.99, -10), path_mat, true, Vector3(0, 0, 14))
 	# Crater rim: rock spires all around (the natural edge of the world).
 	var rim := node3d(s, "CraterRim")
 	for k in range(30):
@@ -483,7 +558,7 @@ func _s3_hub() -> Node:
 	inst(c1, LIB + "Industrial/water_tank.tscn", "WaterTank", Vector3(7, 0, -6), 0.0)
 	# ---- Secondary crater 2: the second installation, on the plateau.
 	var c2 := node3d(s, "Crater_Installation2", Vector3(36, 2.5, -10))
-	for k in range(8):
+	for k in range(6):
 		var angle := deg_to_rad(-70.0 + k * 34.0)
 		box(c2, "Rock_%d" % k, Vector3(3.2, 3.0 + (k % 2) * 2, 3.2), Vector3(cos(angle) * 9.5, 1.5, sin(angle) * 9.5), dirt, true, Vector3(0, k * 41.0, 5))
 	var e2 := inst(c2, LIB + "World/descent_hole.tscn", "Entrance_2", Vector3(1, 0, -1), 0.0)
@@ -494,7 +569,7 @@ func _s3_hub() -> Node:
 	var sp2 := inst(c2, LIB + "World/spawn_point.tscn", "Spawn_Installation2", Vector3(-5, 0.2, -0.5), 90.0)
 	sp2.set("spawn_id", "installation_2")
 	sp2.set("arrival_message", "Sales de la instalación. Algo en la torre ha notado tu luz.")
-	inst(c2, LIB + "Vehicles/abandoned_truck.tscn", "Truck", Vector3(-4, 0, 5), 70.0)
+	inst(c2, LIB + "Vehicles/abandoned_truck.tscn", "Truck", Vector3(5.5, 0, 5.5), 20.0)
 	# ---- The central construction: the Extraction Core. Visible from everywhere.
 	var core := node3d(s, "ExtractionCore", Vector3(0, 0, -40))
 	var concrete := pbr("damaged_concrete")
@@ -543,7 +618,7 @@ func _s3_hub() -> Node:
 	var points := []
 	for p in [Vector3(-18, 0, 4), Vector3(-6, 0, 16), Vector3(10, 0, 10), Vector3(16, 0, -2), Vector3(4, 0, -16), Vector3(-14, 0, -10)]:
 		points.append(marker(patrol, "Waypoint_%d" % points.size(), p))
-	var m := monster(s, "Extractor", Vector3(-18, 0, 4), 0.0, {"walk_speed": 2.1, "investigate_speed": 2.8, "chase_speed": 3.6,
+	var m := monster(s, "Extractor", Vector3(-18, 0, 4), 0.0, {"walk_speed": 3.0, "investigate_speed": 3.8, "chase_speed": 4.0, "waypoint_pause": 1.8, "scan_degrees": 48.0, "scan_period": 3.6, "hearing_range": 26.0, "lose_sight_time": 2.6,
 		"vision_range": 14.0, "vision_angle": 75.0, "search_time": 6.0, "eye_height": 5.6, "bounds": Rect2(-52.0, -52.0, 104.0, 104.0)})
 	m.set("patrol_points", paths(m, points))
 	hint(s, "hide", Vector3(-15.5, 0, 10.5), "hint_hide", "E para esconderte. La máquina patrulla estos caminos.", "hide", 3.0)
@@ -641,7 +716,16 @@ func _s5_installation_2() -> Node:
 	room_light(r4, "FragmentLight", Vector3(0, 5, -1), Color(1.0, 0.85, 0.6), 1.8, 10.0)
 	inst(r4, LIB + "Vehicles/abandoned_truck.tscn", "Truck", Vector3(-6, 0, -5), 20.0)
 	inst(r4, LIB + "Vehicles/mine_cart.tscn", "Cart", Vector3(6.5, 0, -6), 10.0)
-	look(s)
+	dress_room(r1, {"entrance_x": 99.0})
+	vignette(r1, "machine", Vector3(7.3, 0, 6.6), -90.0)
+	dress_room(r2)
+	vignette(r2, "workshop", Vector3(8.0, 0, 7.2), -90.0)
+	vignette(r2, "storage", Vector3(-7.6, 0, 7.6), 90.0)
+	dress_room(r3)
+	vignette(r3, "boiler", Vector3(8.2, 0, 6.6))
+	dress_room(r4, {"side_pipes": true})
+	vignette(r4, "storage", Vector3(7.6, 0, 5.2), -90.0)
+	look(s, "res://materials/environment/interior_environment.tres")
 	return s
 
 # =============================================================================================
@@ -778,6 +862,16 @@ func _s6_extraction_core() -> Node:
 	var portal := inst(r4, LIB + "World/light_portal.tscn", "Portal", Vector3(5.5, 0, -11.5))
 	room_light(r4, "SoulLight", Vector3(0, 6, -6), Color(0.55, 0.85, 0.75), 2.6, 16.0)
 	room_light(r4, "Fill", Vector3(0, 8, 5), Color(0.7, 0.75, 0.85), 1.4, 16.0)
+	dress_room(r1, {"entrance_x": 99.0})
+	vignette(r1, "machine", Vector3(-7.3, 0, 7.4), 90.0)
+	dress_room(r2)
+	vignette(r2, "boiler", Vector3(8.2, 0, 7.6))
+	var walk := inst(r2, LIB + "Industrial/kit_catwalk.tscn", "Catwalk", Vector3(-4.0, 3.0, -8.6))
+	dress_room(r3, {"lamps": [Vector3(0, 9.8, 4.0)]})
+	inst(r3, LIB + "Industrial/kit_control_cabinet.tscn", "Cabinet", Vector3(8.6, 0, 5.0), -90.0)
+	dress_room(r4, {"lamps": [Vector3(-5.0, 9.8, 5.0)]})
+	vignette(r4, "machine", Vector3(-7.3, 0, -4.2), 90.0)
+	vignette(r4, "boiler", Vector3(7.8, 0, -4.0))
 	# ---- The director.
 	var director := add(s, with_script(Node.new(), "res://scripts/boss/boss_director.gd"), "BossDirector")
 	director.set("p1_lanterns", paths(director, [lamp1]))
@@ -789,5 +883,5 @@ func _s6_extraction_core() -> Node:
 	director.set("exit_gate", director.get_path_to(exit_door))
 	director.set("portal", director.get_path_to(portal))
 	director.set("p4_red_lights", paths(director, [core_eyes]))
-	look(s)
+	look(s, "res://materials/environment/interior_environment.tres")
 	return s

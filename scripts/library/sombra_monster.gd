@@ -224,7 +224,11 @@ func _update_scan(delta: float) -> void:
 	_scan_clock += delta
 	var target := 0.0
 	if state != State.CHASE and state != State.DORMANT and sweep_degrees <= 0.0 and scan_degrees > 0.0:
-		target = deg_to_rad(scan_degrees) * sin(TAU * _scan_clock / maxf(0.5, scan_period))
+		# Stopped at a waypoint or searching, it looks around wider and faster: it is hunting.
+		var searching := _pause > 0.0 or state == State.SEARCH
+		var amplitude := scan_degrees * (1.6 if searching else 1.0)
+		var period := scan_period * (0.7 if searching else 1.0)
+		target = deg_to_rad(amplitude) * sin(TAU * _scan_clock / maxf(0.5, period))
 	_scan = lerpf(_scan, target, minf(1.0, delta * 4.0))
 	_update_vision_fan()
 
