@@ -25,7 +25,11 @@ extends Node
 @export var p3_room := 3
 @export var p3_monster: NodePath
 @export var p3_delay := 1.4
-@export_multiline var p3_intro := "El suelo tiembla detrás de ti. ¡CORRE!"
+## The chase starts when the body goes this far from the room center (toward the back).
+@export var p3_trigger_offset := 3.0
+## Seconds the machine keeps walking away after a failed search before hunting again.
+@export var p3_resume_delay := 3.0
+@export_multiline var p3_intro := "La pared revienta. La máquina entra en la galería. ¡CORRE!"
 @export_group("Phase 4 · Core")
 @export var p4_room := 4
 @export var socket: NodePath
@@ -45,6 +49,9 @@ var _surge_timer := 0.0
 var _warned := false
 var _first_surge_done := false
 var _finale_done := false
+var _chase_armed := false
+var _chase_started := false
+var _resume_timer := 0.0
 
 func _ready() -> void:
 	_game = get_parent()
@@ -62,6 +69,7 @@ func _process(delta: float) -> void:
 	if _game.dying: return
 	if _room == p1_room: _surges(delta, p1_lanterns, p1_surge_interval, p1_surge_duration)
 	elif _room == p2_room: _surges(delta, p2_lanterns, p2_surge_interval, p2_surge_duration)
+	elif _room == p3_room: _update_chase()
 
 func _enter(index: int) -> void:
 	_surge_timer = 0.0
@@ -71,25 +79,48 @@ func _enter(index: int) -> void:
 		_game._sfx("monster_growl", -2.0)
 		_surge_timer = p1_surge_interval - 4.0
 	elif index == p2_room: _say(p2_intro, 4.0)
-	elif index == p3_room: _start_chase()
+	elif index == p3_room: _arm_chase()
 	elif index == p4_room: _say(p4_intro, 4.5)
 
 func _on_room_restarted(index: int) -> void:
 	_surge_timer = 0.0
 	_warned = false
-	if index == p3_room: _start_chase()
+	if index == p3_room: _arm_chase()
 
-func _start_chase() -> void:
+## Phase 3: the room is quiet until the body crosses `p3_trigger_offset` (from the room center
+## toward the back); then the machine breaks in and hunts. Hiding makes it search; when it gives
+## up and the body is out in the open again, it resumes the hunt.
+func _arm_chase() -> void:
+	_chase_armed = true
+	_chase_started = false
 	var monster := get_node_or_null(p3_monster) as SombraMonster
 	if monster == null: return
 	monster.active = false
-	await get_tree().create_timer(p3_delay).timeout
-	if not is_inside_tree() or _game.room_index != p3_room: return
-	monster.active = true
-	monster.visible = true
-	monster.always_hunt = true
-	monster.force_chase()
-	_say(p3_intro, 3.0)
+	monster.visible = false
+	_game._sfx("monster_step", -6.0)
+
+func _update_chase() -> void:
+	var monster := get_node_or_null(p3_monster) as SombraMonster
+	if monster == null or not is_instance_valid(_game.body): return
+	var room: SombraRoom = _game._room()
+	if _chase_armed and _game.body.global_position.z < room.get_center_z() + p3_trigger_offset:
+		_chase_armed = false
+		_chase_started = true
+		monster.reset_state()
+		monster.active = true
+		monster.visible = true
+		monster.always_hunt = true
+		monster.force_chase()
+		_game._sfx("death_sting", -8.0)
+		_say(p3_intro, 3.0)
+	elif _chase_started and monster.active and not bool(_game.body.get_meta("hidden", false)):
+		# After a failed search it heads back toward where it broke in for a moment: that is the
+		# window hiding buys. Then it resumes the hunt.
+		if monster.state == SombraMonster.State.RETURN or monster.state == SombraMonster.State.PATROL:
+			_resume_timer += get_process_delta_time()
+			if _resume_timer < p3_resume_delay: return
+			_resume_timer = 0.0
+			monster.force_chase()
 
 func _surges(delta: float, lanterns: Array[NodePath], interval: float, duration: float) -> void:
 	_surge_timer += delta

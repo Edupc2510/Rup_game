@@ -399,8 +399,13 @@ func _hub() -> void:
 	var m_start := monster.global_position
 	await _frames(120)
 	_check(monster.global_position.distance_to(m_start) > 1.0 and monster.state == SombraMonster.State.PATROL, "The Extractor patrols its route")
-	var forward := Vector3(sin(monster.rotation.y), 0, cos(monster.rotation.y))
-	game.body.global_position = monster.global_position + forward * 6.0 + Vector3(0, 0.3, 0)
+	var seen := false
+	for i in range(60 * 8):
+		var yaw: float = monster.rotation.y + monster._scan
+		game.body.global_position = monster.global_position + Vector3(sin(yaw), 0, cos(yaw)) * 6.0 + Vector3(0, 0.3, 0)
+		await physics_frame
+		if monster.state == SombraMonster.State.CHASE: seen = true; break
+	_check(seen, "Standing in its red cone, the detection fills and it starts a chase")
 	var caught := false
 	for i in range(60 * 12):
 		await physics_frame
@@ -658,18 +663,41 @@ func _boss() -> void:
 		game._recall_shadow("")
 	await _frames(70)
 	_check((r2.get_node("ExitDoor") as SombraGate).is_open, "Phase 2: both levers open the door")
-	# Phase 3: the chase.
+	# Phase 3: a breather, then the machine breaks in; smoke, a locker, and the shadow opens the way.
 	game._enter_room(3)
-	var m3: SombraMonster = game.rooms[2].get_node("Extractor_Phase3")
-	game.body.global_position = game.rooms[2].get_spawn_position() + Vector3(0, 0.1, 0)
-	await _frames(int(director.p3_delay * 60) + 20)
-	_check(m3.active and m3.state == SombraMonster.State.CHASE, "Phase 3: the machine hunts the body")
+	var r3: SombraRoom = game.rooms[2]
+	var m3: SombraMonster = r3.get_node("Extractor_Phase3")
+	game.body.global_position = r3.get_spawn_position() + Vector3(0, 0.1, 0)
+	await _frames(60)
+	_check(not m3.active and not m3.visible, "Phase 3: the gallery is quiet when the body arrives")
+	game.body.global_position = Vector3(6.0, 0.1, r3.get_center_z() + 2.0)
+	await _frames(10)
+	_check(m3.active and m3.state == SombraMonster.State.CHASE, "Phase 3: crossing the first row, the machine breaks in and hunts")
+	var locker3: SombraHideSpot = r3.get_node("Locker_B")
+	game.body.global_position = locker3.get_exit_position() + Vector3(0, 0.1, 0)
+	await _frames(2)
+	game._interact()
+	await _until(func() -> bool: return m3.state == SombraMonster.State.SEARCH, 300)
+	_check(game.hiding_in == locker3 and m3.state == SombraMonster.State.SEARCH, "Phase 3: hidden in a locker, the machine has to search")
+	await _until(func() -> bool: return m3.state != SombraMonster.State.SEARCH, 600)
+	game._interact()
+	await _frames(20)
+	await _frames(200)
+	_check(m3.state == SombraMonster.State.CHASE, "Phase 3: out of the locker, it hunts again after a moment")
 	m3.active = false
-	await _release_from(Vector3(1.5, 0.1, game.rooms[2].get_center_z() - 7.5))
-	_check(await _shadow_walk_to_lever(), "Phase 3: the exit lever is a few steps from the release point")
+	await _release_from(Vector3(-4.5, 0.1, r3.get_center_z() - 5.5))
+	_check(await _shadow_walk_to_lever(), "Phase 3: the shadow reaches the curtain lever across the room")
+	_check((r3.get_node("ExitCurtain_1") as SombraHazard).get_state() == "paused", "Phase 3: the smoke curtain pauses")
 	game._recall_shadow("")
-	await _frames(70)
-	_check((game.rooms[2].get_node("ExitDoor") as SombraGate).is_open, "Phase 3: the corridor door opens")
+	game.body.global_position = Vector3(5.5, 0.1, r3.get_center_z() - 5.5)
+	Input.action_press("move_forward")
+	var escaped := false
+	for i in range(240):
+		await physics_frame
+		if game.room_index == 4: escaped = true; break
+		if game.dying: break
+	Input.action_release("move_forward")
+	_check(escaped, "Phase 3: the body escapes through the paused smoke")
 	# Phase 4: the core. Red windows take turns; the body waits where they are not.
 	game._enter_room(4)
 	var r4: SombraRoom = game.rooms[3]

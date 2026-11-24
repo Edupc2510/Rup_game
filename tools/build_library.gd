@@ -47,6 +47,7 @@ func _initialize() -> void:
 	build(LIB + "Hazards/red_searchlight.tscn", _red_searchlight)
 	build(LIB + "Hazards/red_window_lights.tscn", _red_windows)
 	build(LIB + "World/descent_hole.tscn", _descent_hole)
+	build(LIB + "Levers/machine_stand.tscn", _machine_stand)
 	for item in KIT:
 		build(LIB + "Industrial/kit_%s.tscn" % item[0], _kit.bind(item[0], item[1], item[2]))
 	print("Library done.")
@@ -626,3 +627,18 @@ func _kit(model: String, collision: Vector3, center: Vector3) -> Node:
 		shape.position = center
 		add(root_node, shape, "Collision")
 	return root_node
+
+func _machine_stand() -> Node:
+	# A lever mechanism's body: a fixed shadow caster (not solid: the figure passes in front of its
+	# silhouette) that a pillar lever sits on top of, at the height of the short iron post.
+	var stand := begin(StaticBody3D.new(), "MachineStand", "res://scripts/library/sombra_movable_box.gd")
+	stand.set("pushable", false)
+	stand.set("solid_shadow", false)
+	var shape := CollisionShape3D.new()
+	var s := BoxShape3D.new()
+	s.size = Vector3(0.9, 0.88, 0.8)
+	shape.shape = s
+	shape.position = Vector3(0, 0.44, 0)
+	add(stand, shape, "Collision")
+	inst(stand, LIB + "Industrial/kit_lever_machine.tscn", "Machine")
+	return stand

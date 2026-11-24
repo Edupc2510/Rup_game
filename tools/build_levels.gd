@@ -99,7 +99,7 @@ func crate(r: Node3D, crate_name: String, pos: Vector3, tall: bool = false) -> N
 
 ## A pillar lever on a post (tall: lever at 3.9 m; short: 0.9 m), targets assigned.
 func pillar_lever(r: Node3D, lever_name: String, pos: Vector3, tall: bool, targets: Array) -> Node:
-	inst(r, LIB + ("Environment/iron_post_stand_tall.tscn" if tall else "Environment/iron_post_stand.tscn"), lever_name + "_Post", Vector3(pos.x, 0, pos.z))
+	inst(r, LIB + ("Environment/iron_post_stand_tall.tscn" if tall else "Levers/machine_stand.tscn"), lever_name + "_Post", Vector3(pos.x, 0, pos.z), 0.0 if absf(pos.x) < 9.0 else 90.0)
 	var lever := inst(r, LIB + "Levers/pillar_lever.tscn", lever_name, Vector3(pos.x, 3.9 if tall else 0.9, pos.z))
 	lever.set("targets", paths(lever, targets))
 	return lever
@@ -761,8 +761,8 @@ func _s6_extraction_core() -> Node:
 		[Vector3(-1.5, 7.0, -9.7), Vector3(1.0, 0, 4.2)],
 		[Vector3(4.5, 7.0, -9.7), Vector3(8.6, 0, -5.4)]],
 		{"radius": 2.0, "window_time": 2.6, "gap_time": 0.7, "on_detect": "CATCH", "exposure_time": 0.9})
-	box(r1, "CoverMachine", Vector3(3.0, 3.6, 3.0), Vector3(-2.5, 1.8, 2.5), rust, true)
-	cyl(r1, "CoverBoiler", 1.2, 1.2, 3.2, Vector3(-6, 1.6, 3), rust, Vector3.ZERO, true)
+	inst(r1, LIB + "Industrial/kit_machine_press.tscn", "CoverMachine", Vector3(-2.5, 0, 2.5), 0.0)
+	inst(r1, LIB + "Industrial/kit_boiler_tank.tscn", "CoverBoiler", Vector3(-6, 0, 3), 0.0)
 	box(r1, "CoverPillar", Vector3(1.2, 9, 1.2), Vector3(-3.5, 4.5, -4), wall, true)
 	room_light(r1, "Fill", Vector3(3, 7, 6), Color(0.7, 0.75, 0.85), 1.1, 14.0)
 	hint(r1, "red_light", Vector3(0.5, 0, 6.0), "hint_noise", "La luz roja es la mirada de la máquina. Avanza cuando su círculo esté lejos.", "", 3.5)
@@ -806,24 +806,29 @@ func _s6_extraction_core() -> Node:
 	inst(r2, LIB + "Hiding/locker.tscn", "Locker_A", Vector3(-9.3, 0, 6.0), 90.0)
 	inst(r2, LIB + "Hiding/locker.tscn", "Locker_B", Vector3(9.3, 0, -5.0), -90.0)
 	room_light(r2, "Fill", Vector3(0, 8, 6), Color(0.7, 0.75, 0.85), 1.0, 14.0)
-	# ---- Phase 3: the extraction corridor. The final chase.
+	# ---- Phase 3: the extraction gallery. A breather, then the machine breaks in: zig-zag through
+	# smoke vents (each row has one way through), hide in a locker to make it search, and let the
+	# shadow pause the smoke curtain at the exit from a lever on the far side of the room.
 	var cz3 := -48.0
-	var r3 := room(rooms, "03_ExtractionCorridor", cz3, {"wall_mat": wall, "spawn": Vector3(5.5, 0.08, 8.5), "shadow_allowed": true})
-	var d3 := door(r3)
-	for item in [[-8.1, 3.8], [-2.2, 3.0], [6.0, 8.0]]:
-		box(r3, "MachineWall_%d" % int(item[0]), Vector3(item[1], 3.0, 1.2), Vector3(item[0], 1.5, 1.0), rust, true)
-	# The two gaps in the machine wall (x -6.2..-3.7 and -0.7..2.0) are fully covered by vents.
-	for gap in [[-4.95, 2.6], [0.65, 2.8]]:
-		var x: float = gap[0]
-		var vent := inst(r3, LIB + "Hazards/steam_vent.tscn", "Vent_%d" % int(x * 10), Vector3(x, 0, 1.0))
-		vent.set("size", Vector3(gap[1], 2.4, 1.6))
-		vent.set("active_time", 1.2)
-		vent.set("inactive_time", 1.6)
-		vent.set("cycle_offset", 0.0 if x < 0.0 else 1.4)
-	lantern(r3, "ExitLantern", Vector3(1, 0.05, -4), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 6.0})
-	pillar_lever(r3, "Lever_3", Vector3(-1.0, 0, -9.55), false, [d3])
-	var m3 := monster(r3, "Extractor_Phase3", Vector3(-7.0, 0, 8.5), 90.0, {"chase_speed": 3.0, "ignore_hiding": true,
-		"always_hunt": true, "vision_range": 30.0, "bounds": Rect2(-9.0, cz3 - 9.5, 18.0, 19.0)})
+	var r3 := room(rooms, "03_ExtractionGallery", cz3, {"wall_mat": wall, "spawn": Vector3(5.5, 0.08, 8.5),
+		"enter_message": "Una galería de extracción. Algo golpea la pared del fondo."})
+	var curtain3: Array = []
+	for k in range(3):
+		curtain3.append(smoke_vent(r3, "ExitCurtain_%d" % k, Vector3(2.85 + k * 2.65, 0, -7.0), 2.65, 0.0, 0.0, 0.0,
+			{"mechanism_mode": "PAUSE", "pause_time": 6.0, "death_message": "La cortina de humo no se abre sola: la sombra puede pararla."}))
+	machine_row(r3, "ExitBarrier", -7.0, [[1.5, 9.5]], 2.0)
+	machine_row(r3, "RowA", 4.0, [[4.2, 7.8]], 2.0)
+	smoke_vent(r3, "RowAVent", Vector3(6.0, 0, 4.0), 3.6, 1.4, 1.8)
+	machine_row(r3, "RowB", -1.0, [[-6.8, -3.2]], 2.0)
+	smoke_vent(r3, "RowBVent", Vector3(-5.0, 0, -1.0), 3.6, 1.4, 1.8, 0.9)
+	lantern(r3, "GalleryLantern", Vector3(-3.5, 0.05, -3.0), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 7.0})
+	var lever3 := pillar_lever(r3, "CurtainLever", Vector3(-2.2, 0, -9.55), false, curtain3)
+	lever3.set("one_shot", false)
+	lever3.set("activation_message", "El humo se detiene. ¡Vuelve al cuerpo y corre!")
+	inst(r3, LIB + "Hiding/locker.tscn", "Locker_A", Vector3(-9.3, 0, 1.6), 90.0)
+	inst(r3, LIB + "Hiding/locker.tscn", "Locker_B", Vector3(9.3, 0, -4.0), -90.0)
+	var m3 := monster(r3, "Extractor_Phase3", Vector3(-7.0, 0, 8.5), 90.0, {"chase_speed": 2.7, "investigate_speed": 2.7,
+		"always_hunt": true, "vision_range": 30.0, "search_time": 3.5, "bounds": Rect2(-9.0, cz3 - 9.5, 18.0, 19.0)})
 	room_light(r3, "RedAlarm", Vector3(0, 8, 0), Color(1.0, 0.2, 0.1), 1.6, 16.0)
 	# ---- Phase 4: the core. Place the star.
 	var cz4 := -72.0
