@@ -64,8 +64,26 @@ func _run() -> void:
 func _shadow_tutorial() -> void:
 	print("Sequence 1 · shadow tutorial")
 	await _load("shadow_tutorial")
-	_check(game.lights.size() == 11 and game.levers.size() == 2 and game.chaser != null, "The factory wall, its lights, levers and the monster silhouette are found")
+	_check(game.lights.size() >= 11 and game.levers.size() == 2 and game.chaser != null, "The factory wall, its lights, levers and the monster silhouette are found")
+	var crushers := 0
+	for hazard in game.hazards:
+		if hazard.active_time > 0.0: crushers += 1
+	_check(crushers == 0, "No crushing object anywhere in the shadow tutorial")
+	var lit_gap := false
+	for i in range(0, 1100):
+		var x := -3.5 + i * 0.05
+		if game._zone_at(x, 2.0).size.x <= 0.0: lit_gap = true
+	_check(not lit_gap, "The whole first part (and the route) is lit: no dark gaps")
+	var square_lights := true
+	for light in game.lights:
+		for child in light.get_children():
+			if child is SpotLight3D and (child as SpotLight3D).light_projector == null: square_lights = false
+	_check(square_lights, "Every lit area is a rectangular projector (no round spots)")
 	await _frames(10)
+	var lever_silhouettes := 0
+	for child in game.platform_root.get_children():
+		if child.name.begins_with("LeverHandleSilhouette"): lever_silhouettes += 1
+	_check(lever_silhouettes == 2, "Both levers are visible as projected silhouettes in the shadow world")
 	_check(not game.dead and absf(game.shadow_y) < 0.05, "The shadow starts standing in the first light")
 	var deaths := 0
 	var was_dead := false

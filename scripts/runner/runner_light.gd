@@ -75,18 +75,52 @@ func _spot() -> SpotLight3D:
 			return child
 	return null
 
+## The light is a RECTANGLE, exactly the lit area (like the lanterns' square projectors in the
+## rooms): a projector placed square-on to the wall with a texture of the area's proportions.
+## The lamp model hangs above as presentation.
+const PROJECTOR_DISTANCE := 22.0
+static var _projectors: Dictionary = {}
+
 func _aim() -> void:
 	var lamp := Vector3(0, size.y + lamp_height, lamp_distance)
 	var model := get_node_or_null("LampModel") as Node3D
 	if model: model.position = lamp + Vector3.UP * 0.3
+	var w := size.x
+	var h := size.y - visual_bottom
+	var center := Vector3(0, (size.y + visual_bottom) * 0.5, 0)
+	var radius := sqrt(w * w + h * h) * 0.5 * 1.03
 	for child in get_children():
 		if child is SpotLight3D:
 			var spot := child as SpotLight3D
-			var target := Vector3(0, (size.y + visual_bottom) * 0.5, 0)
-			spot.transform = Transform3D(Basis.looking_at(target - lamp, Vector3.UP), lamp)
-			var reach := Vector2(size.x * 0.5, (size.y - visual_bottom) * 0.5).length()
-			spot.spot_angle = clampf(rad_to_deg(atan(reach / lamp.distance_to(target))) + 4.0, 10.0, 80.0)
-			spot.spot_range = lamp.distance_to(target) + 6.0
+			var pos := center + Vector3(0, 0, PROJECTOR_DISTANCE)
+			spot.transform = Transform3D(Basis.looking_at(Vector3.FORWARD, Vector3.UP), pos)
+			spot.spot_angle = rad_to_deg(atan(radius / PROJECTOR_DISTANCE))
+			spot.spot_range = PROJECTOR_DISTANCE + 2.0
+			spot.spot_attenuation = 0.0
+			spot.spot_angle_attenuation = 0.05
+			spot.light_projector = _rect_projector(w / (2.0 * radius), h / (2.0 * radius))
+			# Projectors need shadow mapping; nothing casts into it, so the rectangle stays exact.
+			spot.shadow_enabled = true
+			spot.shadow_caster_mask = 0
+
+## Soft-edged rectangle filling (fx, fy) of the projector texture, centered.
+static func _rect_projector(fx: float, fy: float) -> Texture2D:
+	var key := "%.3f_%.3f" % [fx, fy]
+	if _projectors.has(key): return _projectors[key]
+	var n := 256
+	var image := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var noise := FastNoiseLite.new()
+	noise.seed = 31
+	noise.frequency = 0.04
+	for y in range(n):
+		for x in range(n):
+			var p := Vector2((x + 0.5) / n - 0.5, (y + 0.5) / n - 0.5)
+			var d := minf(fx * 0.5 - absf(p.x), fy * 0.5 - absf(p.y))
+			var v := smoothstep(-0.008, 0.008, d) * (0.94 + 0.06 * noise.get_noise_2d(x, y))
+			image.set_pixel(x, y, Color(v, v, v, 1.0))
+	var tex := ImageTexture.create_from_image(image)
+	_projectors[key] = tex
+	return tex
 
 func _refresh() -> void:
 	if not is_inside_tree(): return

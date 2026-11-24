@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/model_skin.gd" id="1_ik7kn"]
+[ext_resource type="PackedScene" path="res://assets/models/industrial/catwalk.glb" id="2_laf78"]
+
+[node name="Catwalk" type="Node3D" unique_id=893961409]
+script = ExtResource("1_ik7kn")
+
+[node name="Model" type="Node3D" parent="." unique_id=1834549502 instance=ExtResource("2_laf78")]

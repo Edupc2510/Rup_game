@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/model_skin.gd" id="1_csyot"]
+[ext_resource type="PackedScene" path="res://assets/models/industrial/observation_window.glb" id="2_3jobr"]
+
+[node name="ObservationWindow" type="Node3D" unique_id=845201473]
+script = ExtResource("1_csyot")
+
+[node name="Model" type="Node3D" parent="." unique_id=87259879 instance=ExtResource("2_3jobr")]

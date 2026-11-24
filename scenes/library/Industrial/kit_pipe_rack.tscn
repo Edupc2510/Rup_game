@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/model_skin.gd" id="1_pxtta"]
+[ext_resource type="PackedScene" path="res://assets/models/industrial/pipe_rack.glb" id="2_2piai"]
+
+[node name="PipeRack" type="Node3D" unique_id=1812727140]
+script = ExtResource("1_pxtta")
+
+[node name="Model" type="Node3D" parent="." unique_id=1889539811 instance=ExtResource("2_2piai")]

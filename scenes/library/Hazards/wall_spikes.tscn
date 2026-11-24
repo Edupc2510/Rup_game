@@ -1,137 +1,16 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/library/sombra_hazard.gd" id="1_upqv8"]
+[ext_resource type="Script" path="res://scripts/library/sombra_hazard.gd" id="1_2gk10"]
+[ext_resource type="PackedScene" path="res://scenes/library/Industrial/kit_spike_strip.tscn" id="2_7c57j"]
+[ext_resource type="Script" path="res://scripts/library/model_skin.gd" id="3_24dcm"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_08u6x"]
-albedo_color = Color(0.1, 0.1, 0.11, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_bymwy"]
-size = Vector3(2.6, 0.12, 0.3)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2gk10"]
-albedo_color = Color(0.22, 0.2, 0.18, 1)
-metallic = 0.9
-roughness = 0.45
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_7c57j"]
-top_radius = 0.0
-bottom_radius = 0.11
-height = 0.65
-radial_segments = 6
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_24dcm"]
-top_radius = 0.0
-bottom_radius = 0.11
-height = 0.65
-radial_segments = 6
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_80t0j"]
-top_radius = 0.0
-bottom_radius = 0.11
-height = 0.65
-radial_segments = 6
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_yxl6t"]
-top_radius = 0.0
-bottom_radius = 0.11
-height = 0.65
-radial_segments = 6
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_ol0cv"]
-top_radius = 0.0
-bottom_radius = 0.11
-height = 0.65
-radial_segments = 6
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_hg2rj"]
-top_radius = 0.0
-bottom_radius = 0.11
-height = 0.65
-radial_segments = 6
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_12rv8"]
-top_radius = 0.0
-bottom_radius = 0.11
-height = 0.65
-radial_segments = 6
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_vn610"]
-top_radius = 0.0
-bottom_radius = 0.11
-height = 0.65
-radial_segments = 6
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_37ekv"]
-top_radius = 0.0
-bottom_radius = 0.11
-height = 0.65
-radial_segments = 6
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_sm45a"]
-top_radius = 0.0
-bottom_radius = 0.11
-height = 0.65
-radial_segments = 6
-
-[node name="WallSpikes" type="Node3D" unique_id=1152680013]
-script = ExtResource("1_upqv8")
+[node name="WallSpikes" type="Node3D" unique_id=1570196390]
+script = ExtResource("1_2gk10")
 size = Vector3(2.5, 0.7, 1.4)
 affects_body = false
 affects_shadow = true
 death_message = "Los pinchos desgarran la sombra."
 
-[node name="Rail" type="MeshInstance3D" parent="." unique_id=20707855]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.3)
-material_override = SubResource("StandardMaterial3D_08u6x")
-mesh = SubResource("BoxMesh_bymwy")
-
-[node name="Spike_0" type="MeshInstance3D" parent="." unique_id=1478228939]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.13, 0.4, 0.3)
-material_override = SubResource("StandardMaterial3D_2gk10")
-mesh = SubResource("CylinderMesh_7c57j")
-
-[node name="Spike_1" type="MeshInstance3D" parent="." unique_id=1562288560]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0.4, 0.3)
-material_override = SubResource("StandardMaterial3D_2gk10")
-mesh = SubResource("CylinderMesh_24dcm")
-
-[node name="Spike_2" type="MeshInstance3D" parent="." unique_id=275069249]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.63, 0.4, 0.3)
-material_override = SubResource("StandardMaterial3D_2gk10")
-mesh = SubResource("CylinderMesh_80t0j")
-
-[node name="Spike_3" type="MeshInstance3D" parent="." unique_id=1429429453]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.4, 0.3)
-material_override = SubResource("StandardMaterial3D_2gk10")
-mesh = SubResource("CylinderMesh_yxl6t")
-
-[node name="Spike_4" type="MeshInstance3D" parent="." unique_id=781134661]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 0.4, 0.3)
-material_override = SubResource("StandardMaterial3D_2gk10")
-mesh = SubResource("CylinderMesh_ol0cv")
-
-[node name="Spike_5" type="MeshInstance3D" parent="." unique_id=1542990486]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.4, 0.3)
-material_override = SubResource("StandardMaterial3D_2gk10")
-mesh = SubResource("CylinderMesh_hg2rj")
-
-[node name="Spike_6" type="MeshInstance3D" parent="." unique_id=684325611]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.37, 0.4, 0.3)
-material_override = SubResource("StandardMaterial3D_2gk10")
-mesh = SubResource("CylinderMesh_12rv8")
-
-[node name="Spike_7" type="MeshInstance3D" parent="." unique_id=704604806]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.4, 0.3)
-material_override = SubResource("StandardMaterial3D_2gk10")
-mesh = SubResource("CylinderMesh_vn610")
-
-[node name="Spike_8" type="MeshInstance3D" parent="." unique_id=1681477797]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.87, 0.4, 0.3)
-material_override = SubResource("StandardMaterial3D_2gk10")
-mesh = SubResource("CylinderMesh_37ekv")
-
-[node name="Spike_9" type="MeshInstance3D" parent="." unique_id=708009090]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.12, 0.4, 0.3)
-material_override = SubResource("StandardMaterial3D_2gk10")
-mesh = SubResource("CylinderMesh_sm45a")
+[node name="SpikeStrip" type="Node3D" parent="." unique_id=645651820 instance=ExtResource("2_7c57j")]
+transform = Transform3D(1.25, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0, 0.3)
+script = ExtResource("3_24dcm")

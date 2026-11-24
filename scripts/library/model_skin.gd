@@ -1,0 +1,56 @@
+@tool
+class_name SombraModelSkin
+extends Node3D
+## Dresses an imported model (GLB from Blender or any source) with the project's materials by
+## material NAME: every surface whose material is called like a key of `materials` gets that
+## material. Replace the model child freely; keep the names (rust, dark_metal, concrete,
+## glow_red, glass) or add your own keys here. Works in the editor too.
+
+@export var materials: Dictionary = {
+	"rust": preload("res://materials/pbr/rusted_metal.tres"),
+	"concrete": preload("res://materials/pbr/damaged_concrete.tres"),
+}
+## Tint for names not in `materials` but known (dark_metal, glass, glow_red), generated once.
+@export var dark_metal_color := Color(0.08, 0.08, 0.09)
+@export var glow_color := Color(1.0, 0.12, 0.06)
+
+static var _generated: Dictionary = {}
+
+func _ready() -> void:
+	apply()
+
+func apply() -> void:
+	for node in find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		if mesh_node.mesh == null: continue
+		for i in range(mesh_node.mesh.get_surface_count()):
+			var source := mesh_node.mesh.surface_get_material(i)
+			if source == null: continue
+			var key := source.resource_name.to_lower().get_slice(".", 0)
+			var target: Material = materials.get(key, _builtin(key))
+			if target: mesh_node.set_surface_override_material(i, target)
+
+func _builtin(key: String) -> Material:
+	if _generated.has(key): return _generated[key]
+	var m: StandardMaterial3D
+	match key:
+		"dark_metal":
+			m = StandardMaterial3D.new()
+			m.albedo_color = dark_metal_color
+			m.metallic = 0.8
+			m.roughness = 0.55
+		"glass":
+			m = StandardMaterial3D.new()
+			m.albedo_color = Color(0.02, 0.025, 0.03)
+			m.metallic = 0.3
+			m.roughness = 0.1
+		"glow_red":
+			m = StandardMaterial3D.new()
+			m.albedo_color = glow_color
+			m.emission_enabled = true
+			m.emission = glow_color
+			m.emission_energy_multiplier = 2.5
+		_:
+			return null
+	_generated[key] = m
+	return m

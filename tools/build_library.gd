@@ -47,6 +47,8 @@ func _initialize() -> void:
 	build(LIB + "Hazards/red_searchlight.tscn", _red_searchlight)
 	build(LIB + "Hazards/red_window_lights.tscn", _red_windows)
 	build(LIB + "World/descent_hole.tscn", _descent_hole)
+	for item in KIT:
+		build(LIB + "Industrial/kit_%s.tscn" % item[0], _kit.bind(item[0], item[1], item[2]))
 	print("Library done.")
 	quit(0)
 
@@ -164,8 +166,8 @@ func _wall_spikes() -> Node:
 	hazard.set("affects_shadow", true)
 	hazard.set("death_message", "Los pinchos desgarran la sombra.")
 	var iron := col(Color(0.22, 0.2, 0.18), 0.45, 0.9)
-	box(hazard, "Rail", Vector3(2.6, 0.12, 0.3), Vector3(0, 0.06, 0.3), col(IRON))
-	for i in range(10): cyl(hazard, "Spike_%d" % i, 0.0, 0.11, 0.65, Vector3(-1.13 + i * 0.25, 0.4, 0.3), iron, Vector3.ZERO, false, 6)
+	var strip := inst(hazard, LIB + "Industrial/kit_spike_strip.tscn", "SpikeStrip", Vector3(0, 0, 0.3))
+	(strip as Node3D).scale = Vector3(1.25, 1.1, 1.0)
 	return hazard
 
 func _wall_crusher() -> Node:
@@ -212,7 +214,7 @@ func _runner_lamp() -> Node:
 	var light := begin(Node3D.new(), "RunnerLamp", "res://scripts/runner/runner_light.gd")
 	var spot_light := SpotLight3D.new()
 	spot_light.light_color = AMBER
-	spot_light.light_energy = 15.0
+	spot_light.light_energy = 42.0
 	spot_light.spot_attenuation = 0.6
 	spot_light.shadow_enabled = false
 	add(light, spot_light, "Lamp")
@@ -251,8 +253,10 @@ func _runner_shutter() -> Node:
 
 func _runner_lever() -> Node:
 	var lever := begin(Node3D.new(), "RunnerLever", "res://scripts/runner/runner_lever.gd")
-	box(lever, "BasePlate", Vector3(0.5, 0.7, 0.08), Vector3(0, 0, 0.04), pbr("rusted_metal"))
-	var handle := node3d(lever, "Handle", Vector3(0, 0, 0.1), Vector3(0, 0, 35))
+	# A physical mechanism standing in front of the wall (not bolted to it); the shadow world
+	# sees its projection (drawn by shadow_runner.gd at this node's wall position).
+	inst(lever, LIB + "Industrial/kit_lever_machine.tscn", "Machine", Vector3(0, -0.88, 1.4))
+	var handle := node3d(lever, "Handle", Vector3(0, 0, 1.4), Vector3(0, 0, 35))
 	box(handle, "Bar", Vector3(0.08, 0.75, 0.08), Vector3(0, 0.37, 0), col(IRON, 0.4, 0.9))
 	ball(handle, "Knob", 0.09, Vector3(0, 0.76, 0), glow(Color(0.9, 0.3, 0.15), 1.5))
 	return lever
@@ -595,3 +599,30 @@ func _descent_hole() -> Node:
 	particles(model, "Updraft", Vector3(0, -1.0, 0), Color(1.0, 0.8, 0.6, 0.3), 16, 1.0, 20.0, 3.0, 0.1)
 	door.set("available_visuals", paths(door, [glow_light, ring]))
 	return door
+
+# ---------------------------------------------------------------- Blender industrial kit
+## [model, collision size (zero = none), collision center]
+const KIT := [
+	["lever_machine", Vector3(0.9, 0.88, 0.8), Vector3(0, 0.44, 0)],
+	["machine_press", Vector3(2.3, 2.95, 1.6), Vector3(0, 1.47, 0)],
+	["control_cabinet", Vector3(1.2, 2.0, 0.6), Vector3(0, 1.0, 0)],
+	["boiler_tank", Vector3(1.8, 3.0, 1.8), Vector3(0, 1.5, 0)],
+	["pipe_rack", Vector3.ZERO, Vector3.ZERO],
+	["catwalk", Vector3.ZERO, Vector3.ZERO],
+	["observation_window", Vector3.ZERO, Vector3.ZERO],
+	["girder_truss", Vector3.ZERO, Vector3.ZERO],
+	["spike_strip", Vector3.ZERO, Vector3.ZERO],
+]
+
+func _kit(model: String, collision: Vector3, center: Vector3) -> Node:
+	var root_node: Node3D = StaticBody3D.new() if collision != Vector3.ZERO else Node3D.new()
+	begin(root_node, model.to_pascal_case(), "res://scripts/library/model_skin.gd")
+	inst(root_node, "res://assets/models/industrial/%s.glb" % model, "Model")
+	if collision != Vector3.ZERO:
+		var shape := CollisionShape3D.new()
+		var s := BoxShape3D.new()
+		s.size = collision
+		shape.shape = s
+		shape.position = center
+		add(root_node, shape, "Collision")
+	return root_node

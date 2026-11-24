@@ -162,16 +162,18 @@ func _s1_shadow_tutorial() -> Node:
 	var body := inst(s, "res://assets/main_character.glb", "InertBody", Vector3(0.6, 0.15, 2.2))
 	(body as Node3D).rotation_degrees = Vector3(-78, 20, 0)
 	# ---- Gameplay: lit areas, silhouettes, levers, hazards, checkpoints, chase, exit.
+	# Lit areas side by side: the whole route is lit. The challenge is the ground itself — holes
+	# (lit areas without floor) between solid stretches, girders over the pits, spikes.
 	var lights := node3d(s, "LitAreas")
-	var areas := [[3.0, 14.0, true], [16.0, 12.0, true], [31.25, 13.5, true], [48.25, 15.5, true], [67.5, 23.0, false],
-		[89.5, 21.0, true], [112.0, 24.0, true], [134.0, 16.0, true], [153.0, 22.0, false], [170.0, 12.0, true], [181.0, 10.0, false]]
-	var lamp_nodes := []
+	var areas := [
+		[3.0, 14.0, true], [16.0, 12.0, true], [23.25, 2.5, false], [31.25, 13.5, true], [39.25, 2.5, false],
+		[48.25, 15.5, true], [67.5, 23.0, false], [89.5, 21.0, true],
+		[112.0, 24.0, true], [125.0, 2.0, false], [134.0, 16.0, true], [153.0, 22.0, false], [170.0, 12.0, true], [181.0, 10.0, false]]
 	for k in range(areas.size()):
 		var a: Array = areas[k]
 		var lamp := inst(lights, LIB + "Runner/runner_lamp.tscn", "Lamp_%02d" % k, Vector3(a[0], 0, 0))
 		lamp.set("size", Vector2(a[1], 8.0))
 		lamp.set("has_floor", a[2])
-		lamp_nodes.append(lamp)
 	var casters := node3d(s, "Silhouettes")
 	var c := 0
 	for item in [[8.0, 0.0, false], [12.2, 0.0, false], [14.6, 0.0, true], [47.4, 0.0, false], [108.0, 0.0, false], [117.0, 0.0, false]]:
@@ -179,11 +181,15 @@ func _s1_shadow_tutorial() -> Node:
 		c += 1
 	var g := 0
 	for item in [[30.0, 1.4], [59.0, 0.4], [63.5, 1.2], [67.5, 0.6], [71.5, 1.8], [75.5, 0.8], [145.0, 0.4], [149.0, 1.0], [153.0, 0.4], [157.0, 1.2], [161.0, 0.6]]:
-		var girder := inst(casters, LIB + "Runner/runner_girder.tscn", "Girder_%02d" % g, Vector3(item[0], item[1], 1.2))
-		# A girder can swing: girder.set("swing", Vector3(0, 0.9, 0)); girder.set("swing_period", 3.2)
+		inst(casters, LIB + "Runner/runner_girder.tscn", "Girder_%02d" % g, Vector3(item[0], item[1], 1.2))
 		g += 1
 	var shutter_a := inst(casters, LIB + "Runner/runner_shutter.tscn", "Shutter_A", Vector3(52.0, 0, 0.6))
 	var shutter_b := inst(casters, LIB + "Runner/runner_shutter.tscn", "Shutter_B", Vector3(138.0, 0, 0.6))
+	# Lever stands: the machines the levers sit on. Their silhouettes are drawn (not solid).
+	for item in [["StandA", 48.0, 2.9], ["StandB", 134.0, 0.6]]:
+		var stand := inst(casters, LIB + "Runner/runner_crate.tscn", item[0], Vector3(item[1], 0, 1.4))
+		stand.set("size", Vector2(0.7, item[2]))
+		stand.set("solid", false)
 	var levers := node3d(s, "Levers")
 	var lever_a := inst(levers, LIB + "Runner/runner_lever.tscn", "Lever_A", Vector3(48.0, 3.2, 0.0))
 	lever_a.set("targets", paths(lever_a, [shutter_a]))
@@ -193,11 +199,9 @@ func _s1_shadow_tutorial() -> Node:
 	lever_b.set("activation_message", "¡Sigue!")
 	var hazards := node3d(s, "Hazards")
 	inst(hazards, LIB + "Hazards/wall_spikes.tscn", "Spikes_A", Vector3(87.5, 0, 0)).set("size", Vector3(2.0, 0.7, 1.4))
-	inst(hazards, LIB + "Hazards/wall_crusher.tscn", "Crusher_A", Vector3(95.0, 0, 0))
+	inst(hazards, LIB + "Hazards/wall_spikes.tscn", "Spikes_A2", Vector3(94.5, 0, 0)).set("size", Vector3(2.0, 0.7, 1.4))
 	inst(hazards, LIB + "Hazards/wall_spikes.tscn", "Spikes_B", Vector3(114.2, 0, 0)).set("size", Vector3(2.0, 0.7, 1.4))
-	var crusher_b := inst(hazards, LIB + "Hazards/wall_crusher.tscn", "Crusher_B", Vector3(129.5, 0, 0))
-	crusher_b.set("active_time", 1.0)
-	crusher_b.set("inactive_time", 1.5)
+	inst(hazards, LIB + "Hazards/wall_spikes.tscn", "Spikes_C", Vector3(130.0, 0, 0)).set("size", Vector3(2.0, 0.7, 1.4))
 	var events := node3d(s, "Events")
 	for x in [25.0, 55.0, 80.0, 101.0, 126.0, 141.5, 164.5]:
 		inst(events, LIB + "Runner/runner_marker.tscn", "Checkpoint_%d" % int(x), Vector3(x, 0, 0))
@@ -224,10 +228,10 @@ func _s1_shadow_tutorial() -> Node:
 	var hints := node3d(s, "Hints")
 	hint(hints, "shadow_move", Vector3(3, 1, 0), "hint_move", "A / D para mover la sombra por la luz", "move_right", 4.0)
 	hint(hints, "shadow_jump", Vector3(6.5, 1, 0), "hint_jump", "ESPACIO para saltar sobre las sombras de los objetos", "jump", 2.6)
-	hint(hints, "light", Vector3(20.5, 1, 0), "hint_light", "La sombra solo existe en la luz. Salta los huecos oscuros.", "", 3.0)
+	hint(hints, "light", Vector3(20.5, 1, 0), "hint_jump", "El suelo de sombra se rompe. Salta antes del borde.", "", 3.0)
 	hint(hints, "lever", Vector3(46.5, 1.5, 0), "hint_lever", "E junto a una palanca para accionarla", "interact", 3.0)
 	hint(hints, "fall", Vector3(55.0, 1, 0), "hint_jump", "Si no alcanzas una plataforma, caes. Calcula el salto.", "", 3.0)
-	hint(hints, "danger", Vector3(84.0, 1, 0), "hint_danger", "Pinchos y prensas desgarran la sombra", "", 3.5)
+	hint(hints, "danger", Vector3(84.0, 1, 0), "hint_danger", "Los pinchos desgarran la sombra: sáltalos", "", 3.5)
 	hint(hints, "the_hole", Vector3(172.0, 1, 0), "hint_jump", "El camino se derrumba. Solo queda dejarse caer.", "", 3.5)
 	return s
 

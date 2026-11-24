@@ -155,6 +155,7 @@ func _process(delta: float) -> void:
 	_rebuild_silhouettes()
 	SombraHintTrigger.focus_position = figure.global_position
 	_update_camera(delta)
+	_cull_projectors()
 	if dead or finished: return
 	var lever := _lever_in_reach()
 	prompt.text = "E   Tirar de la palanca" if lever else ""
@@ -288,12 +289,13 @@ func _rebuild_silhouettes() -> void:
 			var lit_part := rect.intersection(light.get_rect())
 			if lit_part.size.x < 0.05 or lit_part.size.y < 0.05: continue
 			if caster.solid: platforms.append(lit_part)
-			_draw_silhouette(lit_part, 0.12)
+			_draw_silhouette(lit_part, 0.0)
 	# The ground line is a silhouette too: a dark mass under every lit floor; pits stay open.
 	for light in lights:
 		if not light.lit or not light.has_floor: continue
 		var r := light.get_rect()
-		_draw_silhouette(Rect2(r.position.x - 0.6, r.position.y + light.visual_bottom, r.size.x + 1.2, -light.visual_bottom), 0.18)
+		_draw_silhouette(Rect2(r.position.x - 0.6, r.position.y + light.visual_bottom, r.size.x + 1.2, -light.visual_bottom), 0.0)
+	for lever in levers: _draw_lever_silhouette(lever)
 	_update_reveal()
 
 func _draw_silhouette(rect: Rect2, roughness: float) -> void:
@@ -319,11 +321,21 @@ func _make_platform_material() -> ShaderMaterial:
 
 ## Lit areas (extended down to their visual bottom) reveal every silhouette, including the figure.
 func _update_reveal() -> void:
-	var rects: Array[Vector4] = []
+	var raw: Array[Vector4] = []
 	for light in lights:
-		if not light.lit or rects.size() >= 16: continue
+		if not light.lit: continue
 		var r := light.get_rect()
-		rects.append(Vector4(r.position.x, r.end.x, r.position.y + light.visual_bottom, r.end.y))
+		raw.append(Vector4(r.position.x, r.end.x, r.position.y + light.visual_bottom, r.end.y))
+	raw.sort_custom(func(a: Vector4, b: Vector4) -> bool: return a.x < b.x)
+	# Touching areas of the same height become one rectangle, so no soft seam shows between them.
+	var rects: Array[Vector4] = []
+	for r in raw:
+		if not rects.is_empty():
+			var last: Vector4 = rects[-1]
+			if r.x <= last.y + 0.05 and absf(r.z - last.z) < 0.01 and absf(r.w - last.w) < 0.01:
+				rects[-1] = Vector4(last.x, maxf(last.y, r.y), last.z, last.w)
+				continue
+		if rects.size() < 16: rects.append(r)
 	var count := rects.size()
 	while rects.size() < 16: rects.append(Vector4.ZERO)
 	for m in [platform_material, figure_material]:
@@ -490,3 +502,41 @@ func _finish(marker: SombraRunnerMarker) -> void:
 ## Called by monsters in other sequences; unused here but keeps the group contract.
 func on_player_caught(_monster: Node) -> void:
 	_die("La máquina te alcanza.", true)
+
+## A lever is a physical object standing in front of the wall; the shadow world shows its
+## projection: housing, the handle (turning with the real one) and the knob.
+func _draw_lever_silhouette(lever: SombraRunnerLever) -> void:
+	var at := Vector2(lever.global_position.x, lever.global_position.y)
+	_draw_silhouette(Rect2(at.x - 0.32, at.y - 0.42, 0.64, 0.42), 0.0)
+	var handle := lever.get_node_or_null("Handle") as Node3D
+	var angle := handle.rotation.z if handle else 0.6
+	var dir := Vector2(-sin(angle), cos(angle))
+	var length := 0.85
+	var mid := at + dir * length * 0.5
+	var bar := _silhouette_quad(Vector2(0.11, length), Vector3(mid.x, mid.y, 0.055), angle)
+	bar.name = "LeverHandleSilhouette"
+	var tip := at + dir * length
+	_silhouette_quad(Vector2(0.24, 0.24), Vector3(tip.x, tip.y, 0.055), 0.0)
+
+func _silhouette_quad(quad_size: Vector2, pos: Vector3, angle: float) -> MeshInstance3D:
+	if platform_material == null: platform_material = _make_platform_material()
+	var mesh := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = quad_size
+	mesh.mesh = quad
+	mesh.material_override = platform_material
+	mesh.set_instance_shader_parameter("size_m", quad_size)
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mesh.position = pos
+	mesh.rotation.z = angle
+	platform_root.add_child(mesh)
+	return mesh
+
+## Only the projectors near the camera are switched on: every lit area is a shadowed projector
+## and the positional shadow atlas only fits a few at once (beyond that they would fail).
+func _cull_projectors() -> void:
+	for light in lights:
+		var r := light.get_rect()
+		var near := r.end.x > camera.global_position.x - 24.0 and r.position.x < camera.global_position.x + 24.0
+		for child in light.get_children():
+			if child is SpotLight3D: (child as SpotLight3D).visible = light.lit and near

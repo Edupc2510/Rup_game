@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/model_skin.gd" id="1_nm8ue"]
+[ext_resource type="PackedScene" path="res://assets/models/industrial/machine_press.glb" id="2_shaap"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cyogo"]
+size = Vector3(2.3, 2.95, 1.6)
+
+[node name="MachinePress" type="StaticBody3D" unique_id=1508052413]
+script = ExtResource("1_nm8ue")
+
+[node name="Model" type="Node3D" parent="." unique_id=542470493 instance=ExtResource("2_shaap")]
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1641351319]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.47, 0)
+shape = SubResource("BoxShape3D_cyogo")

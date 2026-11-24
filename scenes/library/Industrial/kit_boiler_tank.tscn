@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/model_skin.gd" id="1_0ep0i"]
+[ext_resource type="PackedScene" path="res://assets/models/industrial/boiler_tank.glb" id="2_ty1xe"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q64rl"]
+size = Vector3(1.8, 3, 1.8)
+
+[node name="BoilerTank" type="StaticBody3D" unique_id=561309713]
+script = ExtResource("1_0ep0i")
+
+[node name="Model" type="Node3D" parent="." unique_id=1099880139 instance=ExtResource("2_ty1xe")]
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1012352943]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_q64rl")

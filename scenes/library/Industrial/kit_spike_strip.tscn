@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/model_skin.gd" id="1_oa7lt"]
+[ext_resource type="PackedScene" path="res://assets/models/industrial/spike_strip.glb" id="2_6k3oj"]
+
+[node name="SpikeStrip" type="Node3D" unique_id=645651820]
+script = ExtResource("1_oa7lt")
+
+[node name="Model" type="Node3D" parent="." unique_id=1948660580 instance=ExtResource("2_6k3oj")]
