@@ -46,6 +46,9 @@ const FALL_DEPTH := 1.2
 ## Height (m) the camera centre keeps: it follows the shadow between these two values.
 @export var camera_min_height := 3.4
 @export var camera_max_height := 9.0
+## The opening view is the left edge of the level: the camera never scrolls further left than
+## it, and the shadow stops at the left border of the screen there.
+@export var lock_start_view := false
 ## Size of the controllable shadow (its drawing and its body).
 @export_range(0.5, 3.0, 0.05) var figure_scale := 1.0
 @export_group("")
@@ -87,6 +90,8 @@ var audio: SombraAudio
 var shake := 0.0
 var wake_left := 0.0
 var _camera_placed := false
+## Left edge (m) of the opening view, with lock_start_view; -INF otherwise.
+var _left_edge := -INF
 
 func _ready() -> void:
 	add_to_group("sombra_game")
@@ -189,6 +194,9 @@ func _build_camera() -> void:
 	camera.zoom = Vector2.ONE * camera_zoom
 	add_child(camera)
 	camera.make_current()
+	if lock_start_view:
+		var half_view := get_viewport_rect().size.x * 0.5 / camera_zoom / SombraWall2D.PPM
+		_left_edge = start_x + 2.2 - half_view
 
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
@@ -265,6 +273,8 @@ func _move_shadow(delta: float) -> void:
 			if old_x + SHADOW_WIDTH * 0.5 <= rect.position.x + 0.02: shadow_x = rect.position.x - SHADOW_WIDTH * 0.5
 			elif old_x - SHADOW_WIDTH * 0.5 >= rect.end.x - 0.02: shadow_x = rect.end.x + SHADOW_WIDTH * 0.5
 			else: shadow_x = old_x
+	# The left border of the screen at the start of the level is a wall.
+	shadow_x = maxf(shadow_x, _left_edge + SHADOW_WIDTH * 0.5)
 	# A rise of the drawn ground taller than a step is a wall.
 	if absf(vx) > 0.0 and _ground_at(shadow_x + signf(vx) * SHADOW_WIDTH * 0.25) > shadow_y + STEP_UP:
 		shadow_x = old_x
@@ -331,10 +341,14 @@ func _update_camera(delta: float) -> void:
 	# Looks ahead while exploring; in the chase it holds back so the monster looms behind.
 	var ahead := 0.4 if chase_active else 2.2 * facing
 	var target := SombraWall2D.to_px(Vector2(shadow_x + ahead, clampf(shadow_y + 2.0 * figure_scale, camera_min_height, camera_max_height)))
+	# Never further left than the opening view.
+	var half_px := get_viewport_rect().size.x * 0.5 / camera_zoom
+	if _left_edge > -INF: target.x = maxf(target.x, _left_edge * SombraWall2D.PPM + half_px)
 	if not _camera_placed:
 		camera.position = target
 		_camera_placed = true
 	camera.position = camera.position.lerp(target, minf(1.0, delta * 3.0))
+	if _left_edge > -INF: camera.position.x = maxf(camera.position.x, _left_edge * SombraWall2D.PPM + half_px)
 	shake = maxf(0.0, shake - delta * 0.6)
 	camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake * SombraWall2D.PPM
 
