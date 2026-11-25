@@ -13,17 +13,18 @@ extends Node2D
 ##
 ## Units: gameplay in meters (y up), nodes in pixels. See SombraWall2D (1 m = 80 px).
 
-const SHADOW_WIDTH := 0.8
-const SHADOW_HEIGHT := 1.5
+## Shadow size and step heights in meters, at figure_scale 1 (scaled in _ready).
+var SHADOW_WIDTH := 0.8
+var SHADOW_HEIGHT := 1.5
 const RUN_SPEED := 4.0
-const JUMP_SPEED := 10.0
+var JUMP_SPEED := 10.0
 const GRAVITY := 25.0
 const DARK_GRACE := 1.1
 const MAX_ZONES := 16
 ## Hand-drawn ground (SombraRunnerGround2D): rises up to STEP_UP are walked over, taller ones are
 ## walls; going down, the feet stick to the ground for drops up to STEP_DOWN (slopes, bumps).
-const STEP_UP := 0.35
-const STEP_DOWN := 0.35
+var STEP_UP := 0.35
+var STEP_DOWN := 0.35
 ## Falling this far below the bottom of the light tears the shadow (a pit).
 const FALL_DEPTH := 1.2
 
@@ -41,7 +42,12 @@ const FALL_DEPTH := 1.2
 ## How much each lit area dims towards its sides (0 = evenly lit paper).
 @export_range(0.0, 1.0, 0.01) var light_falloff := 0.0
 ## Less than 1 shows more of the wall.
-@export_range(0.5, 2.0, 0.05) var camera_zoom := 0.9
+@export_range(0.3, 2.0, 0.05) var camera_zoom := 0.9
+## Height (m) the camera centre keeps: it follows the shadow between these two values.
+@export var camera_min_height := 3.4
+@export var camera_max_height := 9.0
+## Size of the controllable shadow (its drawing and its body).
+@export_range(0.5, 3.0, 0.05) var figure_scale := 1.0
 @export_group("")
 
 var shadow_x := 0.0
@@ -84,6 +90,12 @@ var _camera_placed := false
 
 func _ready() -> void:
 	add_to_group("sombra_game")
+	SHADOW_WIDTH *= figure_scale
+	SHADOW_HEIGHT *= figure_scale
+	STEP_UP *= figure_scale
+	STEP_DOWN *= figure_scale
+	# A bigger shadow jumps proportionally higher (its run speed stays: the level spacing is tuned to it).
+	JUMP_SPEED *= sqrt(figure_scale)
 	_setup_input()
 	for node in find_children("*", "Node2D", true, false):
 		if node is SombraRunnerLight2D: lights.append(node)
@@ -162,6 +174,7 @@ func _build_figure() -> void:
 	figure = Node2D.new()
 	figure.name = "ControllableShadow"
 	figure.z_index = 10
+	figure.scale = Vector2.ONE * figure_scale
 	add_child(figure)
 	var scene: PackedScene = load("res://scenes/characters/protagonist_visual_2d.tscn")
 	model = scene.instantiate() as SombraCharacterVisual2D
@@ -247,7 +260,11 @@ func _move_shadow(delta: float) -> void:
 	shadow_x += vx * delta
 	for rect in platforms:
 		if _overlaps(rect, shadow_x, shadow_y):
-			shadow_x = rect.position.x - SHADOW_WIDTH * 0.5 if vx > 0.0 else rect.end.x + SHADOW_WIDTH * 0.5
+			# Walking into its side: stop against it. Already under/inside it (a rise of the ground
+			# lifted the head into it): just don't move, never jump to the far side.
+			if old_x + SHADOW_WIDTH * 0.5 <= rect.position.x + 0.02: shadow_x = rect.position.x - SHADOW_WIDTH * 0.5
+			elif old_x - SHADOW_WIDTH * 0.5 >= rect.end.x - 0.02: shadow_x = rect.end.x + SHADOW_WIDTH * 0.5
+			else: shadow_x = old_x
 	# A rise of the drawn ground taller than a step is a wall.
 	if absf(vx) > 0.0 and _ground_at(shadow_x + signf(vx) * SHADOW_WIDTH * 0.25) > shadow_y + STEP_UP:
 		shadow_x = old_x
@@ -292,7 +309,7 @@ func _move_shadow(delta: float) -> void:
 	var exit := _exit_marker_at(shadow_x)
 	if shadow_y < _fall_limit(shadow_x):
 		if exit: _finish(exit)
-		else: _die("La sombra cae fuera de la luz y se deshace.")
+		else: _die("La sombra cae al vacío y se deshace.")
 		return
 	# A jump across a dark gap lasts ~0.6 s; only lingering in darkness dissolves the shadow.
 	if dark_time > DARK_GRACE and exit == null:
@@ -313,7 +330,7 @@ func _place_figure() -> void:
 func _update_camera(delta: float) -> void:
 	# Looks ahead while exploring; in the chase it holds back so the monster looms behind.
 	var ahead := 0.4 if chase_active else 2.2 * facing
-	var target := SombraWall2D.to_px(Vector2(shadow_x + ahead, clampf(shadow_y + 2.0, 3.4, 9.0)))
+	var target := SombraWall2D.to_px(Vector2(shadow_x + ahead, clampf(shadow_y + 2.0 * figure_scale, camera_min_height, camera_max_height)))
 	if not _camera_placed:
 		camera.position = target
 		_camera_placed = true

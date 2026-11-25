@@ -16,36 +16,48 @@
 [ext_resource type="Texture2D" uid="uid://dcj5ux3s4o6vp" path="res://assets/hints/hint_jump.png" id="14_hint_jump"]
 [ext_resource type="Texture2D" uid="uid://2ecjexxouc0q" path="res://assets/hints/hint_lever.png" id="15_hint_lever"]
 [ext_resource type="Texture2D" uid="uid://k4ludl6jt440" path="res://assets/hints/hint_danger.png" id="16_hint_danger"]
-[ext_resource type="Script" path="res://scripts/runner2d/runner_ground_2d.gd" id="17_ground"]
-[ext_resource type="Shader" path="res://shaders/watercolor_paper_2d.gdshader" id="18_paper"]
-[ext_resource type="Texture2D" path="res://art/tutorial/details.png" id="19_details"]
+[ext_resource type="Script" uid="uid://shbri6tr3m8j" path="res://scripts/runner2d/runner_ground_2d.gd" id="17_ground"]
+[ext_resource type="Shader" uid="uid://kp078o3qmknl" path="res://shaders/watercolor_paper_2d.gdshader" id="18_paper"]
+[ext_resource type="Texture2D" uid="uid://ddgbe7pux7kmy" path="res://art/tutorial/details.png" id="19_details"]
 
 [sub_resource type="ShaderMaterial" id="WatercolorPaper"]
 shader = ExtResource("18_paper")
+shader_parameter/paper_color = Color(0.84, 0.88, 0.92, 1)
+shader_parameter/stain_color = Color(0.6, 0.68, 0.76, 1)
+shader_parameter/stains = 0.55
+shader_parameter/stain_size = 900.0
+shader_parameter/grain = 0.035
+shader_parameter/beams = 0.6
+shader_parameter/beam_angle = -0.42
+shader_parameter/beam_spacing = 1700.0
+shader_parameter/vignette = 0.35
 
 [node name="ShadowTutorial" type="Node2D" unique_id=887274964]
 script = ExtResource("1_runner")
+camera_zoom = 0.55
+camera_min_height = 7.0
+figure_scale = 1.9
 
 [node name="Background" type="Node2D" parent="." unique_id=1470756215]
 z_index = -100
 
-[node name="Fondo" type="Parallax2D" parent="Background"]
+[node name="Fondo" type="Parallax2D" parent="Background" unique_id=1010951251]
 scroll_scale = Vector2(0.3, 0.3)
 
 [node name="Acuarela" type="ColorRect" parent="Background/Fondo" unique_id=1577680185]
 material = SubResource("WatercolorPaper")
-offset_left = -3000.0
-offset_top = -3000.0
-offset_right = 9000.0
-offset_bottom = 2000.0
+offset_left = -2908.0
+offset_top = -3233.0
+offset_right = 9092.0
+offset_bottom = 1767.0
 mouse_filter = 2
 
 [node name="Trozos" type="Node2D" parent="Background/Fondo" unique_id=1749790220]
 
-[node name="Detalles" type="Node2D" parent="."]
+[node name="Detalles" type="Node2D" parent="." unique_id=427362632]
 z_index = -75
 
-[node name="Trozo_1" type="Sprite2D" parent="Detalles"]
+[node name="Trozo_1" type="Sprite2D" parent="Detalles" unique_id=1402969135]
 position = Vector2(-960, -1215)
 scale = Vector2(0.74, 0.74)
 texture = ExtResource("19_details")
@@ -53,60 +65,60 @@ centered = false
 
 [node name="Look" type="Node" parent="." unique_id=410136721]
 
-[node name="Ground" type="Node2D" parent="."]
+[node name="Ground" type="Node2D" parent="." unique_id=1712676045]
 
-[node name="Ground_Trozo1" type="Polygon2D" parent="Ground"]
+[node name="Ground_Trozo1" type="Polygon2D" parent="Ground" unique_id=1931087992]
 color = Color(0.13, 0.18, 0.2, 1)
 polygon = PackedVector2Array(-958, 33, -949, 19, -936, 7, -918, 1, -889, -21, -853, -29, -827, -52, -754, -61, -665, -100, -658, -106, -629, -115, -620, -113, -569, -75, -503, -104, -474, -109, -438, -106, -418, -95, -405, -83, -389, -81, -378, -70, -356, -73, -341, -67, -312, -40, -281, -40, -265, -34, -236, -16, -230, -14, -212, -15, -190, -1, -179, 2, 212, -1, 361, 1, 476, 8, 496, 7, 507, -5, 530, -19, 574, -32, 623, -65, 647, -72, 734, -79, 772, -74, 805, -76, 823, -80, 849, -91, 865, -93, 907, -92, 951, -102, 963, -99, 989, -101, 1020, -106, 1047, -118, 1076, -122, 1127, -110, 1220, -103, 1242, -104, 1389, -148, 1429, -155, 1458, -155, 1469, -145, 1471, -70, 1478, -21, 1506, 10, 1511, 41, 1511, 480, -958, 480)
 script = ExtResource("17_ground")
 
-[node name="Ground_A" type="Polygon2D" parent="Ground"]
+[node name="Ground_A" type="Polygon2D" parent="Ground" unique_id=1304797312]
 color = Color(0.13, 0.18, 0.2, 1)
 polygon = PackedVector2Array(1510, 0, 1760, 0, 1760, 480, 1510, 480)
 script = ExtResource("17_ground")
 
-[node name="Ground_B" type="Polygon2D" parent="Ground"]
+[node name="Ground_B" type="Polygon2D" parent="Ground" unique_id=997543961]
 color = Color(0.13, 0.18, 0.2, 1)
 polygon = PackedVector2Array(1960, 0, 3040, 0, 3040, 480, 1960, 480)
 script = ExtResource("17_ground")
 
-[node name="Ground_C" type="Polygon2D" parent="Ground"]
+[node name="Ground_C" type="Polygon2D" parent="Ground" unique_id=1837297569]
 color = Color(0.13, 0.18, 0.2, 1)
 polygon = PackedVector2Array(3240, 0, 4480, 0, 4480, 480, 3240, 480)
 script = ExtResource("17_ground")
 
-[node name="Ground_D" type="Polygon2D" parent="Ground"]
+[node name="Ground_D" type="Polygon2D" parent="Ground" unique_id=2135435638]
 color = Color(0.13, 0.18, 0.2, 1)
 polygon = PackedVector2Array(6320, 0, 9920, 0, 9920, 480, 6320, 480)
 script = ExtResource("17_ground")
 
-[node name="Ground_E" type="Polygon2D" parent="Ground"]
+[node name="Ground_E" type="Polygon2D" parent="Ground" unique_id=806939958]
 color = Color(0.13, 0.18, 0.2, 1)
 polygon = PackedVector2Array(10080, 0, 11360, 0, 11360, 480, 10080, 480)
 script = ExtResource("17_ground")
 
-[node name="Ground_F" type="Polygon2D" parent="Ground"]
+[node name="Ground_F" type="Polygon2D" parent="Ground" unique_id=378536576]
 color = Color(0.13, 0.18, 0.2, 1)
 polygon = PackedVector2Array(13120, 0, 14080, 0, 14080, 480, 13120, 480)
 script = ExtResource("17_ground")
 
 [node name="LitAreas" type="Node2D" parent="." unique_id=1669175094]
 
-[node name="Light" parent="LitAreas" instance=ExtResource("2_light")]
-position = Vector2(7520, 0)
-size = Vector2(212, 30)
+[node name="Light" parent="LitAreas" unique_id=1941474046 instance=ExtResource("2_light")]
+position = Vector2(7520, 480)
+size = Vector2(212, 36)
 visual_bottom = -20.0
 
 [node name="Silhouettes" type="Node2D" parent="." unique_id=1939598694]
 
 [node name="Crate_00" parent="Silhouettes" unique_id=1596315402 instance=ExtResource("3_crate")]
-position = Vector2(640, 0)
+position = Vector2(679, -349)
 
 [node name="Crate_01" parent="Silhouettes" unique_id=2004483094 instance=ExtResource("3_crate")]
-position = Vector2(976, 0)
+position = Vector2(918, -346)
 
 [node name="Crate_02" parent="Silhouettes" unique_id=1854482526 instance=ExtResource("4_crate_tall")]
-position = Vector2(1168, 0)
+position = Vector2(1178, -364)
 
 [node name="Crate_03" parent="Silhouettes" unique_id=1030853747 instance=ExtResource("3_crate")]
 position = Vector2(3792, 0)
@@ -162,21 +174,6 @@ position = Vector2(3840, 0)
 [node name="StandB" parent="Silhouettes" unique_id=1150596287 instance=ExtResource("7_stand")]
 position = Vector2(10720, 0)
 size = Vector2(0.7, 0.6)
-
-[node name="HangingRope_0" parent="Silhouettes" unique_id=1808627815 instance=ExtResource("7_stand")]
-position = Vector2(400, -448)
-size = Vector2(0.06, 2.6)
-look = 4
-
-[node name="HangingRope_1" parent="Silhouettes" unique_id=598372743 instance=ExtResource("7_stand")]
-position = Vector2(1560, -400)
-size = Vector2(0.06, 3.2)
-look = 4
-
-[node name="HangingHook_1" parent="Silhouettes" unique_id=184231557 instance=ExtResource("7_stand")]
-position = Vector2(1560, -400)
-size = Vector2(0.3, 0.18)
-look = 4
 
 [node name="HangingRope_2" parent="Silhouettes" unique_id=1468495658 instance=ExtResource("7_stand")]
 position = Vector2(7480, -480)

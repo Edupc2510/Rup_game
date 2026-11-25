@@ -184,13 +184,21 @@ func _bot_should_jump() -> bool:
 	var x: float = game.shadow_x
 	var y: float = game.shadow_y
 	for rect in game.platforms:
-		var ahead: float = rect.position.x - (x + 0.4)
-		if ahead > -0.05 and ahead < 0.9 and rect.end.y > y + 0.05 and rect.end.y - y <= 2.0 and rect.position.y < y + 1.5: return true
+		var k: float = game.figure_scale
+		var ahead: float = rect.position.x - (x + game.SHADOW_WIDTH * 0.5)
+		if ahead > -0.05 and ahead < 0.9 * k and rect.end.y > y + 0.05 and rect.end.y - y <= 2.0 * k and rect.position.y < y + game.SHADOW_HEIGHT: return true
 	for hazard in game.hazards:
 		if hazard.active_time > 0.0: continue
 		var ahead: float = hazard.get_rect().position.x - x
 		if ahead > 0.3 and ahead < 0.8: return true
-	return not _supported(x + 0.45, y)
+	var probe: float = x + game.SHADOW_WIDTH * 0.56
+	if _supported(probe, y): return false
+	# A lower platform just ahead: drop onto it instead of jumping over it.
+	for rect in game.platforms:
+		if rect.end.y < y - 0.05 and rect.end.y > y - 2.0 and rect.position.x - x < game.SHADOW_WIDTH * 1.5 and rect.end.x > probe: return false
+	# Lower ground ahead (a drop in the drawn floor): just walk off it.
+	var below: float = game._ground_at(probe)
+	return below == -INF or below > y
 
 func _supported(x: float, y: float) -> bool:
 	for rect in game.platforms:
