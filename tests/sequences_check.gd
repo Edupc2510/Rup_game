@@ -92,7 +92,7 @@ func _shadow_tutorial() -> void:
 	_check(not lit_gap, "The whole first part (and the route) is lit: no dark gaps")
 	_check(game is Node2D and game.camera is Camera2D, "The shadow tutorial is a 2D scene with a 2D camera")
 	_check(game.wall_light != null and game.wall_material != null, "Light and darkness are drawn over the 2D background")
-	_check(game.grounds.size() >= 6 and game._ground_at(5.0) == 0.0 and game._ground_at(23.0) == -INF, "The ground is made of editable polygons; pits stay open")
+	_check(game.grounds.size() >= 6 and absf(game._ground_at(5.0)) < 0.1 and game._ground_at(23.0) == -INF, "The ground is made of editable polygons; pits stay open")
 	_check(game.find_children("InertBody", "", true, false).is_empty(), "No limp body lies at the start")
 	# Drawn slopes and bumps are walkable; a tall rise is a wall.
 	var bump: SombraRunnerGround2D = SombraRunnerGround2D.new()

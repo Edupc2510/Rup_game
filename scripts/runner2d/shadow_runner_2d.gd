@@ -98,6 +98,12 @@ func _ready() -> void:
 		elif node is SombraCharacterVisual2D:
 			# The limp body lying on the floor: its shadow too only shows in light.
 			(node as SombraCharacterVisual2D).set_silhouette(SombraWall2D.silhouette_material())
+	# Painted detail layer (the "Detalles" node): drawn in the same ink as every shadow and, like
+	# them, only visible where light falls. Its shape is the alpha of the image.
+	var details := get_node_or_null("Detalles")
+	if details:
+		for sprite in details.find_children("*", "CanvasItem", true, false):
+			(sprite as CanvasItem).material = SombraWall2D.silhouette_material()
 	markers.sort_custom(func(a: SombraRunnerMarker2D, b: SombraRunnerMarker2D) -> bool: return a.wall_position().x < b.wall_position().x)
 	_build_wall_light()
 	platform_root = Node2D.new()
