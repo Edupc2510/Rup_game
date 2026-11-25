@@ -18,7 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://k4ludl6jt440" path="res://assets/hints/hint_danger.png" id="16_hint_danger"]
 [ext_resource type="Script" uid="uid://shbri6tr3m8j" path="res://scripts/runner2d/runner_ground_2d.gd" id="17_ground"]
 [ext_resource type="Shader" uid="uid://kp078o3qmknl" path="res://shaders/watercolor_paper_2d.gdshader" id="18_paper"]
-[ext_resource type="Texture2D" uid="uid://ddgbe7pux7kmy" path="res://art/tutorial/details.png" id="19_details"]
+[ext_resource type="Texture2D" uid="uid://38piilof7m7p" path="res://art/tutorial/details.png" id="19_details"]
 
 [sub_resource type="ShaderMaterial" id="WatercolorPaper"]
 shader = ExtResource("18_paper")
@@ -55,9 +55,11 @@ offset_bottom = 1767.0
 mouse_filter = 2
 
 [node name="Trozos" type="Node2D" parent="Background/Fondo" unique_id=1749790220]
+visible = false
 
 [node name="Detalles" type="Node2D" parent="." unique_id=427362632]
 z_index = -75
+texture_filter = 4
 
 [node name="Trozo_1" type="Sprite2D" parent="Detalles" unique_id=1402969135]
 position = Vector2(-960, -1215)

@@ -83,6 +83,8 @@ var figure: Node2D
 var model: SombraCharacterVisual2D
 var platform_root: Node2D
 var _debug: Node2D
+## Ink material of the painted detail layer (soft alpha, fed the lit areas like the others).
+var details_material: ShaderMaterial
 var _f3_down := false
 var wall_light: Node2D
 var figure_material: ShaderMaterial
@@ -125,8 +127,10 @@ func _ready() -> void:
 	# them, only visible where light falls. Its shape is the alpha of the image.
 	var details := get_node_or_null("Detalles")
 	if details:
+		details_material = SombraWall2D.new_silhouette_material()
+		details_material.set_shader_parameter("soft_alpha", true)
 		for sprite in details.find_children("*", "CanvasItem", true, false):
-			(sprite as CanvasItem).material = SombraWall2D.silhouette_material()
+			(sprite as CanvasItem).material = details_material
 	markers.sort_custom(func(a: SombraRunnerMarker2D, b: SombraRunnerMarker2D) -> bool: return a.wall_position().x < b.wall_position().x)
 	_build_wall_light()
 	platform_root = Node2D.new()
@@ -463,7 +467,7 @@ func _update_reveal() -> void:
 	while raw.size() < MAX_ZONES:
 		raw.append(Vector4.ZERO)
 		power.append(0.0)
-	for m in [SombraWall2D.silhouette_material(), figure_material, wall_material]:
+	for m in [SombraWall2D.silhouette_material(), figure_material, wall_material, details_material]:
 		if m == null: continue
 		m.set_shader_parameter("zones", raw)
 		m.set_shader_parameter("zone_count", count)
