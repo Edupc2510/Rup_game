@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://38piilof7m7p"
-path="res://.godot/imported/details.png-ab1cfe56f3b36249f00aabe1f9b6150f.ctex"
+uid="uid://b6an5gxhs7iwd"
+path="res://.godot/imported/ground_0.png-cb46f9e15516932519704c580e3471a4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/tutorial/details.png"
-dest_files=["res://.godot/imported/details.png-ab1cfe56f3b36249f00aabe1f9b6150f.ctex"]
+source_file="res://art/tutorial/ground_0.png"
+dest_files=["res://.godot/imported/ground_0.png-cb46f9e15516932519704c580e3471a4.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

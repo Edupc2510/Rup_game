@@ -398,7 +398,7 @@ func _lit_span(x: float, feet_y: float) -> Vector2:
 func _rebuild_platforms() -> void:
 	platforms.clear()
 	for caster in casters:
-		if not caster.solid: continue
+		if not caster.solid or not caster.is_visible_in_tree(): continue
 		var rect := caster.get_rect()
 		for light in lights:
 			if not light.lit: continue
