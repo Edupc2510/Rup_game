@@ -11,7 +11,7 @@ extends RefCounted
 const PPM := 80.0
 const SILHOUETTE_SHADER := "res://shaders/shadow_silhouette_2d.gdshader"
 ## Ink color for shapes that are always visible (the monster, the rubble at the end).
-const INK := Color(0.055, 0.05, 0.058, 1.0)
+const INK := Color(0.13, 0.18, 0.2, 1.0)
 
 static var _shared: ShaderMaterial
 

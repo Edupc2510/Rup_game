@@ -3,6 +3,6 @@
 [ext_resource type="Script" path="res://scripts/runner2d/runner_ground_2d.gd" id="1_s"]
 
 [node name="RunnerGround2D" type="Polygon2D"]
-color = Color(0.055, 0.05, 0.058, 1)
+color = Color(0.13, 0.18, 0.2, 1)
 polygon = PackedVector2Array(-400, 0, -200, -24, 120, -8, 400, 0, 400, 480, -400, 480)
 script = ExtResource("1_s")

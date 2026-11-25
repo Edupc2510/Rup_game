@@ -34,9 +34,9 @@ const FALL_DEPTH := 1.2
 @export_range(0.0, 5.0, 0.05) var wake_up_time := 1.4
 @export_group("Look")
 ## Color the wall sinks into outside the light (multiplies the background).
-@export var dark_color := Color(0.3, 0.28, 0.29)
+@export var dark_color := Color(0.36, 0.42, 0.48)
 ## Color the wall takes inside the light (multiplies the background; white = untouched).
-@export var light_tint := Color(1.0, 0.985, 0.95)
+@export var light_tint := Color(0.98, 0.99, 1.0)
 @export_range(0.0, 0.2, 0.005) var paper_grain := 0.012
 ## How much each lit area dims towards its sides (0 = evenly lit paper).
 @export_range(0.0, 1.0, 0.01) var light_falloff := 0.0
