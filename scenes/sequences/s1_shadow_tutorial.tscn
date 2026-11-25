@@ -38,7 +38,7 @@ camera_zoom = 0.55
 camera_min_height = 7.0
 camera_max_height = 7.0
 lock_start_view = true
-figure_scale = 1.9
+figure_scale = 2.0
 
 [node name="Background" type="Node2D" parent="." unique_id=1470756215]
 z_index = -100

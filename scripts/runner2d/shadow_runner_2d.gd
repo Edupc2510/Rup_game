@@ -13,9 +13,10 @@ extends Node2D
 ##
 ## Units: gameplay in meters (y up), nodes in pixels. See SombraWall2D (1 m = 80 px).
 
-## Shadow size and step heights in meters, at figure_scale 1 (scaled in _ready).
-var SHADOW_WIDTH := 0.8
-var SHADOW_HEIGHT := 1.5
+## Shadow collision box and step heights in meters, at figure_scale 1 (scaled in _ready). The
+## box matches the drawn figure (1.0 m tall, ~0.55 m wide with the walk cycle).
+var SHADOW_WIDTH := 0.55
+var SHADOW_HEIGHT := 1.0
 const RUN_SPEED := 4.0
 var JUMP_SPEED := 10.0
 const GRAVITY := 25.0
@@ -49,6 +50,9 @@ const FALL_DEPTH := 1.2
 ## The opening view is the left edge of the level: the camera never scrolls further left than
 ## it, and the shadow stops at the left border of the screen there.
 @export var lock_start_view := false
+## Draws the collision boxes over the game (also F3 while playing): green = the shadow, red =
+## solid silhouettes, yellow = walkable top of the ground.
+@export var show_collisions := false
 ## Size of the controllable shadow (its drawing and its body).
 @export_range(0.5, 3.0, 0.05) var figure_scale := 1.0
 @export_group("")
@@ -78,6 +82,8 @@ var camera: Camera2D
 var figure: Node2D
 var model: SombraCharacterVisual2D
 var platform_root: Node2D
+var _debug: Node2D
+var _f3_down := false
 var wall_light: Node2D
 var figure_material: ShaderMaterial
 var wall_material: ShaderMaterial
@@ -235,6 +241,10 @@ func _process(delta: float) -> void:
 	SombraHintTrigger2D.focus_position = Vector2(shadow_x, shadow_y)
 	_update_camera(delta)
 	_update_reveal()
+	if Input.is_physical_key_pressed(KEY_F3) != _f3_down:
+		_f3_down = not _f3_down
+		if _f3_down: show_collisions = not show_collisions
+	_update_debug()
 	if dead or finished: return
 	var lever := _lever_in_reach()
 	prompt.text = "E   Tirar de la palanca" if lever else ""
@@ -587,3 +597,40 @@ func _finish(marker: SombraRunnerMarker2D) -> void:
 ## Called by monsters in other sequences; unused here but keeps the group contract.
 func on_player_caught(_monster: Node) -> void:
 	_die("La máquina te alcanza.", true)
+
+# ---------------------------------------------------------------------------------------------
+## Collision view (show_collisions / F3).
+func _update_debug() -> void:
+	if not show_collisions:
+		if _debug: _debug.visible = false
+		return
+	if _debug == null:
+		_debug = Node2D.new()
+		_debug.name = "CollisionDebug"
+		_debug.z_index = 100
+		_debug.draw.connect(_draw_debug)
+		add_child(_debug)
+	_debug.visible = true
+	_debug.queue_redraw()
+
+func _draw_debug() -> void:
+	var line := 2.0 / camera_zoom
+	for rect in platforms:
+		_debug.draw_rect(SombraWall2D.rect_to_px(rect), Color(1, 0.2, 0.2, 0.25))
+		_debug.draw_rect(SombraWall2D.rect_to_px(rect), Color(1, 0.2, 0.2), false, line)
+	var body := Rect2(shadow_x - SHADOW_WIDTH * 0.5, shadow_y, SHADOW_WIDTH, SHADOW_HEIGHT)
+	_debug.draw_rect(SombraWall2D.rect_to_px(body), Color(0.2, 1, 0.3, 0.25))
+	_debug.draw_rect(SombraWall2D.rect_to_px(body), Color(0.2, 1, 0.3), false, line)
+	var view_x := camera.position.x / SombraWall2D.PPM
+	var reach := get_viewport_rect().size.x * 0.5 / camera_zoom / SombraWall2D.PPM + 1.0
+	var pts := PackedVector2Array()
+	var x := view_x - reach
+	while x <= view_x + reach:
+		var g := _ground_at(x)
+		if g > -INF: pts.append(SombraWall2D.to_px(Vector2(x, g)))
+		elif pts.size() > 1:
+			_debug.draw_polyline(pts, Color(1, 0.9, 0.2), line)
+			pts = PackedVector2Array()
+		else: pts = PackedVector2Array()
+		x += 0.1
+	if pts.size() > 1: _debug.draw_polyline(pts, Color(1, 0.9, 0.2), line)
