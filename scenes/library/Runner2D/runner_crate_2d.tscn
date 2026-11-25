@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/runner2d/runner_caster_2d.gd" id="1_s"]
+
+[node name="RunnerCrate2D" type="Node2D"]
+script = ExtResource("1_s")
+size = Vector2(1.6, 1.4)

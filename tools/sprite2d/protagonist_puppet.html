@@ -1,0 +1,689 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SOMBRA · Protagonista 2D</title>
+<!--
+  Marioneta 2D (recortes) del protagonista, basada en assets/main_character.glb.
+  - Abrir en el navegador: previsualiza todas las animaciones en bucle.
+  - ?export=all : vuelca cada fotograma como PNG base64 (lo usa render_protagonist.ps1).
+  Todo está dibujado con Canvas 2D: formas, textura de arpillera, costuras y sombreado.
+  Para cambiar el aspecto, edita PALETTE, las funciones draw* o las poses en poseFor().
+-->
+<style>
+  body { background:#1f2126; color:#d8d2cc; font:13px/1.4 system-ui, sans-serif; margin:0; padding:16px; }
+  h1 { font-size:16px; margin:0 0 8px; }
+  .grid { display:flex; flex-wrap:wrap; gap:10px; }
+  figure { margin:0; text-align:center; }
+  canvas.p { width:200px; height:200px; border-radius:6px;
+    background:repeating-conic-gradient(#30333a 0 25%, #2a2d33 0 50%) 0 0/20px 20px; }
+  figcaption { font-size:11px; opacity:.75; }
+</style>
+<h1>Protagonista 2D — previsualización</h1>
+<div class="grid" id="grid"></div>
+<pre id="out"></pre>
+<script>
+"use strict";
+const W = 512, H = 512, AX = 256, AY = 492;      // fotograma y ancla de los pies
+const TAU = Math.PI * 2;
+
+// Paleta tomada de la textura del modelo (arpillera gris topo, bufanda granate, cuero).
+const PALETTE = {
+  outline:   "#1b1514",
+  thread:    "#241b19",
+  fabric:    "#8e837b",   // cabeza, orejas, manos, pies
+  fabricFar: "#6c625c",
+  earInner:  "#75665f",
+  cloth:     "#6a615a",   // peto / pantalón
+  clothFar:  "#4f4843",
+  cuff:      "#5a524c",
+  scarf:     "#7c2f2b",
+  scarfDark: "#561f1d",
+  patch:     "#7a3b33",
+  leather:   "#5f4536",
+  leatherDk: "#3f2d23",
+  metal:     "#8a8378",
+  iron:      "#2e2927",
+  ironLt:    "#575049",
+  button:    "#45403d",
+  glassIn:   "#fff1cf",
+  glassMid:  "#e8b86d",
+  glassOut:  "#8a6440",
+};
+
+// ---------------------------------------------------------------- utilidades
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const lerp = (a, b, t) => a + (b - a) * t;
+function bbOf(pts, pad = 0) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  return { x: x0 - pad, y: y0 - pad, w: x1 - x0 + 2 * pad, h: y1 - y0 + 2 * pad };
+}
+// Curva cerrada suave (Catmull-Rom) por una lista de puntos.
+function blob(pts, tension = 1) {
+  const p = new Path2D(), n = pts.length;
+  p.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    p.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6 * tension, p1[1] + (p2[1] - p0[1]) / 6 * tension,
+                    p2[0] - (p3[0] - p1[0]) / 6 * tension, p2[1] - (p3[1] - p1[1]) / 6 * tension, p2[0], p2[1]);
+  }
+  p.closePath();
+  return { path: p, bb: bbOf(pts) };
+}
+// Puntos muestreados de una curva abierta (para costuras).
+function sampleCurve(pts, step = 2) {
+  const out = [], n = pts.length;
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(n - 1, i + 2)];
+    const segs = Math.max(2, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / step));
+    for (let k = 0; k < segs; k++) {
+      const t = k / segs, t2 = t * t, t3 = t2 * t;
+      const f = (a, b, c, d) => 0.5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  out.push(pts[n - 1]);
+  return out;
+}
+function ellipse(cx, cy, rx, ry, rot = 0) {
+  const p = new Path2D(); p.ellipse(cx, cy, rx, ry, rot, 0, TAU);
+  const r = Math.max(rx, ry);
+  return { path: p, bb: { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r } };
+}
+// Cápsula afilada entre dos puntos (brazos, piernas, mangas).
+function capsule(ax, ay, bx, by, ra, rb) {
+  const a = Math.atan2(by - ay, bx - ax), p = new Path2D();
+  p.arc(bx, by, rb, a - Math.PI / 2, a + Math.PI / 2);
+  p.arc(ax, ay, ra, a + Math.PI / 2, a + Math.PI * 1.5);
+  p.closePath();
+  return { path: p, bb: bbOf([[ax - ra, ay - ra], [ax + ra, ay + ra], [bx - rb, by - rb], [bx + rb, by + rb]]) };
+}
+
+// ---------------------------------------------------------------- texturas
+function makeWeave() {
+  const c = document.createElement("canvas"); c.width = c.height = 96;
+  const x = c.getContext("2d"), r = rng(11);
+  x.fillStyle = "#808080"; x.fillRect(0, 0, 96, 96);
+  for (let i = 0; i < 96; i += 3) {            // trama de arpillera: hilos horizontales y verticales
+    x.fillStyle = `rgba(255,255,255,${0.06 + r() * 0.10})`; x.fillRect(0, i, 96, 1.3);
+    x.fillStyle = `rgba(0,0,0,${0.08 + r() * 0.12})`; x.fillRect(i + 1, 0, 1.1, 96);
+  }
+  for (let y = 0; y < 96; y += 3) for (let xx = 0; xx < 96; xx += 3)
+    if (((xx + y) / 3) % 2 === 0) { x.fillStyle = `rgba(0,0,0,${0.05 + r() * 0.07})`; x.fillRect(xx, y, 3, 3); }
+  for (let k = 0; k < 500; k++) {               // motas y fibras sueltas
+    x.fillStyle = r() < 0.5 ? `rgba(0,0,0,${r() * 0.25})` : `rgba(255,255,255,${r() * 0.18})`;
+    x.fillRect(r() * 96, r() * 96, 1, 1 + r() * 2);
+  }
+  return c;
+}
+function makeGrime() {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const x = c.getContext("2d"), r = rng(23);
+  x.fillStyle = "#fff"; x.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < 70; k++) {
+    const px = r() * 256, py = r() * 256, rad = 8 + r() * 40;
+    const g = x.createRadialGradient(px, py, 0, px, py, rad);
+    g.addColorStop(0, `rgba(70,50,40,${0.10 + r() * 0.22})`); g.addColorStop(1, "rgba(70,50,40,0)");
+    x.fillStyle = g; x.fillRect(px - rad, py - rad, rad * 2, rad * 2);
+  }
+  return c;
+}
+
+// ---------------------------------------------------------------- pintado
+let ctx, WEAVE, GRIME;
+function setupPatterns() { WEAVE = ctx.createPattern(makeWeave(), "repeat"); GRIME = ctx.createPattern(makeGrime(), "repeat"); }
+
+// Pinta una pieza: relleno, volumen (luz arriba-delante, bordes oscuros), trama, suciedad,
+// detalles recortados dentro de la pieza y contorno de tinta.
+function part(shape, fill, o = {}) {
+  const { path, bb } = shape;
+  ctx.save();
+  ctx.fillStyle = fill; ctx.fill(path);
+  ctx.save(); ctx.clip(path);
+  const cx = bb.x + bb.w * (0.5 + (o.lx ?? 0.12)), cy = bb.y + bb.h * (0.5 + (o.ly ?? -0.22));
+  const R = Math.max(bb.w, bb.h) * (o.vr ?? 0.72);
+  const g = ctx.createRadialGradient(cx, cy, R * 0.05, cx, cy, R);
+  g.addColorStop(0, `rgba(255,238,220,${o.hi ?? 0.16})`);
+  g.addColorStop(0.5, "rgba(0,0,0,0)");
+  g.addColorStop(1, `rgba(12,6,5,${o.sh ?? 0.6})`);
+  ctx.fillStyle = g; ctx.fillRect(bb.x - 20, bb.y - 20, bb.w + 40, bb.h + 40);
+  if (o.tex !== 0) {
+    ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = o.tex ?? 0.55;
+    ctx.fillStyle = WEAVE; ctx.fillRect(bb.x - 20, bb.y - 20, bb.w + 40, bb.h + 40);
+    ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = o.grime ?? 0.8;
+    ctx.fillStyle = GRIME; ctx.fillRect(bb.x - 20, bb.y - 20, bb.w + 40, bb.h + 40);
+    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+  }
+  if (o.inner) o.inner();
+  ctx.restore();
+  ctx.lineWidth = o.lw ?? 3.4; ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.strokeStyle = PALETTE.outline; ctx.stroke(path);
+  ctx.restore();
+}
+
+// Costura: hilo de unión + puntadas cruzadas perpendiculares.
+function stitches(pts, o = {}) {
+  const s = sampleCurve(pts, 1.5), gap = o.gap ?? 9, len = o.len ?? 9;
+  ctx.save(); ctx.lineCap = "round";
+  if (o.seam !== false) {
+    ctx.beginPath(); ctx.moveTo(s[0][0], s[0][1]); for (const q of s) ctx.lineTo(q[0], q[1]);
+    ctx.strokeStyle = "rgba(20,12,10,0.55)"; ctx.lineWidth = o.seamW ?? 1.6; ctx.stroke();
+  }
+  let acc = gap * 0.5;
+  for (let i = 1; i < s.length; i++) {
+    const dx = s[i][0] - s[i - 1][0], dy = s[i][1] - s[i - 1][1], d = Math.hypot(dx, dy);
+    acc += d;
+    if (acc >= gap && d > 0) {
+      acc = 0;
+      const nx = -dy / d, ny = dx / d, tilt = o.tilt ?? 0.25;
+      const ax = nx + dx / d * tilt, ay = ny + dy / d * tilt, m = Math.hypot(ax, ay);
+      const hx = ax / m * len / 2, hy = ay / m * len / 2;
+      ctx.beginPath(); ctx.moveTo(s[i][0] - hx, s[i][1] - hy); ctx.lineTo(s[i][0] + hx, s[i][1] + hy);
+      ctx.strokeStyle = PALETTE.thread; ctx.lineWidth = o.w ?? 2.6; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(s[i][0] - hx * 0.6 - 0.6, s[i][1] - hy * 0.6 - 0.6); ctx.lineTo(s[i][0] - 0.6, s[i][1] - 0.6);
+      ctx.strokeStyle = "rgba(200,180,160,0.35)"; ctx.lineWidth = 0.9; ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+// Hilachas sueltas en un borde.
+function fray(x, y, ang, n = 4, len = 7, seed = 1) {
+  const r = rng(seed);
+  ctx.save(); ctx.strokeStyle = PALETTE.outline; ctx.lineCap = "round";
+  for (let i = 0; i < n; i++) {
+    const a = ang + (r() - 0.5) * 0.9, l = len * (0.5 + r()), ox = (r() - 0.5) * 8, oy = (r() - 0.5) * 8;
+    ctx.lineWidth = 1 + r() * 1.2;
+    ctx.beginPath(); ctx.moveTo(x + ox, y + oy);
+    ctx.quadraticCurveTo(x + ox + Math.cos(a) * l * 0.6 + (r() - 0.5) * 4, y + oy + Math.sin(a) * l * 0.6, x + ox + Math.cos(a) * l, y + oy + Math.sin(a) * l);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+// Remiendo de tela cosido.
+function patchPiece(pts, fill, seed) {
+  part(blob(pts, 0.6), fill, { tex: 0.5, hi: 0.08, sh: 0.35, lw: 2.2 });
+  const c = [...pts, pts[0]];
+  stitches(c, { gap: 7, len: 6, w: 1.8, seam: false });
+  fray(pts[0][0], pts[0][1], -2.2, 3, 6, seed);
+}
+function band(x0, y0, x1, y1, w, fill) {                 // correa o cinturón
+  const a = Math.atan2(y1 - y0, x1 - x0), nx = -Math.sin(a) * w / 2, ny = Math.cos(a) * w / 2;
+  const pts = [[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]];
+  const p = new Path2D(); p.moveTo(...pts[0]); for (const q of pts.slice(1)) p.lineTo(...q); p.closePath();
+  part({ path: p, bb: bbOf(pts) }, fill, { tex: 0.35, hi: 0.12, sh: 0.3, lw: 2.2, vr: 1.2,
+    inner: () => { ctx.setLineDash([3, 4]); ctx.strokeStyle = "rgba(190,160,130,0.45)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x0 + nx * 0.6, y0 + ny * 0.6); ctx.lineTo(x1 + nx * 0.6, y1 + ny * 0.6);
+      ctx.moveTo(x0 - nx * 0.6, y0 - ny * 0.6); ctx.lineTo(x1 - nx * 0.6, y1 - ny * 0.6); ctx.stroke(); ctx.setLineDash([]); } });
+}
+function buckle(x, y, w, h, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = PALETTE.outline; ctx.lineWidth = 6.2; ctx.strokeRect(-w / 2, -h / 2, w, h);
+  ctx.strokeStyle = PALETTE.metal; ctx.lineWidth = 3.2; ctx.strokeRect(-w / 2, -h / 2, w, h);
+  ctx.strokeStyle = "rgba(230,220,200,0.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2 - 1); ctx.lineTo(w / 2, -h / 2 - 1); ctx.stroke();
+  ctx.strokeStyle = PALETTE.outline; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -h / 2); ctx.lineTo(0, h / 2); ctx.stroke();
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- piezas del personaje
+// Botón (ojo izquierdo). sx < 1 lo achata en perfil.
+function buttonEye(x, y, r, sx = 1, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx, 1);
+  const e = ellipse(0, 0, r, r);
+  part(e, PALETTE.button, { tex: 0.15, hi: 0.35, sh: 0.7, lw: 3, lx: -0.15, ly: -0.25, grime: 0.3 });
+  ctx.strokeStyle = "rgba(10,8,8,0.6)"; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, TAU); ctx.stroke();
+  ctx.fillStyle = "#141010";
+  for (const [hx, hy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { ctx.beginPath(); ctx.arc(hx * r * 0.25, hy * r * 0.25, r * 0.12, 0, TAU); ctx.fill(); }
+  ctx.strokeStyle = PALETTE.thread; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(-r * 0.25, -r * 0.25); ctx.lineTo(r * 0.25, r * 0.25); ctx.moveTo(r * 0.25, -r * 0.25); ctx.lineTo(-r * 0.25, r * 0.25); ctx.stroke();
+  ctx.fillStyle = "rgba(255,245,230,0.55)"; ctx.beginPath(); ctx.ellipse(-r * 0.45, -r * 0.5, r * 0.22, r * 0.12, -0.6, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function xEye(x, y, s = 1, sx = 1) {                           // ojo derecho cosido en X
+  ctx.save(); ctx.translate(x, y); ctx.scale(sx, 1); ctx.lineCap = "round";
+  for (const [w, c] of [[4.2, PALETTE.thread], [1.2, "rgba(190,170,150,0.4)"]]) {
+    ctx.strokeStyle = c; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(-8 * s, -8 * s); ctx.lineTo(8 * s, 8 * s); ctx.moveTo(8 * s, -8 * s); ctx.lineTo(-8 * s, 8 * s); ctx.stroke();
+  }
+  ctx.restore();
+}
+function lantern(swing, scale = 1.12, glow = 1) {
+  ctx.save(); ctx.rotate(swing); ctx.scale(scale, scale);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  // asa
+  ctx.strokeStyle = PALETTE.outline; ctx.lineWidth = 4.5;
+  ctx.beginPath(); ctx.moveTo(-15, 24); ctx.quadraticCurveTo(0, -8, 15, 24); ctx.stroke();
+  ctx.strokeStyle = PALETTE.ironLt; ctx.lineWidth = 1.8; ctx.stroke();
+  // cristal
+  const gl = ctx.createRadialGradient(0, 56, 2, 0, 54, 22);
+  gl.addColorStop(0, PALETTE.glassIn); gl.addColorStop(0.45, PALETTE.glassMid); gl.addColorStop(1, PALETTE.glassOut);
+  ctx.globalAlpha = glow; ctx.fillStyle = gl; ctx.beginPath(); ctx.ellipse(0, 54, 15, 22, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.strokeStyle = PALETTE.outline; ctx.lineWidth = 3; ctx.stroke();
+  // llama
+  ctx.fillStyle = "#fffaf0"; ctx.beginPath(); ctx.moveTo(0, 48); ctx.quadraticCurveTo(5, 57, 0, 62); ctx.quadraticCurveTo(-5, 57, 0, 48); ctx.fill();
+  // jaula
+  ctx.strokeStyle = PALETTE.iron; ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  for (const bx of [-10, 0, 10]) { ctx.moveTo(bx * 1.3, 32); ctx.quadraticCurveTo(bx * 1.8, 54, bx * 1.3, 76); }
+  ctx.moveTo(-14, 42); ctx.lineTo(14, 66); ctx.moveTo(14, 42); ctx.lineTo(-14, 66);
+  ctx.stroke();
+  // tapa y base
+  const cap = new Path2D(); cap.moveTo(-11, 22); cap.lineTo(11, 22); cap.lineTo(18, 34); cap.lineTo(-18, 34); cap.closePath();
+  part({ path: cap, bb: { x: -18, y: 22, w: 36, h: 12 } }, PALETTE.iron, { tex: 0.2, hi: 0.3, sh: 0.4, lw: 2.6 });
+  part(ellipse(0, 19, 5, 4), PALETTE.ironLt, { tex: 0, lw: 2 });
+  const base = new Path2D(); base.roundRect(-18, 74, 36, 12, 4);
+  part({ path: base, bb: { x: -18, y: 74, w: 36, h: 12 } }, PALETTE.iron, { tex: 0.2, hi: 0.3, sh: 0.4, lw: 2.6 });
+  ctx.restore();
+}
+function hand(x, y, r, fill, rot = 0, s = 1) {   // mano de manopla con pulgar
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  part(blob([[-r * 0.9, -r * 0.6], [0, -r * 1.05], [r * 0.95, -r * 0.5], [r, r * 0.4], [r * 0.3, r * 1.05], [-r * 0.6, r * 0.9], [-r * 1.05, r * 0.2]]), fill,
+    { hi: 0.18, sh: 0.55, inner: () => stitches([[-r * 0.2, -r], [-r * 0.1, r * 0.2], [-r * 0.5, r * 0.9]], { gap: 6, len: 5, w: 1.6, seam: true }) });
+  ctx.restore();
+}
+
+// Oreja larga caída. Pivote en (0,0), cuelga hacia +y. `w` ancho, `len` largo.
+function ear(rot, fill, w = 46, len = 215, inner = true, seed = 3) {
+  ctx.save(); ctx.rotate(rot);
+  const pts = [[0, -6], [w * 0.55, 8], [w * 0.9, 60], [w, 120], [w * 0.82, 175], [w * 0.35, len], [-w * 0.2, len - 4],
+               [-w * 0.75, len - 40], [-w * 0.95, 120], [-w * 0.85, 55], [-w * 0.5, 6]];
+  part(blob(pts), fill, { lx: 0.05, ly: -0.1, vr: 0.8, sh: 0.55, inner: () => {
+    if (inner) {
+      part(blob([[0, 30], [w * 0.5, 70], [w * 0.55, 140], [w * 0.2, len - 30], [-w * 0.35, len - 40], [-w * 0.6, 140], [-w * 0.5, 70]]),
+           PALETTE.earInner, { tex: 0.5, hi: 0.05, sh: 0.45, lw: 1.4 });
+    }
+    stitches([[-w * 0.1, 20], [w * 0.25, 90], [w * 0.15, 160]], { gap: 11, len: 7, w: 2 });
+    stitches([[-w * 0.85, 60], [-w * 0.95, 130]], { gap: 8, len: 6, w: 1.8, seam: false });
+  } });
+  fray(w * 0.35, len - 2, 1.4, 4, 8, seed);
+  fray(-w * 0.9, 100, 3.3, 3, 6, seed + 1);
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- vistas
+// Las poses usan ángulos "hacia delante positivo"; en canvas y-abajo, adelante = rotación negativa.
+
+// PERFIL mirando a la derecha. nearL: el lado izquierdo del personaje mira a cámara
+// (botón, bolso). Sin nearL: lado derecho (ojo en X, farol en la mano cercana).
+function drawSide(q, nearL) {
+  const hipY = -88 + q.bob;
+  const lanternNear = !nearL;
+  const legLen = 70;
+
+  function leg(L, far) {
+    const hx = (far ? -8 : 6) + q.hipX, hy = hipY + 4;
+    const fx = hx + Math.sin(L.ang) * legLen, fy = -L.lift;
+    const fill = far ? PALETTE.clothFar : PALETTE.cloth;
+    part(capsule(hx, hy, fx, fy - 22, 22, 19), fill, { sh: 0.6, inner: () => {
+      stitches([[hx + 2, hy + 10], [lerp(hx, fx, 0.5) + 3, lerp(hy, fy - 22, 0.5)]], { gap: 8, len: 6, w: 1.6 });
+    } });
+    // dobladillo
+    part(capsule(fx - 18, fy - 34, fx + 18, fy - 30, 7, 7), far ? PALETTE.clothFar : PALETTE.cuff, { sh: 0.4, lw: 2.6 });
+    fray(fx - 10, fy - 26, 1.9, 3, 6, far ? 9 : 10);
+    // pie
+    ctx.save(); ctx.translate(fx + 9, fy - 13); ctx.rotate(-L.ang * 0.35 - L.lift * 0.008);
+    part(blob([[-26, 2], [-20, -12], [4, -15], [26, -8], [30, 4], [18, 13], [-18, 13]]), far ? PALETTE.fabricFar : PALETTE.fabric,
+         { hi: 0.12, sh: 0.6, inner: () => stitches([[-8, -14], [0, 0], [-4, 13]], { gap: 7, len: 6, w: 1.8 }) });
+    ctx.restore();
+  }
+  function arm(a, far, holds) {
+    const sx = far ? -6 : 8, sy = -150, L = 82;
+    const wx = sx + Math.sin(a) * L, wy = sy + Math.cos(a) * L;
+    const fill = far ? PALETTE.clothFar : PALETTE.cloth;
+    part(capsule(sx, sy, wx, wy, 18, 14), fill, { sh: 0.55, inner: () =>
+      stitches([[sx, sy + 6], [lerp(sx, wx, 0.6), lerp(sy, wy, 0.6)]], { gap: 9, len: 6, w: 1.6 }) });
+    part(capsule(lerp(sx, wx, 0.82), lerp(sy, wy, 0.82), wx, wy, 15, 15), far ? PALETTE.clothFar : PALETTE.cuff, { sh: 0.4, lw: 2.6 });
+    fray(wx, wy, a + Math.PI / 2, 3, 6, far ? 21 : 22);
+    const hx = wx + Math.sin(a) * 11, hy = wy + Math.cos(a) * 11;
+    if (holds) { ctx.save(); ctx.translate(hx, hy + 6); lantern(q.lan - a * 0.15 - q.lean, 1.12, far ? 0.75 : 1); ctx.restore(); }
+    hand(hx, hy, 17, far ? PALETTE.fabricFar : PALETTE.fabric, -a);
+  }
+
+  // --- capas traseras
+  ctx.save(); ctx.translate(q.hipX, hipY); ctx.rotate(q.lean);
+  arm(q.armB * (lanternNear || q.push || q.air ? 1 : 0.55), true, !lanternNear);
+  ctx.restore();
+  leg(q.legB, true);
+  leg(q.legA, false);
+
+  ctx.save(); ctx.translate(q.hipX, hipY); ctx.rotate(q.lean); ctx.scale(1, q.breathe);
+  // oreja lejana (asoma por detrás de la cabeza)
+  ctx.save(); ctx.translate(4, -176 + q.headBob); ctx.rotate(q.headTilt);
+  ctx.translate(-40, -150); ear(q.earB + 0.2, PALETTE.fabricFar, 40, q.air ? 165 : 200, false, 31);
+  ctx.restore();
+  // cola
+  ctx.save(); ctx.translate(-50, -34);
+  part(blob([[-14, -10], [-4, -17], [9, -14], [15, -2], [10, 12], [-3, 16], [-15, 8], [-18, -2]]), PALETTE.fabric, { hi: 0.2, sh: 0.5 });
+  fray(-14, 0, 3.1, 4, 6, 41);
+  ctx.restore();
+  // torso
+  const torso = blob([[-44, -2], [-50, -60], [-46, -125], [-30, -168], [6, -178], [36, -160], [50, -110], [56, -52], [46, -6], [20, 10], [-20, 10]]);
+  part(torso, PALETTE.cloth, { lx: 0.15, sh: 0.5, inner: () => {
+    // pechera del peto
+    part(blob([[-6, -150], [36, -150], [48, -100], [46, -62], [0, -62], [-12, -100]], 0.8), PALETTE.cloth, { tex: 0.4, hi: 0.1, sh: 0.35, lw: 2 });
+    if (!nearL) patchPiece([[20, -140], [44, -138], [48, -112], [24, -108]], PALETTE.patch, 51);
+    else patchPiece([[-40, -40], [-18, -44], [-16, -18], [-38, -16]], PALETTE.cuff, 52);
+    // cinturón y correa
+    band(-60, -58, 70, -54, 14, PALETTE.leather);
+    buckle(48, -55, 13, 16);
+    band(-2, -178, 46, -50, 13, PALETTE.leather);
+    buckle(24, -112, 12, 15, -0.35);
+    stitches([[50, -40], [44, 6]], { gap: 8, len: 6, w: 1.8 });
+  } });
+  // bolso (lado izquierdo)
+  if (nearL) {
+    ctx.save(); ctx.translate(18, -38); ctx.rotate(-q.lean * 0.6 + q.lan * 0.3);
+    part(blob([[-28, -22], [26, -24], [32, 20], [24, 34], [-24, 34], [-32, 18]], 0.7), PALETTE.leather, { hi: 0.18, sh: 0.55 });
+    part(blob([[-30, -24], [28, -26], [30, 6], [-28, 8]], 0.7), PALETTE.leatherDk, { tex: 0.35, hi: 0.15, sh: 0.4, lw: 2.6 });
+    band(4, -10, 4, 18, 7, PALETTE.leatherDk); buckle(4, 10, 9, 11);
+    ctx.restore();
+  }
+  // bufanda
+  ctx.save(); ctx.translate(4, -172);
+  part(blob([[-38, -8], [-20, -22], [20, -22], [46, -10], [44, 14], [10, 20], [-34, 14]]), PALETTE.scarf, { tex: 0.5, sh: 0.55 });
+  ctx.save(); ctx.translate(30, 6); ctx.rotate(-0.15 + q.scarf * 0.6);
+  part(blob([[-12, -6], [14, -4], [18, 34], [10, 46], [4, 38], [-2, 50], [-8, 34]], 0.8), PALETTE.scarfDark, { tex: 0.5, sh: 0.5, lw: 2.8 });
+  fray(4, 46, 1.6, 4, 7, 61);
+  ctx.restore();
+  ctx.restore();
+
+  // cabeza
+  ctx.save(); ctx.translate(4, -176 + q.headBob); ctx.rotate(q.headTilt);
+  const head = ellipse(8, -80, 80, 82);
+  part(head, PALETTE.fabric, { lx: 0.2, ly: -0.2, sh: 0.55, inner: () => {
+    if (nearL) {
+      stitches([[30, -150], [20, -110], [32, -70]], { gap: 9, len: 7, w: 2 });
+    } else {
+      stitches([[48, -140], [66, -112], [80, -98]], { gap: 7, len: 6, w: 2 });     // cicatriz del ojo
+      patchPiece([[-40, -40], [-12, -46], [-8, -18], [-36, -12]], PALETTE.fabricFar, 71);
+    }
+  } });
+  // costura central sobre el cráneo (asoma por la silueta)
+  const top = []; for (let t = -50; t >= -150; t -= 10) { const r = t * Math.PI / 180; top.push([8 + 80 * Math.cos(r), -80 + 82 * Math.sin(r)]); }
+  stitches(top, { gap: 10, len: 14, w: 2.6, seam: false, tilt: 0 });
+  // hocico (sobresale del perfil)
+  part(blob([[70, -62], [90, -60], [99, -48], [94, -32], [78, -26], [66, -38]]), PALETTE.fabric, { tex: 0.5, hi: 0.22, sh: 0.35, lw: 2.6, lx: 0.1 });
+  // nariz y boca
+  ctx.fillStyle = PALETTE.outline;
+  ctx.beginPath(); ctx.moveTo(98, -52); ctx.quadraticCurveTo(92, -60, 86, -54); ctx.quadraticCurveTo(90, -44, 98, -52); ctx.fill();
+  stitches([[92, -46], [91, -34], [82, -26]], { gap: 5, len: 6, w: 1.8 });
+  if (nearL) buttonEye(66, -86, 18, 0.5, 0.05);
+  else xEye(66, -86, 1, 0.65);
+  ctx.restore();
+  // oreja cercana sobre la cabeza
+  ctx.save(); ctx.translate(4, -176 + q.headBob); ctx.rotate(q.headTilt);
+  ctx.translate(-30, -154); ear(q.earA + 0.1, PALETTE.fabric, 42, q.air ? 170 : 205, true, 81);
+  ctx.restore();
+  arm(q.armA * (lanternNear && !q.push && !q.air ? 0.55 : 1), false, lanternNear);
+  ctx.restore();
+}
+
+// FRENTE (mirando a cámara). Lado izquierdo de pantalla = lado derecho del personaje (farol).
+function drawFront(q) {
+  const hipY = -88 + q.bob;
+  ctx.save(); ctx.translate(q.sway, 0);
+  // orejas detrás de todo
+  ctx.save(); ctx.translate(0, hipY); ctx.rotate(q.roll); ctx.translate(0, -176 + q.headBob); ctx.rotate(q.headTilt);
+  ctx.save(); ctx.translate(-56, -128); ear(0.2 + q.earA, PALETTE.fabric, 40, 212, true, 91); ctx.restore();
+  ctx.save(); ctx.translate(56, -128); ctx.scale(-1, 1); ear(0.2 - q.earB, PALETTE.fabric, 40, 212, true, 92); ctx.restore();
+  ctx.restore();
+  // piernas
+  for (const [side, L] of [[-1, q.legA], [1, q.legB]]) {
+    const hx = side * 24, hy = hipY + 2, fx = side * 25 - q.sway * 0.6, fy = -L.lift, s = 1 + (L.fwd ?? 0);
+    part(capsule(hx, hy, fx, fy - 22, 24, 21 * s), PALETTE.cloth, { sh: 0.6, inner: () =>
+      stitches([[hx - side * 6, hy + 8], [fx - side * 8, fy - 30]], { gap: 8, len: 6, w: 1.6 }) });
+    part(capsule(fx - 22 * s, fy - 32, fx + 22 * s, fy - 32, 7, 7), PALETTE.cuff, { sh: 0.4, lw: 2.6 });
+    fray(fx + side * 14, fy - 26, 1.6, 3, 6, 100 + side);
+    part(blob([[fx - 24 * s, fy - 12], [fx - 16 * s, fy - 26], [fx + 16 * s, fy - 26], [fx + 25 * s, fy - 10], [fx + 18 * s, fy + 2], [fx - 18 * s, fy + 2]]),
+         PALETTE.fabric, { hi: 0.16, sh: 0.55, inner: () => stitches([[fx, fy - 26], [fx + 2, fy - 4]], { gap: 6, len: 6, w: 1.8 }) });
+  }
+  ctx.save(); ctx.translate(0, hipY); ctx.rotate(q.roll); ctx.scale(1, q.breathe);
+  // brazos (empujando: van por delante del torso, más abajo)
+  const armFront = (side, a, holds) => {
+    const sx = side * 48, sy = -150;
+    let wx, wy, hs;
+    if (q.push > 0) { wx = side * 40; wy = -112 - 6 * Math.sin(a); hs = 1.3; }
+    else { wx = side * 60 + side * Math.abs(Math.sin(a)) * 3; wy = -66 - 16 * Math.abs(Math.sin(a)); hs = 1 + 0.12 * Math.sin(a); }
+    part(capsule(sx, sy, wx, wy, 18, 15 * hs), PALETTE.cloth, { sh: 0.55, inner: () =>
+      stitches([[sx + side * 8, sy + 8], [wx + side * 8, wy - 10]], { gap: 9, len: 6, w: 1.6 }) });
+    part(capsule(wx - 13 * hs, wy - 4, wx + 13 * hs, wy - 4, 8, 8), PALETTE.cuff, { sh: 0.4, lw: 2.6 });
+    fray(wx, wy + 4, 1.6, 3, 6, 110 + side);
+    const hy = wy + 12 * hs;
+    if (holds) { ctx.save(); ctx.translate(wx, hy + 6); lantern(q.lan - q.roll, 1.12); ctx.restore(); }
+    hand(wx, hy, 17 * hs, PALETTE.fabric, side * 0.25);
+  };
+  if (q.push > 0) {} // en empuje los brazos se dibujan sobre el torso (abajo)
+  const torso = blob([[-46, -162], [-55, -115], [-58, -60], [-52, -8], [-28, 8], [0, 4], [28, 8], [52, -8], [58, -60], [55, -115], [46, -162], [0, -178]]);
+  part(torso, PALETTE.cloth, { sh: 0.5, inner: () => {
+    part(blob([[-36, -150], [36, -150], [40, -66], [-40, -66]], 0.5), PALETTE.cloth, { tex: 0.4, hi: 0.1, sh: 0.35, lw: 2 });
+    stitches([[2, -146], [0, -100], [3, -60], [0, 4]], { gap: 9, len: 7, w: 2 });
+    patchPiece([[-46, -138], [-20, -144], [-16, -112], [-44, -104]], PALETTE.patch, 121);
+    patchPiece([[18, -36], [40, -40], [42, -14], [20, -12]], PALETTE.cuff, 122);
+    band(-64, -58, 64, -58, 14, PALETTE.leather);
+    buckle(0, -58, 14, 17);
+    band(-42, -168, 60, -50, 13, PALETTE.leather);
+    buckle(-18, -140, 12, 15, 0.85); buckle(18, -98, 12, 15, 0.85);
+  } });
+  // bolso a la derecha de pantalla
+  ctx.save(); ctx.translate(62, -40);
+  part(blob([[-18, -26], [20, -24], [24, 22], [16, 36], [-14, 36], [-22, 20]], 0.7), PALETTE.leather, { hi: 0.18, sh: 0.55 });
+  part(blob([[-20, -28], [22, -26], [24, 4], [-20, 6]], 0.7), PALETTE.leatherDk, { tex: 0.35, sh: 0.4, lw: 2.6 });
+  buckle(2, 6, 9, 11);
+  ctx.restore();
+  armFront(-1, q.armA, true);
+  armFront(1, q.armB, false);
+  // bufanda
+  ctx.save(); ctx.translate(0, -172);
+  part(blob([[-48, -8], [-24, -20], [24, -20], [50, -6], [42, 16], [0, 26], [-42, 16]]), PALETTE.scarf, { tex: 0.5, sh: 0.5 });
+  ctx.save(); ctx.translate(-18, 14); ctx.rotate(0.1 + q.scarf * 0.5);
+  part(blob([[-16, -6], [14, -6], [12, 36], [4, 30], [-2, 46], [-8, 32], [-18, 38]], 0.8), PALETTE.scarfDark, { tex: 0.5, sh: 0.45, lw: 2.8 });
+  fray(-2, 44, 1.6, 4, 7, 131);
+  ctx.restore();
+  ctx.restore();
+  // cabeza
+  ctx.translate(0, -176 + q.headBob); ctx.rotate(q.headTilt);
+  part(ellipse(0, -82, 74, 80), PALETTE.fabric, { lx: 0.08, sh: 0.55, inner: () => {
+    part(ellipse(0, -46, 26, 18), PALETTE.fabric, { tex: 0.5, hi: 0.2, sh: 0.2, lw: 1.4 });
+    stitches([[4, -160], [-2, -128], [3, -100], [0, -64]], { gap: 9, len: 12, w: 2.4 });
+    stitches([[-56, -132], [-40, -112], [-22, -78], [-38, -46]], { gap: 8, len: 7, w: 2 });
+    patchPiece([[40, -140], [62, -128], [56, -108], [36, -116]], PALETTE.fabricFar, 141);
+  } });
+  ctx.fillStyle = PALETTE.outline;
+  ctx.beginPath(); ctx.moveTo(-9, -58); ctx.quadraticCurveTo(0, -64, 9, -58); ctx.quadraticCurveTo(2, -48, 0, -47); ctx.quadraticCurveTo(-2, -48, -9, -58); ctx.fill();
+  stitches([[0, -47], [0, -36]], { gap: 5, len: 6, w: 1.8, tilt: 0 });
+  stitches([[-14, -32], [0, -35], [14, -31]], { gap: 6, len: 6, w: 1.8 });
+  buttonEye(30, -86, 18);
+  xEye(-30, -84);
+  ctx.restore();
+  ctx.restore();
+}
+
+// ESPALDA. Lado izquierdo de pantalla = lado izquierdo del personaje (bolso); farol a la derecha.
+function drawBack(q) {
+  const hipY = -88 + q.bob;
+  ctx.save(); ctx.translate(q.sway, 0);
+  for (const [side, L] of [[-1, q.legA], [1, q.legB]]) {
+    const hx = side * 24, hy = hipY + 2, fx = side * 25 - q.sway * 0.6, fy = -L.lift, s = 1 - (L.fwd ?? 0) * 0.5;
+    part(capsule(hx, hy, fx, fy - 22, 24, 21 * s), PALETTE.cloth, { sh: 0.6, inner: () =>
+      stitches([[hx + side * 6, hy + 8], [fx + side * 8, fy - 30]], { gap: 8, len: 6, w: 1.6 }) });
+    part(capsule(fx - 22 * s, fy - 32, fx + 22 * s, fy - 32, 7, 7), PALETTE.cuff, { sh: 0.4, lw: 2.6 });
+    part(blob([[fx - 24 * s, fy - 10], [fx - 16 * s, fy - 22], [fx + 16 * s, fy - 22], [fx + 24 * s, fy - 10], [fx + 16 * s, fy + 2], [fx - 16 * s, fy + 2]]),
+         PALETTE.fabricFar, { hi: 0.12, sh: 0.6 });
+  }
+  ctx.save(); ctx.translate(0, hipY); ctx.rotate(q.roll); ctx.scale(1, q.breathe);
+  const armBack = (side, a, holds, behind) => {
+    const sx = side * 48, sy = -150;
+    let wx, wy, hs;
+    if (q.push > 0) { wx = side * 58; wy = -196 - 4 * Math.sin(a); hs = 0.85; }
+    else { wx = side * 60; wy = -66 - 16 * Math.abs(Math.sin(a)); hs = 1 - 0.1 * Math.sin(a); }
+    part(capsule(sx, sy, wx, wy, 18, 15 * hs), PALETTE.cloth, { sh: 0.55 });
+    part(capsule(wx - 13 * hs, wy + (q.push ? 4 : -4), wx + 13 * hs, wy + (q.push ? 4 : -4), 8, 8), PALETTE.cuff, { sh: 0.4, lw: 2.6 });
+    const hy = wy + (q.push ? -12 : 12) * hs;
+    if (holds && !q.push) { ctx.save(); ctx.translate(wx, hy + 6); lantern(q.lan - q.roll, 1.12, 0.6); ctx.restore(); }
+    hand(wx, hy, 17 * hs, PALETTE.fabricFar, side * 0.25);
+    if (holds && q.push) { ctx.save(); ctx.translate(wx + 4, hy + 8); lantern(q.lan * 0.5 - 0.1, 1.0, 0.6); ctx.restore(); }
+  };
+  if (q.push > 0) { armBack(-1, q.armA, false); armBack(1, q.armB, true); }
+  // bolso a la izquierda de pantalla (tras el cuerpo, asoma)
+  ctx.save(); ctx.translate(-62, -40);
+  part(blob([[-20, -24], [18, -26], [22, 20], [14, 36], [-16, 36], [-24, 22]], 0.7), PALETTE.leatherDk, { hi: 0.1, sh: 0.55 });
+  ctx.restore();
+  const torso = blob([[-46, -162], [-55, -115], [-58, -60], [-52, -8], [-28, 8], [0, 4], [28, 8], [52, -8], [58, -60], [55, -115], [46, -162], [0, -178]]);
+  part(torso, PALETTE.cloth, { sh: 0.5, lx: 0, inner: () => {
+    stitches([[0, -170], [2, -110], [0, -40], [0, 4]], { gap: 9, len: 7, w: 2 });
+    patchPiece([[16, -130], [40, -128], [42, -100], [18, -98]], PALETTE.cuff, 151);
+    band(-64, -58, 64, -58, 14, PALETTE.leather);
+    band(44, -168, -60, -46, 13, PALETTE.leather);
+  } });
+  // cola
+  ctx.save(); ctx.translate(0, -16);
+  part(blob([[-16, -12], [-4, -20], [12, -16], [18, -2], [12, 14], [-4, 18], [-17, 10], [-20, -2]]), PALETTE.fabric, { hi: 0.22, sh: 0.5 });
+  fray(0, 16, 1.6, 4, 6, 161);
+  ctx.restore();
+  if (!q.push) { armBack(-1, q.armA, false); armBack(1, q.armB, true); }
+  // bufanda
+  ctx.save(); ctx.translate(0, -172);
+  part(blob([[-48, -8], [-24, -18], [24, -18], [50, -6], [44, 12], [0, 18], [-44, 12]]), PALETTE.scarfDark, { tex: 0.5, sh: 0.5 });
+  ctx.restore();
+  // cabeza y orejas
+  ctx.translate(0, -176 + q.headBob); ctx.rotate(q.headTilt);
+  part(ellipse(0, -82, 74, 80), PALETTE.fabric, { lx: 0, ly: -0.3, hi: 0.1, sh: 0.62, inner: () => {
+    stitches([[0, -162], [3, -120], [-1, -70], [1, -4]], { gap: 9, len: 12, w: 2.4 });
+    patchPiece([[-50, -110], [-26, -116], [-22, -88], [-48, -84]], PALETTE.fabricFar, 171);
+  } });
+  ctx.save(); ctx.translate(-56, -128); ear(0.2 + q.earA, PALETTE.fabric, 40, 212, false, 181); ctx.restore();
+  ctx.save(); ctx.translate(56, -128); ctx.scale(-1, 1); ear(0.2 - q.earB, PALETTE.fabric, 40, 212, false, 182); ctx.restore();
+  ctx.restore();
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- poses
+function basePose() {
+  return { bob: 0, lean: 0, sway: 0, roll: 0, air: 0, breathe: 1, hipX: 0, headTilt: 0, headBob: 0, earA: 0, earB: 0,
+           armA: 0, armB: 0, lan: 0, scarf: 0, push: 0, legA: { ang: 0, lift: 0, fwd: 0 }, legB: { ang: 0, lift: 0, fwd: 0 } };
+}
+function poseFor(anim, i, n) {
+  const q = basePose(), p = i / n * TAU, s = Math.sin, c = Math.cos;
+  if (anim === "idle") {
+    q.breathe = 1 + 0.016 * s(p); q.bob = -0.8 * (1 + s(p));
+    q.headBob = 1.6 * s(p - 0.7); q.headTilt = 0.025 * s(p + 1.2);
+    q.earA = 0.06 * s(p - 1.3); q.earB = 0.06 * s(p - 1.8);
+    q.armA = 0.05 * s(p); q.armB = -0.05 * s(p - 0.4);
+    q.lan = 0.08 * s(p - 0.9); q.scarf = 0.1 * s(p - 1.1);
+  } else if (anim === "walk") {
+    const w = s(p);
+    q.bob = -3.5 - 3.5 * c(2 * p); q.lean = 0.07; q.sway = 3.5 * w; q.roll = 0.035 * w;
+    q.legA = { ang: 0.44 * w, lift: 12 * Math.max(0, c(p)), fwd: 0.08 * Math.max(0, w) };
+    q.legB = { ang: -0.44 * w, lift: 12 * Math.max(0, -c(p)), fwd: 0.08 * Math.max(0, -w) };
+    q.armA = -0.55 * w; q.armB = 0.55 * w;
+    q.earA = 0.16 + 0.12 * s(2 * p - 1.3); q.earB = 0.14 + 0.12 * s(2 * p - 1.8);
+    q.headTilt = 0.03 * s(2 * p - 0.6); q.headBob = -1.5 * c(2 * p - 0.8);
+    q.lan = 0.3 * s(p - 1.3); q.scarf = 0.3 + 0.15 * s(2 * p - 1);
+  } else if (anim === "push") {
+    const w = s(p);
+    q.push = 1; q.lean = 0.3; q.bob = -2 - 2 * c(2 * p); q.hipX = -6; q.sway = 2 * w; q.roll = 0.03 * w;
+    q.legA = { ang: 0.32 * w - 0.16, lift: 8 * Math.max(0, c(p)), fwd: 0.05 * Math.max(0, w) };
+    q.legB = { ang: -0.32 * w - 0.16, lift: 8 * Math.max(0, -c(p)), fwd: 0.05 * Math.max(0, -w) };
+    q.armA = 1.38 + 0.05 * w; q.armB = 1.32 - 0.05 * w;
+    q.headTilt = -0.2 + 0.02 * s(2 * p); q.headBob = 2;
+    q.earA = 0.32 + 0.06 * s(2 * p - 1); q.earB = 0.3 + 0.06 * s(2 * p - 1.4);
+    q.lan = 0.1 * s(p - 1); q.scarf = 0.25;
+  } else if (anim === "jump") {
+    const k = [
+      { bob: 7, lean: 0.16, a: -0.5, b: -0.6, la: 0.25, lb: -0.05, lfa: 0, lfb: 0, e: 0.25 },
+      { bob: -6, lean: 0.06, a: 1.5, b: 1.2, la: -0.3, lb: -0.45, lfa: 3, lfb: 2, e: 0.45 },
+      { bob: -4, lean: 0.02, a: -2.0, b: 2.2, la: 0.55, lb: 0.2, lfa: 24, lfb: 17, e: 0.75 },
+      { bob: -4, lean: 0.0, a: -2.3, b: 2.5, la: 0.4, lb: 0.1, lfa: 19, lfb: 13, e: 1.1 },
+    ][i];
+    q.air = 1; q.bob = k.bob; q.lean = k.lean; q.armA = k.a; q.armB = k.b; q.earA = k.e; q.earB = k.e - 0.1;
+    q.legA = { ang: k.la, lift: k.lfa }; q.legB = { ang: k.lb, lift: k.lfb }; q.breathe = i === 1 ? 1.04 : i === 0 ? 0.96 : 1;
+    q.lan = -0.3 + i * 0.25; q.scarf = 0.5;
+  } else if (anim === "fall") {
+    q.air = 1; q.bob = -3; q.armA = -2.4 + 0.25 * s(p); q.armB = 2.4 - 0.25 * s(p);
+    q.earA = 1.85 + 0.15 * s(p * 2); q.earB = 1.75 + 0.12 * s(p * 2 - 0.6);
+    q.legA = { ang: 0.25 * s(p), lift: 8 }; q.legB = { ang: -0.25 * s(p), lift: 5 };
+    q.headTilt = -0.06; q.lan = 0.5 * s(p); q.scarf = 0.8 + 0.2 * s(p * 2);
+  }
+  return q;
+}
+// En vista frontal/trasera, una pierna se levanta cuando avanza (no hay ángulo visible).
+function frontLegs(q, anim, i, n) {
+  if (anim !== "walk" && anim !== "push") return q;
+  const p = i / n * TAU, w = Math.sin(p), amp = anim === "walk" ? 13 : 9;
+  // de frente las orejas se balancean de lado a lado (no se arrastran hacia atrás)
+  q.earA = q.earB = (anim === "walk" ? 0.08 : 0.04) * Math.sin(p - 1.2);
+  q.legA = { ...q.legA, lift: amp * Math.max(0, w) };
+  q.legB = { ...q.legB, lift: amp * Math.max(0, -w) };
+  return q;
+}
+
+// ---------------------------------------------------------------- animaciones
+const ANIMS = [
+  // nombre, vista, fotogramas, fps, bucle
+  ["idle_down", "front", "idle", 8, 7, true], ["idle_up", "back", "idle", 8, 7, true],
+  ["idle_right", "right", "idle", 8, 7, true], ["idle_left", "left", "idle", 8, 7, true],
+  ["walk_down", "front", "walk", 8, 12, true], ["walk_up", "back", "walk", 8, 12, true],
+  ["walk_right", "right", "walk", 8, 12, true], ["walk_left", "left", "walk", 8, 12, true],
+  ["push_down", "front", "push", 8, 8, true], ["push_up", "back", "push", 8, 8, true],
+  ["push_right", "right", "push", 8, 8, true], ["push_left", "left", "push", 8, 8, true],
+  ["jump_right", "right", "jump", 4, 12, false], ["jump_left", "left", "jump", 4, 12, false],
+  ["fall_right", "right", "fall", 4, 10, true], ["fall_left", "left", "fall", 4, 10, true],
+];
+
+function renderFrame(canvas, view, anim, i, n) {
+  canvas.width = W; canvas.height = H;
+  ctx = canvas.getContext("2d");
+  if (!WEAVE) setupPatterns();
+  ctx.clearRect(0, 0, W, H);
+  ctx.save(); ctx.translate(AX, AY);
+  let q = poseFor(anim, i, n);
+  if (view === "front") drawFront(frontLegs(q, anim, i, n));
+  else if (view === "back") drawBack(frontLegs(q, anim, i, n));
+  else if (view === "right") drawSide(q, true);
+  else { ctx.scale(-1, 1); drawSide(q, false); }
+  ctx.restore();
+}
+
+const params = new URLSearchParams(location.search);
+if (params.has("sheet")) {                 // hoja de contacto: una fila por animación
+  const names = params.get("sheet").split(","), cell = +(params.get("cell") || 256);
+  const rows = ANIMS.filter(a => names.includes(a[0]) || names[0] === "all");
+  const sheet = document.createElement("canvas"); sheet.width = cell * 8; sheet.height = cell * rows.length;
+  const sx = sheet.getContext("2d"); sx.fillStyle = "#6d7380"; sx.fillRect(0, 0, sheet.width, sheet.height);
+  const cv = document.createElement("canvas");
+  rows.forEach(([name, view, anim, n], r) => { for (let i = 0; i < n; i++) { renderFrame(cv, view, anim, i, n); sx.drawImage(cv, i * cell, r * cell, cell, cell); } });
+  document.getElementById("out").textContent = "SHEET " + sheet.toDataURL("image/png").split(",")[1];
+} else if (params.has("export")) {
+  const want = params.get("export"), lines = [];
+  const meta = ANIMS.map(([name, , , n, fps, loop]) => `${name}:${n}:${fps}:${loop ? 1 : 0}`).join(",");
+  lines.push("META " + meta);
+  const cv = document.createElement("canvas");
+  for (const [name, view, anim, n] of ANIMS) {
+    if (want !== "all" && !want.split(",").includes(name)) continue;
+    for (let i = 0; i < n; i++) {
+      renderFrame(cv, view, anim, i, n);
+      lines.push(`FRAME ${name} ${i} ${cv.toDataURL("image/png").split(",")[1]}`);
+    }
+  }
+  document.getElementById("out").textContent = lines.join("\n");
+} else {
+  const grid = document.getElementById("grid"), players = [];
+  for (const [name, view, anim, n, fps] of ANIMS) {
+    const fig = document.createElement("figure"), cv = document.createElement("canvas");
+    cv.className = "p"; fig.append(cv); const cap = document.createElement("figcaption"); cap.textContent = name; fig.append(cap);
+    grid.append(fig);
+    const frames = [];
+    for (let i = 0; i < n; i++) { const f = document.createElement("canvas"); renderFrame(f, view, anim, i, n); frames.push(f); }
+    players.push({ cv, frames, fps });
+  }
+  const t0 = performance.now();
+  (function tick(now) {
+    for (const pl of players) {
+      const f = pl.frames[Math.floor((now - t0) / 1000 * pl.fps) % pl.frames.length];
+      pl.cv.width = W; pl.cv.height = H; pl.cv.getContext("2d").drawImage(f, 0, 0);
+    }
+    requestAnimationFrame(tick);
+  })(t0);
+}
+</script>

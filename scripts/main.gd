@@ -1029,6 +1029,9 @@ func _update_shadow(delta: float, has_control: bool = true) -> void:
 	if has_control:
 		if shadow_grounded and not was_grounded and falling_speed > 4.0: _sfx("shadow_land", -15.0)
 		audio.set_shadow_motion(absf(shadow_vu) / 4.0 if shadow_grounded else 0.0)
+	# 2D protagonist: side-view run / jump / fall animations for the figure on the wall.
+	if shadow_model is SombraCharacterVisual:
+		(shadow_model as SombraCharacterVisual).update_side_motion(shadow_vu, shadow_grounded, shadow_vy)
 	_place_shadow_visual()
 
 func _place_shadow_visual() -> void:

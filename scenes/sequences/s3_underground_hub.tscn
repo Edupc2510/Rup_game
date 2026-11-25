@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c3yp3cc4omjp0"]
 
-[ext_resource type="Script" path="res://scripts/hub/hub_world.gd" id="1_rw8oq"]
+[ext_resource type="Script" uid="uid://ce4w3ms6t7nyu" path="res://scripts/hub/hub_world.gd" id="1_rw8oq"]
 [ext_resource type="Environment" path="res://materials/environment/crater_environment.tres" id="2_tstfd"]
 [ext_resource type="PackedScene" path="res://scenes/library/Environment/cinematic_overlay.tscn" id="3_cq4tx"]
 [ext_resource type="Material" path="res://materials/pbr/aged_stone.tres" id="4_ev703"]
@@ -8,9 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/library/Industrial/lamp_post.tscn" id="6_wtm55"]
 [ext_resource type="PackedScene" path="res://scenes/library/Industrial/rock_spire.tscn" id="7_47lyq"]
 [ext_resource type="PackedScene" path="res://scenes/library/World/spawn_point.tscn" id="8_jwi0a"]
-[ext_resource type="Script" path="res://scripts/library/sombra_spawn_point.gd" id="9_rgla6"]
 [ext_resource type="PackedScene" path="res://scenes/library/World/descent_hole.tscn" id="10_vxufu"]
-[ext_resource type="Script" path="res://scripts/library/sombra_sequence_door.gd" id="11_cpmpv"]
 [ext_resource type="PackedScene" path="res://scenes/library/Industrial/water_tank.tscn" id="12_mea1l"]
 [ext_resource type="PackedScene" path="res://scenes/library/Vehicles/abandoned_truck.tscn" id="13_8y5rp"]
 [ext_resource type="Material" path="res://materials/pbr/damaged_concrete.tres" id="14_x5kbj"]
@@ -19,14 +17,11 @@
 [ext_resource type="PackedScene" path="res://scenes/library/World/core_gate.tscn" id="17_h0q7k"]
 [ext_resource type="PackedScene" path="res://scenes/library/Industrial/shack.tscn" id="18_8vu11"]
 [ext_resource type="PackedScene" path="res://scenes/library/Hiding/boiler_hideout.tscn" id="19_pryfw"]
-[ext_resource type="Script" path="res://scripts/library/sombra_hide_spot.gd" id="20_5a7id"]
 [ext_resource type="PackedScene" path="res://scenes/library/Hiding/locker.tscn" id="21_4441n"]
 [ext_resource type="PackedScene" path="res://scenes/library/Vehicles/mine_cart.tscn" id="22_ll0g4"]
 [ext_resource type="PackedScene" path="res://scenes/library/Enemy/extractor.tscn" id="23_7n8uk"]
-[ext_resource type="Script" path="res://scripts/library/sombra_monster.gd" id="24_74i8w"]
 [ext_resource type="PackedScene" path="res://scenes/library/Tutorial/hint_note.tscn" id="25_wfp83"]
-[ext_resource type="Script" path="res://scripts/library/sombra_hint_trigger.gd" id="26_f7qyx"]
-[ext_resource type="Texture2D" path="res://assets/hints/hint_hide.png" id="27_ysjup"]
+[ext_resource type="Texture2D" uid="uid://btyy701v13qi6" path="res://assets/hints/hint_hide.png" id="27_ysjup"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_ofks1"]
 top_radius = 62.0
@@ -357,8 +352,7 @@ script = ExtResource("1_rw8oq")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Look" unique_id=2006203561]
 environment = ExtResource("2_tstfd")
 
-[node name="CinematicOverlay" type="CanvasLayer" parent="Look" unique_id=1167080874 instance=ExtResource("3_cq4tx")]
-layer = 0
+[node name="CinematicOverlay" parent="Look" unique_id=1167080874 instance=ExtResource("3_cq4tx")]
 
 [node name="CraterSkylight" type="DirectionalLight3D" parent="Look" unique_id=2075584308]
 transform = Transform3D(0.81915206, 0.50643796, -0.26927787, 0, 0.4694716, 0.88294756, 0.57357645, -0.72326833, 0.38456863, 0, 0, 0)
@@ -415,13 +409,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 1.25, -10)
 [node name="Shape" type="CollisionShape3D" parent="Ground/PlateauCollision" unique_id=1941794235]
 shape = SubResource("BoxShape3D_qo3w1")
 
-[node name="RampLamp_14" type="StaticBody3D" parent="Ground" unique_id=1568238204 instance=ExtResource("6_wtm55")]
+[node name="RampLamp_14" parent="Ground" unique_id=1568238204 instance=ExtResource("6_wtm55")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 14.5, 0, -6.4)
 
-[node name="RampLamp_23" type="StaticBody3D" parent="Ground" unique_id=2075691340 instance=ExtResource("6_wtm55")]
+[node name="RampLamp_23" parent="Ground" unique_id=2075691340 instance=ExtResource("6_wtm55")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 23.6, 2.5, -6.4)
 
-[node name="RampLamp_31" type="StaticBody3D" parent="Ground" unique_id=1349062872 instance=ExtResource("6_wtm55")]
+[node name="RampLamp_31" parent="Ground" unique_id=1349062872 instance=ExtResource("6_wtm55")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 31, 2.5, -6)
 
 [node name="Ramp" type="MeshInstance3D" parent="Ground" unique_id=1381664918]
@@ -437,94 +431,94 @@ shape = SubResource("BoxShape3D_v7jet")
 
 [node name="CraterRim" type="Node3D" parent="." unique_id=1505648562]
 
-[node name="Spire_00" type="StaticBody3D" parent="CraterRim" unique_id=1249986522 instance=ExtResource("7_47lyq")]
+[node name="Spire_00" parent="CraterRim" unique_id=1249986522 instance=ExtResource("7_47lyq")]
 transform = Transform3D(1.6, 0, 0, 0, 1, 0, 0, 0, 1.6, 58, 0, 0)
 
-[node name="Spire_01" type="StaticBody3D" parent="CraterRim" unique_id=1292649661 instance=ExtResource("7_47lyq")]
+[node name="Spire_01" parent="CraterRim" unique_id=1292649661 instance=ExtResource("7_47lyq")]
 transform = Transform3D(1.4996512, 0, 0.5577153, 0, 1.25, 0, -0.5577153, 0, 1.4996512, 58.688854, 0, 12.474702)
 
-[node name="Spire_02" type="StaticBody3D" parent="CraterRim" unique_id=1068136946 instance=ExtResource("7_47lyq")]
+[node name="Spire_02" parent="CraterRim" unique_id=1068136946 instance=ExtResource("7_47lyq")]
 transform = Transform3D(1.2111921, 0, 1.045473, 0, 1.5, 0, -1.045473, 0, 1.2111921, 56.63982, 0, 25.217672)
 
-[node name="Spire_03" type="StaticBody3D" parent="CraterRim" unique_id=1759157630 instance=ExtResource("7_47lyq")]
+[node name="Spire_03" parent="CraterRim" unique_id=1759157630 instance=ExtResource("7_47lyq")]
 transform = Transform3D(0.77080595, 0, 1.4020907, 0, 1.75, 0, -1.4020907, 0, 0.77080595, 46.922985, 0, 34.091545)
 
-[node name="Spire_04" type="StaticBody3D" parent="CraterRim" unique_id=1571810793 instance=ExtResource("7_47lyq")]
+[node name="Spire_04" parent="CraterRim" unique_id=1571810793 instance=ExtResource("7_47lyq")]
 transform = Transform3D(0.23373294, 0, 1.5828357, 0, 1, 0, -1.5828357, 0, 0.23373294, 40.147835, 0, 44.588688)
 
-[node name="Spire_05" type="StaticBody3D" parent="CraterRim" unique_id=1874386430 instance=ExtResource("7_47lyq")]
+[node name="Spire_05" parent="CraterRim" unique_id=1874386430 instance=ExtResource("7_47lyq")]
 transform = Transform3D(-0.33265862, 0, 1.5650362, 0, 1.25, 0, -1.5650362, 0, -0.33265862, 31, 0, 53.693577)
 
-[node name="Spire_06" type="StaticBody3D" parent="CraterRim" unique_id=1527986831 instance=ExtResource("7_47lyq")]
+[node name="Spire_06" parent="CraterRim" unique_id=1527986831 instance=ExtResource("7_47lyq")]
 transform = Transform3D(-0.8573228, 0, 1.3509248, 0, 1.5, 0, -1.3509248, 0, -0.8573228, 17.922985, 0, 55.161278)
 
-[node name="Spire_07" type="StaticBody3D" parent="CraterRim" unique_id=690664522 instance=ExtResource("7_47lyq")]
+[node name="Spire_07" parent="CraterRim" unique_id=690664522 instance=ExtResource("7_47lyq")]
 transform = Transform3D(-1.274448, 0, 0.9673584, 0, 1.75, 0, -0.9673584, 0, -1.274448, 6.271708, 0, 59.671314)
 
-[node name="Spire_08" type="StaticBody3D" parent="CraterRim" unique_id=2069934553 instance=ExtResource("7_47lyq")]
+[node name="Spire_08" parent="CraterRim" unique_id=2069934553 instance=ExtResource("7_47lyq")]
 transform = Transform3D(-1.5317111, 0, 0.46245104, 0, 1, 0, -0.46245104, 0, -1.5317111, -6.480765, 0, 61.66036)
 
-[node name="Spire_09" type="StaticBody3D" parent="CraterRim" unique_id=131999255 instance=ExtResource("7_47lyq")]
+[node name="Spire_09" parent="CraterRim" unique_id=131999255 instance=ExtResource("7_47lyq")]
 transform = Transform3D(-1.5968428, 0, -0.100465015, 0, 1.25, 0, 0.100465015, 0, -1.5968428, -17.922985, 0, 55.161278)
 
-[node name="Spire_10" type="StaticBody3D" parent="CraterRim" unique_id=288144551 instance=ExtResource("7_47lyq")]
+[node name="Spire_10" parent="CraterRim" unique_id=288144551 instance=ExtResource("7_47lyq")]
 transform = Transform3D(-1.4616728, 0, -0.6507785, 0, 1.5, 0, 0.6507785, 0, -1.4616728, -30, 0, 51.961525)
 
-[node name="Spire_11" type="StaticBody3D" parent="CraterRim" unique_id=808205136 instance=ExtResource("7_47lyq")]
+[node name="Spire_11" parent="CraterRim" unique_id=808205136 instance=ExtResource("7_47lyq")]
 transform = Transform3D(-1.1431564, 0, -1.1194612, 0, 1.75, 0, 1.1194612, 0, -1.1431564, -41.4861, 0, 46.074978)
 
-[node name="Spire_12" type="StaticBody3D" parent="CraterRim" unique_id=899001753 instance=ExtResource("7_47lyq")]
+[node name="Spire_12" parent="CraterRim" unique_id=899001753 instance=ExtResource("7_47lyq")]
 transform = Transform3D(-0.6812471, 0, -1.4477233, 0, 1, 0, 1.4477233, 0, -0.6812471, -46.922985, 0, 34.091545)
 
-[node name="Spire_13" type="StaticBody3D" parent="CraterRim" unique_id=819425376 instance=ExtResource("7_47lyq")]
+[node name="Spire_13" parent="CraterRim" unique_id=819425376 instance=ExtResource("7_47lyq")]
 transform = Transform3D(-0.13388407, 0, -1.5943886, 0, 1.25, 0, 1.5943886, 0, -0.13388407, -54.81273, 0, 24.404198)
 
-[node name="Spire_14" type="StaticBody3D" parent="CraterRim" unique_id=1193749723 instance=ExtResource("7_47lyq")]
+[node name="Spire_14" parent="CraterRim" unique_id=1193749723 instance=ExtResource("7_47lyq")]
 transform = Transform3D(0.43027216, 0, -1.54106, 0, 1.5, 0, 1.54106, 0, 0.43027216, -60.645153, 0, 12.890525)
 
-[node name="Spire_15" type="StaticBody3D" parent="CraterRim" unique_id=1576585734 instance=ExtResource("7_47lyq")]
+[node name="Spire_15" parent="CraterRim" unique_id=1576585734 instance=ExtResource("7_47lyq")]
 transform = Transform3D(0.9404561, 0, -1.2944274, 0, 1.75, 0, 1.2944274, 0, 0.9404561, -58, 0, 3.285989e-14)
 
-[node name="Spire_16" type="StaticBody3D" parent="CraterRim" unique_id=1211170748 instance=ExtResource("7_47lyq")]
+[node name="Spire_16" parent="CraterRim" unique_id=1211170748 instance=ExtResource("7_47lyq")]
 transform = Transform3D(1.3326738, 0, -0.8854268, 0, 1, 0, 0.8854268, 0, 1.3326738, -58.688854, 0, -12.474702)
 
-[node name="Spire_17" type="StaticBody3D" parent="CraterRim" unique_id=1695476641 instance=ExtResource("7_47lyq")]
+[node name="Spire_17" parent="CraterRim" unique_id=1695476641 instance=ExtResource("7_47lyq")]
 transform = Transform3D(1.5577263, 0, -0.36536178, 0, 1.25, 0, 0.36536178, 0, 1.5577263, -56.63982, 0, -25.217672)
 
-[node name="Spire_18" type="StaticBody3D" parent="CraterRim" unique_id=805402268 instance=ExtResource("7_47lyq")]
+[node name="Spire_18" parent="CraterRim" unique_id=805402268 instance=ExtResource("7_47lyq")]
 transform = Transform3D(1.5873835, 0, 0.20053354, 0, 1.5, 0, -0.20053354, 0, 1.5873835, -46.922985, 0, -34.091545)
 
-[node name="Spire_19" type="StaticBody3D" parent="CraterRim" unique_id=420399823 instance=ExtResource("7_47lyq")]
+[node name="Spire_19" parent="CraterRim" unique_id=420399823 instance=ExtResource("7_47lyq")]
 transform = Transform3D(1.4179256, 0, 0.741274, 0, 1.75, 0, -0.741274, 0, 1.4179256, -40.147835, 0, -44.588688)
 
-[node name="Spire_20" type="StaticBody3D" parent="CraterRim" unique_id=822730447 instance=ExtResource("7_47lyq")]
+[node name="Spire_20" parent="CraterRim" unique_id=822730447 instance=ExtResource("7_47lyq")]
 transform = Transform3D(1.0706093, 0, 1.1890315, 0, 1, 0, -1.1890315, 0, 1.0706093, -31, 0, -53.693577)
 
-[node name="Spire_21" type="StaticBody3D" parent="CraterRim" unique_id=2057259647 instance=ExtResource("7_47lyq")]
+[node name="Spire_21" parent="CraterRim" unique_id=2057259647 instance=ExtResource("7_47lyq")]
 transform = Transform3D(0.5889997, 0, 1.4876422, 0, 1.25, 0, -1.4876422, 0, 0.5889997, -17.922985, 0, -55.161278)
 
-[node name="Spire_22" type="StaticBody3D" parent="CraterRim" unique_id=2143666401 instance=ExtResource("7_47lyq")]
+[node name="Spire_22" parent="CraterRim" unique_id=2143666401 instance=ExtResource("7_47lyq")]
 transform = Transform3D(0.033508364, 0, 1.5996491, 0, 1.5, 0, -1.5996491, 0, 0.033508364, -6.271708, 0, -59.671314)
 
-[node name="Spire_23" type="StaticBody3D" parent="CraterRim" unique_id=210983030 instance=ExtResource("7_47lyq")]
+[node name="Spire_23" parent="CraterRim" unique_id=210983030 instance=ExtResource("7_47lyq")]
 transform = Transform3D(-0.5261869, 0, 1.5110021, 0, 1.75, 0, -1.5110021, 0, -0.5261869, 6.480765, 0, -61.66036)
 
-[node name="Spire_24" type="StaticBody3D" parent="CraterRim" unique_id=120730414 instance=ExtResource("7_47lyq")]
+[node name="Spire_24" parent="CraterRim" unique_id=120730414 instance=ExtResource("7_47lyq")]
 transform = Transform3D(-1.019878, 0, 1.2328216, 0, 1, 0, -1.2328216, 0, -1.019878, 17.922985, 0, -55.161278)
 
-[node name="Spire_25" type="StaticBody3D" parent="CraterRim" unique_id=1833745473 instance=ExtResource("7_47lyq")]
+[node name="Spire_25" parent="CraterRim" unique_id=1833745473 instance=ExtResource("7_47lyq")]
 transform = Transform3D(-1.3856407, 0, 0.79999983, 0, 1.25, 0, -0.79999983, 0, -1.3856407, 30, 0, -51.961525)
 
-[node name="Spire_26" type="StaticBody3D" parent="CraterRim" unique_id=1917222999 instance=ExtResource("7_47lyq")]
+[node name="Spire_26" parent="CraterRim" unique_id=1917222999 instance=ExtResource("7_47lyq")]
 transform = Transform3D(-1.5775938, 0, 0.26682907, 0, 1.5, 0, -0.26682907, 0, -1.5775938, 41.4861, 0, -46.074978)
 
-[node name="Spire_27" type="StaticBody3D" parent="CraterRim" unique_id=1075382139 instance=ExtResource("7_47lyq")]
+[node name="Spire_27" parent="CraterRim" unique_id=1075382139 instance=ExtResource("7_47lyq")]
 transform = Transform3D(-1.5716596, 0, -0.29981026, 0, 1.75, 0, 0.29981026, 0, -1.5716596, 46.922985, 0, -34.091545)
 
-[node name="Spire_28" type="StaticBody3D" parent="CraterRim" unique_id=759730918 instance=ExtResource("7_47lyq")]
+[node name="Spire_28" parent="CraterRim" unique_id=759730918 instance=ExtResource("7_47lyq")]
 transform = Transform3D(-1.3685824, 0, -0.828844, 0, 1, 0, 0.828844, 0, -1.3685824, 54.81273, 0, -24.404198)
 
-[node name="Spire_29" type="StaticBody3D" parent="CraterRim" unique_id=347140909 instance=ExtResource("7_47lyq")]
+[node name="Spire_29" parent="CraterRim" unique_id=347140909 instance=ExtResource("7_47lyq")]
 transform = Transform3D(-0.99383754, 0, -1.2539086, 0, 1.25, 0, 1.2539086, 0, -0.99383754, 60.645153, 0, -12.890525)
 
 [node name="ArrivalCrater" type="Node3D" parent="." unique_id=1825741192]
@@ -633,9 +627,8 @@ lifetime = 6.0
 process_material = SubResource("ParticleProcessMaterial_v32wx")
 draw_pass_1 = SubResource("QuadMesh_3saui")
 
-[node name="Spawn_Arrival" type="Marker3D" parent="ArrivalCrater" unique_id=1928451840 instance=ExtResource("8_jwi0a")]
+[node name="Spawn_Arrival" parent="ArrivalCrater" unique_id=1928451840 instance=ExtResource("8_jwi0a")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 1, 0.2, -1)
-script = ExtResource("9_rgla6")
 arrival_message = "Un mundo entero bajo la tierra. A lo lejos, una torre respira. En algún lugar esperan los fragmentos de la estrella."
 
 [node name="Crater_Installation1" type="Node3D" parent="." unique_id=799518294]
@@ -729,23 +722,19 @@ transform = Transform3D(0.8524716, 0.08959837, -0.51503813, -0.104528464, 0.9945
 [node name="Shape" type="CollisionShape3D" parent="Crater_Installation1/Rock_7Collision" unique_id=1782982862]
 shape = SubResource("BoxShape3D_ck41m")
 
-[node name="Entrance_1" type="Node3D" parent="Crater_Installation1" unique_id=2058319224 instance=ExtResource("10_vxufu")]
+[node name="Entrance_1" parent="Crater_Installation1" unique_id=2058319224 instance=ExtResource("10_vxufu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -1)
-script = ExtResource("11_cpmpv")
 target_sequence = "installation_1"
 return_spawn_id = "installation_1"
-radius = 3.2
 guarded_fragment = "installation_1"
 prompt_text = "E   Descender a la primera instalación"
-available_visuals = Array[NodePath]([NodePath("Model/GlowFromBelow"), NodePath("Model/GlowRing")])
 
-[node name="Spawn_Installation1" type="Marker3D" parent="Crater_Installation1" unique_id=1957184012 instance=ExtResource("8_jwi0a")]
+[node name="Spawn_Installation1" parent="Crater_Installation1" unique_id=1957184012 instance=ExtResource("8_jwi0a")]
 transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, 4, 0.2, 3.5)
-script = ExtResource("9_rgla6")
 spawn_id = "installation_1"
 arrival_message = "Sales de la instalación. El fragmento late contra la tela."
 
-[node name="WaterTank" type="StaticBody3D" parent="Crater_Installation1" unique_id=1256634700 instance=ExtResource("12_mea1l")]
+[node name="WaterTank" parent="Crater_Installation1" unique_id=1256634700 instance=ExtResource("12_mea1l")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -6)
 
 [node name="Crater_Installation2" type="Node3D" parent="." unique_id=1031755489]
@@ -817,23 +806,19 @@ transform = Transform3D(-0.90285903, 0.07898992, -0.42261827, 0.08715574, 0.9961
 [node name="Shape" type="CollisionShape3D" parent="Crater_Installation2/Rock_5Collision" unique_id=485944016]
 shape = SubResource("BoxShape3D_lwgq2")
 
-[node name="Entrance_2" type="Node3D" parent="Crater_Installation2" unique_id=1852173553 instance=ExtResource("10_vxufu")]
+[node name="Entrance_2" parent="Crater_Installation2" unique_id=1852173553 instance=ExtResource("10_vxufu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -1)
-script = ExtResource("11_cpmpv")
 target_sequence = "installation_2"
 return_spawn_id = "installation_2"
-radius = 3.2
 guarded_fragment = "installation_2"
 prompt_text = "E   Descender a la segunda instalación"
-available_visuals = Array[NodePath]([NodePath("Model/GlowFromBelow"), NodePath("Model/GlowRing")])
 
-[node name="Spawn_Installation2" type="Marker3D" parent="Crater_Installation2" unique_id=349104407 instance=ExtResource("8_jwi0a")]
+[node name="Spawn_Installation2" parent="Crater_Installation2" unique_id=349104407 instance=ExtResource("8_jwi0a")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5, 0.2, -0.5)
-script = ExtResource("9_rgla6")
 spawn_id = "installation_2"
 arrival_message = "Sales de la instalación. Algo en la torre ha notado tu luz."
 
-[node name="Truck" type="StaticBody3D" parent="Crater_Installation2" unique_id=997440790 instance=ExtResource("13_8y5rp")]
+[node name="Truck" parent="Crater_Installation2" unique_id=997440790 instance=ExtResource("13_8y5rp")]
 transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 5.5, 0, 5.5)
 
 [node name="ExtractionCore" type="Node3D" parent="." unique_id=1444087709]
@@ -870,16 +855,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 61, -2)
 material_override = ExtResource("15_8r1xp")
 mesh = SubResource("CylinderMesh_sr6pm")
 
-[node name="Stack_0" type="StaticBody3D" parent="ExtractionCore" unique_id=1131128144 instance=ExtResource("16_8gfsv")]
+[node name="Stack_0" parent="ExtractionCore" unique_id=1131128144 instance=ExtResource("16_8gfsv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 12, -6)
 
-[node name="Stack_1" type="StaticBody3D" parent="ExtractionCore" unique_id=1692734032 instance=ExtResource("16_8gfsv")]
+[node name="Stack_1" parent="ExtractionCore" unique_id=1692734032 instance=ExtResource("16_8gfsv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 12, -6)
 
-[node name="Stack_2" type="StaticBody3D" parent="ExtractionCore" unique_id=1348415398 instance=ExtResource("16_8gfsv")]
+[node name="Stack_2" parent="ExtractionCore" unique_id=1348415398 instance=ExtResource("16_8gfsv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 12, -2)
 
-[node name="Stack_3" type="StaticBody3D" parent="ExtractionCore" unique_id=855599392 instance=ExtResource("16_8gfsv")]
+[node name="Stack_3" parent="ExtractionCore" unique_id=855599392 instance=ExtResource("16_8gfsv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 12, -2)
 
 [node name="FeedPipe_0" type="MeshInstance3D" parent="ExtractionCore" unique_id=722930558]
@@ -924,53 +909,42 @@ light_color = Color(1, 0.15, 0.08, 1)
 light_energy = 8.0
 omni_range = 80.0
 
-[node name="CoreGate" type="Node3D" parent="ExtractionCore" unique_id=376829671 instance=ExtResource("17_h0q7k")]
+[node name="CoreGate" parent="ExtractionCore" unique_id=376829671 instance=ExtResource("17_h0q7k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10.6)
-script = ExtResource("11_cpmpv")
-target_sequence = "boss"
-radius = 3.4
-required_fragments = 2
-prompt_text = "E   Usar la estrella"
-locked_message = "Una cerradura con forma de estrella. Hacen falta los dos fragmentos."
-available_visuals = Array[NodePath]([NodePath("Model/StarGlow")])
 
 [node name="Village" type="Node3D" parent="." unique_id=1282733928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 26)
 
-[node name="Shack_-8_-2" type="StaticBody3D" parent="Village" unique_id=1593773581 instance=ExtResource("18_8vu11")]
+[node name="Shack_-8_-2" parent="Village" unique_id=1593773581 instance=ExtResource("18_8vu11")]
 transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -8, 0, -2)
 
-[node name="Shack_0_4" type="StaticBody3D" parent="Village" unique_id=1902722055 instance=ExtResource("18_8vu11")]
+[node name="Shack_0_4" parent="Village" unique_id=1902722055 instance=ExtResource("18_8vu11")]
 transform = Transform3D(0.9848077, 0, -0.17364818, 0, 1, 0, 0.17364818, 0, 0.9848077, 0, 0, 4)
 
-[node name="Shack_9_0" type="StaticBody3D" parent="Village" unique_id=1151406181 instance=ExtResource("18_8vu11")]
+[node name="Shack_9_0" parent="Village" unique_id=1151406181 instance=ExtResource("18_8vu11")]
 transform = Transform3D(0.81915206, 0, -0.57357645, 0, 1, 0, 0.57357645, 0, 0.81915206, 9, 0, 0)
 
-[node name="Shack_2_-8" type="StaticBody3D" parent="Village" unique_id=539808187 instance=ExtResource("18_8vu11")]
+[node name="Shack_2_-8" parent="Village" unique_id=539808187 instance=ExtResource("18_8vu11")]
 transform = Transform3D(-0.9848077, 0, 0.1736483, 0, 1, 0, -0.1736483, 0, -0.9848077, 2, 0, -8)
 
-[node name="LampPost_A" type="StaticBody3D" parent="Village" unique_id=1197747234 instance=ExtResource("6_wtm55")]
+[node name="LampPost_A" parent="Village" unique_id=1197747234 instance=ExtResource("6_wtm55")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -4)
 
-[node name="LampPost_B" type="StaticBody3D" parent="Village" unique_id=39214014 instance=ExtResource("6_wtm55")]
+[node name="LampPost_B" parent="Village" unique_id=39214014 instance=ExtResource("6_wtm55")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5, 0, -3)
 
-[node name="Hideout_Village" type="StaticBody3D" parent="Village" unique_id=260915622 instance=ExtResource("19_pryfw")]
+[node name="Hideout_Village" parent="Village" unique_id=260915622 instance=ExtResource("19_pryfw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 6)
-script = ExtResource("20_5a7id")
-exit_offset = Vector3(0, 0, 1.7)
-prompt_text = "E   Meterse en la caldera"
 
-[node name="Locker_Village" type="StaticBody3D" parent="Village" unique_id=452796678 instance=ExtResource("21_4441n")]
+[node name="Locker_Village" parent="Village" unique_id=452796678 instance=ExtResource("21_4441n")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0, 2.2)
-script = ExtResource("20_5a7id")
 
 [node name="Props" type="Node3D" parent="." unique_id=514134115]
 
-[node name="Truck_A" type="StaticBody3D" parent="Props" unique_id=271358849 instance=ExtResource("13_8y5rp")]
+[node name="Truck_A" parent="Props" unique_id=271358849 instance=ExtResource("13_8y5rp")]
 transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -14, 0, 6)
 
-[node name="Truck_B" type="StaticBody3D" parent="Props" unique_id=648791749 instance=ExtResource("13_8y5rp")]
+[node name="Truck_B" parent="Props" unique_id=648791749 instance=ExtResource("13_8y5rp")]
 transform = Transform3D(0.34202015, 0, -0.9396926, 0, 1, 0, 0.9396926, 0, 0.34202015, 18, 0, 14)
 
 [node name="Rail_-26" type="MeshInstance3D" parent="Props" unique_id=1688634294]
@@ -1033,52 +1007,43 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.04, -5.6)
 material_override = ExtResource("15_8r1xp")
 mesh = SubResource("BoxMesh_67pi4")
 
-[node name="Cart_A" type="StaticBody3D" parent="Props" unique_id=1782802625 instance=ExtResource("22_ll0g4")]
+[node name="Cart_A" parent="Props" unique_id=1782802625 instance=ExtResource("22_ll0g4")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -12, 0, -5)
 
-[node name="Cart_B" type="StaticBody3D" parent="Props" unique_id=2015519225 instance=ExtResource("22_ll0g4")]
+[node name="Cart_B" parent="Props" unique_id=2015519225 instance=ExtResource("22_ll0g4")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9, 0, -5)
 
-[node name="Lamp_-20_18" type="StaticBody3D" parent="Props" unique_id=754610566 instance=ExtResource("6_wtm55")]
+[node name="Lamp_-20_18" parent="Props" unique_id=754610566 instance=ExtResource("6_wtm55")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 18)
 
-[node name="Lamp_-12_-12" type="StaticBody3D" parent="Props" unique_id=954151791 instance=ExtResource("6_wtm55")]
+[node name="Lamp_-12_-12" parent="Props" unique_id=954151791 instance=ExtResource("6_wtm55")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -12)
 
-[node name="Lamp_10_-2" type="StaticBody3D" parent="Props" unique_id=285318766 instance=ExtResource("6_wtm55")]
+[node name="Lamp_10_-2" parent="Props" unique_id=285318766 instance=ExtResource("6_wtm55")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -2)
 
-[node name="Lamp_-2_-18" type="StaticBody3D" parent="Props" unique_id=42193952 instance=ExtResource("6_wtm55")]
+[node name="Lamp_-2_-18" parent="Props" unique_id=42193952 instance=ExtResource("6_wtm55")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -18)
 
-[node name="Lamp_-26_2" type="StaticBody3D" parent="Props" unique_id=35082889 instance=ExtResource("6_wtm55")]
+[node name="Lamp_-26_2" parent="Props" unique_id=35082889 instance=ExtResource("6_wtm55")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, 2)
 
-[node name="Locker_Path_A" type="StaticBody3D" parent="Props" unique_id=1913326710 instance=ExtResource("21_4441n")]
+[node name="Locker_Path_A" parent="Props" unique_id=1913326710 instance=ExtResource("21_4441n")]
 transform = Transform3D(-0.50000006, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.50000006, -15.5, 0, 9)
-script = ExtResource("20_5a7id")
 
-[node name="Hideout_Center" type="StaticBody3D" parent="Props" unique_id=2029145531 instance=ExtResource("19_pryfw")]
+[node name="Hideout_Center" parent="Props" unique_id=2029145531 instance=ExtResource("19_pryfw")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4, 0, 6)
-script = ExtResource("20_5a7id")
-exit_offset = Vector3(0, 0, 1.7)
-prompt_text = "E   Meterse en la caldera"
 
-[node name="Locker_Path_B" type="StaticBody3D" parent="Props" unique_id=2135893521 instance=ExtResource("21_4441n")]
+[node name="Locker_Path_B" parent="Props" unique_id=2135893521 instance=ExtResource("21_4441n")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -26, 0, -9)
-script = ExtResource("20_5a7id")
 
-[node name="Locker_Path_C" type="StaticBody3D" parent="Props" unique_id=1483953822 instance=ExtResource("21_4441n")]
+[node name="Locker_Path_C" parent="Props" unique_id=1483953822 instance=ExtResource("21_4441n")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 15, 0, -6.5)
-script = ExtResource("20_5a7id")
 
-[node name="Hideout_Core" type="StaticBody3D" parent="Props" unique_id=322700389 instance=ExtResource("19_pryfw")]
+[node name="Hideout_Core" parent="Props" unique_id=322700389 instance=ExtResource("19_pryfw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -24)
-script = ExtResource("20_5a7id")
-exit_offset = Vector3(0, 0, 1.7)
-prompt_text = "E   Meterse en la caldera"
 
-[node name="Tank_Center" type="StaticBody3D" parent="Props" unique_id=935017893 instance=ExtResource("12_mea1l")]
+[node name="Tank_Center" parent="Props" unique_id=935017893 instance=ExtResource("12_mea1l")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 12)
 
 [node name="PatrolRoute" type="Node3D" parent="." unique_id=574294799]
@@ -1101,9 +1066,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -16)
 [node name="Waypoint_5" type="Marker3D" parent="PatrolRoute" unique_id=272931392]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -10)
 
-[node name="Extractor" type="Node3D" parent="." unique_id=1157502450 instance=ExtResource("23_7n8uk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 4)
-script = ExtResource("24_74i8w")
+[node name="Extractor" parent="." unique_id=1157502450 instance=ExtResource("23_7n8uk")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -18, 0, 4)
 patrol_points = Array[NodePath]([NodePath("../PatrolRoute/Waypoint_0"), NodePath("../PatrolRoute/Waypoint_1"), NodePath("../PatrolRoute/Waypoint_2"), NodePath("../PatrolRoute/Waypoint_3"), NodePath("../PatrolRoute/Waypoint_4"), NodePath("../PatrolRoute/Waypoint_5")])
 waypoint_pause = 1.8
 vision_range = 14.0
@@ -1117,11 +1081,9 @@ investigate_speed = 3.8
 chase_speed = 4.0
 lose_sight_time = 2.6
 bounds = Rect2(-52, -52, 104, 104)
-metadata/keep_in_shadow_view = true
 
-[node name="Hint_hide" type="Node3D" parent="." unique_id=200809056 instance=ExtResource("25_wfp83")]
+[node name="Hint_hide" parent="." unique_id=200809056 instance=ExtResource("25_wfp83")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0, 10.5)
-script = ExtResource("26_f7qyx")
 hint_id = "hide"
 drawing = ExtResource("27_ysjup")
 caption = "E para esconderte. La máquina patrulla estos caminos."

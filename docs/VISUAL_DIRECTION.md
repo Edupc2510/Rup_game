@@ -105,6 +105,14 @@ Zonas que se dejan libres: el muro del fondo de x = −4,5 a 2,5 hasta 6,5 m de 
 de luz y palanca), el frente central (para soltar la sombra), el hueco de la puerta y el camino
 hacia ella.
 
+## Protagonista 2D (prueba 2.5D)
+
+El protagonista se dibuja en 2D dentro del mundo 3D: un `AnimatedSprite3D` iluminado por la
+escena, con contorno de tinta, arpillera y costuras pintadas. Se basa en el modelo
+`assets/main_character.glb` (bufanda granate, ojo de botón, ojo cosido en X, bolso y farol).
+La sombra jugable usa los mismos dibujos de perfil. Todo el flujo está en
+`tools/sprite2d/README.md`; las capturas de comparación 2D/3D, en `artifacts/protagonist_2d/`.
+
 ## Modo sombra
 
 - **Cámara semifija:**

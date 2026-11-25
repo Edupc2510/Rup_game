@@ -13,7 +13,8 @@ const IRON := Color(0.1, 0.1, 0.11)
 
 func _initialize() -> void:
 	_parse_args()
-	build(SEQ + "s1_shadow_tutorial.tscn", _s1_shadow_tutorial)
+	# The live shadow tutorial is the hand-made 2D scene; this only rebuilds the old 3D backup.
+	build(SEQ + "s1_shadow_tutorial_3d.tscn", _s1_shadow_tutorial)
 	build(SEQ + "s2_body_tutorial.tscn", _s2_body_tutorial)
 	build(SEQ + "s2b_interaction_tutorial.tscn", _s2b_interaction_tutorial)
 	build(SEQ + "s3_underground_hub.tscn", _s3_hub)

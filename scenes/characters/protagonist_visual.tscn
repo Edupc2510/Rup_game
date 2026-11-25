@@ -1,6 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/characters/character_visual.gd" id="1_visual"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/protagonist_2d/protagonist_frames.tres" id="2_frames"]
 
 [node name="ProtagonistVisual" type="Node3D"]
 script = ExtResource("1_visual")
+sprite_frames = ExtResource("2_frames")
+pixel_size = 0.00267
+sprite_offset = Vector2(0, 236)

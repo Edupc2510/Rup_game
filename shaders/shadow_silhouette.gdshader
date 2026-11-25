@@ -23,6 +23,10 @@ instance uniform vec2 size_m = vec2(1.0);
 instance uniform float edge_noise = 0.0;
 // Per silhouette: grows from 0 to 1 as the object enters the light path (and back), never pops.
 instance uniform float presence = 1.0;
+// 2D protagonist (SombraCharacterVisual in SPRITES mode): the figure's outline comes from the
+// alpha of the current animation frame, updated by the visual on every frame change.
+uniform bool use_sprite_texture = false;
+uniform sampler2D sprite_texture : source_color, filter_linear_mipmap;
 
 varying vec3 world_pos;
 
@@ -57,6 +61,7 @@ float light_at(vec3 p) {
 }
 
 void fragment() {
+	if (use_sprite_texture && texture(sprite_texture, UV).a < 0.5) discard;
 	float alpha = shadow_color.a * light_at(world_pos) * fade * presence;
 	if (edge_noise > 0.0) {
 		vec2 to_edge = min(UV, vec2(1.0) - UV) * size_m;

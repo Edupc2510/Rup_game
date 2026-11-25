@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/runner2d/runner_hanging_platform_2d.gd" id="1_s"]
+
+[node name="RunnerHangingPlatform2D" type="Node2D"]
+script = ExtResource("1_s")
+size = Vector2(3.0, 0.4)
+look = 5
+chain_length = 3.0

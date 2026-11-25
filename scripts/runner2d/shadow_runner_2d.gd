@@ -1,0 +1,552 @@
+extends Node2D
+## SEQUENCE 1 — Shadow tutorial, 2D version (scenes/sequences/s1_shadow_tutorial.tscn).
+## The level is a flat wall drawn in 2D: a background (replace it with your own painting), pools
+## of light (SombraRunnerLight2D) and the ink shadows of objects (SombraRunnerCaster2D) that the
+## shadow stands on. Also SombraRunnerLever2D, SombraRunnerHazard2D (thorns), SombraRunnerMarker2D
+## (checkpoints, chase start, messages, the final hole), SombraRunnerChaser2D (the monster) and
+## SombraHintTrigger2D notes. This script only runs the shadow and the presentation.
+##
+## Rules (unchanged from the 3D version, same size, speed, jump and gravity): the shadow exists
+## only in light. On the ground it cannot walk into darkness; it may jump across a dark gap but
+## must land in light. Falling below the floor line (a pit) or staying in darkness tears it
+## apart: it reforms at the last checkpoint.
+##
+## Units: gameplay in meters (y up), nodes in pixels. See SombraWall2D (1 m = 80 px).
+
+const SHADOW_WIDTH := 0.8
+const SHADOW_HEIGHT := 1.5
+const RUN_SPEED := 4.0
+const JUMP_SPEED := 10.0
+const GRAVITY := 25.0
+const DARK_GRACE := 1.1
+const MAX_ZONES := 16
+## Hand-drawn ground (SombraRunnerGround2D): rises up to STEP_UP are walked over, taller ones are
+## walls; going down, the feet stick to the ground for drops up to STEP_DOWN (slopes, bumps).
+const STEP_UP := 0.35
+const STEP_DOWN := 0.35
+## Falling this far below the bottom of the light tears the shadow (a pit).
+const FALL_DEPTH := 1.2
+
+@export var start_x := 2.0
+@export var start_y := 0.0
+@export_multiline var opening_message := "El cuerpo no responde. Pero su sombra, sí."
+## Seconds the shadow takes to peel off the limp body and stand up (no control meanwhile).
+@export_range(0.0, 5.0, 0.05) var wake_up_time := 1.4
+@export_group("Look")
+## Color the wall sinks into outside the light (multiplies the background).
+@export var dark_color := Color(0.3, 0.28, 0.29)
+## Color the wall takes inside the light (multiplies the background; white = untouched).
+@export var light_tint := Color(1.0, 0.985, 0.95)
+@export_range(0.0, 0.2, 0.005) var paper_grain := 0.012
+## How much each lit area dims towards its sides (0 = evenly lit paper).
+@export_range(0.0, 1.0, 0.01) var light_falloff := 0.0
+## Less than 1 shows more of the wall.
+@export_range(0.5, 2.0, 0.05) var camera_zoom := 0.9
+@export_group("")
+
+var shadow_x := 0.0
+var shadow_y := 0.0
+var vx := 0.0
+var vy := 0.0
+var grounded := false
+var facing := 1.0
+var dark_time := 0.0
+var respawn := Vector2.ZERO
+var dead := false
+var finished := false
+var chase_active := false
+
+var lights: Array[SombraRunnerLight2D] = []
+var casters: Array[SombraRunnerCaster2D] = []
+var levers: Array[SombraRunnerLever2D] = []
+var markers: Array[SombraRunnerMarker2D] = []
+var hazards: Array[SombraRunnerHazard2D] = []
+var grounds: Array[SombraRunnerGround2D] = []
+var chaser: SombraRunnerChaser2D
+var platforms: Array[Rect2] = []
+
+var camera: Camera2D
+var figure: Node2D
+var model: SombraCharacterVisual2D
+var platform_root: Node2D
+var wall_light: Node2D
+var figure_material: ShaderMaterial
+var wall_material: ShaderMaterial
+## Chase restarts: the checkpoint where the monster appeared and the markers after it.
+var chase_respawn := Vector2.INF
+var message: Label
+var prompt: Label
+var message_timer := 0.0
+var audio: SombraAudio
+var shake := 0.0
+var wake_left := 0.0
+var _camera_placed := false
+
+func _ready() -> void:
+	add_to_group("sombra_game")
+	_setup_input()
+	for node in find_children("*", "Node2D", true, false):
+		if node is SombraRunnerLight2D: lights.append(node)
+		elif node is SombraRunnerCaster2D: casters.append(node)
+		elif node is SombraRunnerLever2D:
+			levers.append(node)
+			(node as SombraRunnerLever2D).activated.connect(_on_lever.bind(node))
+		elif node is SombraRunnerMarker2D: markers.append(node)
+		elif node is SombraRunnerHazard2D: hazards.append(node)
+		elif node is SombraRunnerGround2D: grounds.append(node)
+		elif node is SombraRunnerChaser2D: chaser = node
+		elif node is SombraCharacterVisual2D:
+			# The limp body lying on the floor: its shadow too only shows in light.
+			(node as SombraCharacterVisual2D).set_silhouette(SombraWall2D.silhouette_material())
+	markers.sort_custom(func(a: SombraRunnerMarker2D, b: SombraRunnerMarker2D) -> bool: return a.wall_position().x < b.wall_position().x)
+	_build_wall_light()
+	platform_root = Node2D.new()
+	platform_root.name = "ShadowSilhouettes"
+	platform_root.material = SombraWall2D.silhouette_material()
+	platform_root.draw.connect(_draw_ground)
+	add_child(platform_root)
+	move_child(platform_root, wall_light.get_index() + 1)
+	_build_figure()
+	_build_camera()
+	_build_ui()
+	audio = SombraAudio.new()
+	audio.name = "Audio"
+	add_child(audio)
+	audio.ambience_to(-15.0, 4.0)
+	respawn = Vector2(start_x, start_y)
+	_spawn(respawn)
+	wake_left = wake_up_time
+	_show_message(opening_message, 5.0)
+
+func _setup_input() -> void:
+	var actions := {"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT], "jump": [KEY_SPACE, KEY_W],
+		"interact": [KEY_E], "restart_room": [KEY_R], "move_forward": [KEY_W], "move_back": [KEY_S], "shadow_switch": [KEY_Q]}
+	for action in actions:
+		if not InputMap.has_action(action): InputMap.add_action(action)
+		for keycode in actions[action]:
+			var event := InputEventKey.new()
+			event.physical_keycode = keycode
+			if not InputMap.action_has_event(action, event): InputMap.action_add_event(action, event)
+
+## The light on the wall: one big quad over the background, multiplied (see wall_light_2d.gdshader).
+func _build_wall_light() -> void:
+	wall_light = Node2D.new()
+	wall_light.name = "WallLight"
+	wall_light.z_index = -50
+	wall_material = ShaderMaterial.new()
+	wall_material.shader = load("res://shaders/wall_light_2d.gdshader")
+	wall_material.set_shader_parameter("dark_color", dark_color)
+	wall_material.set_shader_parameter("light_tint", light_tint)
+	wall_material.set_shader_parameter("grain", paper_grain)
+	wall_material.set_shader_parameter("falloff", light_falloff)
+	wall_light.material = wall_material
+	wall_light.draw.connect(func() -> void:
+		var bounds := _level_bounds_px().grow(4000.0)
+		wall_light.draw_rect(bounds, Color.WHITE))
+	add_child(wall_light)
+
+func _level_bounds_px() -> Rect2:
+	var bounds := Rect2()
+	for light in lights:
+		var r := SombraWall2D.rect_to_px(light.get_rect())
+		bounds = r if bounds.size == Vector2.ZERO else bounds.merge(r)
+	return bounds
+
+func _build_figure() -> void:
+	figure = Node2D.new()
+	figure.name = "ControllableShadow"
+	figure.z_index = 10
+	add_child(figure)
+	var scene: PackedScene = load("res://scenes/characters/protagonist_visual_2d.tscn")
+	model = scene.instantiate() as SombraCharacterVisual2D
+	figure.add_child(model)
+	# Its own copy of the silhouette shader, so it can fade on its own (waking up, dying).
+	figure_material = SombraWall2D.new_silhouette_material()
+	model.set_silhouette(figure_material)
+
+func _build_camera() -> void:
+	camera = Camera2D.new()
+	camera.name = "Camera"
+	camera.zoom = Vector2.ONE * camera_zoom
+	add_child(camera)
+	camera.make_current()
+
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 3
+	add_child(layer)
+	message = _make_label(Vector4(0.15, 0.85, 0.06, 0.14), 23, Color(0.12, 0.09, 0.08))
+	layer.add_child(message)
+	prompt = _make_label(Vector4(0.3, 0.7, 0.86, 0.94), 19, Color(0.16, 0.12, 0.1))
+	layer.add_child(prompt)
+
+## Dark ink letters with a pale halo: readable both on the lit wall and in the dark.
+func _make_label(anchors: Vector4, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.anchor_left = anchors.x
+	label.anchor_right = anchors.y
+	label.anchor_top = anchors.z
+	label.anchor_bottom = anchors.w
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color(0.96, 0.93, 0.86, 0.85))
+	label.add_theme_constant_override("outline_size", 7)
+	return label
+
+func _show_message(text: String, seconds: float = 3.0) -> void:
+	message.text = text
+	message_timer = seconds
+
+# ---------------------------------------------------------------------------------------------
+func _process(delta: float) -> void:
+	if message_timer > 0.0:
+		message_timer -= delta
+		if message_timer <= 0.0: message.text = ""
+	_rebuild_platforms()
+	SombraHintTrigger2D.focus_position = Vector2(shadow_x, shadow_y)
+	_update_camera(delta)
+	_update_reveal()
+	if dead or finished: return
+	var lever := _lever_in_reach()
+	prompt.text = "E   Tirar de la palanca" if lever else ""
+	if Input.is_action_just_pressed("interact") and lever: lever.activate()
+	if Input.is_action_just_pressed("restart_room"): _die("La sombra se recompone.")
+
+func _physics_process(delta: float) -> void:
+	if dead or finished: return
+	_move_shadow(delta)
+	_check_markers()
+	_check_hazards()
+	if chase_active and chaser:
+		chaser.advance(delta, shadow_x)
+		shake = maxf(shake, 0.04)
+		if chaser.front_x() > shadow_x - SHADOW_WIDTH * 0.5:
+			_die("La máquina arranca la sombra de la pared.", true)
+
+func _move_shadow(delta: float) -> void:
+	var awake := wake_left <= 0.0
+	wake_left = maxf(0.0, wake_left - delta)
+	var input := Input.get_axis("move_left", "move_right") if awake else 0.0
+	vx = input * RUN_SPEED
+	if absf(input) > 0.1: facing = signf(input)
+	if awake and Input.is_action_just_pressed("jump") and grounded:
+		vy = JUMP_SPEED
+		grounded = false
+		audio.play("shadow_jump", -17.0)
+	vy -= GRAVITY * delta
+	# Horizontal: blocked by solid silhouettes; on the ground, never into darkness.
+	var old_x := shadow_x
+	shadow_x += vx * delta
+	for rect in platforms:
+		if _overlaps(rect, shadow_x, shadow_y):
+			shadow_x = rect.position.x - SHADOW_WIDTH * 0.5 if vx > 0.0 else rect.end.x + SHADOW_WIDTH * 0.5
+	# A rise of the drawn ground taller than a step is a wall.
+	if absf(vx) > 0.0 and _ground_at(shadow_x + signf(vx) * SHADOW_WIDTH * 0.25) > shadow_y + STEP_UP:
+		shadow_x = old_x
+	if grounded:
+		var span := _lit_span(old_x, shadow_y)
+		if span.x <= span.y:
+			shadow_x = clampf(shadow_x, span.x + SHADOW_WIDTH * 0.5, span.y - SHADOW_WIDTH * 0.5)
+	# Vertical: land on silhouettes and on lit floor lines, bump heads on silhouettes.
+	var was_grounded := grounded
+	var fall_speed := -vy
+	var old_y := shadow_y
+	shadow_y += vy * delta
+	grounded = false
+	for rect in platforms:
+		if _overlaps(rect, shadow_x, shadow_y):
+			if vy <= 0.0 and old_y >= rect.end.y - 0.08:
+				shadow_y = rect.end.y
+				vy = 0.0
+				grounded = true
+			elif vy > 0.0 and old_y + SHADOW_HEIGHT <= rect.position.y + 0.08:
+				shadow_y = rect.position.y - SHADOW_HEIGHT
+				vy = 0.0
+	# The lit ground: land on it, walk up small steps and slopes, stick to it going down.
+	var ground := _ground_at(shadow_x)
+	if ground > -INF and vy <= 0.0 and not grounded:
+		var reach_up := STEP_UP if was_grounded else 0.02
+		var reach_down := STEP_DOWN if was_grounded else 0.0
+		if old_y >= ground - reach_up and shadow_y <= ground + reach_down:
+			shadow_y = ground
+			vy = 0.0
+			grounded = true
+	# Ceiling of the light.
+	var zone := _zone_at(shadow_x, shadow_y + SHADOW_HEIGHT * 0.5)
+	if zone.size.x > 0.0 and shadow_y + SHADOW_HEIGHT > zone.end.y and vy > 0.0:
+		shadow_y = zone.end.y - SHADOW_HEIGHT
+		vy = 0.0
+	if grounded and not was_grounded and fall_speed > 4.0: audio.play("shadow_land", -15.0)
+	audio.set_shadow_motion(absf(vx) / RUN_SPEED if grounded else 0.0)
+	# Light and pits.
+	var lit := zone.size.x > 0.0
+	dark_time = 0.0 if lit else dark_time + delta
+	var exit := _exit_marker_at(shadow_x)
+	if shadow_y < _fall_limit(shadow_x):
+		if exit: _finish(exit)
+		else: _die("La sombra cae fuera de la luz y se deshace.")
+		return
+	# A jump across a dark gap lasts ~0.6 s; only lingering in darkness dissolves the shadow.
+	if dark_time > DARK_GRACE and exit == null:
+		_die("Sin luz, la sombra se deshace.")
+		return
+	_place_figure()
+
+func _place_figure() -> void:
+	figure.position = SombraWall2D.to_px(Vector2(shadow_x, shadow_y))
+	if not model.update_side_motion(vx, grounded, vy):
+		model.scale.x = facing
+	# Waking up: the shadow rises from the floor and darkens as it gathers itself.
+	var t := 1.0 - (wake_left / wake_up_time if wake_up_time > 0.0 else 0.0)
+	var rise := ease(clampf(t * 1.6, 0.0, 1.0), 0.4)
+	model.scale.y = lerpf(0.25, 1.0, rise)
+	figure_material.set_shader_parameter("fade", clampf(t * 2.0, 0.0, 1.0) if not dead else 0.0)
+
+func _update_camera(delta: float) -> void:
+	# Looks ahead while exploring; in the chase it holds back so the monster looms behind.
+	var ahead := 0.4 if chase_active else 2.2 * facing
+	var target := SombraWall2D.to_px(Vector2(shadow_x + ahead, clampf(shadow_y + 2.0, 3.4, 9.0)))
+	if not _camera_placed:
+		camera.position = target
+		_camera_placed = true
+	camera.position = camera.position.lerp(target, minf(1.0, delta * 3.0))
+	shake = maxf(0.0, shake - delta * 0.6)
+	camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake * SombraWall2D.PPM
+
+# ---------------------------------------------------------------------------------------------
+func _overlaps(rect: Rect2, x: float, y: float) -> bool:
+	return x - SHADOW_WIDTH * 0.5 < rect.end.x and x + SHADOW_WIDTH * 0.5 > rect.position.x and y < rect.end.y and y + SHADOW_HEIGHT > rect.position.y
+
+func _zone_at(x: float, y: float) -> Rect2:
+	for light in lights:
+		if light.lit and light.get_rect().has_point(Vector2(x, y)): return light.get_rect()
+	return Rect2()
+
+## Continuous lit stretch at the shadow's height around x (touching areas merge).
+func _lit_span(x: float, feet_y: float) -> Vector2:
+	var span := Vector2(INF, -INF)
+	var rects: Array[Rect2] = []
+	for light in lights:
+		if not light.lit: continue
+		var r := light.get_rect()
+		if feet_y >= r.position.y - 0.01 and feet_y + SHADOW_HEIGHT * 0.5 <= r.end.y: rects.append(r)
+	for r in rects:
+		if x >= r.position.x and x <= r.end.x: span = Vector2(minf(span.x, r.position.x), maxf(span.y, r.end.x))
+	var grown := span.x <= span.y
+	while grown:
+		grown = false
+		for r in rects:
+			if r.position.x <= span.y + 0.05 and r.end.x >= span.x - 0.05 and (r.position.x < span.x - 0.001 or r.end.x > span.y + 0.001):
+				span = Vector2(minf(span.x, r.position.x), maxf(span.y, r.end.x))
+				grown = true
+	return span
+
+## Solid silhouettes are platforms only where a lit area covers them.
+func _rebuild_platforms() -> void:
+	platforms.clear()
+	for caster in casters:
+		if not caster.solid: continue
+		var rect := caster.get_rect()
+		for light in lights:
+			if not light.lit: continue
+			var lit_part := rect.intersection(light.get_rect())
+			if lit_part.size.x < 0.05 or lit_part.size.y < 0.05: continue
+			platforms.append(lit_part)
+	platform_root.queue_redraw()
+
+## Height of the lit ground under x (meters), or -INF. With SombraRunnerGround2D nodes in the scene
+## the ground is their drawn top edge; without any, the old straight floor line of every light
+## with `has_floor`. Ground only counts where a lit area covers it.
+func _ground_at(x: float) -> float:
+	var best := -INF
+	if grounds.is_empty():
+		for light in lights:
+			if not light.lit or not light.has_floor: continue
+			var r := light.get_rect()
+			if x >= r.position.x and x <= r.end.x: best = maxf(best, r.position.y)
+		return best
+	for g in grounds:
+		var s := g.surface_y(x)
+		if s > best and _zone_at(x, s + 0.05).size.x > 0.0: best = s
+	return best
+
+## Below this height (meters) the shadow has fallen into a pit: the bottom of the light here.
+func _fall_limit(x: float) -> float:
+	var bottom := INF
+	for light in lights:
+		var r := light.get_rect()
+		if x >= r.position.x and x <= r.end.x: bottom = minf(bottom, r.position.y)
+	return (0.0 if bottom == INF else bottom) - FALL_DEPTH
+
+## Without drawn ground: the old straight floor, a dark mass under every lit floor.
+func _draw_ground() -> void:
+	if not grounds.is_empty(): return
+	for light in lights:
+		if not light.lit or not light.has_floor: continue
+		var r := light.get_rect()
+		var mass := Rect2(r.position.x - 0.6, r.position.y + light.visual_bottom, r.size.x + 1.2, -light.visual_bottom)
+		platform_root.draw_rect(SombraWall2D.rect_to_px(mass), SombraWall2D.INK)
+
+## Lit areas (extended down to their visual bottom) reveal every silhouette and light the wall.
+## Only the areas near the camera are sent (the shaders take MAX_ZONES).
+func _update_reveal() -> void:
+	var view_x := camera.position.x / SombraWall2D.PPM
+	var reach := 640.0 / (SombraWall2D.PPM * camera_zoom) + 6.0
+	var raw: Array[Vector4] = []
+	var power: Array[float] = []
+	var sorted := lights.filter(func(l: SombraRunnerLight2D) -> bool: return l.lit)
+	sorted.sort_custom(func(a: SombraRunnerLight2D, b: SombraRunnerLight2D) -> bool: return a.get_rect().position.x < b.get_rect().position.x)
+	for light: SombraRunnerLight2D in sorted:
+		var r := light.get_rect()
+		if r.end.x < view_x - reach or r.position.x > view_x + reach: continue
+		var ppm := SombraWall2D.PPM
+		var z := Vector4(r.position.x * ppm, r.end.x * ppm, -r.end.y * ppm, -(r.position.y + light.visual_bottom) * ppm)
+		# Touching areas of the same height and strength become one, so no seam shows between them.
+		if not raw.is_empty():
+			var last: Vector4 = raw[-1]
+			if z.x <= last.y + 4.0 and absf(z.z - last.z) < 0.5 and absf(z.w - last.w) < 0.5 and is_equal_approx(power[-1], light.strength):
+				raw[-1] = Vector4(last.x, maxf(last.y, z.y), last.z, last.w)
+				continue
+		if raw.size() < MAX_ZONES:
+			raw.append(z)
+			power.append(light.strength)
+	var count := raw.size()
+	while raw.size() < MAX_ZONES:
+		raw.append(Vector4.ZERO)
+		power.append(0.0)
+	for m in [SombraWall2D.silhouette_material(), figure_material, wall_material]:
+		if m == null: continue
+		m.set_shader_parameter("zones", raw)
+		m.set_shader_parameter("zone_count", count)
+		m.set_shader_parameter("zone_strength", power)
+
+func _lever_in_reach() -> SombraRunnerLever2D:
+	var center := Vector2(shadow_x, shadow_y + SHADOW_HEIGHT * 0.5)
+	for lever in levers:
+		if lever.in_reach(center) and _zone_at(center.x, center.y).size.x > 0.0: return lever
+	return null
+
+func _on_lever(lever: SombraRunnerLever2D) -> void:
+	audio.play("lever_pull", -4.0)
+	audio.play("gate_open", -6.0)
+	get_tree().call_group("sombra_hint", "notify_event", "lever")
+	if lever.activation_message != "": _show_message(lever.activation_message, 2.6)
+
+func _check_markers() -> void:
+	for marker in markers:
+		var at := marker.wall_position()
+		if marker.fired or shadow_x < at.x: continue
+		match marker.kind:
+			SombraRunnerMarker2D.Kind.CHECKPOINT:
+				marker.fired = true
+				respawn = at
+			SombraRunnerMarker2D.Kind.MESSAGE:
+				marker.fired = true
+				_show_message(marker.text, 3.5)
+			SombraRunnerMarker2D.Kind.CHASE_START:
+				marker.fired = true
+				_start_chase(marker.text)
+
+func _start_chase(text: String) -> void:
+	if chaser == null: return
+	# Dying from here on replays the whole chase from this moment (see _die).
+	chase_respawn = respawn
+	chase_active = true
+	chaser.start(shadow_x)
+	shake = 0.35
+	audio.play("monster_alert", -2.0)
+	audio.play("monster_growl", -1.0)
+	var game := get_node_or_null("/root/GameState")
+	if game: game.chasers = 1
+	_start_chase_music()
+	_show_message(text if text != "" else "¡Corre!", 3.0)
+
+var _chase_music: AudioStreamPlayer
+
+func _start_chase_music() -> void:
+	if _chase_music == null:
+		_chase_music = AudioStreamPlayer.new()
+		_chase_music.stream = load("res://assets/audio/chase_loop.wav") if ResourceLoader.exists("res://assets/audio/chase_loop.wav") else null
+		add_child(_chase_music)
+		_chase_music.finished.connect(func() -> void: if chase_active: _chase_music.play())
+	_chase_music.volume_db = -8.0
+	if _chase_music.stream: _chase_music.play()
+
+func _exit_marker_at(x: float) -> SombraRunnerMarker2D:
+	for marker in markers:
+		if marker.kind == SombraRunnerMarker2D.Kind.EXIT and absf(x - marker.wall_position().x) < marker.width * 0.5: return marker
+	return null
+
+func _check_hazards() -> void:
+	var center := Vector2(shadow_x, shadow_y + SHADOW_HEIGHT * 0.5)
+	for hazard in hazards:
+		if hazard.affects_shadow and hazard.is_active() and hazard.contains_point(center, 0.1):
+			_die(hazard.death_message)
+			return
+
+func _die(text: String, by_monster: bool = false) -> void:
+	if dead or finished: return
+	dead = true
+	audio.play("death_sting" if by_monster else "shadow_recall", -6.0)
+	var game := get_node_or_null("/root/GameState")
+	if game: game.flash(Color(0.5, 0.05, 0.03) if by_monster else Color(0.02, 0.02, 0.03), 1.0)
+	_show_message(text, 2.4)
+	var tear := create_tween()
+	tear.tween_method(func(v: float) -> void: figure_material.set_shader_parameter("fade", v), 1.0, 0.0, 0.25)
+	await get_tree().create_timer(0.8).timeout
+	if not is_inside_tree(): return
+	if chase_active and chase_respawn != Vector2.INF:
+		# The chase restarts as a whole: back to where the monster appeared, the monster gone,
+		# every event, lever, shutter, light and hazard after that point as it was.
+		respawn = chase_respawn
+		chase_active = false
+		if chaser: chaser.stop()
+		if _chase_music: _chase_music.stop()
+		var state := get_node_or_null("/root/GameState")
+		if state: state.chasers = 0
+		for hazard in hazards: hazard.reset_state()
+		for light in lights:
+			if light.wall_position().x > respawn.x: light.reset_state()
+	for marker in markers:
+		if marker.wall_position().x > respawn.x: marker.reset_state()
+	for lever in levers:
+		if lever.wall_position().x > respawn.x: lever.reset_state()
+	for caster in casters:
+		if caster.wall_position().x > respawn.x - 2.0: caster.reset_state()
+	dead = false
+	_spawn(respawn)
+
+func _spawn(at: Vector2) -> void:
+	shadow_x = at.x
+	shadow_y = at.y + 0.3
+	vx = 0.0
+	vy = 0.0
+	grounded = false
+	dark_time = 0.0
+	# Only the very first appearance wakes up slowly (_ready sets it after this call).
+	wake_left = 0.0
+	figure.visible = true
+	_place_figure()
+	_camera_placed = false
+	_update_camera(0.0)
+
+func _finish(marker: SombraRunnerMarker2D) -> void:
+	finished = true
+	chase_active = false
+	if chaser: chaser.stop()
+	if _chase_music: _chase_music.stop()
+	audio.play("fall_whoosh", -2.0)
+	_show_message(marker.text if marker.text != "" else "El suelo cede. Todo cae.", 4.0)
+	var tween := create_tween()
+	tween.tween_property(figure, "position:y", figure.position.y + 8.0 * SombraWall2D.PPM, 1.2).set_ease(Tween.EASE_IN)
+	var game := get_node_or_null("/root/GameState")
+	if game:
+		game.chasers = 0
+		await get_tree().create_timer(1.4).timeout
+		game.go_to(marker.next_sequence, 1.8)
+
+## Called by monsters in other sequences; unused here but keeps the group contract.
+func on_player_caught(_monster: Node) -> void:
+	_die("La máquina te alcanza.", true)

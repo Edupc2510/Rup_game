@@ -1,0 +1,98 @@
+﻿[
+    {
+        "name":  "idle_down",
+        "frames":  8,
+        "fps":  7,
+        "loop":  true
+    },
+    {
+        "name":  "idle_up",
+        "frames":  8,
+        "fps":  7,
+        "loop":  true
+    },
+    {
+        "name":  "idle_right",
+        "frames":  8,
+        "fps":  7,
+        "loop":  true
+    },
+    {
+        "name":  "idle_left",
+        "frames":  8,
+        "fps":  7,
+        "loop":  true
+    },
+    {
+        "name":  "walk_down",
+        "frames":  8,
+        "fps":  12,
+        "loop":  true
+    },
+    {
+        "name":  "walk_up",
+        "frames":  8,
+        "fps":  12,
+        "loop":  true
+    },
+    {
+        "name":  "walk_right",
+        "frames":  8,
+        "fps":  12,
+        "loop":  true
+    },
+    {
+        "name":  "walk_left",
+        "frames":  8,
+        "fps":  12,
+        "loop":  true
+    },
+    {
+        "name":  "push_down",
+        "frames":  8,
+        "fps":  8,
+        "loop":  true
+    },
+    {
+        "name":  "push_up",
+        "frames":  8,
+        "fps":  8,
+        "loop":  true
+    },
+    {
+        "name":  "push_right",
+        "frames":  8,
+        "fps":  8,
+        "loop":  true
+    },
+    {
+        "name":  "push_left",
+        "frames":  8,
+        "fps":  8,
+        "loop":  true
+    },
+    {
+        "name":  "jump_right",
+        "frames":  4,
+        "fps":  12,
+        "loop":  false
+    },
+    {
+        "name":  "jump_left",
+        "frames":  4,
+        "fps":  12,
+        "loop":  false
+    },
+    {
+        "name":  "fall_right",
+        "frames":  4,
+        "fps":  10,
+        "loop":  true
+    },
+    {
+        "name":  "fall_left",
+        "frames":  4,
+        "fps":  10,
+        "loop":  true
+    }
+]

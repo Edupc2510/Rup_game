@@ -239,6 +239,10 @@ func _move_shadow(delta: float) -> void:
 func _place_figure(delta: float) -> void:
 	figure.position = Vector3(shadow_x, shadow_y, 0.06)
 	run_phase += absf(vx) * delta
+	# 2D protagonist: the sprite has its own side-view run / jump / fall frames and faces by itself.
+	if model is SombraCharacterVisual and (model as SombraCharacterVisual).update_side_motion(vx, grounded, vy):
+		model.scale.x = 0.85
+		return
 	model.rotation.y = lerp_angle(model.rotation.y, 0.35 * -facing, minf(1.0, delta * 10.0))
 	model.rotation.z = sin(run_phase * 2.8) * 0.06 if grounded and absf(vx) > 0.1 else 0.0
 	model.scale.x = 0.85 * facing

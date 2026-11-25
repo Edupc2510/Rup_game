@@ -80,7 +80,7 @@ func _run() -> void:
 func _shadow_tutorial() -> void:
 	print("Sequence 1 · shadow tutorial")
 	await _load("shadow_tutorial")
-	_check(game.lights.size() >= 11 and game.levers.size() == 2 and game.chaser != null, "The factory wall, its lights, levers and the monster silhouette are found")
+	_check(game.lights.size() >= 1 and game.levers.size() == 2 and game.chaser != null, "The factory wall, its lights, levers and the monster silhouette are found")
 	var crushers := 0
 	for hazard in game.hazards:
 		if hazard.active_time > 0.0: crushers += 1
@@ -90,16 +90,25 @@ func _shadow_tutorial() -> void:
 		var x := -3.5 + i * 0.05
 		if game._zone_at(x, 2.0).size.x <= 0.0: lit_gap = true
 	_check(not lit_gap, "The whole first part (and the route) is lit: no dark gaps")
-	var square_lights := true
-	for light in game.lights:
-		for child in light.get_children():
-			if child is SpotLight3D and (child as SpotLight3D).light_projector == null: square_lights = false
-	_check(square_lights, "Every lit area is a rectangular projector (no round spots)")
+	_check(game is Node2D and game.camera is Camera2D, "The shadow tutorial is a 2D scene with a 2D camera")
+	_check(game.wall_light != null and game.wall_material != null, "Light and darkness are drawn over the 2D background")
+	_check(game.grounds.size() >= 6 and game._ground_at(5.0) == 0.0 and game._ground_at(23.0) == -INF, "The ground is made of editable polygons; pits stay open")
+	_check(game.find_children("InertBody", "", true, false).is_empty(), "No limp body lies at the start")
+	# Drawn slopes and bumps are walkable; a tall rise is a wall.
+	var bump: SombraRunnerGround2D = SombraRunnerGround2D.new()
+	bump.polygon = PackedVector2Array([Vector2(160, 0), Vector2(240, -16), Vector2(320, 0), Vector2(320, 80), Vector2(160, 80)])
+	game.get_node("Ground").add_child(bump)
+	game.grounds.append(bump)
+	_check(absf(game._ground_at(3.0) - 0.2) < 0.01, "A drawn bump raises the walkable ground")
+	game.grounds.erase(bump)
+	bump.queue_free()
 	await _frames(10)
 	var lever_silhouettes := 0
-	for child in game.platform_root.get_children():
-		if child.name.begins_with("LeverHandleSilhouette"): lever_silhouettes += 1
-	_check(lever_silhouettes == 2, "Both levers are visible as projected silhouettes in the shadow world")
+	for lever in game.levers:
+		if lever.visible and lever.material == SombraWall2D.silhouette_material(): lever_silhouettes += 1
+	_check(lever_silhouettes == 2, "Both levers are visible as silhouettes in the shadow world")
+	_check(game.model is SombraCharacterVisual2D and game.model.get_sprite() != null and game.model.get_sprite().sprite_frames == load("res://assets/characters/protagonist_2d/protagonist_frames.tres"), "The shadow uses the protagonist's own animated drawings")
+	_check(game.wall_material.get_shader_parameter("zone_count") > 0, "The lit areas near the camera reach the shaders")
 	_check(not game.dead and absf(game.shadow_y) < 0.05, "The shadow starts standing in the first light")
 	var deaths := 0
 	var was_dead := false
@@ -144,7 +153,7 @@ func _shadow_tutorial() -> void:
 	await _load("shadow_tutorial")
 	await _frames(5)
 	for marker in game.markers:
-		if marker.global_position.x < 102.0: marker.fired = true
+		if marker.wall_position().x < 102.0: marker.fired = true
 	game.respawn = Vector2(101.0, 0.0)
 	game._spawn(Vector2(104.6, 0.0))
 	await _frames(30)
@@ -159,17 +168,12 @@ func _shadow_tutorial() -> void:
 	await _frames(60)
 	Input.action_release("move_right")
 	_check(game.chase_active, "Walking on replays the monster's entrance")
-	var cam_mask: int = game.camera.cull_mask
-	var physical_visible := false
-	for caster in game.casters:
-		for mesh in caster.find_children("*", "GeometryInstance3D", true, false):
-			if (mesh as GeometryInstance3D).layers & cam_mask: physical_visible = true
-	_check(not physical_visible, "The shadow tutorial camera never shows physical crates or girders")
+	_check(game.find_children("*", "Node3D", true, false).is_empty(), "No 3D node is left in the 2D shadow tutorial")
 
 func _bot_should_move() -> bool:
 	# Wait in front of a crusher while it is down or about to come down.
 	for hazard in game.hazards:
-		var start: float = hazard.global_position.x - hazard.size.x * 0.5
+		var start: float = hazard.get_rect().position.x
 		if hazard.active_time > 0.0 and start - game.shadow_x > 0.3 and start - game.shadow_x < 1.2:
 			var cycle: float = hazard.active_time + hazard.inactive_time
 			var t: float = fmod(hazard._clock + hazard.cycle_offset, cycle)
@@ -184,17 +188,15 @@ func _bot_should_jump() -> bool:
 		if ahead > -0.05 and ahead < 0.9 and rect.end.y > y + 0.05 and rect.end.y - y <= 2.0 and rect.position.y < y + 1.5: return true
 	for hazard in game.hazards:
 		if hazard.active_time > 0.0: continue
-		var ahead: float = hazard.global_position.x - hazard.size.x * 0.5 - x
+		var ahead: float = hazard.get_rect().position.x - x
 		if ahead > 0.3 and ahead < 0.8: return true
 	return not _supported(x + 0.45, y)
 
 func _supported(x: float, y: float) -> bool:
 	for rect in game.platforms:
 		if x >= rect.position.x and x <= rect.end.x and absf(rect.end.y - y) < 0.06: return true
-	for light in game.lights:
-		var r: Rect2 = light.get_rect()
-		if light.lit and light.has_floor and x >= r.position.x and x <= r.end.x and absf(r.position.y - y) < 0.06: return true
-	return false
+	var ground: float = game._ground_at(x)
+	return ground > -INF and absf(ground - y) < game.STEP_UP
 
 # =============================================================================================
 func _body_tutorial() -> void:

@@ -134,11 +134,50 @@ fragmentos, el punto de regreso al hub y las pistas aprendidas, y hace los fundi
 
 | Secuencia | Controlador | Cómo se monta |
 | --- | --- | --- |
-| Tutorial de sombra | `scripts/runner/shadow_runner.gd` | Muro de fábrica en el plano z = 0. Piezas en `scenes/library/Runner/` |
+| Tutorial de sombra (**2D**) | `scripts/runner2d/shadow_runner_2d.gd` | Pared plana en 2D: fondo, zonas de luz y siluetas de tinta. Piezas en `scenes/library/Runner2D/`. Ver *Tutorial de sombra en 2D* más abajo. La versión 3D anterior sigue en `s1_shadow_tutorial_3d.tscn` (no se usa en el juego) |
 | Tutorial del cuerpo, instalaciones, jefe | `scripts/main.gd` | Salas `SombraRoom` de 20×20 en Z, como la demo |
 | Mundo subterráneo | `scripts/hub/hub_world.gd` | Mundo abierto; puertas, escondites, monstruo y puntos de aparición |
 
 La primera instalación instancia directamente `scenes/rooms/level_01..04.tscn` (la demo original).
+
+## Tutorial de sombra en 2D (`scenes/sequences/s1_shadow_tutorial.tscn`)
+
+Una pared plana, como en el primer capítulo de *Shady Part of Me*: la sombra solo existe en la luz
+y las sombras de los objetos son plataformas. La jugabilidad (medidas, velocidad, salto, gravedad,
+palancas, pinchos, persecución y agujero final) es idéntica a la versión 3D.
+
+- **Unidades**: los nodos se colocan en píxeles; los tamaños (`size`, `reach`, `width`) van en
+  metros, con 1 m = 80 px (`SombraWall2D.PPM`). El suelo está en y = 0; hacia arriba, y negativa.
+- **Fondo**: `Background/Paper` es el color crema provisional. Pon tu dibujo dentro de
+  `Background/PaintedArt` (un `Sprite2D`, o un `Parallax2D` para profundidad) y oculta `Paper`.
+  La luz y la oscuridad se aplican encima de lo que pongas (shader `wall_light_2d.gdshader`).
+- **Aspecto de la luz**: en el nodo raíz, grupo *Look*: `dark_color` (fuera de la luz),
+  `light_tint` (dentro), `paper_grain` y `camera_zoom`.
+- **Siluetas propias**: cualquier `SombraRunnerCaster2D` o `SombraRunnerHazard2D` acepta una
+  `texture`; su canal alfa es la forma de la sombra. La colisión sigue siendo el rectángulo `size`.
+- **Terreno**: nodos `Ground/Ground_A…F` (`SombraRunnerGround2D`, un `Polygon2D`). Selecciona uno
+  y edita sus puntos en el visor (arrastrar; clic en una arista para añadir punto). El **borde
+  superior** es el suelo pisable (línea verde en el editor): pendientes y escalones de hasta
+  0,35 m se suben andando; lo más alto es una pared. Solo se pisa donde hay luz: no bajes el borde
+  por debajo de la parte inferior de la zona de luz (y = 0) o será oscuridad. Los huecos entre
+  polígonos son fosos. `walkable = false` = forma solo decorativa (rocas, escombros).
+  Para añadir terreno, duplica uno o instancia `Runner2D/runner_ground_2d.tscn`.
+- **Personaje**: `scenes/characters/protagonist_visual_2d.tscn` (`SombraCharacterVisual2D`) usa
+  los mismos dibujos que el 3D (`protagonist_frames.tres`).
+
+| Pieza (`scenes/library/Runner2D/`) | Script | Qué se configura |
+| --- | --- | --- |
+| `runner_ground_2d.tscn` | `SombraRunnerGround2D` | Forma del polígono (su borde superior es el suelo), `walkable` |
+| `runner_light_2d.tscn` | `SombraRunnerLight2D` | `size`, `visual_bottom`, parpadeo. `has_floor` solo cuenta si la escena no tiene ningún nodo de terreno. El nodo marca el centro del borde inferior |
+| `runner_crate_2d`, `runner_crate_tall_2d`, `runner_girder_2d`, `runner_shutter_2d`, `runner_stand_2d` | `SombraRunnerCaster2D` | `size`, `look` (CRATE/GIRDER/SHUTTER/STAND/PLAIN), `texture`, `solid`, `mechanism_offset`, `swing` |
+| `runner_lever_2d.tscn` | `SombraRunnerLever2D` | `targets`, `reach`, `rest_angle` |
+| `wall_spikes_2d.tscn` | `SombraRunnerHazard2D` | `size`, ciclo `active_time` / `inactive_time`, `texture` |
+| `runner_marker_2d.tscn` | `SombraRunnerMarker2D` | `kind`: CHECKPOINT / CHASE_START / MESSAGE / EXIT |
+| `extractor_silhouette_2d.tscn` | `SombraRunnerChaser2D` | Velocidades; `draw_builtin_shape = false` para usar tus propios nodos hijos como dibujo |
+| `hint_note_2d.tscn` | `SombraHintTrigger2D` | Igual que las notas 3D (`radius` en metros) |
+
+En el editor, las zonas de luz se ven con contorno naranja (rojo = foso), las siluetas sólidas
+en azul, los pinchos en rojo y las notas como círculos amarillos.
 
 ## Pruebas rápidas (solo en builds de depuración)
 
