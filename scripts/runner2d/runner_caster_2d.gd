@@ -50,8 +50,8 @@ func _ready() -> void:
 
 ## Silhouette in meters (y up), bottom-left at position.
 func get_rect() -> Rect2:
-	var at := SombraWall2D.to_m(global_position)
-	return Rect2(at.x - size.x * 0.5, at.y, size.x, size.y)
+	# Follows the node's scale: a scaled silhouette collides exactly as it is drawn.
+	return SombraWall2D.node_rect(self, size)
 
 func wall_position() -> Vector2:
 	return SombraWall2D.to_m(global_position)

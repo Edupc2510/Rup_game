@@ -36,3 +36,18 @@ static func new_silhouette_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load(SILHOUETTE_SHADER)
 	return m
+
+## Collision box (meters, y up) of a silhouette drawn over `size_m` meters with its bottom-center
+## at the node, following the node's whole transform: its scale (and its parents'), flips and
+## rotation (rotated shapes use their bounding box).
+static func node_rect(node: Node2D, size_m: Vector2) -> Rect2:
+	var w := size_m.x * PPM * 0.5
+	var h := size_m.y * PPM
+	var xf := node.global_transform
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for corner in [Vector2(-w, -h), Vector2(w, -h), Vector2(w, 0.0), Vector2(-w, 0.0)]:
+		var p := to_m(xf * corner)
+		lo = lo.min(p)
+		hi = hi.max(p)
+	return Rect2(lo, hi - lo)
