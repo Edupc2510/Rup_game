@@ -4,9 +4,6 @@
 [ext_resource type="PackedScene" path="res://scenes/library/Runner2D/runner_light_2d.tscn" id="2_light"]
 [ext_resource type="PackedScene" path="res://scenes/library/Runner2D/runner_crate_2d.tscn" id="3_crate"]
 [ext_resource type="PackedScene" path="res://scenes/library/Runner2D/runner_crate_tall_2d.tscn" id="4_crate_tall"]
-[ext_resource type="PackedScene" path="res://scenes/library/Runner2D/runner_girder_2d.tscn" id="5_girder"]
-[ext_resource type="PackedScene" path="res://scenes/library/Runner2D/runner_shutter_2d.tscn" id="6_shutter"]
-[ext_resource type="PackedScene" path="res://scenes/library/Runner2D/runner_stand_2d.tscn" id="7_stand"]
 [ext_resource type="PackedScene" path="res://scenes/library/Runner2D/runner_lever_2d.tscn" id="8_lever"]
 [ext_resource type="PackedScene" path="res://scenes/library/Runner2D/wall_spikes_2d.tscn" id="9_spikes"]
 [ext_resource type="PackedScene" path="res://scenes/library/Runner2D/runner_marker_2d.tscn" id="10_marker"]
@@ -18,10 +15,13 @@
 [ext_resource type="Texture2D" uid="uid://k4ludl6jt440" path="res://assets/hints/hint_danger.png" id="16_hint_danger"]
 [ext_resource type="Script" uid="uid://shbri6tr3m8j" path="res://scripts/runner2d/runner_ground_2d.gd" id="17_ground"]
 [ext_resource type="Shader" uid="uid://kp078o3qmknl" path="res://shaders/watercolor_paper_2d.gdshader" id="18_paper"]
-[ext_resource type="Texture2D" path="res://art/tutorial/details_0.png" id="19_details_0"]
-[ext_resource type="Texture2D" path="res://art/tutorial/details_1.png" id="19_details_1"]
-[ext_resource type="Texture2D" path="res://art/tutorial/details_2.png" id="19_details_2"]
-[ext_resource type="Texture2D" path="res://art/tutorial/details_3.png" id="19_details_3"]
+[ext_resource type="Texture2D" uid="uid://cr0m07po4av43" path="res://art/tutorial/details_0.png" id="19_details_0"]
+[ext_resource type="Texture2D" uid="uid://c23mcdnkfn7yu" path="res://art/tutorial/details_1.png" id="19_details_1"]
+[ext_resource type="Texture2D" uid="uid://bpro56dnib76c" path="res://art/tutorial/details_2.png" id="19_details_2"]
+[ext_resource type="Texture2D" uid="uid://xbr15o7obsh7" path="res://art/tutorial/details_3.png" id="19_details_3"]
+[ext_resource type="Texture2D" path="res://art/tutorial/details_4.png" id="19_details_4"]
+[ext_resource type="Texture2D" path="res://art/tutorial/details_5.png" id="19_details_5"]
+[ext_resource type="Texture2D" path="res://art/tutorial/details_6.png" id="19_details_6"]
 
 [sub_resource type="ShaderMaterial" id="WatercolorPaper"]
 shader = ExtResource("18_paper")
@@ -64,72 +64,76 @@ visible = false
 z_index = -75
 texture_filter = 4
 
-[node name="Trozo_0" type="Sprite2D" parent="Detalles"]
+[node name="Trozo_0" type="Sprite2D" parent="Detalles" unique_id=2035676223]
 position = Vector2(-960, -1215)
 scale = Vector2(0.74, 0.74)
 texture = ExtResource("19_details_0")
 centered = false
 
-[node name="Trozo_1" type="Sprite2D" parent="Detalles"]
+[node name="Trozo_1" type="Sprite2D" parent="Detalles" unique_id=530241332]
 position = Vector2(1556, -1215)
 scale = Vector2(0.74, 0.74)
 texture = ExtResource("19_details_1")
 centered = false
 
-[node name="Trozo_2" type="Sprite2D" parent="Detalles"]
+[node name="Trozo_2" type="Sprite2D" parent="Detalles" unique_id=865308320]
 position = Vector2(4072, -1215)
 scale = Vector2(0.74, 0.74)
 texture = ExtResource("19_details_2")
 centered = false
 
-[node name="Trozo_3" type="Sprite2D" parent="Detalles"]
+[node name="Trozo_3" type="Sprite2D" parent="Detalles" unique_id=1599835826]
 position = Vector2(6588, -1215)
 scale = Vector2(0.74, 0.74)
 texture = ExtResource("19_details_3")
 centered = false
 
+[node name="Trozo_4" type="Sprite2D" parent="Detalles"]
+position = Vector2(9104, -1215)
+scale = Vector2(0.74, 0.74)
+texture = ExtResource("19_details_4")
+centered = false
+
+[node name="Trozo_5" type="Sprite2D" parent="Detalles"]
+position = Vector2(11620, -1215)
+scale = Vector2(0.74, 0.74)
+texture = ExtResource("19_details_5")
+centered = false
+
+[node name="Trozo_6" type="Sprite2D" parent="Detalles"]
+position = Vector2(14136, -1215)
+scale = Vector2(0.74, 0.74)
+texture = ExtResource("19_details_6")
+centered = false
+
+
 [node name="Look" type="Node" parent="." unique_id=410136721]
 
 [node name="Ground" type="Node2D" parent="." unique_id=1712676045]
 
-[node name="Ground_Trozo0_0" type="Polygon2D" parent="Ground"]
+[node name="Ground_Tramo_0" type="Polygon2D" parent="Ground"]
 color = Color(0.13, 0.18, 0.2, 1)
-polygon = PackedVector2Array(-958, 33, -949, 19, -936, 7, -918, 1, -889, -21, -853, -29, -827, -52, -754, -61, -665, -100, -658, -106, -629, -115, -620, -113, -569, -75, -503, -104, -474, -109, -438, -106, -418, -95, -405, -83, -389, -81, -378, -70, -356, -73, -341, -67, -312, -40, -281, -40, -265, -34, -236, -16, -230, -14, -212, -15, -190, -1, -179, 2, 212, -1, 361, 1, 476, 8, 496, 7, 507, -5, 530, -19, 574, -32, 623, -65, 647, -72, 734, -79, 772, -74, 805, -76, 823, -80, 849, -91, 865, -93, 907, -92, 951, -102, 963, -99, 989, -101, 1020, -106, 1047, -118, 1076, -122, 1127, -110, 1220, -103, 1242, -104, 1389, -148, 1429, -155, 1458, -155, 1469, -145, 1471, -70, 1478, -21, 1506, 10, 1511, 41, 1511, 480, -958, 480)
+polygon = PackedVector2Array(-958, 33, -949, 19, -936, 7, -918, 1, -889, -21, -853, -29, -827, -52, -754, -61, -665, -100, -658, -106, -629, -115, -620, -113, -569, -75, -503, -104, -474, -109, -438, -106, -418, -95, -405, -83, -389, -81, -378, -70, -356, -73, -341, -67, -312, -40, -281, -40, -265, -34, -236, -16, -230, -14, -212, -15, -190, -1, -167, 2, 212, -1, 361, 1, 492, 7, 530, -19, 574, -32, 623, -65, 638, -71, 734, -79, 772, -74, 805, -76, 823, -80, 849, -91, 865, -93, 907, -92, 951, -102, 963, -99, 989, -101, 1020, -106, 1047, -118, 1076, -122, 1127, -110, 1220, -103, 1242, -104, 1351, -138, 1429, -155, 1458, -155, 1469, -145, 1643, -145, 1654, -155, 1683, -155, 1760, -138, 1869, -104, 1891, -103, 1984, -110, 2036, -122, 2064, -118, 2107, -103, 2135, -99, 2160, -102, 2184, -95, 2213, -91, 2253, -92, 2271, -89, 2297, -78, 2333, -74, 2364, -79, 2413, -75, 2422, -84, 2437, -85, 2466, -107, 2493, -112, 2535, -106, 2602, -78, 2653, -115, 2662, -117, 2688, -109, 2697, -102, 2786, -64, 2833, -58, 2844, -66, 2850, -109, 2859, -125, 2906, -146, 2910, -311, 2915, -321, 2917, -365, 2919, -373, 2926, -378, 2928, -462, 2946, -467, 2970, -459, 2983, -459, 3015, -461, 3039, -471, 3077, -466, 3092, -471, 3123, -472, 3159, -462, 3185, -462, 3217, -469, 3248, -470, 3268, -463, 3323, -467, 3372, -457, 3430, -455, 3441, -459, 3456, -479, 3463, -482, 3487, -474, 3521, -454, 3536, -448, 3547, -448, 3583, -456, 3607, -452, 3621, -444, 3645, -420, 3658, -412, 3749, -388, 3758, -383, 3769, -371, 3785, -374, 3794, -393, 3807, -407, 3814, -410, 3827, -411, 3836, -408, 3869, -386, 3914, -417, 3931, -425, 3943, -426, 3951, -413, 3971, -411, 4018, -433, 4051, -457, 4071, -463, 4089, -456, 4124, -429, 4164, -406, 4182, -402, 4193, -406, 4200, -417, 4211, -414, 4231, -402, 4271, -361, 4302, -371, 4315, -369, 4331, -354, 4355, -298, 4366, -292, 4375, -297, 4386, -294, 4424, -274, 4466, -246, 4482, -244, 4497, -251, 4508, -249, 4524, -239, 4553, -208, 4568, -196, 4584, -192, 4630, -195, 4642, -190, 4657, -169, 4675, -162, 4724, -163, 4764, -172, 4790, -175, 4821, -172, 4846, -175, 4861, -172, 4919, -143, 4948, -135, 4981, -116, 4988, -122, 4997, -122, 5003, -118, 5006, -104, 5021, -100, 5041, -87, 5083, -74, 5114, -73, 5132, -70, 5145, -55, 5201, -55, 5221, -50, 5237, -38, 5243, -24, 5250, -21, 5279, -28, 5312, -25, 5330, -27, 5374, -23, 5383, -19, 5392, -10, 5421, 29, 5421, 480, -958, 480)
 script = ExtResource("17_ground")
 
-[node name="Ground_Trozo1_0" type="Polygon2D" parent="Ground"]
+[node name="Ground_Tramo_1" type="Polygon2D" parent="Ground"]
 color = Color(0.13, 0.18, 0.2, 1)
-polygon = PackedVector2Array(1600, 41, 1605, 10, 1634, -21, 1640, -70, 1643, -145, 1654, -155, 1683, -155, 1723, -148, 1869, -104, 1891, -103, 1984, -110, 2036, -122, 2064, -118, 2107, -103, 2135, -99, 2160, -102, 2184, -95, 2213, -91, 2253, -92, 2271, -89, 2297, -78, 2333, -74, 2364, -79, 2413, -75, 2422, -84, 2437, -85, 2466, -107, 2493, -112, 2535, -106, 2602, -78, 2653, -115, 2662, -117, 2688, -109, 2697, -102, 2786, -64, 2835, -58, 2844, -66, 2850, -109, 2859, -125, 2906, -146, 2910, -311, 2915, -321, 2917, -365, 2919, -373, 2926, -378, 2928, -462, 2941, -467, 2983, -459, 3015, -461, 3039, -471, 3077, -466, 3092, -471, 3123, -472, 3154, -463, 3177, -462, 3199, -463, 3217, -469, 3248, -470, 3268, -463, 3323, -467, 3372, -457, 3430, -455, 3441, -459, 3456, -479, 3463, -482, 3487, -474, 3521, -454, 3536, -448, 3547, -448, 3583, -456, 3607, -452, 3621, -444, 3645, -420, 3658, -412, 3749, -388, 3758, -383, 3769, -371, 3785, -374, 3794, -393, 3807, -407, 3814, -410, 3827, -411, 3836, -408, 3869, -386, 3914, -417, 3931, -425, 3943, -426, 3951, -413, 3971, -411, 4018, -433, 4051, -457, 4071, -463, 4071, 480, 1600, 480)
+polygon = PackedVector2Array(5745, 31, 5796, -7, 5834, 3, 5851, 17, 5871, 17, 5887, 9, 5938, -8, 5976, -29, 6016, -41, 6085, -78, 6111, -88, 6149, -88, 6275, -103, 6322, -123, 6382, -144, 6453, -161, 6489, -161, 6500, -151, 6586, -149, 6588, -143, 6610, -143, 6677, -142, 6688, -152, 6719, -152, 6812, -135, 6848, -124, 6937, -110, 6970, -113, 7021, -124, 7110, -148, 7174, -172, 7205, -175, 7241, -171, 7290, -172, 7321, -185, 7349, -186, 7378, -205, 7398, -214, 7432, -216, 7469, -209, 7516, -212, 7525, -216, 7536, -217, 7547, -212, 7583, -170, 7647, -163, 7671, -150, 7725, -163, 7827, -202, 7853, -204, 7900, -224, 7960, -227, 8011, -241, 8064, -263, 8113, -266, 8162, -286, 8213, -289, 8269, -306, 8317, -308, 8351, -322, 8404, -317, 8484, -300, 8515, -304, 8557, -317, 8588, -320, 8606, -315, 8639, -297, 8653, -294, 8715, -294, 8764, -289, 8781, -283, 8792, -273, 8812, -276, 8824, -294, 8832, -300, 8837, -308, 8852, -313, 8870, -309, 8906, -282, 8957, -303, 8977, -305, 8983, -302, 8990, -287, 9008, -277, 9032, -279, 9063, -289, 9103, -311, 9104, -286, 9124, -280, 9153, -289, 9173, -284, 9182, -285, 9197, -298, 9206, -314, 9219, -318, 9239, -317, 9253, -312, 9299, -282, 9313, -287, 9344, -307, 9366, -311, 9386, -305, 9393, -300, 9404, -284, 9406, -265, 9410, -260, 9424, -262, 9450, -289, 9464, -294, 9484, -292, 9517, -283, 9532, -281, 9577, -289, 9599, -307, 9610, -311, 9626, -310, 9652, -301, 9723, -300, 9786, -313, 9788, -266, 9788, 480, 5745, 480)
 script = ExtResource("17_ground")
 
-[node name="Ground_Trozo2_0" type="Polygon2D" parent="Ground"]
+[node name="Ground_Tramo_2" type="Polygon2D" parent="Ground"]
 color = Color(0.13, 0.18, 0.2, 1)
-polygon = PackedVector2Array(4072, -457, 4090, -450, 4125, -423, 4165, -400, 4183, -396, 4194, -400, 4201, -411, 4212, -408, 4232, -396, 4272, -355, 4303, -365, 4316, -363, 4332, -348, 4356, -292, 4367, -286, 4376, -291, 4387, -288, 4425, -268, 4467, -240, 4483, -238, 4498, -245, 4509, -243, 4525, -233, 4554, -202, 4569, -190, 4585, -186, 4631, -189, 4643, -184, 4658, -163, 4676, -156, 4725, -157, 4765, -166, 4791, -169, 4822, -166, 4847, -169, 4862, -166, 4920, -137, 4949, -129, 4982, -110, 4989, -116, 4998, -116, 5004, -112, 5007, -98, 5022, -94, 5042, -81, 5084, -68, 5115, -67, 5133, -64, 5146, -49, 5202, -49, 5222, -44, 5238, -32, 5244, -18, 5251, -15, 5280, -22, 5313, -19, 5331, -21, 5375, -17, 5384, -13, 5393, -4, 5422, 35, 5422, 480, 4072, 480)
+polygon = PackedVector2Array(9972, -14, 9981, -146, 9985, -289, 10039, -288, 10094, -266, 10143, -263, 10196, -241, 10247, -227, 10303, -225, 10321, -213, 10341, -180, 10354, -166, 10389, -156, 10389, 480, 9972, 480)
 script = ExtResource("17_ground")
 
-[node name="Ground_Trozo2_1" type="Polygon2D" parent="Ground"]
+[node name="Ground_Tramo_3" type="Polygon2D" parent="Ground"]
 color = Color(0.13, 0.18, 0.2, 1)
-polygon = PackedVector2Array(5746, 37, 5797, -1, 5835, 9, 5852, 23, 5872, 23, 5888, 15, 5939, -2, 5977, -23, 6017, -35, 6086, -72, 6112, -82, 6150, -82, 6276, -97, 6323, -117, 6421, -148, 6461, -155, 6490, -155, 6501, -145, 6503, -70, 6510, -21, 6538, 10, 6543, 41, 6543, 480, 5746, 480)
+polygon = PackedVector2Array(10536, 41, 10540, -116, 10545, -150, 10565, -163, 10594, -166, 10605, -180, 10625, -180, 10631, -193, 10649, -197, 10660, -212, 10671, -217, 10705, -211, 10714, -219, 10722, -220, 10738, -209, 10765, -214, 10765, 480, 10536, 480)
 script = ExtResource("17_ground")
 
-[node name="Ground_Trozo3_0" type="Polygon2D" parent="Ground"]
+[node name="Ground_Tramo_4" type="Polygon2D" parent="Ground"]
 color = Color(0.13, 0.18, 0.2, 1)
-polygon = PackedVector2Array(6635, 20, 6641, 6, 6668, -20, 6675, -52, 6677, -142, 6683, -149, 6692, -153, 6726, -152, 6763, -145, 6848, -124, 6921, -111, 6957, -112, 7021, -124, 7110, -148, 7174, -172, 7205, -175, 7241, -171, 7290, -172, 7321, -185, 7349, -186, 7378, -205, 7398, -214, 7432, -216, 7469, -209, 7516, -212, 7525, -216, 7536, -217, 7547, -212, 7583, -170, 7647, -163, 7671, -150, 7725, -163, 7827, -202, 7853, -204, 7900, -224, 7960, -227, 8011, -241, 8064, -263, 8113, -266, 8162, -286, 8213, -289, 8269, -306, 8317, -308, 8351, -322, 8404, -317, 8484, -300, 8515, -304, 8557, -317, 8588, -320, 8606, -315, 8639, -297, 8653, -294, 8715, -294, 8764, -289, 8781, -283, 8792, -273, 8812, -276, 8824, -294, 8832, -300, 8837, -308, 8852, -313, 8870, -309, 8906, -282, 8957, -303, 8977, -305, 8983, -302, 8990, -287, 9008, -277, 9032, -279, 9063, -289, 9103, -311, 9103, 480, 6635, 480)
-script = ExtResource("17_ground")
-
-[node name="Ground_D" type="Polygon2D" parent="Ground" unique_id=2135435638]
-color = Color(0.13, 0.18, 0.2, 1)
-polygon = PackedVector2Array(9104, 0, 9920, 0, 9920, 480, 9104, 480)
-script = ExtResource("17_ground")
-
-[node name="Ground_E" type="Polygon2D" parent="Ground" unique_id=806939958]
-color = Color(0.13, 0.18, 0.2, 1)
-polygon = PackedVector2Array(10080, 0, 11360, 0, 11360, 480, 10080, 480)
-script = ExtResource("17_ground")
-
-[node name="Ground_F" type="Polygon2D" parent="Ground" unique_id=378536576]
-color = Color(0.13, 0.18, 0.2, 1)
-polygon = PackedVector2Array(13120, 0, 14080, 0, 14080, 480, 13120, 480)
+polygon = PackedVector2Array(10975, -171, 11002, -175, 11033, -172, 11060, -162, 11118, -164, 11140, -178, 11162, -185, 11182, -196, 11209, -196, 11260, -206, 11266, -209, 11286, -240, 11320, -273, 11413, -286, 11424, -290, 11442, -310, 11453, -315, 11510, -313, 11562, -321, 11619, -323, 11620, -326, 11656, -323, 11676, -326, 11700, -346, 11731, -358, 11753, -374, 11793, -387, 11815, -400, 11844, -430, 11864, -439, 11880, -463, 11882, -471, 11895, -483, 11911, -487, 11984, -491, 12022, -521, 12048, -532, 12062, -547, 12073, -553, 12128, -562, 12151, -575, 12191, -586, 12222, -600, 12541, -631, 12544, -630, 12546, -439, 12581, -332, 12590, -252, 12597, -233, 12615, -203, 12626, -190, 12641, -180, 12650, -168, 12677, -166, 12706, -153, 12728, -155, 12781, -168, 12805, -168, 12823, -162, 12850, -159, 12863, -161, 12879, -166, 12890, -175, 12912, -210, 12925, -224, 12943, -229, 12990, -229, 13047, -246, 13085, -263, 13105, -267, 13143, -268, 13192, -289, 13225, -290, 13238, -294, 13329, -328, 13378, -331, 13458, -318, 13523, -314, 13565, -318, 13567, -320, 13571, -543, 13580, -567, 13587, -624, 13596, -646, 13598, -691, 13611, -735, 13636, -741, 13709, -749, 13736, -745, 13791, -724, 13913, -633, 13940, -606, 13984, -570, 14020, -548, 14055, -519, 14111, -503, 14135, -491, 14174, -505, 14200, -508, 14216, -504, 14223, -506, 14249, -494, 14291, -452, 14303, -447, 14314, -447, 14316, -451, 14325, -451, 14351, -465, 14367, -468, 14385, -454, 14431, -402, 14453, -388, 14489, -374, 14518, -374, 14525, -371, 14544, -378, 14589, -414, 14618, -431, 14647, -457, 14673, -474, 14680, -482, 14722, -509, 14771, -518, 14795, -511, 14815, -501, 14826, -490, 14855, -471, 14873, -465, 14902, -465, 14924, -454, 14937, -416, 14971, -384, 14975, -304, 14993, -296, 15066, -298, 15299, -286, 15393, -294, 15448, -295, 15566, -290, 15683, -291, 15781, -298, 15861, -299, 15885, -308, 15901, -318, 15928, -356, 15987, -414, 16005, -448, 16019, -495, 16039, -525, 16052, -530, 16158, -539, 16232, -552, 16254, -547, 16278, -547, 16294, -541, 16327, -550, 16336, -546, 16345, -536, 16365, -533, 16389, -517, 16445, -537, 16460, -538, 16467, -533, 16483, -505, 16500, -501, 16531, -474, 16545, -471, 16562, -471, 16585, -468, 16607, -457, 16638, -451, 16651, -440, 16651, 480, 10975, 480)
 script = ExtResource("17_ground")
 
 [node name="LitAreas" type="Node2D" parent="." unique_id=1669175094]
@@ -141,88 +145,24 @@ visual_bottom = -20.0
 
 [node name="Silhouettes" type="Node2D" parent="." unique_id=1939598694]
 
-[node name="Crate_00" parent="Silhouettes" unique_id=1596315402 instance=ExtResource("3_crate")]
-visible = false
-position = Vector2(679, -349)
+[node name="RunnerCrate2D3" parent="Silhouettes" unique_id=392874355 instance=ExtResource("3_crate")]
+position = Vector2(2554.0002, -75.00003)
+scale = Vector2(1.4713354, 1.7538502)
 
-[node name="Crate_01" parent="Silhouettes" unique_id=2004483094 instance=ExtResource("3_crate")]
-visible = false
-position = Vector2(918, -346)
-
-[node name="Crate_02" parent="Silhouettes" unique_id=1854482526 instance=ExtResource("4_crate_tall")]
-visible = false
-position = Vector2(1178, -364)
-
-[node name="Crate_03" parent="Silhouettes" unique_id=1030853747 instance=ExtResource("3_crate")]
-position = Vector2(3792, 0)
-
-[node name="Crate_04" parent="Silhouettes" unique_id=1373285400 instance=ExtResource("3_crate")]
-position = Vector2(8640, 0)
-
-[node name="Crate_05" parent="Silhouettes" unique_id=1020898393 instance=ExtResource("3_crate")]
-position = Vector2(9360, 0)
-
-[node name="Girder_00" parent="Silhouettes" unique_id=2138194209 instance=ExtResource("5_girder")]
-position = Vector2(2400, -112)
-
-[node name="Girder_01" parent="Silhouettes" unique_id=1011371885 instance=ExtResource("5_girder")]
-position = Vector2(4720, -32)
-
-[node name="Girder_02" parent="Silhouettes" unique_id=614130411 instance=ExtResource("5_girder")]
-position = Vector2(5080, -96)
-
-[node name="Girder_03" parent="Silhouettes" unique_id=2035658541 instance=ExtResource("5_girder")]
-position = Vector2(5400, -48)
-
-[node name="Girder_04" parent="Silhouettes" unique_id=1883095561 instance=ExtResource("5_girder")]
-position = Vector2(5720, -144)
-
-[node name="Girder_05" parent="Silhouettes" unique_id=1020530827 instance=ExtResource("5_girder")]
-position = Vector2(6040, -64)
-
-[node name="Girder_06" parent="Silhouettes" unique_id=1163195281 instance=ExtResource("5_girder")]
-position = Vector2(11600, -32)
-
-[node name="Girder_07" parent="Silhouettes" unique_id=1231551823 instance=ExtResource("5_girder")]
-position = Vector2(11920, -80)
-
-[node name="Girder_08" parent="Silhouettes" unique_id=617934622 instance=ExtResource("5_girder")]
-position = Vector2(12240, -32)
-
-[node name="Girder_09" parent="Silhouettes" unique_id=1365164600 instance=ExtResource("5_girder")]
-position = Vector2(12560, -96)
-
-[node name="Girder_10" parent="Silhouettes" unique_id=1604808181 instance=ExtResource("5_girder")]
-position = Vector2(12880, -48)
-
-[node name="Shutter_A" parent="Silhouettes" unique_id=1386860415 instance=ExtResource("6_shutter")]
-position = Vector2(4160, 0)
-
-[node name="Shutter_B" parent="Silhouettes" unique_id=1245123066 instance=ExtResource("6_shutter")]
-position = Vector2(11040, 0)
-
-[node name="StandA" parent="Silhouettes" unique_id=1881626300 instance=ExtResource("7_stand")]
-position = Vector2(3840, 0)
-
-[node name="StandB" parent="Silhouettes" unique_id=1150596287 instance=ExtResource("7_stand")]
-position = Vector2(10720, 0)
-size = Vector2(0.7, 0.6)
-
-[node name="HangingRope_2" parent="Silhouettes" unique_id=1468495658 instance=ExtResource("7_stand")]
-position = Vector2(7480, -480)
-size = Vector2(0.06, 2.4)
-look = 4
+[node name="RunnerCrateTall2D" parent="Silhouettes" unique_id=1094197144 instance=ExtResource("4_crate_tall")]
+position = Vector2(2826, -50.999996)
+scale = Vector2(1.2000048, 1.840003)
 
 [node name="Levers" type="Node2D" parent="." unique_id=1335975638]
 
 [node name="Lever_A" parent="Levers" unique_id=1622124086 instance=ExtResource("8_lever")]
 position = Vector2(3840, -256)
-targets = Array[NodePath]([NodePath("../../Silhouettes/Shutter_A")])
+targets = Array[NodePath]([NodePath("")])
 activation_message = "La persiana de hierro sube con un chirrido."
 
 [node name="Lever_B" parent="Levers" unique_id=111674341 instance=ExtResource("8_lever")]
 position = Vector2(10720, -80)
-targets = Array[NodePath]([NodePath("../../Silhouettes/Shutter_B")])
+targets = Array[NodePath]([NodePath("")])
 activation_message = "¡Sigue!"
 
 [node name="Hazards" type="Node2D" parent="." unique_id=1202701747]
@@ -242,10 +182,10 @@ position = Vector2(10400, 0)
 [node name="Events" type="Node2D" parent="." unique_id=1971421092]
 
 [node name="Checkpoint_25" parent="Events" unique_id=18780034 instance=ExtResource("10_marker")]
-position = Vector2(2000, 0)
+position = Vector2(2000, -112)
 
 [node name="Checkpoint_55" parent="Events" unique_id=1094954607 instance=ExtResource("10_marker")]
-position = Vector2(4400, 0)
+position = Vector2(4400, -285)
 
 [node name="Checkpoint_80" parent="Events" unique_id=1351052299 instance=ExtResource("10_marker")]
 position = Vector2(6400, 0)
@@ -263,7 +203,7 @@ position = Vector2(11320, 0)
 position = Vector2(13160, 0)
 
 [node name="ChaseStart" parent="Events" unique_id=1921783669 instance=ExtResource("10_marker")]
-position = Vector2(8320, 0)
+position = Vector2(9104, 0)
 kind = 1
 text = "Un rugido metálico a tu espalda. Algo enorme ha visto la sombra. ¡CORRE!"
 

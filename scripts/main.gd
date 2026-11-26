@@ -7,7 +7,7 @@ const SHADOW_HEIGHT := 1.5
 const CAMERA_RADIUS := 15.0
 ## Orbit camera: lowered slightly (was 6.2 / 2.3) for a closer, more vulnerable framing while
 ## the whole floor and the three receiver walls stay readable.
-const CAMERA_HEIGHT := 5.5
+const CAMERA_HEIGHT := 4.2
 const CAMERA_FOCUS_HEIGHT := 2.15
 const SHADOW_CAMERA_DISTANCE := 10.8
 ## Margin above and below the light square in the shadow-mode frame, in meters.

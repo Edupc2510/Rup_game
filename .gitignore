@@ -9,3 +9,6 @@ artifacts/*.import
 # Exported builds
 demo/
 artifacts/screenshots/
+
+# Personal notes
+ClaudeResponse*.txt

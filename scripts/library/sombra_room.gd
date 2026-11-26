@@ -35,7 +35,7 @@ const HALF_SIZE := 10.0
 ## FRONT camera: height, distance in front of the room center and how much it follows the body.
 ## CLOSE: follows the body at a short distance (default). Off: frames the whole room.
 @export var front_camera_close := true
-@export var front_camera_height := 6.6
+@export var front_camera_height := 4.8
 ## Close: distance in front of the body. Wide: distance in front of the room center.
 @export var front_camera_distance := 8.8
 @export_range(0.0, 1.0, 0.05) var front_camera_follow := 0.85
