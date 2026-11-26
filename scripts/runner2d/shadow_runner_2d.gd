@@ -53,6 +53,9 @@ const FALL_DEPTH := 1.2
 ## Draws the collision boxes over the game (also F3 while playing): green = the shadow, red =
 ## solid silhouettes, yellow = walkable top of the ground.
 @export var show_collisions := false
+## Part of the painted detail layer to erase (canvas pixels), e.g. a drawn bridge that is also a
+## collapsing ground and must not stay painted behind when it falls. Empty = none.
+@export var details_hide_rect := Rect2()
 ## Size of the controllable shadow (its drawing and its body).
 @export_range(0.5, 3.0, 0.05) var figure_scale := 1.0
 @export_group("")
@@ -129,6 +132,8 @@ func _ready() -> void:
 	if details:
 		details_material = SombraWall2D.new_silhouette_material()
 		details_material.set_shader_parameter("soft_alpha", true)
+		if details_hide_rect.has_area():
+			details_material.set_shader_parameter("hide_rect", Vector4(details_hide_rect.position.x, details_hide_rect.end.x, details_hide_rect.position.y, details_hide_rect.end.y))
 		for sprite in details.find_children("*", "CanvasItem", true, false):
 			(sprite as CanvasItem).material = details_material
 	markers.sort_custom(func(a: SombraRunnerMarker2D, b: SombraRunnerMarker2D) -> bool: return a.wall_position().x < b.wall_position().x)

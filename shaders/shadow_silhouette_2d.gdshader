@@ -21,6 +21,9 @@ uniform float feather = 14.0;
 uniform float fade : hint_range(0.0, 1.0) = 1.0;
 // Keep the image's own soft alpha (pencil strokes, painted edges) instead of a crisp cut-out.
 uniform bool soft_alpha = false;
+// Painted part erased from this layer (x_min, x_max, y_top, y_bottom in canvas pixels; zero = none):
+// a drawn piece that is also a moving object (the collapsing bridge), so it does not stay behind.
+uniform vec4 hide_rect = vec4(0.0);
 
 varying vec2 world_pos;
 
@@ -58,5 +61,6 @@ void fragment() {
 	float pool = noise(q * 0.006) * 0.6 + noise(world_pos * 0.021 + 5.0) * 0.3 + noise(q * 0.13) * 0.1;
 	vec3 ink = shadow_color.rgb * (1.0 + (pool - 0.5) * pigment_variation);
 	float cut = soft_alpha ? shape : smoothstep(0.35, 0.65, shape);
+	if (world_pos.x > hide_rect.x && world_pos.x < hide_rect.y && world_pos.y > hide_rect.z && world_pos.y < hide_rect.w) cut = 0.0;
 	COLOR = vec4(ink, shadow_color.a * cut * light_at(world_pos) * fade);
 }
