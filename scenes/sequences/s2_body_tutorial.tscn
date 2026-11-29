@@ -2004,14 +2004,17 @@ transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 0.2, 1.5
 transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, 1.5, 0, 0.5)
 
 [node name="Surveillance" parent="Rooms/C_ExtractorStore" unique_id=292742792 instance=ExtResource("38_pvinc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 5.2, -13.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.6, -11.2)
 radius = 2.4
 exposure_time = 0.9
 on_detect = "CATCH"
-sweep_from = Vector3(13.5, -5.2, 12)
-sweep_to = Vector3(-3.5, -5.2, 12)
+sweep_from = Vector3(10.5, -5.6, 10.2)
+sweep_to = Vector3(-4.5, -5.6, 10.2)
 sweep_period = 7.5
 sweep_hold = 1.0
+[node name="Lamp" parent="Rooms/C_ExtractorStore/Surveillance"]
+light_energy = 20.0
+light_volumetric_fog_energy = 6.0
 
 [node name="WatcherGlow" type="MeshInstance3D" parent="Rooms/C_ExtractorStore" unique_id=637080803]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 4, -18)

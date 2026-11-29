@@ -242,7 +242,8 @@ func _update_visuals(shining: bool) -> void:
 		if to.length() > 0.1:
 			var up := Vector3.UP if absf(to.normalized().y) < 0.98 else Vector3.FORWARD
 			lamp.global_transform = Transform3D(Basis.looking_at(to, up), _source)
-			lamp.spot_range = to.length() + 3.0
+			# Range well past the floor: a spot fades toward its range, so the circle stays bright.
+			lamp.spot_range = to.length() * 1.6 + 3.0
 			lamp.spot_angle = clampf(rad_to_deg(atan(radius / to.length())) + 2.0, 3.0, 60.0)
 
 func _apply_visibility() -> void:

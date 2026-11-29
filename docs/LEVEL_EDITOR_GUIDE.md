@@ -127,7 +127,7 @@ Las palancas son la excepción: su origen es el punto que la sombra tiene que al
 
 ## Flujo del juego
 
-`scenes/sequences/title.tscn` (escena principal) → `s1_shadow_tutorial` → `s2_body_tutorial` →
+`scenes/sequences/title.tscn` (escena principal) → `s1_shadow_tutorial` → `s2_body_tutorial` → `s2c_discovery_cave` →
 `s3_underground_hub` ⇄ `s4_installation_1` / `s5_installation_2` → (con los 2 fragmentos)
 `s6_extraction_core` → `ending`. El autoload `GameState` (`scripts/game/game_state.gd`) guarda los
 fragmentos, el punto de regreso al hub y las pistas aprendidas, y hace los fundidos.
@@ -365,3 +365,61 @@ sala (palancas alcanzables, luces intermitentes, ruido, escondites, capturas, fr
   ceiling-crack shaft (`shaft`) and a high side-window key (`window`). Both cast floor shadows and stay
   off the receiver walls. Warm hanging-lamp pools give the warm/cold contrast. Pass
   `{"shaft": Vector3.ZERO}` or `{"window": Vector3.ZERO}` to drop one, or give a position to move it.
+
+---
+
+# Iteración 6: tutoriales más cortos, la cueva de la estrella y el mundo en la niebla
+
+## Flujo
+
+`s1_shadow_tutorial` (sin cambios) → `s2_body_tutorial` → **`s2c_discovery_cave`** → `s3_underground_hub`.
+El tutorial combinado (`s2b_interaction_tutorial.tscn`) sigue en el proyecto como referencia, pero
+ninguna escena lleva a él: solo se abre desde el menú F1 («(Referencia) …»).
+
+## Tutorial del cuerpo (`s2_body_tutorial.tscn`)
+
+- Sala A: moverse y empujar la caja a la placa (se quitó el primer respiradero, repetía la sala B).
+- Sala B: sin cambios (ritmo del humo y tapar el respiradero con una caja).
+- Sala C: **ya no hay monstruo**. `Surveillance` (un `red_searchlight` en la abertura del fondo)
+  barre la sala con `SWEEP`; si te alcanza (`on_detect = CATCH`) la sala se reinicia.
+  - Recorrido: `sweep_from` / `sweep_to`, velocidad: `sweep_period`, pausa: `sweep_hold`.
+  - Intensidad: el nodo hijo `Surveillance/Lamp`.
+  - `WatcherGlow` es el resplandor rojo de lo que mira desde el otro lado.
+  - Las taquillas siguen sirviendo para esconderse.
+
+## La cueva (`s2c_discovery_cave.tscn`, la genera `tools/iteration6/build_discovery_cave.gd`)
+
+- **Sala 1 «La sombra».** `FlickerLantern` parpadea (`blink_on_time`, `blink_off_time`,
+  `warning_time`). Al cruzar su haz, la sombra del cuerpo aparece en la roca y le sigue. `ShadowLever`
+  (solo la sombra la alcanza) abre `ExitDoor`.
+- **Sala 2 «La Puerta de la Estrella».**
+  - `StarGate` (`scenes/library/Cave/star_gate.tscn`, modelo en `tools/blender/build_cave_kit.py`):
+    monumental y sellada. Tres rayos encendidos y dos huecos (los fragmentos).
+  - `Plush_Hilo` y `Plush_Retal` (`scenes/library/Cave/plush_*.tscn`) a sus lados: solo presencia, sin
+    animación ni diálogo. Las imágenes salen de la marioneta del protagonista
+    (`tools/sprite2d/render_plush_siblings.ps1`, paletas `VARIANTS` en `protagonist_puppet.html`).
+  - La salida es la grieta de la derecha, con la luz fría de fuera (`OutsideLight`).
+- **Cámara.** Nuevo en `SombraRoom › Camera`: `front_camera_look_height` (a qué altura mira la cámara
+  FRONT; la sala 2 lo usa para encuadrar la puerta).
+- **Piezas.** Rocas en `scenes/library/Cave/` (`cave_rock_wall`, `cave_stalagmite`, `cave_boulders`).
+  Material de roca: `materials/pbr/cave_stone.tres`.
+
+## Mundo abierto (`s3_underground_hub.tscn`)
+
+- **Niebla:** `materials/environment/crater_environment.tres` (`fog_density`, `fog_height_density`,
+  `volumetric_fog_density`, `volumetric_fog_ambient_inject`) y los `FogVolume` de `GroundMist`.
+- **Caminos:** los `Ground/Path_*` y los rieles rectos `Props/Rail_*` están ocultos, no borrados.
+- **Pistas:** `RailwayRemains/ToFirstCrater` y `ToSecondCrater` son restos de la vía
+  (`scenes/library/Wasteland/`: tramo, tramo roto, traviesas sueltas, tope y vagón volcado), con
+  huecos entre ellos. Muévelos libremente; el tope marca el borde de cada cráter.
+- **Rocas:** son las rocas facetadas de la cueva (`tools/iteration6/rockify.gd` cambió las cajas
+  por ellas, con la misma colisión).
+- **El monstruo (`Extractor`):**
+  - Escala 3.4.
+  - Pisadas: `step_sound = giant_stomp`, `servo_sound = giant_servo`; sonidos generados por
+    `tools/iteration6/generate_giant_audio.gd`.
+  - `stomp_shake` y `stomp_reach`: temblor de cámara según la distancia, solo al pisar.
+  - Al acercarse, la cámara baja y mira un poco hacia arriba para que su silueta entre en el
+    encuadre (`PRESENCE_FAR` / `PRESENCE_NEAR` en `hub_world.gd`).
+  - Su paso, su zancada y lo que esquiva crecen con su escala (`SombraMonster`).
+  - Su ruta (`PatrolRoute`) va por terreno abierto.
