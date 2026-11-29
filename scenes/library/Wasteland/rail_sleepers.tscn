@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/model_skin.gd" id="1_recph"]
+[ext_resource type="PackedScene" path="res://assets/models/wasteland/rail_sleepers.glb" id="2_ryuae"]
+
+[node name="RailSleepers" type="Node3D" unique_id=1931380302]
+script = ExtResource("1_recph")
+
+[node name="Model" type="Node3D" parent="." unique_id=2096238545 instance=ExtResource("2_ryuae")]

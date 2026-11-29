@@ -413,6 +413,29 @@ func _hub() -> void:
 	state.fragments.clear()
 	state.hub_spawn = ""
 	await _load("hub")
+	# Iteration 6: mist instead of signposts, the railway's remains, and a giant that shakes the ground.
+	var env: Environment = (game.get_node("Look/WorldEnvironment") as WorldEnvironment).environment
+	_check(env.volumetric_fog_enabled and env.volumetric_fog_density >= 0.03 and env.fog_density >= 0.02, "Thick fog fills the open world")
+	var paths_shown := 0
+	for n in game.get_node("Ground").get_children():
+		if n.name.begins_with("Path_") and (n as Node3D).visible: paths_shown += 1
+	_check(paths_shown == 0, "No paved path points at the craters any more")
+	var remains := game.get_node_or_null("RailwayRemains")
+	_check(remains != null and remains.get_node("ToFirstCrater").get_child_count() >= 5 and remains.get_node("ToSecondCrater").get_child_count() >= 5,
+		"Fragments of the old railway lead toward both craters")
+	var giant: SombraMonster = game.get_node("Extractor")
+	_check(giant.scale.x >= 3.0 and giant.step_sound == "giant_stomp" and giant.stomp_shake > 0.0, "The Extractor is a giant with heavy, ground-shaking steps")
+	game.tremor = 0.0
+	game.on_monster_footfall(game.body.global_position + Vector3(60, 0, 0), giant.stomp_shake, giant.stomp_reach)
+	var far_tremor: float = game.tremor
+	game.on_monster_footfall(game.body.global_position + Vector3(18, 0, 0), giant.stomp_shake, giant.stomp_reach)
+	var mid_tremor: float = game.tremor
+	game.tremor = 0.0
+	game.on_monster_footfall(game.body.global_position + Vector3(4, 0, 0), giant.stomp_shake, giant.stomp_reach)
+	_check(far_tremor == 0.0 and mid_tremor > 0.0 and game.tremor > mid_tremor * 2.0, "Its footfalls shake the camera only nearby, harder the closer it is")
+	await _frames(60)
+	_check(game.tremor == 0.0, "The tremor dies out between steps (no constant shaking)")
+	game.tremor = 0.0
 	await _frames(20)
 	_check(game.spawn != null and game.spawn.spawn_id == "arrival", "The body appears in the arrival crater")
 	_check(game.body.is_on_floor(), "It stands on the crater floor")
@@ -450,8 +473,8 @@ func _hub() -> void:
 	monster.active = true
 	# The patrol moves; being seen leads to capture and respawn.
 	var m_start := monster.global_position
-	await _frames(120)
-	_check(monster.global_position.distance_to(m_start) > 1.0 and monster.state == SombraMonster.State.PATROL, "The Extractor patrols its route")
+	await _until(func() -> bool: return monster.global_position.distance_to(m_start) > 1.0, 60 * 6)
+	_check(monster.global_position.distance_to(m_start) > 1.0 and monster.state == SombraMonster.State.PATROL, "The Extractor patrols its route (moved %.1f m, state %d)" % [monster.global_position.distance_to(m_start), monster.state])
 	var seen := false
 	for i in range(60 * 8):
 		var yaw: float = monster.rotation.y + monster._scan

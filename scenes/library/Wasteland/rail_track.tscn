@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/model_skin.gd" id="1_vosf7"]
+[ext_resource type="PackedScene" path="res://assets/models/wasteland/rail_track.glb" id="2_33vvg"]
+
+[node name="RailTrack" type="Node3D" unique_id=996008107]
+script = ExtResource("1_vosf7")
+
+[node name="Model" type="Node3D" parent="." unique_id=1297625871 instance=ExtResource("2_33vvg")]

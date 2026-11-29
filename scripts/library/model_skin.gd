@@ -57,6 +57,14 @@ func _builtin(key: String) -> Material:
 			stone.uv1_scale = Vector3(0.35, 0.35, 0.35)
 			_generated[key] = stone
 			return stone
+		"wood":
+			# Old railway sleepers and planks (assets/models/wasteland).
+			var wood := (load("res://materials/pbr/worn_planks.tres") as BaseMaterial3D).duplicate() as BaseMaterial3D
+			wood.uv1_triplanar = true
+			wood.uv1_scale = Vector3(0.6, 0.6, 0.6)
+			wood.albedo_color = wood.albedo_color * Color(0.7, 0.66, 0.62)
+			_generated[key] = wood
+			return wood
 		"glow_star":
 			# The Star Gate's burning rays: warm, the only warm light of the cave.
 			m = StandardMaterial3D.new()

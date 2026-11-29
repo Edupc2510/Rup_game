@@ -15,6 +15,9 @@ const FOOTSTEP_NOISE := 15.0
 ## Low, slightly tilted follow camera: the crater horizon and the central tower stay in frame.
 const CAMERA_OFFSET := Vector3(0, 5.0, 10.0)
 const CAMERA_LOOK_HEIGHT := 2.4
+## Distances (m) at which the giant starts to and fully takes over the framing.
+const PRESENCE_FAR := 42.0
+const PRESENCE_NEAR := 16.0
 
 @export_multiline var star_complete_message := "Los dos fragmentos se buscan en tu tela... y se funden. La estrella vuelve a estar entera."
 
@@ -32,6 +35,11 @@ var spawn: SombraSpawnPoint
 var dying := false
 var step_distance := 0.0
 var idle_phase := 0.0
+## Camera tremor from the giant's footfalls (see on_monster_footfall); decays in a fraction of a second.
+var tremor := 0.0
+## 0..1: how much the nearby giant pulls the camera framing (see _update_camera).
+var presence := 0.0
+var _tremor_clock := 0.0
 
 func _ready() -> void:
 	add_to_group("sombra_game")
@@ -205,9 +213,33 @@ func _physics_process(delta: float) -> void:
 
 func _update_camera(delta: float) -> void:
 	cam_angle = lerp_angle(cam_angle, cam_target, minf(1.0, delta * 5.0))
-	var desired := body.global_position + CAMERA_OFFSET.rotated(Vector3.UP, cam_angle)
+	# When the giant is near, the camera sinks and tilts up so its silhouette fills the fog
+	# above the body (it is many metres tall); far away, the usual framing.
+	var wanted := 0.0
+	for m in get_tree().get_nodes_in_group("sombra_monster"):
+		var monster := m as Node3D
+		if monster == null or not monster.is_visible_in_tree() or not monster.get("active"): continue
+		var d := monster.global_position.distance_to(body.global_position)
+		wanted = maxf(wanted, smoothstep(PRESENCE_FAR, PRESENCE_NEAR, d))
+	presence = lerpf(presence, wanted, minf(1.0, delta * 0.9))
+	var offset := CAMERA_OFFSET + Vector3(0, -1.2, 1.8) * presence
+	var desired := body.global_position + offset.rotated(Vector3.UP, cam_angle)
 	camera.global_position = camera.global_position.lerp(desired, minf(1.0, delta * 4.0))
-	camera.look_at(body.global_position + Vector3.UP * CAMERA_LOOK_HEIGHT, Vector3.UP)
+	camera.look_at(body.global_position + Vector3.UP * (CAMERA_LOOK_HEIGHT + 2.4 * presence), Vector3.UP)
+	# Footfall tremor: a short, damped jolt (mostly vertical), never a constant shake.
+	tremor = maxf(0.0, tremor - delta * 2.6)
+	_tremor_clock += delta
+	var jolt := tremor * tremor
+	camera.v_offset = sin(_tremor_clock * 47.0) * jolt * 0.22
+	camera.h_offset = sin(_tremor_clock * 31.0 + 1.3) * jolt * 0.09
+
+## A footfall of the giant (SombraMonster with stomp_shake): far away nothing, closer a small
+## tremor, right next to it a hard jolt. Synced with the step sound.
+func on_monster_footfall(at: Vector3, strength: float, reach: float) -> void:
+	if not is_instance_valid(body): return
+	var near := clampf(1.0 - body.global_position.distance_to(at) / maxf(1.0, reach), 0.0, 1.0)
+	tremor = maxf(tremor, strength * near * near * 2.2)
+	_tremor_clock = 0.0
 
 func _animate_model(delta: float) -> void:
 	if model == null: return

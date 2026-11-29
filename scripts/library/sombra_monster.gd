@@ -84,6 +84,16 @@ const STATE_NAMES := ["DORMANT", "PATROL", "INVESTIGATE", "CHASE", "SEARCH", "RE
 @export_group("Sound")
 @export var step_stride := 2.2
 @export var growl_interval := Vector2(9.0, 17.0)
+## Footfall sound (assets/audio/<key>.wav) and how far it carries. A giant uses "giant_stomp".
+@export var step_sound := "monster_step"
+@export var step_volume_db := -2.0
+@export var step_audible_distance := 60.0
+## Hydraulics heard between footfalls (empty: none), e.g. "giant_servo".
+@export var servo_sound := ""
+## Each footfall shakes the camera of the game (0 = never). The game scales it by distance:
+## nothing beyond `stomp_reach` metres, strongest next to the foot.
+@export_range(0.0, 2.0, 0.01) var stomp_shake := 0.0
+@export var stomp_reach := 32.0
 
 var state: int = State.PATROL
 var alert := 0.0
@@ -106,6 +116,10 @@ var _eye_material: StandardMaterial3D
 var _arm_rest := Vector3.ZERO
 var _body_rest := Vector3.ZERO
 var _step_player: AudioStreamPlayer3D
+var _servo_player: AudioStreamPlayer3D
+## Gait of a scaled-up machine: longer strides, slower legs and wider steering (1 up to scale 2).
+var _gait := 1.0
+var _servo_done := false
 var _growl_player: AudioStreamPlayer3D
 var _chase_player: AudioStreamPlayer
 var _moving := false
@@ -135,12 +149,15 @@ func _ready() -> void:
 	var beam := find_child("Searchlight", true, false) as SpotLight3D
 	if beam:
 		beam.spot_angle = clampf(vision_angle * 0.5, 5.0, 80.0)
-		beam.spot_range = vision_range + 6.0
+		# Ranges are in metres of the world even when the machine is scaled up.
+		beam.spot_range = (vision_range + 6.0) / maxf(0.01, global_transform.basis.get_scale().x)
 		beam.light_color = vision_color
 		beam.light_volumetric_fog_energy = 2.5
 	var body := get_node_or_null("Body") as Node3D
 	if body: _body_rest = body.position
-	_step_player = _make_3d_player("monster_step", -2.0, 60.0)
+	_gait = maxf(1.0, global_transform.basis.get_scale().x * 0.5)
+	_step_player = _make_3d_player(step_sound, step_volume_db, step_audible_distance)
+	if servo_sound != "": _servo_player = _make_3d_player(servo_sound, step_volume_db - 9.0, step_audible_distance * 0.6)
 	_growl_player = _make_3d_player("monster_growl", 0.0, 90.0)
 	_chase_player = AudioStreamPlayer.new()
 	_chase_player.stream = _load_sound("chase_loop")
@@ -266,7 +283,8 @@ func _update_vision_fan() -> void:
 		_fan_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		_fan_material.vertex_color_use_as_albedo = true
 		_fan_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_fan_material.disable_fog = true
+		# The fan fades in the fog like everything else: out there it is seen only up close.
+		_fan_material.disable_fog = false
 		_fan.material_override = _fan_material
 		add_child(_fan, false, Node.INTERNAL_MODE_BACK)
 	_fan.visible = visible and active and state != State.DORMANT
@@ -342,7 +360,7 @@ func _path_clear(goal: Vector3) -> bool:
 	var space := get_world_3d().direct_space_state
 	var to := Vector3(goal.x - global_position.x, 0.0, goal.z - global_position.z)
 	if to.length() < 0.5: return true
-	var side := to.normalized().cross(Vector3.UP) * 0.6
+	var side := to.normalized().cross(Vector3.UP) * 0.6 * _gait
 	for offset in [Vector3.ZERO, side, -side]:
 		var from: Vector3 = global_position + Vector3.UP * 1.0 + offset
 		var query := PhysicsRayQueryParameters3D.create(from, from + to, 1)
@@ -409,8 +427,8 @@ func _move_to(target: Vector3, speed: float, delta: float, arrive: float) -> boo
 	var next := global_position + direction * step
 	global_position = _clamp_to_bounds(next)
 	_moving = true
-	_walk_phase += step
-	_step_accum += step
+	_walk_phase += step / _gait
+	_step_accum += step / _gait
 	return false
 
 func _steer(wanted: Vector3) -> Vector3:
@@ -419,7 +437,7 @@ func _steer(wanted: Vector3) -> Vector3:
 	var best := wanted
 	for angle in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]:
 		var dir := wanted.rotated(Vector3.UP, angle)
-		var query := PhysicsRayQueryParameters3D.create(origin, origin + dir * 2.6, 1)
+		var query := PhysicsRayQueryParameters3D.create(origin, origin + dir * 2.6 * _gait, 1)
 		query.exclude = _exclusions()
 		if space.intersect_ray(query).is_empty():
 			best = dir
@@ -537,9 +555,18 @@ func _animate(delta: float) -> void:
 func _sounds(delta: float) -> void:
 	if _moving and _step_accum >= step_stride:
 		_step_accum = 0.0
+		_servo_done = false
 		if _step_player and _step_player.stream:
 			_step_player.pitch_scale = randf_range(0.85, 1.05)
 			_step_player.play()
+		# The ground answers every footfall: the game shakes its camera by proximity.
+		if stomp_shake > 0.0:
+			get_tree().call_group("sombra_game", "on_monster_footfall", global_position, stomp_shake, stomp_reach)
+	elif _moving and not _servo_done and _step_accum >= step_stride * 0.5:
+		_servo_done = true
+		if _servo_player and _servo_player.stream:
+			_servo_player.pitch_scale = randf_range(0.9, 1.08)
+			_servo_player.play()
 	if state != State.DORMANT:
 		_growl_timer -= delta
 		if _growl_timer <= 0.0:
@@ -566,7 +593,7 @@ func _make_3d_player(key: String, volume_db: float, max_distance: float) -> Audi
 	p.stream = _load_sound(key)
 	p.volume_db = volume_db
 	p.max_distance = max_distance
-	p.unit_size = 8.0
+	p.unit_size = 8.0 * _gait
 	p.position = Vector3.UP * 2.0
 	add_child(p)
 	return p

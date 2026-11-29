@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/model_skin.gd" id="1_ksq7w"]
+[ext_resource type="PackedScene" path="res://assets/models/wasteland/wagon_wreck.glb" id="2_s2i0k"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6pf1r"]
+size = Vector3(2.4, 2.4, 5.4)
+
+[node name="WagonWreck" type="Node3D" unique_id=1124984456]
+script = ExtResource("1_ksq7w")
+
+[node name="Model" type="Node3D" parent="." unique_id=1720155595 instance=ExtResource("2_s2i0k")]
+
+[node name="Collision_0" type="StaticBody3D" parent="." unique_id=2023591384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Collision_0" unique_id=1375210006]
+shape = SubResource("BoxShape3D_6pf1r")

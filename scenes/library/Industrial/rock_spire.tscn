@@ -1,20 +1,10 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://materials/pbr/cave_stone.tres" id="1_ooine"]
+[ext_resource type="ArrayMesh" path="res://assets/models/cave/meshes/rock_slab.res" id="2_h76vq"]
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_jlr8u"]
 size = Vector3(6, 20, 6)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jmw6g"]
-albedo_color = Color(0.16, 0.15, 0.15, 1)
-roughness = 0.98
-
-[sub_resource type="BoxMesh" id="BoxMesh_ooine"]
-size = Vector3(6.5, 8, 6)
-
-[sub_resource type="BoxMesh" id="BoxMesh_h76vq"]
-size = Vector3(5, 9, 4.8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_chttp"]
-size = Vector3(3.4, 8, 3.2)
 
 [node name="RockSpire" type="StaticBody3D" unique_id=1249986522]
 
@@ -25,16 +15,16 @@ shape = SubResource("BoxShape3D_jlr8u")
 [node name="Model" type="Node3D" parent="." unique_id=706053372]
 
 [node name="Base" type="MeshInstance3D" parent="Model" unique_id=80658652]
-transform = Transform3D(0.97576493, -0.06823213, 0.2079117, 0.06975647, 0.9975641, 0, -0.20740524, 0.014503187, 0.9781476, 0, 4, 0)
-material_override = SubResource("StandardMaterial3D_jmw6g")
-mesh = SubResource("BoxMesh_ooine")
+transform = Transform3D(0.7694967, -0.06715776, 0.37827054, 0.055010557, 0.98185664, 0, -0.16356157, 0.014274823, 1.7796229, 0.13855967, -0.32261324, 0.10603009)
+material_override = ExtResource("1_ooine")
+mesh = ExtResource("2_h76vq")
 
 [node name="Mid" type="MeshInstance3D" parent="Model" unique_id=655193433]
-transform = Transform3D(0.8515563, 0.10155949, 0.51433223, -0.08703629, 0.9948294, -0.05233596, -0.5169881, -0.00019855797, 0.85599256, 0.4, 11.5, 0.3)
-material_override = SubResource("StandardMaterial3D_jmw6g")
-mesh = SubResource("BoxMesh_h76vq")
+transform = Transform3D(0.5165729, 0.1124554, 0.748613, -0.052798137, 1.1015607, -0.076175235, -0.3136164, -0.00021986046, 1.2459012, -0.1624088, 6.6721883, 0.4666064)
+material_override = ExtResource("1_ooine")
+mesh = ExtResource("2_h76vq")
 
 [node name="Top" type="MeshInstance3D" parent="Model" unique_id=446405849]
-transform = Transform3D(0.5298957, -0.15338631, 0.8340762, 0.12120174, 0.9871089, 0.104528464, -0.83935726, 0.0457023, 0.5416555, -0.3, 18.5, -0.2)
-material_override = SubResource("StandardMaterial3D_jmw6g")
-mesh = SubResource("BoxMesh_chttp")
+transform = Transform3D(0.21858358, -0.15097113, 0.8093346, 0.04999608, 0.9715661, 0.10142778, -0.3462374, 0.044982683, 0.52558804, 0.36938196, 14.231138, -0.27646932)
+material_override = ExtResource("1_ooine")
+mesh = ExtResource("2_h76vq")
