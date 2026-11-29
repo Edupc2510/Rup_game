@@ -68,7 +68,9 @@ func _run() -> void:
 	if only == "" or only == "title": await _title_and_ending()
 	if only == "" or only == "s1": await _shadow_tutorial()
 	if only == "" or only == "s2": await _body_tutorial()
-	if only == "" or only == "s2b": await _interaction_tutorial()
+	if only == "" or only == "s2c": await _discovery_cave()
+	# The combined tutorial is a reference scene now (out of the normal flow): only on request.
+	if only == "s2b": await _interaction_tutorial()
 	if only == "" or only == "s3": await _hub()
 	if only == "" or only == "s4": await _installation_1()
 	if only == "" or only == "s5": await _installation_2()
@@ -208,27 +210,14 @@ func _supported(x: float, y: float) -> bool:
 
 # =============================================================================================
 func _body_tutorial() -> void:
-	print("Sequence 2 · body tutorial (smoke)")
+	print("Sequence 2 · body tutorial (push, smoke, surveillance)")
 	await _load("body_tutorial")
-	_check(game.rooms.size() == 3 and game.monsters.size() == 1, "Three rooms and one Extractor")
+	_check(game.rooms.size() == 3 and game.monsters.is_empty(), "Three rooms and no monster in sight (it only watches)")
 	_check(game._room().camera_mode == "FRONT", "The body tutorial uses the fixed front composition")
 	game._toggle_shadow()
 	_check(game.physical_mode and not game.shadow_deployed, "The lit cave does not let the shadow go (too much light)")
 	var room_a: SombraRoom = game.rooms[0]
-	# The first smoke vent: its states are readable and it kills only while it blows.
-	var vent: SombraHazard = room_a.get_node("FirstVent")
-	await _until(func() -> bool: return vent.get_state() == "warning", 400)
-	_check(vent.get_state() == "warning", "A vent warns (amber) before it blows")
-	await _until(func() -> bool: return vent.get_state() == "active", 200)
-	game.body.global_position = vent.global_position + Vector3(0, 0.1, 0)
-	await _frames(3)
-	_check(game.dying, "Walking into blowing smoke restarts the room")
-	await _frames(80)
-	_check(not game.dying, "The room comes back after the smoke")
-	await _until(func() -> bool: return vent.get_state() == "safe" and vent._until_active() > 1.5, 400)
-	game.body.global_position = vent.global_position + Vector3(0, 0.1, 0)
-	await _frames(20)
-	_check(not game.dying, "Crossing while the vent is green is safe")
+	_check(room_a.get_node_or_null("FirstVent") == null, "Room A only teaches moving and pushing (smoke is room B's lesson)")
 	var crate_a: SombraMovableBox = room_a.get_node("Crate")
 	await _push(crate_a, Vector3(0, 0, -1), -4.0, "z")
 	await _frames(10)
@@ -243,46 +232,84 @@ func _body_tutorial() -> void:
 	await _frames(5)
 	_check(plug.get_state() == "blocked" and not plug.is_active(), "Room B: pushing the crate onto it plugs it")
 	await _walk_to_room(3)
-	# Room C: noise wakes the Extractor; hiding saves the body.
-	var monster: SombraMonster = game.monsters[0]
-	_check(monster.state == SombraMonster.State.DORMANT and monster.active, "The Extractor sleeps in its lair")
-	(game.rooms[2].get_node("StoreVent") as SombraHazard).enabled = false
-	var crate_c: SombraMovableBox = game.rooms[2].get_node("Crate")
-	await _push(crate_c, Vector3(1, 0, 0), 3.0, "x")
-	_check(monster.state != SombraMonster.State.DORMANT, "Scraping crates wakes it (noise meter full)")
-	var locker: SombraHideSpot = game.rooms[2].get_node("Locker_A")
-	game.body.global_position = locker.get_exit_position() + Vector3(0, 0.1, 0)
-	await _frames(2)
-	game._interact()
-	_check(game.hiding_in == locker, "E hides the body in the locker")
-	var seen_chase := false
-	for i in range(60 * 45):
-		await physics_frame
-		if monster.state == SombraMonster.State.CHASE: seen_chase = true
-		if monster.state == SombraMonster.State.DORMANT: break
-	_check(not seen_chase and not game.dying, "Hidden, the monster never sees the body")
-	_check(monster.state == SombraMonster.State.DORMANT, "It searches, gives up and returns to its lair")
-	game._interact()
-	monster.wake(game.body.global_position)
-	game.body.global_position = Vector3(-3, 0.1, game.rooms[2].get_center_z() - 4)
+	# Room C: something watches through the opening; its red light sweeps the store.
+	var room_c: SombraRoom = game.rooms[2]
+	var watch: SombraRedLight = room_c.get_node("Surveillance")
+	_check(watch.pattern == "SWEEP" and watch.on_detect == "CATCH", "Room C: a red light sweeps the store from the opening")
+	_check(room_c.get_node_or_null("Extractor") == null and game.monsters.is_empty(), "Room C: the monster is never shown, only its light")
+	# Standing in the sweep: caught (a red flash, back to the room's entrance).
 	var caught := false
-	for i in range(60 * 20):
+	for i in range(60 * 12):
 		await physics_frame
+		var spot: Dictionary = watch.get_spot()
+		if spot.lit: game.body.global_position = Vector3(spot.center.x, 0.1, spot.center.z)
 		if game.dying: caught = true; break
-	_check(caught, "Seen in the open, its detection fills, it chases and catches the body")
-	await _frames(80)
-	(game.rooms[2].get_node("StoreVent") as SombraHazard).enabled = false
-	await _push(crate_c, Vector3(1, 0, 0), 4.0, "x")
-	await _push(crate_c, Vector3(0, 0, -1), game.rooms[2].get_center_z() - 6.0, "z")
-	await _frames(10)
-	_check((game.rooms[2].get_node("ExitDoor") as SombraGate).is_open, "Room C: the crate opens the exit")
-	monster.active = false
-	game.body.global_position = Vector3(5.5, 0.1, game.rooms[2].get_back_z() + 1.0)
-	Input.action_press("move_forward")
+	_check(caught, "Room C: standing in the red light gets the body caught")
 	await _frames(90)
+	# Waiting for the light to swing away, then crossing behind it: safe.
+	var lane_x := 5.5
+	await _until(func() -> bool: return watch.get_spot().center.x < room_c.global_position.x - 3.0, 60 * 10)
+	game.body.global_position = Vector3(lane_x, 0.1, room_c.get_center_z() + 3.0)
+	Input.action_press("move_forward")
+	var left := false
+	for i in range(60 * 6):
+		await physics_frame
+		if game.chapter_complete: left = true; break
+		if game.dying: break
 	Input.action_release("move_forward")
+	_check(left and not game.dying, "Room C: crossing while the light looks away reaches the open exit")
 	await _frames(200)
-	_check(state.current_sequence == "interaction_tutorial", "The storeroom leads to the body + shadow tutorial")
+	_check(state.current_sequence == "discovery", "The store leads to the discovery cave (not the combined tutorial)")
+
+# =============================================================================================
+func _discovery_cave() -> void:
+	print("Sequence 2c · the discovery cave")
+	await _load("discovery")
+	_check(game.rooms.size() == 2 and game.monsters.is_empty(), "Two rooms, no monster")
+	var r1: SombraRoom = game.rooms[0]
+	var lamp: SombraLantern = r1.get_node("FlickerLantern")
+	_check(lamp.is_blinking(), "The tunnel's lantern flickers by itself")
+	# In the beam the body's own shadow is drawn on the rock, and it follows the body.
+	await _until(func() -> bool: return lamp.lit and lamp.time_until_dark() > 2.0, 60 * 6)
+	game.projection_dirty = true
+	game.body.global_position = Vector3(-2.0, 0.1, -2.5)
+	await _frames(30)
+	var u_a: float = game._nearest_lit_wall_u(game.body.global_position)
+	_check(u_a >= 0.0 and game.preview_visual.visible, "Walking in the beam, the body's shadow appears on the wall")
+	game.body.global_position = Vector3(1.0, 0.1, -2.5)
+	await _frames(2)
+	var u_b: float = game._nearest_lit_wall_u(game.body.global_position)
+	_check(absf((u_b - u_a) - 3.0) < 0.2, "The shadow moves with the body")
+	await _until(func() -> bool: return not lamp.lit, 60 * 6)
+	await _frames(20)
+	_check(game._nearest_lit_wall_u(game.body.global_position) < 0.0 and game._preview_alpha < 0.5, "When the light dies, the shadow fades away")
+	# The single interaction: the shadow pulls the lever the body cannot reach.
+	await _until(func() -> bool: return lamp.lit and lamp.time_until_dark() > 2.5, 60 * 8)
+	await _release_from(Vector3(-3.6, 0.1, -3.0))
+	_check(game.shadow_deployed and not game.physical_mode, "Q releases the shadow on the lit rock")
+	_check(await _shadow_walk_to_lever(), "The shadow reaches the lever")
+	await _frames(70)
+	_check((r1.get_node("ExitDoor") as SombraGate).is_open, "The lever opens the way")
+	if game.shadow_deployed: game._toggle_shadow()
+	await _walk_to_room(2)
+	_check(game.room_index == 2, "The body enters the cavern of the Star Gate")
+	var r2: SombraRoom = game.rooms[1]
+	_check(r2.get_node_or_null("StarGate") != null and r2.get_node_or_null("Plush_Hilo") != null and r2.get_node_or_null("Plush_Retal") != null,
+		"The Star Gate stands there with a plush sibling at each side")
+	# The Gate is sealed: walking into it does not leave the cave.
+	game.body.global_position = Vector3(-1.5, 0.1, r2.get_center_z() - 4.0)
+	Input.action_press("move_forward")
+	await _frames(150)
+	Input.action_release("move_forward")
+	_check(not game.chapter_complete and game.body.global_position.z > r2.get_back_z(), "The Star Gate cannot be crossed")
+	# The way out is the crevice on the right.
+	game.body.global_position = Vector3(8.3, 0.1, r2.get_center_z() - 6.0)
+	Input.action_press("move_forward")
+	await _frames(150)
+	Input.action_release("move_forward")
+	_check(game.chapter_complete, "The crevice on the right leads out")
+	await _frames(200)
+	_check(state.current_sequence == "hub", "Out of the cave: the open world")
 
 # =============================================================================================
 func _interaction_tutorial() -> void:

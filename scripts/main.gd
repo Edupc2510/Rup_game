@@ -144,6 +144,7 @@ func _ready() -> void:
 	_rebuild_projection()
 	_activate_room_monsters()
 	if not monsters.is_empty(): audio.loop_at("machine_loop", monsters[0], -12.0)
+	elif not red_lights.is_empty(): audio.loop_at("machine_loop", red_lights[0], -15.0)
 	get_viewport().size_changed.connect(_on_resize)
 
 func _setup_input() -> void:
@@ -576,10 +577,12 @@ func _front_camera_pose(room: SombraRoom) -> Array:
 		# the BACK wall always in view behind the character.
 		var x := clampf(target.x * room.front_camera_follow, -6.0, 6.0)
 		var z := clampf(target.z + room.front_camera_distance, cz - 2.0, cz + 12.9)
-		var look := Vector3(x * 0.92, 1.3, minf(target.z - 3.2, cz + 4.0))
+		var look_y := room.front_camera_look_height if room.front_camera_look_height >= 0.0 else 1.3
+		var look := Vector3(x * 0.92, look_y, minf(target.z - 3.2, cz + 4.0))
 		return [_keep_camera_in_room(Vector3(x, room.front_camera_height, z)), look]
 	var fx := clampf(target.x * room.front_camera_follow, -5.0, 5.0)
-	return [_keep_camera_in_room(Vector3(fx, room.front_camera_height, cz + room.front_camera_distance)), Vector3(fx * 0.85, 1.4, cz - 3.0)]
+	var wide_look_y := room.front_camera_look_height if room.front_camera_look_height >= 0.0 else 1.4
+	return [_keep_camera_in_room(Vector3(fx, room.front_camera_height, cz + room.front_camera_distance)), Vector3(fx * 0.85, wide_look_y, cz - 3.0)]
 
 func _set_room_camera(room_num: int) -> void:
 	var center_z := _room(room_num).get_center_z()
@@ -1690,7 +1693,10 @@ func _check_hazards() -> void:
 			return
 
 ## Called by SombraMonster (group "sombra_game") when it reaches the body.
-func on_player_caught(_monster: Node) -> void:
+func on_player_caught(by: Node) -> void:
+	if by is SombraRedLight:
+		_die("La luz roja se clava en ti. Algo, al otro lado del muro, te ha visto.", Color(0.55, 0.05, 0.03))
+		return
 	_die("La máquina te arranca del suelo... Despiertas de nuevo junto a la entrada.", Color(0.55, 0.05, 0.03))
 
 func _die(text: String, color: Color) -> void:

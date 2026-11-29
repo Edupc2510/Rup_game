@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/characters/plush/hilo.png" id="1_mq8yx"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1gvn8"]
+size = Vector3(0.7, 1.3, 0.5)
+
+[node name="PlushHilo" type="Node3D" unique_id=1879307001]
+
+[node name="Drawing" type="Sprite3D" parent="." unique_id=2067989895]
+offset = Vector2(0, 236)
+pixel_size = 0.00267
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture = ExtResource("1_mq8yx")
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=1226913225]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Collision" unique_id=441010187]
+shape = SubResource("BoxShape3D_1gvn8")

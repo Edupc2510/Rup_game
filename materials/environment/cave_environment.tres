@@ -1,0 +1,41 @@
+[gd_resource type="Environment" format=3]
+
+[resource]
+resource_name = "CaveEnvironment"
+background_mode = 1
+background_color = Color(0.006, 0.008, 0.013, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.36, 0.42, 0.52, 1)
+ambient_light_energy = 0.85
+reflected_light_source = 1
+tonemap_mode = 4
+tonemap_exposure = 1.5
+ssao_enabled = true
+ssao_radius = 1.6
+ssao_intensity = 2.8
+ssao_power = 1.7
+ssao_detail = 0.6
+ssao_light_affect = 0.25
+glow_enabled = true
+glow_intensity = 0.75
+glow_strength = 1.0
+glow_bloom = 0.08
+glow_hdr_threshold = 0.9
+fog_enabled = true
+fog_mode = 0
+fog_light_color = Color(0.05, 0.07, 0.1, 1)
+fog_light_energy = 1.0
+fog_density = 0.018
+fog_aerial_perspective = 0.4
+fog_sky_affect = 0.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.022
+volumetric_fog_albedo = Color(0.7, 0.78, 0.9, 1)
+volumetric_fog_anisotropy = 0.6
+volumetric_fog_length = 48.0
+volumetric_fog_ambient_inject = 0.02
+volumetric_fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_brightness = 1.0
+adjustment_contrast = 1.15
+adjustment_saturation = 0.78

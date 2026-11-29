@@ -49,6 +49,19 @@ const PALETTE = {
   glassOut:  "#8a6440",
 };
 
+// Hermanos peluche (personajes junto a la Puerta de la Estrella). ?variant=hilo | ?variant=retal
+// cambia la paleta y algunos detalles; sin parámetro se dibuja el protagonista de siempre.
+const VARIANTS = {
+  hilo:  { palette: { fabric: "#b3a58f", fabricFar: "#8f826f", earInner: "#9c8b78", cloth: "#5d6670", clothFar: "#454c55",
+                      cuff: "#4d545c", scarf: "#3f5f7a", scarfDark: "#2c4458", patch: "#6b7d63" },
+           noLantern: true, earDroop: [0.0, 0.55], twoButtons: true },
+  retal: { palette: { fabric: "#5e524c", fabricFar: "#463d38", earInner: "#6e5a50", cloth: "#7a5b3e", clothFar: "#5a4230",
+                      cuff: "#4a382a", scarf: "#b08a2e", scarfDark: "#7d6120", patch: "#3f5a5e" },
+           noLantern: true, earDroop: [0.45, 0.0], twoButtons: false },
+};
+const VARIANT = VARIANTS[new URLSearchParams(location.search).get("variant")] || {};
+Object.assign(PALETTE, VARIANT.palette || {});
+
 // ---------------------------------------------------------------- utilidades
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -425,8 +438,8 @@ function drawFront(q) {
   ctx.save(); ctx.translate(q.sway, 0);
   // orejas detrás de todo
   ctx.save(); ctx.translate(0, hipY); ctx.rotate(q.roll); ctx.translate(0, -176 + q.headBob); ctx.rotate(q.headTilt);
-  ctx.save(); ctx.translate(-56, -128); ear(0.2 + q.earA, PALETTE.fabric, 40, 212, true, 91); ctx.restore();
-  ctx.save(); ctx.translate(56, -128); ctx.scale(-1, 1); ear(0.2 - q.earB, PALETTE.fabric, 40, 212, true, 92); ctx.restore();
+  ctx.save(); ctx.translate(-56, -128); ear(0.2 + q.earA + (VARIANT.earDroop ? VARIANT.earDroop[0] : 0), PALETTE.fabric, 40, 212, true, 91); ctx.restore();
+  ctx.save(); ctx.translate(56, -128); ctx.scale(-1, 1); ear(0.2 - q.earB + (VARIANT.earDroop ? VARIANT.earDroop[1] : 0), PALETTE.fabric, 40, 212, true, 92); ctx.restore();
   ctx.restore();
   // piernas
   for (const [side, L] of [[-1, q.legA], [1, q.legB]]) {
@@ -471,7 +484,7 @@ function drawFront(q) {
   part(blob([[-20, -28], [22, -26], [24, 4], [-20, 6]], 0.7), PALETTE.leatherDk, { tex: 0.35, sh: 0.4, lw: 2.6 });
   buckle(2, 6, 9, 11);
   ctx.restore();
-  armFront(-1, q.armA, true);
+  armFront(-1, q.armA, !VARIANT.noLantern);
   armFront(1, q.armB, false);
   // bufanda
   ctx.save(); ctx.translate(0, -172);
@@ -494,7 +507,7 @@ function drawFront(q) {
   stitches([[0, -47], [0, -36]], { gap: 5, len: 6, w: 1.8, tilt: 0 });
   stitches([[-14, -32], [0, -35], [14, -31]], { gap: 6, len: 6, w: 1.8 });
   buttonEye(30, -86, 18);
-  xEye(-30, -84);
+  if (VARIANT.twoButtons) buttonEye(-30, -84, 16); else xEye(-30, -84);
   ctx.restore();
   ctx.restore();
 }

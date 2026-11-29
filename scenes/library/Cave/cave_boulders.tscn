@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/model_skin.gd" id="1_pc5mb"]
+[ext_resource type="PackedScene" path="res://assets/models/cave/cave_boulders.glb" id="2_dkhqe"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uilcq"]
+size = Vector3(2.6, 1.6, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5wqc5"]
+size = Vector3(1.6, 1.1, 1.4)
+
+[node name="CaveBoulders" type="Node3D" unique_id=292574656]
+script = ExtResource("1_pc5mb")
+
+[node name="Model" type="Node3D" parent="." unique_id=1866410593 instance=ExtResource("2_dkhqe")]
+
+[node name="Collision_0" type="StaticBody3D" parent="." unique_id=912349297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Collision_0" unique_id=1543975000]
+shape = SubResource("BoxShape3D_uilcq")
+
+[node name="Collision_1" type="StaticBody3D" parent="." unique_id=428082674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0.55, -0.6)
+
+[node name="Shape" type="CollisionShape3D" parent="Collision_1" unique_id=1370451746]
+shape = SubResource("BoxShape3D_5wqc5")

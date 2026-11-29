@@ -39,6 +39,9 @@ const HALF_SIZE := 10.0
 ## Close: distance in front of the body. Wide: distance in front of the room center.
 @export var front_camera_distance := 8.8
 @export_range(0.0, 1.0, 0.05) var front_camera_follow := 0.85
+## Height (m) the FRONT camera looks at. Negative: the default framing (about 1.3 m, the floor
+## and the lower wall). Raise it in rooms with something tall to show (the Star Gate).
+@export var front_camera_look_height := -1.0
 
 @export_group("Shadow rules")
 ## Off in rooms flooded with light: no distinct silhouette forms, so Q cannot release the shadow.

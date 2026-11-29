@@ -13,7 +13,9 @@ const SEQUENCES := {
 	"title": "res://scenes/sequences/title.tscn",
 	"shadow_tutorial": "res://scenes/sequences/s1_shadow_tutorial.tscn",
 	"body_tutorial": "res://scenes/sequences/s2_body_tutorial.tscn",
+	# Reference scene, kept out of the normal progression (only the F1 menu opens it).
 	"interaction_tutorial": "res://scenes/sequences/s2b_interaction_tutorial.tscn",
+	"discovery": "res://scenes/sequences/s2c_discovery_cave.tscn",
 	"hub": "res://scenes/sequences/s3_underground_hub.tscn",
 	"installation_1": "res://scenes/sequences/s4_installation_1.tscn",
 	"installation_2": "res://scenes/sequences/s5_installation_2.tscn",
@@ -22,8 +24,9 @@ const SEQUENCES := {
 }
 const DEV_ENTRIES := [
 	["1 · Tutorial de sombra", "shadow_tutorial", 0],
-	["2 · Tutorial del cuerpo (humo y sigilo)", "body_tutorial", 0],
-	["2b · Tutorial de cuerpo + sombra", "interaction_tutorial", 0],
+	["2 · Tutorial del cuerpo (humo y vigilancia)", "body_tutorial", 0],
+	["2c · La sombra y la cueva de la estrella", "discovery", 0],
+	["(Referencia) Tutorial cuerpo + sombra, fuera de la partida", "interaction_tutorial", 0],
 	["3 · Mundo subterráneo", "hub", 0],
 	["3b · Mundo subterráneo con 2 fragmentos", "hub", 2],
 	["4 · Primera instalación", "installation_1", 0],

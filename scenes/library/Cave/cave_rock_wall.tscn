@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/model_skin.gd" id="1_x38gi"]
+[ext_resource type="PackedScene" path="res://assets/models/cave/cave_rock_wall.glb" id="2_owvp5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_n87f4"]
+size = Vector3(7.6, 9.8, 2.6)
+
+[node name="CaveRockWall" type="Node3D" unique_id=886613369]
+script = ExtResource("1_x38gi")
+
+[node name="Model" type="Node3D" parent="." unique_id=985302095 instance=ExtResource("2_owvp5")]
+
+[node name="Collision_0" type="StaticBody3D" parent="." unique_id=1921752047]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Collision_0" unique_id=1079204127]
+shape = SubResource("BoxShape3D_n87f4")

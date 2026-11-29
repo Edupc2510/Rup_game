@@ -50,6 +50,27 @@ func _builtin(key: String) -> Material:
 			m.emission_enabled = true
 			m.emission = glow_color
 			m.emission_energy_multiplier = 2.5
+		"stone":
+			# Cave rock (assets/models/cave): the project's aged stone, triplanar so any rock fits.
+			var stone := (load("res://materials/pbr/aged_stone.tres") as BaseMaterial3D).duplicate() as BaseMaterial3D
+			stone.uv1_triplanar = true
+			stone.uv1_scale = Vector3(0.35, 0.35, 0.35)
+			_generated[key] = stone
+			return stone
+		"glow_star":
+			# The Star Gate's burning rays: warm, the only warm light of the cave.
+			m = StandardMaterial3D.new()
+			m.albedo_color = Color(1.0, 0.8, 0.5)
+			m.emission_enabled = true
+			m.emission = Color(1.0, 0.7, 0.32)
+			m.emission_energy_multiplier = 3.2
+		"glow_star_dim":
+			# Empty sockets of the missing fragments: a faint ember.
+			m = StandardMaterial3D.new()
+			m.albedo_color = Color(0.1, 0.07, 0.05)
+			m.emission_enabled = true
+			m.emission = Color(0.5, 0.2, 0.06)
+			m.emission_energy_multiplier = 0.45
 		_:
 			return null
 	_generated[key] = m
