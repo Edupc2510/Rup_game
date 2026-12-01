@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/ghost_moan.mp3-ac421864de958a5c6a81a39a014e80
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0
