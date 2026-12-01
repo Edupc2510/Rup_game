@@ -2,12 +2,12 @@
 // outward, sparks), brightest at its centre, fading at its rim. Unlit and additive: it is the light
 // of the place. Used by scenes/library/World/escape_portal.tscn on a quad facing the camera axis.
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 
 uniform vec4 core_color : source_color = vec4(1.0, 0.95, 0.82, 1.0);
 uniform vec4 rim_color : source_color = vec4(1.0, 0.62, 0.28, 1.0);
 uniform vec4 deep_color : source_color = vec4(0.45, 0.75, 1.0, 1.0);
-uniform float intensity = 2.2;
+uniform float intensity = 1.25;
 uniform float swirl = 2.6;
 uniform float speed = 0.25;
 uniform float opening : hint_range(0.0, 1.0) = 1.0;
