@@ -6,9 +6,6 @@
 [sub_resource type="ShaderMaterial" id="Devourer"]
 shader = ExtResource("2_dev")
 shader_parameter/front_px = 8208.0
-shader_parameter/edge_wobble = 120.0
-shader_parameter/tendril_reach = 340.0
-shader_parameter/ripple = 7.0
 
 [node name="ExtractorSilhouette2D" type="Node2D"]
 z_index = 20

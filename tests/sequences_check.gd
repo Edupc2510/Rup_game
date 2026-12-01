@@ -465,20 +465,32 @@ func _hub() -> void:
 	_check(core.auto_enter and core.entry_point == "from_hub" and game.get_node_or_null("ExtractionCore/CoreGate") == null, "The cave mouth is a walk-in entrance; there is no second giant door")
 	# Walking: the body moves and the camera follows.
 	var start: Vector3 = game.body.global_position
-	Input.action_press("move_right")
+	Input.action_press("move_forward")
 	await _frames(60)
+	Input.action_release("move_forward")
+	_check(game.body.global_position.distance_to(start) > 2.0, "W walks the body through the crater")
+	# A/D turn the body; the camera ends up behind its back, looking where it looks.
+	Input.action_press("move_right")
+	await _frames(40)
 	Input.action_release("move_right")
-	_check(game.body.global_position.distance_to(start) > 2.0, "WASD walks the body through the crater")
+	await _frames(90)
+	var facing := Vector3(sin(game.body.rotation.y), 0, cos(game.body.rotation.y))
+	var look: Vector3 = -game.camera.global_basis.z
+	look.y = 0.0
+	var behind: Vector3 = game.camera.global_position - game.body.global_position
+	behind.y = 0.0
+	_check(look.normalized().dot(facing) > 0.97 and behind.normalized().dot(-facing) > 0.97, "The camera follows behind the body's back (look %.2f, behind %.2f)" % [look.normalized().dot(facing), behind.normalized().dot(-facing)])
 	# The plateau of the second installation is reachable on foot, up the ramp, to its hole.
 	var monster: SombraMonster = get_first_node_in_group("sombra_monster")
 	monster.active = false
 	game.body.global_position = Vector3(10.0, 0.4, -10.0)
+	game.body.rotation.y = PI / 2.0
 	await _frames(5)
-	Input.action_press("move_right")
+	Input.action_press("move_forward")
 	for i in range(600):
 		await physics_frame
 		if game.body.global_position.x > 34.5 and game._door_in_reach() != null: break
-	Input.action_release("move_right")
+	Input.action_release("move_forward")
 	await _frames(5)
 	var hole_2: SombraSequenceDoor = null
 	for d in doors:

@@ -12,9 +12,15 @@ extends Node3D
 const BODY_SPEED := 3.8
 ## Noise per second of walking (the monster only fills its meter with it when nearby).
 const FOOTSTEP_NOISE := 15.0
-## Low, slightly tilted follow camera: the crater horizon and the central tower stay in frame.
+## Follow camera behind the body's back (iteration 8): A/D (and the arrow keys) turn the body,
+## W walks forward, S steps back; the camera eases in behind it, so the body is always seen
+## from behind. Low and slightly tilted: the crater horizon and the central tower stay in frame.
 const CAMERA_OFFSET := Vector3(0, 5.0, 10.0)
 const CAMERA_LOOK_HEIGHT := 2.4
+## Turning speed (rad/s) of A/D, how fast the camera swings in behind, and the backward pace.
+const TURN_SPEED := 2.4
+const CAMERA_FOLLOW := 3.5
+const BACK_SPEED_FACTOR := 0.55
 ## Distances (m) at which the giant starts to and fully takes over the framing.
 const PRESENCE_FAR := 42.0
 const PRESENCE_NEAR := 16.0
@@ -169,6 +175,8 @@ func _place_at_spawn() -> void:
 		var forward := -spawn.global_basis.z
 		body.rotation.y = atan2(forward.x, forward.z)
 	body.velocity = Vector3.ZERO
+	cam_target = body.rotation.y + PI
+	cam_angle = cam_target
 	camera.global_position = body.global_position + CAMERA_OFFSET.rotated(Vector3.UP, cam_angle)
 	camera.look_at(body.global_position + Vector3.UP * CAMERA_LOOK_HEIGHT, Vector3.UP)
 
@@ -182,8 +190,6 @@ func _process(delta: float) -> void:
 	_animate_model(delta)
 	_update_camera(delta)
 	if dying: return
-	if Input.is_action_just_pressed("camera_left"): cam_target += PI * 0.5
-	if Input.is_action_just_pressed("camera_right"): cam_target -= PI * 0.5
 	if Input.is_action_just_pressed("shadow_switch") and hiding_in == null:
 		_show_message("Aquí abajo nada sostiene la silueta. La sombra se queda pegada al cuerpo.", 2.6)
 	if Input.is_action_just_pressed("restart_room"): _respawn("")
@@ -203,12 +209,13 @@ func _physics_process(delta: float) -> void:
 	if dying or hiding_in:
 		body.velocity = Vector3.ZERO
 		return
-	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	var forward := Vector3(-sin(cam_angle), 0, -cos(cam_angle))
-	var right := Vector3(cos(cam_angle), 0, -sin(cam_angle))
-	var direction := right * input.x + forward * -input.y
-	if direction.length_squared() > 1.0: direction = direction.normalized()
-	if direction.length_squared() > 0.002: body.rotation.y = lerp_angle(body.rotation.y, atan2(direction.x, direction.z), minf(1.0, delta * 12.0))
+	# A/D (or the arrows) turn the body; W/S walk along where it faces. The camera follows behind.
+	var turn := Input.get_axis("move_left", "move_right") + Input.get_axis("camera_left", "camera_right")
+	body.rotation.y -= clampf(turn, -1.0, 1.0) * TURN_SPEED * delta
+	var walk := Input.get_axis("move_back", "move_forward")
+	if walk < 0.0: walk *= BACK_SPEED_FACTOR
+	var facing := Vector3(sin(body.rotation.y), 0.0, cos(body.rotation.y))
+	var direction := facing * walk
 	body.velocity.x = direction.x * BODY_SPEED
 	body.velocity.z = direction.z * BODY_SPEED
 	if body.is_on_floor(): body.velocity.y = -0.5
@@ -229,7 +236,9 @@ func _physics_process(delta: float) -> void:
 			return
 
 func _update_camera(delta: float) -> void:
-	cam_angle = lerp_angle(cam_angle, cam_target, minf(1.0, delta * 5.0))
+	# Always behind the body's back, easing in as it turns.
+	cam_target = body.rotation.y + PI
+	cam_angle = lerp_angle(cam_angle, cam_target, minf(1.0, delta * CAMERA_FOLLOW))
 	# When the giant is near, the camera sinks and tilts up so its silhouette fills the fog
 	# above the body (it is many metres tall); far away, the usual framing.
 	var wanted := 0.0
@@ -241,6 +250,14 @@ func _update_camera(delta: float) -> void:
 	presence = lerpf(presence, wanted, minf(1.0, delta * 0.9))
 	var offset := CAMERA_OFFSET + Vector3(0, -1.2, 1.8) * presence
 	var desired := body.global_position + offset.rotated(Vector3.UP, cam_angle)
+	# Never behind a rock or a post: if something stands between the body and the camera, the
+	# camera comes in front of it.
+	var head := body.global_position + Vector3.UP * 1.4
+	var ray := PhysicsRayQueryParameters3D.create(head, desired)
+	ray.exclude = [body.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if not hit.is_empty():
+		desired = (hit.position as Vector3) + (head - desired).normalized() * 0.35
 	camera.global_position = camera.global_position.lerp(desired, minf(1.0, delta * 4.0))
 	camera.look_at(body.global_position + Vector3.UP * (CAMERA_LOOK_HEIGHT + 2.4 * presence), Vector3.UP)
 	# Footfall tremor: a short, damped jolt (mostly vertical), never a constant shake.

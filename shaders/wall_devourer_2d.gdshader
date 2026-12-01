@@ -1,16 +1,27 @@
-// SOMBRA 2D — the Extractor in the shadow tutorial: not a figure, a mass of black energy eating
-// the wall from the left. Drawn on a big ColorRect child of the chaser (local pixels; the front is
-// at x = front_px). Its edge is ragged and alive, tendrils lick ahead of it, red embers smoulder in
-// the edge, and just ahead of it the wall ripples as if it were being pulled in.
+// SOMBRA 2D — the Extractor in the shadow tutorial: not a creature, an ink stain soaking into the
+// paper of the wall and eating it from the left. Drawn on a big ColorRect child of the chaser
+// (its front is at x = front_px in the rect's own pixels).
+// The shape lives in WORLD space (origin_px, set by the chaser every frame): the stain does not
+// boil or slide, it spreads over fixed paper fibers as the front advances, like real ink:
+//  - an irregular edge with big lobes, bleeding further along the paper's horizontal fibers;
+//  - fine capillary hairs just outside the edge;
+//  - a darker rim where the pigment pools, a mottled inside;
+//  - satellite drops ahead of the front that the stain then swallows;
+//  - a halo of wet, darkened, cockled paper just ahead.
 shader_type canvas_item;
 
-// Front of the mass in the ColorRect's own pixels (its left offset + the chaser's reach).
 uniform float front_px = 8208.0;
-uniform vec4 ink : source_color = vec4(0.0, 0.0, 0.006, 1.0);
-uniform vec4 ember : source_color = vec4(1.0, 0.16, 0.06, 1.0);
-uniform float edge_wobble = 120.0;    // px the edge moves in and out
-uniform float tendril_reach = 340.0;  // px tendrils can run ahead of the edge
-uniform float ripple = 7.0;           // px of distortion of the wall ahead
+// Global position (px) of the ColorRect's origin: makes the pattern fixed to the paper.
+uniform vec2 origin_px = vec2(0.0);
+uniform vec4 ink : source_color = vec4(0.012, 0.014, 0.03, 1.0);
+uniform vec4 rim_ink : source_color = vec4(0.0, 0.0, 0.008, 1.0);
+// Dull red deep in the pooled rim: the Extractor's sensor, barely there.
+uniform vec4 ember : source_color = vec4(0.55, 0.06, 0.03, 1.0);
+uniform float lobe_size = 900.0;      // px the big lobes of the edge reach in and out
+uniform float drop_reach = 420.0;     // px ahead of the front where satellite drops appear
+uniform float wet_halo = 120.0;       // px of wet paper ahead of the edge
+uniform float cockle = 4.0;           // px of distortion of the wet paper
+uniform float creep = 25.0;           // px the edge slowly breathes forward and back
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 
 varying vec2 local;
@@ -26,32 +37,37 @@ void vertex() { local = VERTEX; }
 
 void fragment() {
 	float t = TIME;
-	// The edge: big slow bulges plus fast small boiling.
-	float edge = front_px + (fbm(vec2(local.y * 0.0035, t * 0.35)) - 0.5) * edge_wobble * 2.0
-		+ (fbm(vec2(local.y * 0.02, t * 1.4)) - 0.5) * edge_wobble * 0.5;
-	// Tendrils: thin bands that reach far ahead and pull back.
-	float wy = local.y + sin(local.x * 0.012 + t * 1.3) * 26.0;      // tendrils curl as they reach
-	float band = pow(fbm(vec2(wy * 0.011, t * 0.22)), 3.2) * 4.5;
-	float tendril = clamp(band, 0.0, 1.0) * tendril_reach * (0.6 + 0.4 * sin(t * 1.7 + local.y * 0.01));
-	float d = local.x - edge;                     // < 0 inside the mass
-	float body = smoothstep(18.0, -40.0, d);
-	float lick = smoothstep(18.0, -10.0, d - tendril) * step(0.0, d) * 0.92;
-	// Inside: not flat black, a slow churning smoke.
-	float churn = fbm(local * 0.006 + vec2(t * 0.15, -t * 0.1));
-	vec3 col = ink.rgb + vec3(0.02, 0.022, 0.03) * churn;
-	// Embers along the edge (its red sensor, everywhere at once).
-	float sparks = smoothstep(0.78, 0.95, fbm(local * 0.03 + vec2(-t * 1.2, t * 0.4))) * smoothstep(70.0, 0.0, abs(d));
-	col += ember.rgb * sparks * 1.4;
-	// A haze of black smoke drifting ahead of the edge.
-	float haze = smoothstep(240.0, 0.0, d) * step(0.0, d) * fbm(local * 0.008 + vec2(-t * 0.5, t * 0.2)) * 0.55;
-	float a = clamp(max(max(body, lick), haze), 0.0, 1.0);
-	// The wall ahead quivers toward the mass.
-	float pull = smoothstep(260.0, 0.0, d) * step(0.0, d) * (1.0 - a);
-	if (pull > 0.001) {
-		vec2 off = vec2(-(noise(vec2(local.y * 0.05, t * 3.0)) - 0.2), noise(vec2(local.x * 0.04, t * 2.5)) - 0.5) * ripple * pull * SCREEN_PIXEL_SIZE;
-		vec3 wall = texture(screen_tex, SCREEN_UV + off).rgb;
-		col = mix(wall, col, a);
-		COLOR = vec4(mix(wall, col, a), 1.0);
+	vec2 w = local + origin_px;                 // world pixels: the paper
+	float d0 = local.x - front_px;              // < 0 behind the nominal front
+	// How far the ink has soaked at this point of the paper (> 0 = stained).
+	float lobes = (fbm(w * 0.0022) - 0.5) + (fbm(w * 0.006 + 2.0) - 0.5) * 0.35;
+	float detail = fbm(w * 0.02) - 0.5;
+	float fibers = fbm(vec2(w.x * 0.012, w.y * 0.06)) - 0.5;   // paper grain runs horizontally
+	float breathe = fbm(vec2(w.y * 0.01, t * 0.15)) - 0.5;
+	float field = -d0 + lobes * lobe_size + detail * 90.0 + fibers * 70.0 + breathe * creep;
+	// Satellite drops ahead of the front, swallowed as it arrives.
+	float drop_mask = smoothstep(drop_reach, 0.0, d0) * step(0.0, field + 400.0);
+	float drop = smoothstep(0.715, 0.73, fbm(w * 0.011 + 7.3)) * drop_mask;
+	float stained = max(smoothstep(-1.5, 1.5, field), drop);
+	// Capillary hairs just outside the edge, along the fibers.
+	float outside = max(-field, 0.0);
+	float hairs = smoothstep(0.62, 0.78, noise(vec2(w.x * 0.16, w.y * 1.3)) * 0.6 + fbm(vec2(w.x * 0.05, w.y * 0.4)) * 0.5)
+		* smoothstep(38.0, 4.0, outside) * step(field, 0.0);
+	float a = clamp(max(stained, hairs * 0.85), 0.0, 1.0);
+	// Colour: pooled dark rim, mottled inside, a faint red deep in the rim.
+	float rim = smoothstep(30.0, 2.0, abs(field)) * step(0.0, field);
+	float mottle = fbm(w * 0.009 + 11.0);
+	vec3 col = ink.rgb * (0.7 + 0.6 * mottle);
+	col = mix(col, rim_ink.rgb, rim * 0.9);
+	float glint = smoothstep(0.7, 0.88, fbm(w * 0.025 + vec2(t * 0.2, -t * 0.1))) * rim;
+	col += ember.rgb * glint * 0.35;
+	// Wet paper just ahead: darker, slightly sepia, cockled.
+	float wet = smoothstep(wet_halo, 0.0, outside) * step(field, 0.0) * (1.0 - a);
+	if (wet > 0.001) {
+		vec2 off = vec2(noise(w * 0.05 + t * 0.2) - 0.5, noise(w.yx * 0.05) - 0.5) * cockle * wet * SCREEN_PIXEL_SIZE;
+		vec3 paper = texture(screen_tex, SCREEN_UV + off).rgb;
+		paper = mix(paper, paper * vec3(0.62, 0.58, 0.56), wet * 0.8);
+		COLOR = vec4(mix(paper, col, a), 1.0);
 	} else {
 		COLOR = vec4(col, a);
 	}

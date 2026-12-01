@@ -655,18 +655,41 @@ func _spawn(at: Vector2) -> void:
 
 func _finish(marker: SombraRunnerMarker2D) -> void:
 	finished = true
+	var was_chased := chase_active and chaser != null
 	chase_active = false
-	if chaser: chaser.stop()
-	if _chase_music: _chase_music.stop()
 	audio.play("fall_whoosh", -2.0)
 	_show_message(marker.text if marker.text != "" else "El suelo cede. Todo cae.", 4.0)
 	var tween := create_tween()
 	tween.tween_property(figure, "position:y", figure.position.y + 8.0 * SombraWall2D.PPM, 1.2).set_ease(Tween.EASE_IN)
 	var game := get_node_or_null("/root/GameState")
+	if was_chased:
+		# The stain does not vanish when the shadow escapes into the hole: it goes on and eats the
+		# whole wall in view (the camera stays at the hole), then the sequence ends.
+		chaser.devour_all()
+		var half_view := get_viewport_rect().size.x * 0.5 / camera_zoom / SombraWall2D.PPM
+		var t := 0.0
+		while is_inside_tree() and t < 6.0:
+			var view_right := camera.position.x / SombraWall2D.PPM + half_view
+			if chaser.front_x() > view_right + 3.0: break
+			shake = maxf(shake, 0.25)
+			await get_tree().process_frame
+			t += get_process_delta_time()
+		if not is_inside_tree(): return
+		devoured = true
+		if _chase_music: _chase_music.stop()
+		if game:
+			game.chasers = 0
+			game.go_to(marker.next_sequence, 1.2)
+		return
+	if chaser: chaser.stop()
+	if _chase_music: _chase_music.stop()
 	if game:
 		game.chasers = 0
 		await get_tree().create_timer(1.4).timeout
 		game.go_to(marker.next_sequence, 1.8)
+
+## True once the stain has eaten the whole view after the fall into the hole.
+var devoured := false
 
 ## Called by monsters in other sequences; unused here but keeps the group contract.
 func on_player_caught(_monster: Node) -> void:

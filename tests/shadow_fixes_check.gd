@@ -45,6 +45,7 @@ func _run() -> void:
 	if only == "" or only == "walls": await _wall_limits()
 	if only == "" or only == "crates": await _crate_push()
 	if only == "" or only == "facing": await _orientation()
+	if only == "" or only == "chase2d": await _chase_2d()
 	print("Shadow fixes check: %d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
 
@@ -511,3 +512,41 @@ func _orientation() -> void:
 	game._recall_shadow("")
 	await _frames(3)
 	_check(game.shadow_view == "", "Back in the body the orientation is cleared for the next release")
+
+# ---------------------------------------------------------------------------------------------
+## 2D tutorial: checkpoints stand on the ground; after the fall into the hole the stain does not
+## vanish, it eats the whole view before the next sequence loads.
+func _chase_2d() -> void:
+	print("2D tutorial · checkpoints and the stain after the hole")
+	await _load("shadow_tutorial")
+	await _frames(5)
+	for m in game.markers:
+		if m.kind != SombraRunnerMarker2D.Kind.CHECKPOINT: continue
+		var p: Vector2 = m.wall_position()
+		var g: float = game._ground_at(p.x)
+		_check(g > -INF and absf(p.y - g) < 0.05, "%s stands on the ground (y %.2f, ground %.2f)" % [m.name, p.y, g])
+	# Run into the hole with the stain behind.
+	var hole: SombraRunnerMarker2D = null
+	for m in game.markers:
+		if m.kind == SombraRunnerMarker2D.Kind.EXIT: hole = m
+		elif m.wall_position().x < 190.0: m.fired = true
+	game.wake_left = 0.0
+	var start := Vector2(hole.wall_position().x - hole.width * 0.5 - 4.0, 0.0)
+	game.respawn = start
+	game._spawn(Vector2(start.x, game._ground_at(start.x)))
+	game._start_chase("")
+	await _frames(5)
+	Input.action_press("move_right")
+	for i in range(400):
+		if game.finished: break
+		await physics_frame
+	Input.action_release("move_right")
+	_check(game.finished, "The shadow falls into the hole")
+	await _frames(10)
+	_check(game.chaser.visible and game.chaser.devouring, "The stain stays and keeps eating after the fall")
+	var view_right: float = game.camera.position.x / SombraWall2D.PPM + game.get_viewport_rect().size.x * 0.5 / game.camera_zoom / SombraWall2D.PPM
+	for i in range(400):
+		if game.devoured: break
+		await process_frame
+	_check(game.devoured and game.chaser.front_x() > view_right, "It eats the whole view (front %.1f m, view ends at %.1f m)" % [game.chaser.front_x(), view_right])
+	_check(state.current_sequence == "shadow_tutorial" or state.transitioning, "Only then the next sequence starts")

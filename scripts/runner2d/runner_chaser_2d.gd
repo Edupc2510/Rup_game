@@ -34,7 +34,35 @@ func start(shadow_x: float) -> void:
 
 func stop() -> void:
 	running = false
+	devouring = false
 	visible = false
+
+## After the shadow falls through the hole the stain does not vanish: it speeds up and eats the
+## rest of the paper (the whole view). `devour_speed` m/s is reached after `devour_ramp` seconds.
+@export var devour_speed := 22.0
+@export var devour_ramp := 1.2
+var devouring := false
+var _devour_time := 0.0
+
+func devour_all() -> void:
+	devouring = true
+	running = false
+	visible = true
+	_devour_time = 0.0
+
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint(): return
+	if devouring:
+		_devour_time += delta
+		var k := clampf(_devour_time / maxf(devour_ramp, 0.01), 0.0, 1.0)
+		global_position.x += lerpf(speed, devour_speed, k * k) * delta * SombraWall2D.PPM
+	_feed_shader()
+
+## The stain is drawn in paper (world) coordinates so it spreads instead of sliding.
+func _feed_shader() -> void:
+	var rect := get_node_or_null("Devourer") as CanvasItem
+	if rect and rect.material is ShaderMaterial:
+		(rect.material as ShaderMaterial).set_shader_parameter("origin_px", (rect as Control).global_position)
 
 func front_x() -> float:
 	return global_position.x / SombraWall2D.PPM + reach

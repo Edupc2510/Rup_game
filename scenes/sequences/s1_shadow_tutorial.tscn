@@ -199,25 +199,25 @@ position = Vector2(10400, 0)
 [node name="Events" type="Node2D" parent="." unique_id=1971421092]
 
 [node name="Checkpoint_25" parent="Events" unique_id=18780034 instance=ExtResource("10_marker")]
-position = Vector2(2000, -112)
+position = Vector2(2000, -114)
 
 [node name="Checkpoint_55" parent="Events" unique_id=1094954607 instance=ExtResource("10_marker")]
-position = Vector2(4400, -285)
+position = Vector2(4400, -287)
 
 [node name="Checkpoint_80" parent="Events" unique_id=1351052299 instance=ExtResource("10_marker")]
-position = Vector2(6400, 0)
+position = Vector2(6400, -148)
 
 [node name="Checkpoint_101" parent="Events" unique_id=1996938567 instance=ExtResource("10_marker")]
-position = Vector2(8080, 0)
+position = Vector2(8080, -264)
 
 [node name="Checkpoint_126" parent="Events" unique_id=1384396181 instance=ExtResource("10_marker")]
-position = Vector2(10080, 0)
+position = Vector2(10080, -272)
 
 [node name="Checkpoint_141" parent="Events" unique_id=422364173 instance=ExtResource("10_marker")]
-position = Vector2(11320, 0)
+position = Vector2(11320, -273)
 
 [node name="Checkpoint_164" parent="Events" unique_id=517445306 instance=ExtResource("10_marker")]
-position = Vector2(13160, 0)
+position = Vector2(13160, -275)
 
 [node name="ChaseStart" parent="Events" unique_id=1921783669 instance=ExtResource("10_marker")]
 position = Vector2(9104, 0)
