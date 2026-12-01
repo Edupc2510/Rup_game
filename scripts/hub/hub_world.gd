@@ -15,8 +15,10 @@ const FOOTSTEP_NOISE := 15.0
 ## Follow camera behind the body's back (iteration 8): A/D (and the arrow keys) turn the body,
 ## W walks forward, S steps back; the camera eases in behind it, so the body is always seen
 ## from behind. Low and slightly tilted: the crater horizon and the central tower stay in frame.
-const CAMERA_OFFSET := Vector3(0, 5.0, 10.0)
-const CAMERA_LOOK_HEIGHT := 2.4
+## Height matches the levels' camera (SombraRoom.front_camera_height): keep both in step.
+## Was (0, 5.0, 10.0) / 2.4, then (0, 3.9, 8.2) / 2.1.
+const CAMERA_OFFSET := Vector3(0, 3.4, 7.2)
+const CAMERA_LOOK_HEIGHT := 1.9
 ## Turning speed (rad/s) of A/D, how fast the camera swings in behind, and the backward pace.
 const TURN_SPEED := 2.4
 const CAMERA_FOLLOW := 3.5

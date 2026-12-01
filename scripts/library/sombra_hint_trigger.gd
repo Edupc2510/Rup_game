@@ -4,7 +4,8 @@ extends Node3D
 ## Hand-drawn tutorial note. Place it in a level where a mechanic is introduced: when the player
 ## (the body, or the shadow while it is controlled) comes within `radius`, a paper card with
 ## `drawing` and `caption` fades in; it fades out once the player performs `learned_action` (the
-## mechanic was used), walks away, or after `max_time`. A learned hint never shows again.
+## mechanic was used), walks away, or after `max_time`. Leaving the radius re-arms it, so the
+## note shows again every time the player comes back.
 ## Hints stay hidden during chases.
 ##
 ## To use your own drawings: replace the PNG in assets/hints/ (same file name), or drag another
@@ -55,13 +56,14 @@ func notify_event(event_name: String) -> void:
 	if _shown and event_name == learned_action: _learn()
 
 func _process(delta: float) -> void:
-	if Engine.is_editor_hint() or _done: return
+	if Engine.is_editor_hint(): return
 	var game := get_node_or_null("/root/GameState")
-	if game and game.is_hint_learned(hint_id):
-		_done = true
-		_hide()
-		return
 	var near := global_position.distance_to(focus_position) < radius
+	if not near:
+		# Leaving the area re-arms the hint: it shows again on the next visit.
+		_done = false
+		_shown_time = 0.0
+	if _done: return
 	var suppressed: bool = game != null and game.chasers > 0
 	if near and not suppressed:
 		if not _shown: _show()

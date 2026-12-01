@@ -2999,11 +2999,6 @@ script = ExtResource("2_rlrlr")
 spawn_offset = Vector3(5.5, 0.08, 8.5)
 enter_message = "Ahí está. La salida."
 camera_mode = "FRONT"
-front_camera_close = false
-front_camera_height = 6.0
-front_camera_distance = 12.0
-front_camera_follow = 0.5
-front_camera_look_height = 4.6
 shadow_allowed = false
 no_shadow_message = "Aquí solo hay una salida: la luz."
 

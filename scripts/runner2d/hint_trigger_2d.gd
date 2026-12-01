@@ -4,7 +4,8 @@ extends Node2D
 ## Hand-drawn tutorial note for 2D levels (same paper card and same "learned" memory as
 ## SombraHintTrigger in the 3D levels). When the shadow comes within `radius` meters, the card
 ## with `drawing` and `caption` fades in; it fades out once the player performs `learned_action`,
-## walks away, or after `max_time`. A learned hint never shows again. Hidden during chases.
+## walks away, or after `max_time`. Leaving the radius re-arms it, so it shows again on every
+## visit. Hidden during chases.
 
 const CARD_SCENE := "res://scenes/ui/hint_card.tscn"
 
@@ -42,13 +43,14 @@ func notify_event(event_name: String) -> void:
 	if _shown and event_name == learned_action: _learn()
 
 func _process(delta: float) -> void:
-	if Engine.is_editor_hint() or _done: return
+	if Engine.is_editor_hint(): return
 	var game := get_node_or_null("/root/GameState")
-	if game and game.is_hint_learned(hint_id):
-		_done = true
-		_hide()
-		return
 	var near := wall_position().distance_to(focus_position) < radius
+	if not near:
+		# Leaving the area re-arms the hint: it shows again on the next visit.
+		_done = false
+		_shown_time = 0.0
+	if _done: return
 	var suppressed: bool = game != null and game.chasers > 0
 	if near and not suppressed:
 		if not _shown: _show()

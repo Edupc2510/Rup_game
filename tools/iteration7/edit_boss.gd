@@ -49,11 +49,6 @@ func _initialize() -> void:
 	for n in ["LowVaultCeiling", "CeilingCrossBeam_0", "CeilingCrossBeam_1", "CeilingCrossBeam_2", "CeilingCrossBeam_3", "CeilingCrossBeam_4", "BackCornice"]:
 		var c := r5.get_node_or_null(n)
 		if c: c.free()
-	r5.set("front_camera_close", false)
-	r5.set("front_camera_height", 6.0)
-	r5.set("front_camera_distance", 12.0)
-	r5.set("front_camera_follow", 0.5)
-	r5.set("front_camera_look_height", 4.6)
 	var portal := inst(r5, LIB + "World/escape_portal.tscn", "EscapePortal", Vector3(0, 0, -4.0))
 	# The cavern beyond: dark rock rising out of sight, a cold breath of light from very far away.
 	var back := node3d(r5, "Backdrop")

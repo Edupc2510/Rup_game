@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cay2cidax43ap"]
 
-[ext_resource type="Script" path="res://scripts/game/story_card.gd" id="1_card"]
+[ext_resource type="Script" uid="uid://ba4ioq5grx8g" path="res://scripts/game/story_card.gd" id="1_card"]
 
-[node name="Title" type="Control"]
+[node name="Title" type="Control" unique_id=1761152804]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,7 +12,7 @@ grow_vertical = 2
 script = ExtResource("1_card")
 pulse_label = NodePath("Prompt")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1761253945]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,8 +22,9 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.012, 0.014, 0.02, 1)
 
-[node name="Glow" type="ColorRect" parent="."]
+[node name="Glow" type="ColorRect" parent="." unique_id=1883014097]
 layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.43
 anchor_top = 0.525
 anchor_right = 0.57
@@ -31,8 +32,9 @@ anchor_bottom = 0.527
 mouse_filter = 2
 color = Color(1, 0.68, 0.38, 0.4)
 
-[node name="GameTitle" type="Label" parent="."]
+[node name="GameTitle" type="Label" parent="." unique_id=1955847106]
 layout_mode = 1
+anchors_preset = -1
 anchor_top = 0.3
 anchor_right = 1.0
 anchor_bottom = 0.5
@@ -41,12 +43,13 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
 theme_override_constants/shadow_offset_x = 3
 theme_override_constants/shadow_offset_y = 3
 theme_override_font_sizes/font_size = 92
-text = "S O M B R A"
+text = "R U P"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Tagline" type="Label" parent="."]
+[node name="Tagline" type="Label" parent="." unique_id=1505530673]
 layout_mode = 1
+anchors_preset = -1
 anchor_top = 0.54
 anchor_right = 1.0
 anchor_bottom = 0.6
@@ -56,8 +59,9 @@ text = "En las fábricas muertas, algo todavía recoge almas."
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Prompt" type="Label" parent="."]
+[node name="Prompt" type="Label" parent="." unique_id=131817489]
 layout_mode = 1
+anchors_preset = -1
 anchor_top = 0.66
 anchor_right = 1.0
 anchor_bottom = 0.72
@@ -67,8 +71,9 @@ text = "PULSA ESPACIO PARA EMPEZAR"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="DevHint" type="Label" parent="."]
+[node name="DevHint" type="Label" parent="." unique_id=557093947]
 layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.02
 anchor_top = 0.95
 anchor_right = 0.5

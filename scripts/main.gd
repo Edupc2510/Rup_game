@@ -4,11 +4,11 @@ const ShadowMath = preload("res://scripts/shadow_projection.gd")
 const LIMIT := 10.0
 const SHADOW_WIDTH := 0.8
 const SHADOW_HEIGHT := 1.5
-const CAMERA_RADIUS := 15.0
-## Orbit camera: lowered slightly (was 6.2 / 2.3) for a closer, more vulnerable framing while
-## the whole floor and the three receiver walls stay readable.
-const CAMERA_HEIGHT := 4.2
-const CAMERA_FOCUS_HEIGHT := 2.15
+const CAMERA_RADIUS := 13.2
+## Orbit camera: lowered and brought closer (was 15.0 / 4.2 / 2.15) for a more immersive
+## framing with less empty floor in the foreground.
+const CAMERA_HEIGHT := 3.6
+const CAMERA_FOCUS_HEIGHT := 1.95
 const SHADOW_CAMERA_DISTANCE := 10.8
 ## Margin above and below the light square in the shadow-mode frame, in meters.
 const SHADOW_VIEW_MARGIN := 0.9

@@ -44,7 +44,6 @@ func _make_cave(r: Node3D, keep_ceiling: bool) -> void:
 func _tunnel(rooms: Node3D, stone: Material) -> void:
 	var r := room(rooms, "01_LaSombra", 0.0, {"first": true, "wall_mat": stone, "spawn": Vector3(-7.5, 0.08, 7.5),
 		"enter_message": "Un túnel de roca. Más adelante, una luz vieja parpadea."})
-	r.set("front_camera_height", 4.6)
 	_make_cave(r, true)
 	var exit_door := door(r)
 	# The flickering lantern: behind the path, so the body walks between it and the rock wall.
@@ -84,11 +83,6 @@ func _star_cavern(rooms: Node3D, stone: Material) -> void:
 		"back_segments": [[-10.0, 7.0], [9.6, 10.0]], "lintels": [[7.0, 9.6]],
 		"enter_message": "La Puerta de la Estrella. A la estrella le faltan dos rayos.",
 		"exit_message": "Aire frío. Fuera, la niebla cubre un mundo entero."})
-	r.set("front_camera_close", false)
-	r.set("front_camera_height", 5.2)
-	r.set("front_camera_distance", 11.2)
-	r.set("front_camera_follow", 0.55)
-	r.set("front_camera_look_height", 3.9)
 	_make_cave(r, false)
 	# The monument, set into the back rock.
 	var gate := inst(r, CAVE_LIB + "star_gate.tscn", "StarGate", Vector3(-1.5, 0, -9.35)) as Node3D

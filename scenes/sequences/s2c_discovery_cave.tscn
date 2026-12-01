@@ -243,7 +243,6 @@ script = ExtResource("2_brhe2")
 spawn_offset = Vector3(-7.5, 0.08, 7.5)
 enter_message = "Un túnel de roca. Más adelante, una luz vieja parpadea."
 camera_mode = "FRONT"
-front_camera_height = 4.6
 
 [node name="RoomFloor" type="StaticBody3D" parent="Rooms/01_LaSombra" unique_id=460378466 instance=ExtResource("3_vcl5i")]
 
@@ -477,11 +476,6 @@ is_final_room = true
 exit_message = "Aire frío. Fuera, la niebla cubre un mundo entero."
 next_sequence = "hub"
 camera_mode = "FRONT"
-front_camera_close = false
-front_camera_height = 5.2
-front_camera_distance = 11.2
-front_camera_follow = 0.55
-front_camera_look_height = 3.9
 shadow_allowed = false
 no_shadow_message = "Aquí no hay luz que sostenga la sombra."
 

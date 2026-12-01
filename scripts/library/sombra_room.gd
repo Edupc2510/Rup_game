@@ -35,9 +35,11 @@ const HALF_SIZE := 10.0
 ## FRONT camera: height, distance in front of the room center and how much it follows the body.
 ## CLOSE: follows the body at a short distance (default). Off: frames the whole room.
 @export var front_camera_close := true
-@export var front_camera_height := 4.8
+## Shared by every level (no room overrides it). Same height as the hub camera
+## (hub_world.gd CAMERA_OFFSET.y): keep both in step. Was 4.8 / 8.8, then 3.9 / 7.6.
+@export var front_camera_height := 3.4
 ## Close: distance in front of the body. Wide: distance in front of the room center.
-@export var front_camera_distance := 8.8
+@export var front_camera_distance := 6.6
 @export_range(0.0, 1.0, 0.05) var front_camera_follow := 0.85
 ## Height (m) the FRONT camera looks at. Negative: the default framing (about 1.3 m, the floor
 ## and the lower wall). Raise it in rooms with something tall to show (the Star Gate).
