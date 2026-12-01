@@ -671,11 +671,14 @@ func _boss() -> void:
 	await _load("boss")
 	await _frames(10)
 	var director: Node = game.get_node("BossDirector")
-	_check(game.rooms.size() == 4 and director != null, "Four phases and the boss director")
-	# Phase 1: the machine is presented behind the grate; its red windows are the danger.
+	_check(game.rooms.size() == 5 and director != null, "Four phases, the portal room and the boss director")
+	var bodies := 0
+	for m in game.monsters:
+		if m.visible: bodies += 1
+	_check(bodies == 0, "At the start no Extractor is in sight: only one exists, and it is felt first")
+	# Phase 1: no monster; its red windows are the danger and it is felt through the walls.
 	var r1: SombraRoom = game.rooms[0]
-	var m1: SombraMonster = r1.get_node("Extractor_Phase1")
-	_check(m1.active and m1.visible, "Phase 1: the machine watches from behind the grate")
+	_check(r1.get_node_or_null("Extractor_Phase1") == null and r1.get_node_or_null("Presence") != null, "Phase 1: no machine in the room, only its presence")
 	var eyes1: SombraRedLight = r1.get_node("RedWindows")
 	await _until(func() -> bool: return eyes1.get_spot().lit, 300)
 	game.body.global_position = eyes1.get_spot().center + Vector3(0, 0.1, 0)
@@ -683,14 +686,8 @@ func _boss() -> void:
 	for i in range(120):
 		await physics_frame
 		if game.dying: caught = true; break
-	_check(caught, "Phase 1: standing in a red window's light is deadly")
+	_check(caught, "Phase 1: standing in a red window light is deadly")
 	await _frames(80)
-	game.body.global_position = Vector3(0, 0.1, 7.0)
-	var spot_free := true
-	for i in range(int(eyes1.window_time * 3.0 * 60.0)):
-		await physics_frame
-		if game.dying: spot_free = false; break
-	_check(spot_free, "Phase 1: the entrance is out of every red window")
 	var lamp: SombraLantern = r1.get_node("Lantern")
 	game.body.global_position = Vector3(2.5, 0.1, 0.4)
 	eyes1.active = false
@@ -709,25 +706,20 @@ func _boss() -> void:
 	game._recall_shadow("")
 	await _frames(70)
 	_check((r1.get_node("ExitDoor") as SombraGate).is_open, "Phase 1: the antechamber door opens")
-	# Phase 2: the patrol, a red sweep that calls it, smoke, two levers.
+	# Phase 2: its red sweep catches; pushing crates calls nothing any more.
 	game._enter_room(2)
 	var r2: SombraRoom = game.rooms[1]
 	game.body.global_position = r2.get_spawn_position() + Vector3(0, 0.1, 0)
-	var m2: SombraMonster = r2.get_node("Extractor_Phase2")
-	_check(m2.active and not m1.active, "Phase 2: the machine now walks the pump hall")
+	_check(r2.get_node_or_null("Extractor_Phase2") == null, "Phase 2: no patrolling machine")
 	var sweep: SombraRedLight = r2.get_node("RedSweep")
-	m2.global_position = Vector3(-6, 0, r2.get_center_z() + 6)
-	m2.rotation.y = PI
-	await _frames(3)
-	await _until(func() -> bool: return absf(sweep.get_spot().center.x) > 4.5, 600)
-	var alerted := false
-	for i in range(150):
+	await _frames(5)
+	await _until(func() -> bool: return sweep.get_spot().lit and sweep.get_spot().center.z < r2.get_center_z() + 6.0, 300)
+	var swept := false
+	for i in range(200):
 		game.body.global_position = sweep.get_spot().center + Vector3(0, 0.1, 0)
 		await physics_frame
-		if m2.state == SombraMonster.State.CHASE: alerted = true; break
-	_check(alerted, "Phase 2: caught in the red sweep, the machine comes for the body")
-	m2.reset_state()
-	m2.active = false
+		if game.dying: swept = true; break
+	_check(swept, "Phase 2: the red sweep catches the body (exposure %.2f, in room %s, active %s, room %d)" % [sweep.exposure, sweep.in_active_room, sweep.active, game.room_index])
 	sweep.active = false
 	await _frames(80)
 	(r2.get_node("RightLantern") as SombraLantern).set_mechanism_active(true)
@@ -739,49 +731,18 @@ func _boss() -> void:
 		game._recall_shadow("")
 	await _frames(70)
 	_check((r2.get_node("ExitDoor") as SombraGate).is_open, "Phase 2: both levers open the door")
-	# Phase 3: a breather, then the machine breaks in; smoke, a locker, and the shadow opens the way.
+	# Phase 3: its one appearance.
 	game._enter_room(3)
 	var r3: SombraRoom = game.rooms[2]
-	var m3: SombraMonster = r3.get_node("Extractor_Phase3")
+	var m3: Node3D = r3.get_node("Extractor_Phase3")
 	game.body.global_position = r3.get_spawn_position() + Vector3(0, 0.1, 0)
 	await _frames(60)
-	_check(not m3.active and not m3.visible, "Phase 3: the gallery is quiet when the body arrives")
+	_check(not m3.visible, "Phase 3: the gallery is quiet when the body arrives")
 	game.body.global_position = Vector3(6.0, 0.1, r3.get_center_z() + 2.0)
-	await _frames(10)
-	_check(m3.active and m3.state == SombraMonster.State.CHASE, "Phase 3: crossing the first row, the machine breaks in and hunts")
-	var locker3: SombraHideSpot = r3.get_node("Locker_B")
-	game.body.global_position = locker3.get_exit_position() + Vector3(0, 0.1, 0)
-	await _frames(2)
-	game._interact()
-	await _until(func() -> bool: return m3.state == SombraMonster.State.SEARCH, 300)
-	_check(game.hiding_in == locker3 and m3.state == SombraMonster.State.SEARCH, "Phase 3: hidden in a locker, the machine has to search")
-	await _until(func() -> bool: return m3.state != SombraMonster.State.SEARCH, 600)
-	game._interact()
-	await _frames(20)
-	await _frames(200)
-	_check(m3.state == SombraMonster.State.CHASE, "Phase 3: out of the locker, it hunts again after a moment")
-	# Its chase route: from the far corner, with two machine rows in between, it threads their gaps
-	# to the body instead of grinding against a row (stopped just short of the catch).
-	m3.global_position = Vector3(-6.5, 0, r3.get_center_z() + 7.0)
-	game.body.global_position = Vector3(0.5, 0.1, r3.get_center_z() - 4.0)
-	m3.force_chase()
-	var still := 0
-	var longest_still := 0
-	var reached := false
-	var last_pos: Vector3 = m3.global_position
-	var inside_rows := 0
-	for i in range(60 * 25):
-		await physics_frame
-		still = still + 1 if m3.global_position.distance_to(last_pos) < 0.004 else 0
-		longest_still = maxi(longest_still, still)
-		var lz: float = m3.global_position.z - r3.get_center_z()
-		if (absf(lz - 4.0) < 0.6 and (m3.global_position.x < 4.2 or m3.global_position.x > 7.8)) or (absf(lz + 1.0) < 0.6 and (m3.global_position.x < -6.8 or m3.global_position.x > -3.2)): inside_rows += 1
-		last_pos = m3.global_position
-		if m3.global_position.distance_to(game.body.global_position) < 3.0: reached = true; break
-		if still > 60 or game.dying: break
-	m3.active = false
-	_check(reached and longest_still < 30 and inside_rows == 0, "Phase 3: along its route the machine reaches the body through the rows' gaps (longest stop %d frames, %d inside a row)" % [longest_still, inside_rows])
-	await _frames(20)
+	await _frames(240)
+	_check(m3.visible and not m3.active, "Phase 3: the giant rises at the end of the gallery (it looks, it does not hunt)")
+	await _until(func() -> bool: return not m3.visible, 60 * 16)
+	_check(not m3.visible, "Phase 3: it sinks back into the dark")
 	await _release_from(Vector3(-4.5, 0.1, r3.get_center_z() - 5.5))
 	_check(await _shadow_walk_to_lever(), "Phase 3: the shadow reaches the curtain lever across the room")
 	_check((r3.get_node("ExitCurtain_1") as SombraHazard).get_state() == "paused", "Phase 3: the smoke curtain pauses")
@@ -795,19 +756,18 @@ func _boss() -> void:
 		if game.dying: break
 	Input.action_release("move_forward")
 	_check(escaped, "Phase 3: the body escapes through the paused smoke")
-	# Phase 4: the core. Red windows take turns; the body waits where they are not.
+	# Phase 4: the core; the star wakes it; the final chase to the portal.
 	game._enter_room(4)
 	var r4: SombraRoom = game.rooms[3]
 	var core_eyes: SombraRedLight = r4.get_node("RedWindows")
 	var m4: SombraMonster = r4.get_node("Extractor_Core")
-	_check(m4.active and not m4.ranged_catch, "Phase 4: the chained machine is a presence, its windows are the threat")
+	_check(not m4.visible, "Phase 4: the giant is not in sight in the core (it sleeps below)")
 	var socket: SombraStarSocket = r4.get_node("StarSocket")
 	_check(not socket.can_interact(socket.global_position + Vector3(0, 0, 2.0)), "Phase 4: the socket is caged")
-	# Wait until the window over the release spot has just switched off, then release.
 	var release := Vector3(-8.6, 0.1, r4.get_center_z() + 7.4)
 	await _until(func() -> bool: return core_eyes.get_spot().center.distance_to(Vector3(-8.0, 0, r4.get_center_z() + 7.2)) > 3.0, 900)
 	await _release_from(release)
-	_check(game.shadow_deployed and game._wall_at(game.shadow_u) == "LEFT", "Phase 4: the shadow goes onto the core lantern's light")
+	_check(game.shadow_deployed and game._wall_at(game.shadow_u) == "LEFT", "Phase 4: the shadow goes onto the core lantern light")
 	game.shadow_u = 7.0
 	game.shadow_y = 3.5
 	await _frames(20)
@@ -821,14 +781,44 @@ func _boss() -> void:
 	_check(socket.can_interact(game.body.global_position), "Phase 4: the cage opened")
 	game._interact()
 	_check(socket.placed, "Phase 4: the star is placed in the socket")
-	await _frames(300)
-	_check((r4.get_node("Portal") as Node3D).visible and (r4.get_node("ExitDoor") as SombraGate).is_open, "The machine dies and the portal opens")
-	game.body.global_position = Vector3(5.5, 0.1, r4.get_back_z() + 1.0)
-	Input.action_press("move_forward")
-	await _frames(80)
-	Input.action_release("move_forward")
+	var chase: Node = game.get_node("FinalChase")
+	var portal: Node = game.rooms[4].get_node("EscapePortal")
+	await _until(func() -> bool: return chase.running, 60 * 8)
+	_check(chase.running and m4.visible and (r4.get_node("ExitDoor") as SombraGate).is_open and portal.is_open,
+		"The star wakes the giant: the exit and the portal open, the final chase begins")
+	# Standing still, it arrives (it is a real threat)...
+	var taken := false
+	for i in range(60 * 12):
+		await physics_frame
+		if game.dying: taken = true; break
+	_check(taken, "Final chase: standing still, the giant catches the body")
+	await _until(func() -> bool: return not game.dying, 300)
+	await _frames(90)
+	# ...running, the body always gets away: to the door, into the portal room, up to the light.
+	# From the entrance (after the death), round the truck, between it and the pillars, past the dais,
+	# through the door, to the light.
+	var cz4 := r4.get_center_z()
+	var path := [Vector3(8.9, 0, cz4 + 8.5), Vector3(8.9, 0, cz4 + 4.3), Vector3(5.3, 0, cz4 + 4.3), Vector3(5.2, 0, cz4 - 2.0), Vector3(4.7, 0, cz4 - 8.6),
+		Vector3(5.5, 0, r4.get_back_z() + 1.0), Vector3(5.5, 0, r4.get_back_z() - 6.0), Vector3(0.0, 0, game.rooms[4].get_center_z() - 3.0)]
+	var reached := false
+	for target in path:
+		for i in range(60 * 10):
+			var d: Vector3 = target - game.body.global_position
+			d.y = 0.0
+			if d.length() < 0.6: break
+			for k in ["move_left", "move_right", "move_forward", "move_back"]: Input.action_release(k)
+			if d.x > 0.3: Input.action_press("move_right")
+			elif d.x < -0.3: Input.action_press("move_left")
+			if d.z < -0.3: Input.action_press("move_forward")
+			elif d.z > 0.3: Input.action_press("move_back")
+			await physics_frame
+			if state.transitioning: reached = true; break
+			if game.dying: break
+		if reached or game.dying: break
+	for k in ["move_left", "move_right", "move_forward", "move_back"]: Input.action_release(k)
+	_check(reached and not game.dying, "Final chase: running without stopping, the body reaches the portal (body %s, room %d, dying %s, monster %s)" % [game.body.global_position, game.room_index, game.dying, m4.global_position])
 	await _frames(250)
-	_check(state.current_sequence == "ending", "Walking into the portal ends the story")
+	_check(state.current_sequence == "ending", "The portal ends the story")
 
 # =============================================================================================
 func _title_and_ending() -> void:

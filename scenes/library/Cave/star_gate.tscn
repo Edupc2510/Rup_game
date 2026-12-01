@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/cave/star_gate.glb" id="2_eh33y"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_nenha"]
-size = Vector3(14, 0.96, 4.2)
+size = Vector3(14, 0.4, 4.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mnlpa"]
 size = Vector3(9.2, 11, 1.2)
@@ -15,36 +15,36 @@ size = Vector3(2.4, 10, 2.2)
 [sub_resource type="BoxShape3D" id="BoxShape3D_2h8cx"]
 size = Vector3(2.4, 10, 2.2)
 
-[node name="StarGate" type="Node3D" unique_id=1286803730]
+[node name="StarGate" type="Node3D" unique_id=1384663504]
 script = ExtResource("1_hsvrj")
 
-[node name="Model" type="Node3D" parent="." unique_id=1572233559 instance=ExtResource("2_eh33y")]
+[node name="Model" type="Node3D" parent="." unique_id=744801407 instance=ExtResource("2_eh33y")]
 
-[node name="StepsCollision" type="StaticBody3D" parent="." unique_id=158185477]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, -1.2)
+[node name="StepsRamp" type="StaticBody3D" parent="." unique_id=186286781]
+transform = Transform3D(1, 0, 0, 0, 0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 0.28, 1.2)
 
-[node name="Shape" type="CollisionShape3D" parent="StepsCollision" unique_id=1956681128]
+[node name="Shape" type="CollisionShape3D" parent="StepsRamp" unique_id=1534985835]
 shape = SubResource("BoxShape3D_nenha")
 
-[node name="LeavesCollision" type="StaticBody3D" parent="." unique_id=1757918792]
+[node name="LeavesCollision" type="StaticBody3D" parent="." unique_id=1612821465]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -0.4)
 
-[node name="Shape" type="CollisionShape3D" parent="LeavesCollision" unique_id=469187996]
+[node name="Shape" type="CollisionShape3D" parent="LeavesCollision" unique_id=309164294]
 shape = SubResource("BoxShape3D_mnlpa")
 
-[node name="PillarCollision_0" type="StaticBody3D" parent="." unique_id=1415173048]
+[node name="PillarCollision_0" type="StaticBody3D" parent="." unique_id=1890991448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 5, -0.2)
 
-[node name="Shape" type="CollisionShape3D" parent="PillarCollision_0" unique_id=1360932826]
+[node name="Shape" type="CollisionShape3D" parent="PillarCollision_0" unique_id=1768451114]
 shape = SubResource("BoxShape3D_r466y")
 
-[node name="PillarCollision_2" type="StaticBody3D" parent="." unique_id=1546400810]
+[node name="PillarCollision_2" type="StaticBody3D" parent="." unique_id=181088702]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 5, -0.2)
 
-[node name="Shape" type="CollisionShape3D" parent="PillarCollision_2" unique_id=943962920]
+[node name="Shape" type="CollisionShape3D" parent="PillarCollision_2" unique_id=1093220029]
 shape = SubResource("BoxShape3D_2h8cx")
 
-[node name="StarGlow" type="OmniLight3D" parent="." unique_id=701015945]
+[node name="StarGlow" type="OmniLight3D" parent="." unique_id=938695150]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6, 1.6)
 light_color = Color(1, 0.72, 0.38, 1)
 light_energy = 2.6
@@ -52,7 +52,7 @@ light_volumetric_fog_energy = 1.5
 shadow_enabled = true
 omni_range = 9.0
 
-[node name="StepGlow" type="OmniLight3D" parent="." unique_id=250929919]
+[node name="StepGlow" type="OmniLight3D" parent="." unique_id=1235547974]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 2.4)
 light_color = Color(1, 0.6, 0.3, 1)
 light_energy = 0.6

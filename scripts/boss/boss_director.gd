@@ -29,6 +29,10 @@ extends Node
 @export var p3_trigger_offset := 3.0
 ## Seconds the machine keeps walking away after a failed search before hunting again.
 @export var p3_resume_delay := 3.0
+## Seconds the giant stays in sight before it sinks back (phase 3 appearance).
+@export var p3_show_time := 7.0
+## Final chase to the escape portal (scripts/boss/final_chase.gd), started by the star.
+@export var final_chase: NodePath
 @export_multiline var p3_intro := "La pared revienta. La máquina entra en la galería. ¡CORRE!"
 @export_group("Phase 4 · Core")
 @export var p4_room := 4
@@ -58,8 +62,12 @@ func _ready() -> void:
 	var s := get_node_or_null(socket)
 	if s: s.star_placed.connect(_on_star_placed)
 	var p := get_node_or_null(portal) as Node3D
-	if p: p.visible = false
+	# A portal with open() (the escape portal) stands dormant in view; an old one starts hidden.
+	if p and not p.has_method("open"): p.visible = false
 	if _game.has_signal("room_restarted"): _game.room_restarted.connect(_on_room_restarted)
+	# One monster: the gallery giant stays out of sight until its moment.
+	var m3 := get_node_or_null(p3_monster) as Node3D
+	if m3: m3.visible = false
 
 func _process(delta: float) -> void:
 	if _game == null or not ("room_index" in _game): return
@@ -87,41 +95,54 @@ func _on_room_restarted(index: int) -> void:
 	_warned = false
 	if index == p3_room: _arm_chase()
 
-## Phase 3: the room is quiet until the body crosses `p3_trigger_offset` (from the room center
-## toward the back); then the machine breaks in and hunts. Hiding makes it search; when it gives
-## up and the body is out in the open again, it resumes the hunt.
+## Phase 3 (iteration 7): the one time the Extractor is truly seen before the end. The gallery is
+## quiet until the body crosses `p3_trigger_offset`; then the giant rises at the far end of the
+## gallery, its red sensor sweeps the room, and after `p3_show_time` it sinks back into the dark.
+## It does not hunt here: the moment is for awe; the danger remains the room's own mechanisms.
 func _arm_chase() -> void:
 	_chase_armed = true
 	_chase_started = false
-	var monster := get_node_or_null(p3_monster) as SombraMonster
+	var monster := get_node_or_null(p3_monster) as Node3D
 	if monster == null: return
-	monster.active = false
+	if monster is SombraMonster: (monster as SombraMonster).active = false
 	monster.visible = false
-	_game._sfx("monster_step", -6.0)
 
 func _update_chase() -> void:
-	var monster := get_node_or_null(p3_monster) as SombraMonster
+	var monster := get_node_or_null(p3_monster) as Node3D
 	if monster == null or not is_instance_valid(_game.body): return
 	var room: SombraRoom = _game._room()
 	if _chase_armed and _game.body.global_position.z < room.get_center_z() + p3_trigger_offset:
 		_chase_armed = false
 		_chase_started = true
-		monster.reset_state()
-		monster.active = true
-		monster.visible = true
-		monster.always_hunt = true
-		monster.force_chase()
-		_game._sfx("death_sting", -8.0)
-		_say(p3_intro, 3.0)
-	elif _chase_started and monster.active and not bool(_game.body.get_meta("hidden", false)):
-		# After a failed search it heads back toward where it broke in for a moment: that is the
-		# window hiding buys. Then it resumes the hunt.
-		if monster.state == SombraMonster.State.RETURN or monster.state == SombraMonster.State.PATROL:
-			_resume_timer += get_process_delta_time()
-			if _resume_timer < p3_resume_delay: return
-			_resume_timer = 0.0
-			monster.force_chase()
+		_appearance(monster)
 
+func _appearance(monster: Node3D) -> void:
+	var rest := monster.position
+	monster.position = rest + Vector3(0, -12.0, 0)
+	monster.visible = true
+	_game._sfx("monster_growl", 0.0)
+	_say(p3_intro, 4.0)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(monster, "position", rest, 3.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_game, "cinematic_shake", 0.14, 1.6)
+	await tw.finished
+	_game.cinematic_shake = 0.03
+	# It looks around: the sensor sweeps across the gallery.
+	var body := monster.get_node_or_null("Body") as Node3D
+	if body:
+		var look := create_tween()
+		look.tween_property(body, "rotation:y", 0.7, p3_show_time * 0.3).set_trans(Tween.TRANS_SINE)
+		look.tween_property(body, "rotation:y", -0.7, p3_show_time * 0.4).set_trans(Tween.TRANS_SINE)
+		look.tween_property(body, "rotation:y", 0.0, p3_show_time * 0.3).set_trans(Tween.TRANS_SINE)
+	await get_tree().create_timer(p3_show_time).timeout
+	if not is_inside_tree(): return
+	_game._sfx("monster_growl", -4.0)
+	var down := create_tween().set_parallel(true)
+	down.tween_property(monster, "position", rest + Vector3(0, -14.0, 0), 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	down.tween_property(_game, "cinematic_shake", 0.0, 3.0)
+	await down.finished
+	monster.visible = false
+	monster.position = rest
 func _surges(delta: float, lanterns: Array[NodePath], interval: float, duration: float) -> void:
 	_surge_timer += delta
 	if not _warned and _surge_timer > interval - 1.2:
@@ -141,7 +162,7 @@ func _surges(delta: float, lanterns: Array[NodePath], interval: float, duration:
 func _on_star_placed() -> void:
 	if _finale_done: return
 	_finale_done = true
-	_say(finale_message, 6.0)
+	_say(finale_message, 5.0)
 	_game._sfx("star_combine", -2.0)
 	_game._sfx("portal_open", -3.0)
 	for path in p4_red_lights:
@@ -151,23 +172,16 @@ func _on_star_placed() -> void:
 	if light:
 		light.visible = true
 		create_tween().tween_property(light, "light_energy", 16.0, 3.0)
-	var monster := get_node_or_null(core_monster) as Node3D
-	if monster:
-		if monster is SombraMonster: (monster as SombraMonster).active = false
-		_game._sfx("death_sting", -2.0)
-		var tween := create_tween().set_parallel(true)
-		tween.tween_property(monster, "position:y", monster.position.y - 7.0, 4.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tween.tween_property(monster, "rotation:z", 0.5, 4.0)
-	await get_tree().create_timer(3.5).timeout
-	if not is_inside_tree(): return
+	# The exit opens and, beyond it, the portal wakes; so does the Extractor.
 	var gate := get_node_or_null(exit_gate)
 	if gate and gate.has_method("open"): gate.open()
-	var p := get_node_or_null(portal) as Node3D
-	if p:
-		p.visible = true
-		p.scale = Vector3.ONE * 0.05
-		create_tween().tween_property(p, "scale", Vector3.ONE, 1.6).set_trans(Tween.TRANS_BACK)
-	_say(portal_message, 6.0)
+	var p := get_node_or_null(portal)
+	if p and p.has_method("open"): p.open()
+	await get_tree().create_timer(2.2).timeout
+	if not is_inside_tree(): return
+	var chase := get_node_or_null(final_chase)
+	if chase and chase.has_method("begin"): chase.begin()
+	else: _say(portal_message, 6.0)
 
 func _say(text: String, seconds: float) -> void:
 	if text != "": _game._show_message(text, seconds)

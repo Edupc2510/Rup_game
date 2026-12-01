@@ -50,6 +50,9 @@ const FALL_DEPTH := 1.2
 ## The opening view is the left edge of the level: the camera never scrolls further left than
 ## it, and the shadow stops at the left border of the screen there.
 @export var lock_start_view := false
+## Right end of the level (m). 0 = the end of the drawn ground (the right-most ground point).
+## The camera never shows anything past it and the shadow stops at the screen's edge there.
+@export var level_right_edge := 0.0
 ## Draws the collision boxes over the game (also F3 while playing): green = the shadow, red =
 ## solid silhouettes, yellow = walkable top of the ground.
 @export var show_collisions := false
@@ -79,6 +82,8 @@ var markers: Array[SombraRunnerMarker2D] = []
 var hazards: Array[SombraRunnerHazard2D] = []
 var grounds: Array[SombraRunnerGround2D] = []
 var chaser: SombraRunnerChaser2D
+## Seconds the wall light keeps stuttering after the darkness appears.
+var _flicker_left := 0.0
 var platforms: Array[Rect2] = []
 
 var camera: Camera2D
@@ -103,6 +108,8 @@ var wake_left := 0.0
 var _camera_placed := false
 ## Left edge (m) of the opening view, with lock_start_view; -INF otherwise.
 var _left_edge := -INF
+## Right edge (m) of the level the camera may show; INF = none.
+var _right_edge := INF
 
 func _ready() -> void:
 	add_to_group("sombra_game")
@@ -212,6 +219,9 @@ func _build_camera() -> void:
 	if lock_start_view:
 		var half_view := get_viewport_rect().size.x * 0.5 / camera_zoom / SombraWall2D.PPM
 		_left_edge = start_x + 2.2 - half_view
+		# The right edge: the end of the drawn level (or `level_right_edge` if set).
+		_right_edge = level_right_edge if level_right_edge > 0.0 else _ground_right_end()
+		if _right_edge < INF: _right_edge = maxf(_right_edge, _left_edge + half_view * 2.0)
 
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
@@ -243,6 +253,7 @@ func _show_message(text: String, seconds: float = 3.0) -> void:
 
 # ---------------------------------------------------------------------------------------------
 func _process(delta: float) -> void:
+	_flicker_left = maxf(0.0, _flicker_left - delta)
 	if message_timer > 0.0:
 		message_timer -= delta
 		if message_timer <= 0.0: message.text = ""
@@ -269,7 +280,7 @@ func _physics_process(delta: float) -> void:
 		chaser.advance(delta, shadow_x)
 		shake = maxf(shake, 0.04)
 		if chaser.front_x() > shadow_x - SHADOW_WIDTH * 0.5:
-			_die("La máquina arranca la sombra de la pared.", true)
+			_die("La oscuridad alcanza la sombra y la devora.", true)
 
 func _move_shadow(delta: float) -> void:
 	var awake := wake_left <= 0.0
@@ -294,6 +305,7 @@ func _move_shadow(delta: float) -> void:
 			else: shadow_x = old_x
 	# The left border of the screen at the start of the level is a wall.
 	shadow_x = maxf(shadow_x, _left_edge + SHADOW_WIDTH * 0.5)
+	shadow_x = minf(shadow_x, _right_edge - SHADOW_WIDTH * 0.5)
 	# A rise of the drawn ground taller than a step is a wall.
 	if absf(vx) > 0.0 and _ground_at(shadow_x + signf(vx) * SHADOW_WIDTH * 0.25) > shadow_y + STEP_UP:
 		shadow_x = old_x
@@ -363,13 +375,18 @@ func _update_camera(delta: float) -> void:
 	# Never further left than the opening view.
 	var half_px := get_viewport_rect().size.x * 0.5 / camera_zoom
 	if _left_edge > -INF: target.x = maxf(target.x, _left_edge * SombraWall2D.PPM + half_px)
+	if _right_edge < INF: target.x = minf(target.x, _right_edge * SombraWall2D.PPM - half_px)
 	if not _camera_placed:
 		camera.position = target
 		_camera_placed = true
 	camera.position = camera.position.lerp(target, minf(1.0, delta * 3.0))
 	if _left_edge > -INF: camera.position.x = maxf(camera.position.x, _left_edge * SombraWall2D.PPM + half_px)
+	if _right_edge < INF: camera.position.x = minf(camera.position.x, _right_edge * SombraWall2D.PPM - half_px)
 	shake = maxf(0.0, shake - delta * 0.6)
 	camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake * SombraWall2D.PPM
+	# The tremor never uncovers what lies outside the level either.
+	if _left_edge > -INF: camera.offset.x = maxf(camera.offset.x, _left_edge * SombraWall2D.PPM + half_px - camera.position.x)
+	if _right_edge < INF: camera.offset.x = minf(camera.offset.x, _right_edge * SombraWall2D.PPM - half_px - camera.position.x)
 
 # ---------------------------------------------------------------------------------------------
 func _overlaps(rect: Rect2, x: float, y: float) -> bool:
@@ -467,7 +484,9 @@ func _update_reveal() -> void:
 				continue
 		if raw.size() < MAX_ZONES:
 			raw.append(z)
-			power.append(light.strength)
+			# When the darkness arrives the wall's light stutters.
+			var flick := 1.0 if _flicker_left <= 0.0 else (0.2 + 0.8 * float(randf() > 0.45))
+			power.append(light.strength * flick)
 	var count := raw.size()
 	while raw.size() < MAX_ZONES:
 		raw.append(Vector4.ZERO)
@@ -511,7 +530,8 @@ func _start_chase(text: String) -> void:
 	chase_respawn = respawn
 	chase_active = true
 	chaser.start(shadow_x)
-	shake = 0.35
+	shake = 0.7
+	_flicker_left = 1.8
 	audio.play("monster_alert", -2.0)
 	audio.play("monster_growl", -1.0)
 	var game := get_node_or_null("/root/GameState")
@@ -643,3 +663,11 @@ func _draw_debug() -> void:
 		else: pts = PackedVector2Array()
 		x += 0.1
 	if pts.size() > 1: _debug.draw_polyline(pts, Color(1, 0.9, 0.2), line)
+
+## Right-most point (m) of every drawn ground polygon: where the designed level ends.
+func _ground_right_end() -> float:
+	var best := -INF
+	for g in grounds:
+		for p in g.polygon:
+			best = maxf(best, SombraWall2D.to_m(g.global_transform * p).x)
+	return best if best > -INF else INF

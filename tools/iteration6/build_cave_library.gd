@@ -23,7 +23,8 @@ func _star_gate() -> Node:
 	var model := (load(MODELS + "star_gate.glb") as PackedScene).instantiate()
 	add(s, model, "Model")
 	# Collisions: steps, pillars, the sealed leaves (the gate cannot be crossed).
-	solid(s, "StepsCollision", Vector3(14.0, 0.96, 4.2), Vector3(0, 0.48, -1.2))
+	# The worn steps are a gentle ramp for the body (it cannot climb real steps).
+	solid(s, "StepsRamp", Vector3(14.0, 0.4, 4.6), Vector3(0, 0.28, 1.2), Vector3(12, 0, 0))
 	solid(s, "LeavesCollision", Vector3(9.2, 11.0, 1.2), Vector3(0, 6.5, -0.4))
 	for side in [-1, 1]:
 		solid(s, "PillarCollision_%d" % (side + 1), Vector3(2.4, 10.0, 2.2), Vector3(side * 5.6, 5.0, -0.2))

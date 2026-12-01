@@ -139,7 +139,7 @@ func _show_message(text: String, seconds: float = 3.0) -> void:
 
 func _pick_spawn() -> SombraSpawnPoint:
 	var game := get_node_or_null("/root/GameState")
-	var wanted: String = game.hub_spawn if game and game.hub_spawn != "" else "arrival"
+	var wanted: String = game.hub_spawn if game and game.hub_spawn != "" else "cave"
 	var fallback: SombraSpawnPoint
 	for node in find_children("*", "Marker3D", true, false):
 		if node is SombraSpawnPoint:

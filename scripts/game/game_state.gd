@@ -41,6 +41,8 @@ const FRAGMENT_IDS := ["installation_1", "installation_2"]
 var fragments: Dictionary = {}
 ## Hub spawn point id used the next time the hub loads (the entrance the player comes back to).
 var hub_spawn := ""
+## Named entry the next sequence starts at (a Marker3D "Entry_<id>" in it); cleared on arrival.
+var entry_point := ""
 ## Hint ids the player has already learned (they never show again).
 var learned_hints: Dictionary = {}
 var current_sequence := ""

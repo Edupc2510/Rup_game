@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/shroud_mass.gdshader" id="1_4qh1p"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_4qh1p")
+shader_parameter/color = null
+shader_parameter/inner_glow = null
+shader_parameter/inner_glow_strength = null
+shader_parameter/boil = null
+shader_parameter/noise_scale = null
+shader_parameter/flow_speed = null
+shader_parameter/edge_softness = null
+shader_parameter/tatter = null

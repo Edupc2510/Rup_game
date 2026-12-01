@@ -125,3 +125,40 @@ func _star_cavern(rooms: Node3D, stone: Material) -> void:
 	# Embers at the foot of the pillars: the monument lit from below, warm against the cold rock.
 	omni(r, "PillarEmber_L", Vector3(-5.6, 0.8, -6.6), WARM, 1.6, 6.0)
 	omni(r, "PillarEmber_R", Vector3(2.6, 0.8, -6.6), WARM, 1.6, 6.0)
+	_return_with_star(r, gate)
+
+## Iteration 7: coming back from the open world (the cave mouth) with the complete star.
+func _return_with_star(r: Node3D, gate: Node3D) -> void:
+	var entry := marker(r, "Entry_from_hub", Vector3(8.3, 0.08, -7.4))
+	entry.rotation_degrees.y = 180.0
+	var stand := marker(r, "StandPoint", Vector3(-1.5, 0.08, -4.6))
+	var seq := with_script(Node3D.new(), "res://scripts/cave/star_gate_sequence.gd")
+	add(r, seq, "StarGateSequence")
+	# The Extractor's red light floods in from behind the body (the cave's entrance side).
+	var red := spot(r, "ExtractorLight", Vector3(-1.5, 8.5, 10.0), Vector3(-1.5, 3.0, -9.0), Color(1.0, 0.06, 0.03), 22.0, 34.0, 32.0, true)
+	red.light_volumetric_fog_energy = 4.0
+	var wash := omni(r, "ExtractorWash", Vector3(-1.5, 3.0, 8.0), Color(1.0, 0.08, 0.04), 2.2, 16.0)
+	# Its shadow: an invisible, shadows-only bulk between that light and the Gate.
+	var caster := node3d(r, "ExtractorShadow", Vector3(-1.5, 0, 6.2))
+	var dark := col(Color(0, 0, 0))
+	for part in [["Core", Vector3(0, 5.0, 0), Vector3(2.8, 3.0, 1.6)], ["ShoulderL", Vector3(-2.4, 6.4, 0), Vector3(1.6, 1.3, 1.2)],
+			["ShoulderR", Vector3(2.5, 6.0, 0), Vector3(1.7, 1.4, 1.2)], ["Hood", Vector3(0.2, 7.8, 0), Vector3(1.8, 1.5, 1.3)],
+			["Arm", Vector3(3.6, 4.0, 0.4), Vector3(0.6, 2.6, 0.6)], ["LegL", Vector3(-1.4, 1.6, 0), Vector3(0.55, 1.9, 0.55)],
+			["LegR", Vector3(1.5, 1.6, 0), Vector3(0.55, 1.9, 0.55)], ["Tendril", Vector3(-3.4, 3.6, 0), Vector3(0.4, 2.4, 0.4)]]:
+		var m := ball(caster, part[0], 1.0, part[1], dark, part[2])
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	# What lies beyond the Gate.
+	var beyond_light := omni(r, "BeyondLight", Vector3(-1.5, 4.0, -9.0), Color(1.0, 0.86, 0.62), 7.0, 16.0)
+	beyond_light.light_volumetric_fog_energy = 3.0
+	var beyond_glow := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(6.4, 7.6)
+	beyond_glow.mesh = quad
+	beyond_glow.material_override = glow(Color(1.0, 0.86, 0.6), 4.0)
+	beyond_glow.position = Vector3(-1.5, 3.8, -9.95)
+	add(r, beyond_glow, "BeyondGlow")
+	seq.set("gate", seq.get_path_to(gate))
+	seq.set("stand_point", seq.get_path_to(stand))
+	seq.set("red_lights", paths(seq, [red, wash]))
+	seq.set("shadow_caster", seq.get_path_to(caster))
+	seq.set("beyond", paths(seq, [beyond_light, beyond_glow]))

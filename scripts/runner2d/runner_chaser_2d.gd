@@ -43,6 +43,9 @@ func advance(delta: float, shadow_x: float) -> void:
 	if not running: return
 	var gap := shadow_x - front_x()
 	global_position.x += (catch_up_speed if gap > max_gap else speed) * delta * SombraWall2D.PPM
+	if not draw_builtin_shape:
+		# The devouring darkness does not bob: it just advances.
+		return
 	_bob += delta
 	position.y = _rest_y - sin(_bob * 3.2) * 0.25 * SombraWall2D.PPM
 	rotation = -sin(_bob * 1.6) * 0.04

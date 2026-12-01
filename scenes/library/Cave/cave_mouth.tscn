@@ -1,0 +1,242 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/pbr/cave_stone.tres" id="1_wtqic"]
+[ext_resource type="ArrayMesh" path="res://assets/models/cave/meshes/rock_slab.res" id="2_hug7h"]
+[ext_resource type="ArrayMesh" path="res://assets/models/cave/meshes/boulder.res" id="3_aw171"]
+[ext_resource type="Script" path="res://scripts/library/sombra_sequence_door.gd" id="4_xk6o4"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iqv8k"]
+size = Vector3(3.7799997, 8.099999, 4.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2pred"]
+size = Vector3(4.14, 7.5599995, 4.68)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6w6ui"]
+size = Vector3(11.25, 3.7799997, 5.04)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cxsfx"]
+size = Vector3(6.2999997, 9.9, 6.2999997)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3tyc1"]
+size = Vector3(6.75, 9, 6.2999997)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e7vld"]
+size = Vector3(14.4, 5.3999996, 8.099999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t5ldv"]
+size = Vector3(2.34, 1.4399999, 1.98)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m75d3"]
+size = Vector3(1.4399999, 0.9, 1.26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mu0b0"]
+size = Vector3(5.6, 0.4, 9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p1cqy"]
+size = Vector3(5.6, 0.4, 9)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_we7pj"]
+albedo_color = Color(0.008, 0.008, 0.01, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4cuss"]
+size = Vector3(7, 8, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bub72"]
+size = Vector3(7, 8, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_em57u"]
+size = Vector3(0.6, 8, 9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_422ma"]
+size = Vector3(0.6, 8, 9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ee81b"]
+size = Vector3(0.6, 8, 9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u2n00"]
+size = Vector3(0.6, 8, 9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nsq40"]
+size = Vector3(7, 0.6, 9)
+
+[sub_resource type="FogMaterial" id="FogMaterial_vfwla"]
+density = 0.12
+albedo = Color(0.6, 0.66, 0.75, 1)
+height_falloff = 0.8
+
+[node name="CaveMouth" type="Node3D" unique_id=39101293]
+
+[node name="Rocks" type="Node3D" parent="." unique_id=1486342562]
+
+[node name="JambL" type="MeshInstance3D" parent="Rocks" unique_id=29477938]
+transform = Transform3D(0.4660873, -0.07082283, 0.19537722, 0.0329123, 1.0227673, 0, -0.065504305, 0.009953501, 1.3901811, -4.3862214, -0.2968979, -0.92678565)
+material_override = ExtResource("1_wtqic")
+mesh = ExtResource("2_hug7h")
+
+[node name="JambLCollision" type="StaticBody3D" parent="Rocks" unique_id=380362226]
+transform = Transform3D(0.98785585, -0.0690776, 0.1391731, 0.06975647, 0.9975641, 0, -0.13883409, 0.009708225, 0.99026805, -4.6, 4.2, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/JambLCollision" unique_id=1977366262]
+shape = SubResource("BoxShape3D_iqv8k")
+
+[node name="JambR" type="MeshInstance3D" parent="Rocks" unique_id=1235337918]
+transform = Transform3D(0.506965, 0.08213349, -0.25352582, -0.045037918, 0.95327246, 0, 0.08939161, 0.014482352, 1.4378161, 4.2999773, -0.2732625, -1.1801828)
+material_override = ExtResource("1_wtqic")
+mesh = ExtResource("2_hug7h")
+
+[node name="JambRCollision" type="StaticBody3D" parent="Rocks" unique_id=1650085757]
+transform = Transform3D(0.98106027, 0.08583164, -0.17364818, -0.08715574, 0.9961947, 0, 0.1729874, 0.015134435, 0.9848077, 4.8, 3.9, -1.2)
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/JambRCollision" unique_id=543738039]
+shape = SubResource("BoxShape3D_2pred")
+
+[node name="Lintel" type="MeshInstance3D" parent="Rocks" unique_id=1229083525]
+transform = Transform3D(1.4022932, -0.0250405, 0, 0.07349108, 0.47780117, 0, 0, 0, 1.5723042, -0.024962202, 7.285328, -1.4854755)
+material_override = ExtResource("1_wtqic")
+mesh = ExtResource("2_hug7h")
+
+[node name="LintelCollision" type="StaticBody3D" parent="Rocks" unique_id=43709172]
+transform = Transform3D(0.9986295, -0.05233596, 0, 0.05233596, 0.9986295, 0, 0, 0, 1, 0.2, 9.4, -1.6)
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/LintelCollision" unique_id=1365780631]
+shape = SubResource("BoxShape3D_6w6ui")
+
+[node name="ShoulderL" type="MeshInstance3D" parent="Rocks" unique_id=740212909]
+transform = Transform3D(0.7087818, -0.11871251, 0.8306057, 0.082197204, 1.2462368, 0, -0.33051038, 0.055356555, 1.7812395, -9.187715, -0.4894991, -2.534297)
+material_override = ExtResource("1_wtqic")
+mesh = ExtResource("2_hug7h")
+
+[node name="ShoulderLCollision" type="StaticBody3D" parent="Rocks" unique_id=234046585]
+transform = Transform3D(0.9013429, -0.09473496, 0.42261827, 0.104528464, 0.9945219, 0, -0.42030314, 0.04417564, 0.90630776, -9.6, 5, -2.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/ShoulderLCollision" unique_id=670613643]
+shape = SubResource("BoxShape3D_cxsfx")
+
+[node name="ShoulderR" type="MeshInstance3D" parent="Rocks" unique_id=1603948748]
+transform = Transform3D(0.779278, 0.07367903, -0.7362445, -0.058771964, 1.1364081, 0, 0.31484872, 0.02976826, 1.8222691, 9.436896, -0.37378597, -2.8731103)
+material_override = ExtResource("1_wtqic")
+mesh = ExtResource("2_hug7h")
+
+[node name="ShoulderRCollision" type="StaticBody3D" parent="Rocks" unique_id=900000346]
+transform = Transform3D(0.9249253, 0.064677075, -0.37460658, -0.06975647, 0.9975641, 0, 0.37369406, 0.026131233, 0.92718387, 10, 4.6, -2.8)
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/ShoulderRCollision" unique_id=1538494677]
+shape = SubResource("BoxShape3D_3tyc1")
+
+[node name="Crown" type="MeshInstance3D" parent="Rocks" unique_id=1788984840]
+transform = Transform3D(1.7963037, 0.023854148, 0, -0.06211784, 0.6764456, -0.351679, -0.008730093, 0.09506824, 2.5023258, -0.5336559, 10.020224, -4.232914)
+material_override = ExtResource("1_wtqic")
+mesh = ExtResource("2_hug7h")
+
+[node name="CrownCollision" type="StaticBody3D" parent="Rocks" unique_id=1780712934]
+transform = Transform3D(0.99939084, 0.034899496, 0, -0.034559857, 0.9896648, -0.1391731, -0.004857071, 0.13908833, 0.99026805, 0, 13, -4)
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/CrownCollision" unique_id=1430529818]
+shape = SubResource("BoxShape3D_e7vld")
+
+[node name="Fallen_0" type="MeshInstance3D" parent="Rocks" unique_id=609472911]
+transform = Transform3D(0.74378747, 0, 0.41209152, 0, 1.0117768, 0, -0.4294259, 0, 0.7137634, -3.8968682, -0.10000008, 2.4513485)
+material_override = ExtResource("1_wtqic")
+mesh = ExtResource("3_aw171")
+
+[node name="Fallen_0Collision" type="StaticBody3D" parent="Rocks" unique_id=2024525180]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -3.9, 0.7, 2.4)
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Fallen_0Collision" unique_id=948764431]
+shape = SubResource("BoxShape3D_t5ldv")
+
+[node name="Fallen_1" type="MeshInstance3D" parent="Rocks" unique_id=1405665774]
+transform = Transform3D(0.26426208, 0, -0.4542131, 0, 0.63236046, 0, 0.45771542, 0, 0.26224002, 4.3675647, -0.050000012, 2.8024101)
+material_override = ExtResource("1_wtqic")
+mesh = ExtResource("3_aw171")
+
+[node name="Fallen_1Collision" type="StaticBody3D" parent="Rocks" unique_id=966055418]
+transform = Transform3D(0.49999997, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.49999997, 4.4, 0.45, 2.8)
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Fallen_1Collision" unique_id=1758172545]
+shape = SubResource("BoxShape3D_m75d3")
+
+[node name="Fallen_2" type="MeshInstance3D" parent="Rocks" unique_id=288994603]
+transform = Transform3D(0.32530922, 0, 0.06505358, 0, 0.44265231, 0, -0.057360794, 0, 0.36893716, 2.9949362, -0.049999982, 4.2221403)
+material_override = ExtResource("1_wtqic")
+mesh = ExtResource("3_aw171")
+
+[node name="Tunnel" type="Node3D" parent="." unique_id=1927136138]
+
+[node name="TunnelFloor" type="MeshInstance3D" parent="Tunnel" unique_id=1565859667]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -5)
+material_override = ExtResource("1_wtqic")
+mesh = SubResource("BoxMesh_mu0b0")
+
+[node name="TunnelFloorCollision" type="StaticBody3D" parent="Tunnel" unique_id=1400533444]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -5)
+
+[node name="Shape" type="CollisionShape3D" parent="Tunnel/TunnelFloorCollision" unique_id=1703621059]
+shape = SubResource("BoxShape3D_p1cqy")
+
+[node name="TunnelBack" type="MeshInstance3D" parent="Tunnel" unique_id=1346114639]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -9.6)
+material_override = SubResource("StandardMaterial3D_we7pj")
+mesh = SubResource("BoxMesh_4cuss")
+
+[node name="TunnelBackCollision" type="StaticBody3D" parent="Tunnel" unique_id=46777894]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -9.6)
+
+[node name="Shape" type="CollisionShape3D" parent="Tunnel/TunnelBackCollision" unique_id=1823340449]
+shape = SubResource("BoxShape3D_bub72")
+
+[node name="TunnelWallL" type="MeshInstance3D" parent="Tunnel" unique_id=567999773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 4, -5)
+material_override = SubResource("StandardMaterial3D_we7pj")
+mesh = SubResource("BoxMesh_em57u")
+
+[node name="TunnelWallLCollision" type="StaticBody3D" parent="Tunnel" unique_id=1149068290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 4, -5)
+
+[node name="Shape" type="CollisionShape3D" parent="Tunnel/TunnelWallLCollision" unique_id=872857703]
+shape = SubResource("BoxShape3D_422ma")
+
+[node name="TunnelWallR" type="MeshInstance3D" parent="Tunnel" unique_id=619289993]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 4, -5)
+material_override = SubResource("StandardMaterial3D_we7pj")
+mesh = SubResource("BoxMesh_ee81b")
+
+[node name="TunnelWallRCollision" type="StaticBody3D" parent="Tunnel" unique_id=1850858493]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 4, -5)
+
+[node name="Shape" type="CollisionShape3D" parent="Tunnel/TunnelWallRCollision" unique_id=741548097]
+shape = SubResource("BoxShape3D_u2n00")
+
+[node name="TunnelRoof" type="MeshInstance3D" parent="Tunnel" unique_id=1880844100]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, -5)
+material_override = SubResource("StandardMaterial3D_we7pj")
+mesh = SubResource("BoxMesh_nsq40")
+
+[node name="StarGlowDeep" type="OmniLight3D" parent="Tunnel" unique_id=843620542]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -7.5)
+light_color = Color(1, 0.66, 0.34, 1)
+light_energy = 5.0
+light_volumetric_fog_energy = 3.0
+omni_range = 10.0
+
+[node name="ThresholdCold" type="OmniLight3D" parent="." unique_id=231918338]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 2.5)
+light_color = Color(0.55, 0.65, 0.8, 1)
+light_energy = 0.8
+omni_range = 9.0
+
+[node name="MouthMist" type="FogVolume" parent="." unique_id=801764166]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.5)
+size = Vector3(10, 2.4, 8)
+shape = 0
+material = SubResource("FogMaterial_vfwla")
+
+[node name="Entrance" type="Node3D" parent="." unique_id=2080645310]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+script = ExtResource("4_xk6o4")
+target_sequence = "discovery"
+return_spawn_id = "cave"
+entry_point = "from_hub"
+radius = 2.0
+auto_enter = true
+prompt_text = ""

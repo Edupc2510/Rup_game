@@ -32,6 +32,9 @@ const STATE_NAMES := ["DORMANT", "PATROL", "INVESTIGATE", "CHASE", "SEARCH", "RE
 ## Seconds after it becomes active (entering its room, a restart) in which it cannot notice
 ## the body: the player always gets a moment to read the room.
 @export var grace_time := 2.0
+## Driven by a director or a cinematic (the boss appearance, the final chase): rooms never wake,
+## show or hide it by themselves.
+@export var scripted := false
 ## Marker3D (or any Node3D) waypoints, walked in order and looped.
 @export var patrol_points: Array[NodePath] = []
 ## Pause at each waypoint, in seconds.
@@ -149,8 +152,7 @@ func _ready() -> void:
 	var beam := find_child("Searchlight", true, false) as SpotLight3D
 	if beam:
 		beam.spot_angle = clampf(vision_angle * 0.5, 5.0, 80.0)
-		# Ranges are in metres of the world even when the machine is scaled up.
-		beam.spot_range = (vision_range + 6.0) / maxf(0.01, global_transform.basis.get_scale().x)
+		beam.spot_range = vision_range + 6.0
 		beam.light_color = vision_color
 		beam.light_volumetric_fog_energy = 2.5
 	var body := get_node_or_null("Body") as Node3D

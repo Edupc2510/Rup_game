@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/library/sombra_monster.gd" id="1_aajn2"]
 [ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="2_rsnw7"]
+[ext_resource type="PackedScene" path="res://scenes/library/Enemy/soul_shroud.tscn" id="3_shroud"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_1f52h"]
 top_radius = 0.95
@@ -289,3 +290,5 @@ mesh = SubResource("BoxMesh_syrbi")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, -3.33, -0.5)
 material_override = SubResource("StandardMaterial3D_sx8kw")
 mesh = SubResource("BoxMesh_231v2")
+
+[node name="Shroud" parent="." instance=ExtResource("3_shroud")]

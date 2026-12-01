@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/characters/plush/hilo.png" id="1_g4lft"]
+
+[node name="SoulNPC" type="Node3D" unique_id=784679667]
+
+[node name="Figure" type="Sprite3D" parent="." unique_id=1993546555]
+offset = Vector2(0, 236)
+modulate = Color(0.72, 0.88, 1, 0.72)
+pixel_size = 0.00267
+billboard = 2
+texture = ExtResource("1_g4lft")
+
+[node name="Aura" type="OmniLight3D" parent="." unique_id=317709046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.3)
+light_color = Color(0.6, 0.85, 1, 1)
+light_energy = 0.5
+omni_range = 2.2

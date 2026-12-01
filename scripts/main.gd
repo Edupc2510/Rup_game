@@ -72,6 +72,13 @@ var red_lights: Array[SombraRedLight] = []
 var hiding_in: SombraHideSpot
 # A catch or a hazard is resolving: input ignored until the room restarts.
 var dying := false
+## Cinematics (SombraStarGateSequence...): no player input while locked; `autopilot_target` walks
+## the body to a point by itself; `cinematic_shake` jolts the camera (metres).
+var input_locked := false
+var autopilot_target: Variant = null
+var cinematic_shake := 0.0
+## Entry point the body arrived through (GameState.entry_point, e.g. "from_hub"); "" = the start.
+var arrived_from := ""
 ## Noise added to the monsters' alert meter per second of crate pushing.
 const PUSH_NOISE_PER_SECOND := 50.0
 # Pillar levers whose silhouette a lit lantern currently casts on the active wall: one entry per
@@ -146,6 +153,7 @@ func _ready() -> void:
 	if not monsters.is_empty(): audio.loop_at("machine_loop", monsters[0], -12.0)
 	elif not red_lights.is_empty(): audio.loop_at("machine_loop", red_lights[0], -15.0)
 	get_viewport().size_changed.connect(_on_resize)
+	_apply_entry_point()
 
 func _setup_input() -> void:
 	var actions := {"move_forward": [KEY_W], "move_back": [KEY_S], "move_left": [KEY_A], "move_right": [KEY_D],
@@ -603,6 +611,13 @@ func _set_room_camera(room_num: int) -> void:
 	_set_room_wall_visibility("")
 
 func _update_camera(delta: float) -> void:
+	if cinematic_shake > 0.0:
+		var t := Time.get_ticks_msec() * 0.001
+		camera.h_offset = sin(t * 37.0) * cinematic_shake * 0.6 + sin(t * 91.0) * cinematic_shake * 0.25
+		camera.v_offset = sin(t * 43.0 + 1.7) * cinematic_shake * 0.6 + sin(t * 113.0) * cinematic_shake * 0.2
+	elif camera.h_offset != 0.0 or camera.v_offset != 0.0:
+		camera.h_offset = 0.0
+		camera.v_offset = 0.0
 	_restore_shadow_camera_hidden()
 	if physical_mode and _room().camera_mode == "FRONT":
 		var pose := _front_camera_pose(_room())
@@ -848,6 +863,12 @@ func _process(delta: float) -> void:
 	if physical_mode and _room().camera_mode != "FRONT":
 		if Input.is_action_just_pressed("camera_left"): _rotate_camera_quarter_turn(1)
 		if Input.is_action_just_pressed("camera_right"): _rotate_camera_quarter_turn(-1)
+	if input_locked:
+		if message.text != "":
+			message_timer -= delta
+			if message_timer <= 0.0: message.text = ""
+		_update_camera(delta)
+		return
 	if Input.is_action_just_pressed("restart_room") and not ending:
 		_restart_room()
 	if Input.is_action_just_pressed("shadow_switch"):
@@ -900,6 +921,16 @@ func _update_body(delta: float) -> void:
 		audio.set_scraping(false)
 		return
 	var input_2d := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if input_locked: input_2d = Vector2.ZERO
+	if autopilot_target != null:
+		var to: Vector3 = (autopilot_target as Vector3) - body.global_position
+		to.y = 0.0
+		if to.length() < 0.15: autopilot_target = null
+		else:
+			var fwd := Vector3(-sin(cam_angle), 0, -cos(cam_angle))
+			var rgt := Vector3(cos(cam_angle), 0, -sin(cam_angle))
+			var d := to.normalized() * clampf(to.length(), 0.35, 0.75)
+			input_2d = Vector2(d.dot(rgt), -d.dot(fwd))
 	var forward := Vector3(-sin(cam_angle), 0, -cos(cam_angle))
 	var right := Vector3(cos(cam_angle), 0, -sin(cam_angle))
 	var direction := right * input_2d.x + forward * -input_2d.y
@@ -950,8 +981,8 @@ func _try_push(direction: Vector3, delta: float) -> bool:
 	if not _push_destination_clear(object, movement): return true
 	object.global_position += movement
 	push_moved = true
-	# Scraping crates is loud: it fills the monsters' alert meter.
-	get_tree().call_group("sombra_monster", "hear_noise", object.global_position, PUSH_NOISE_PER_SECOND * delta)
+	# Pushing objects is never heard by the Extractor any more: moving crates to solve a puzzle must
+	# not start a chase (iteration 7). Detection is visual only (its sensor, red windows).
 	get_tree().call_group("sombra_hint", "notify_event", "push")
 	if object.has_method("notify_moved"): object.notify_moved()
 	projection_dirty = true
@@ -1633,6 +1664,7 @@ func _interactable_in_reach() -> Node:
 ## Extractor, so it is never in two places at once.
 func _activate_room_monsters() -> void:
 	for monster in monsters:
+		if monster.scripted: continue
 		var here := _monster_room(monster) == room_index
 		monster.active = here
 		monster.visible = here
@@ -2163,3 +2195,20 @@ func _update_lever_presence(delta: float) -> void:
 			if quad != null and is_instance_valid(quad): (quad as GeometryInstance3D).set_instance_shader_parameter("presence", value)
 	for id in lever_presence.keys():
 		if not present.has(id): lever_presence[id] = 0.0
+
+## Arriving through a named entry (a SombraSequenceDoor with `entry_point`, e.g. the cave mouth of
+## the open world): the body starts at the Marker3D "Entry_<id>" of this scene, in its room.
+func _apply_entry_point() -> void:
+	var game := get_node_or_null("/root/GameState")
+	if game == null or game.entry_point == "": return
+	arrived_from = game.entry_point
+	game.entry_point = ""
+	var marker := find_child("Entry_" + arrived_from, true, false) as Node3D
+	if marker == null: return
+	for i in range(rooms.size()):
+		if rooms[i].contains_z(marker.global_position.z, 0.0):
+			_enter_room(i + 1)
+			break
+	body.global_position = marker.global_position
+	body.rotation.y = marker.global_rotation.y
+	_set_room_camera(room_index)

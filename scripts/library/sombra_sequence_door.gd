@@ -9,6 +9,8 @@ extends Node3D
 @export var target_sequence := ""
 ## Hub spawn id used when the player comes back from that sequence.
 @export var return_spawn_id := ""
+## Entry point inside the target sequence (its Marker3D "Entry_<id>"); empty = its normal start.
+@export var entry_point := ""
 @export var radius := 2.4
 @export var auto_enter := false
 ## Fragments needed (2 = the complete star).
@@ -51,5 +53,6 @@ func try_enter() -> String:
 	var game := get_node_or_null("/root/GameState")
 	if game == null: return ""
 	if return_spawn_id != "": game.hub_spawn = return_spawn_id
+	game.entry_point = entry_point
 	game.go_to(target_sequence)
 	return ""

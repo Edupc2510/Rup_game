@@ -14,16 +14,15 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/cave/meshes/rock_slab.res" id="10_wtm55"]
 [ext_resource type="PackedScene" path="res://scenes/library/Industrial/water_tank.tscn" id="12_mea1l"]
 [ext_resource type="PackedScene" path="res://scenes/library/Vehicles/abandoned_truck.tscn" id="13_8y5rp"]
-[ext_resource type="Material" path="res://materials/pbr/damaged_concrete.tres" id="14_x5kbj"]
 [ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="15_8r1xp"]
 [ext_resource type="PackedScene" path="res://scenes/library/Industrial/smokestack.tscn" id="16_8gfsv"]
-[ext_resource type="PackedScene" path="res://scenes/library/World/core_gate.tscn" id="17_h0q7k"]
 [ext_resource type="PackedScene" path="res://scenes/library/Industrial/shack.tscn" id="18_8vu11"]
 [ext_resource type="PackedScene" path="res://scenes/library/Hiding/boiler_hideout.tscn" id="19_pryfw"]
 [ext_resource type="PackedScene" path="res://scenes/library/Hiding/locker.tscn" id="21_4441n"]
 [ext_resource type="PackedScene" path="res://scenes/library/Vehicles/mine_cart.tscn" id="22_ll0g4"]
 [ext_resource type="PackedScene" path="res://scenes/library/Enemy/extractor.tscn" id="23_7n8uk"]
 [ext_resource type="PackedScene" path="res://scenes/library/Wasteland/rail_sleepers.tscn" id="23_rw8oq"]
+[ext_resource type="PackedScene" path="res://scenes/library/Cave/cave_mouth.tscn" id="24_cq4tx"]
 [ext_resource type="PackedScene" path="res://scenes/library/Wasteland/rail_track.tscn" id="24_tstfd"]
 [ext_resource type="PackedScene" path="res://scenes/library/Wasteland/rail_broken.tscn" id="25_cq4tx"]
 [ext_resource type="PackedScene" path="res://scenes/library/Tutorial/hint_note.tscn" id="25_wfp83"]
@@ -168,11 +167,8 @@ size = Vector3(3.2, 3, 3.2)
 [sub_resource type="BoxShape3D" id="BoxShape3D_lwgq2"]
 size = Vector3(3.2, 5, 3.2)
 
-[sub_resource type="BoxMesh" id="BoxMesh_u405q"]
-size = Vector3(26, 12, 20)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_uq1n5"]
-size = Vector3(26, 12, 20)
+[sub_resource type="BoxShape3D" id="BoxShape3D_ev703"]
+size = Vector3(26, 12, 10)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_vhslo"]
 top_radius = 5.0
@@ -245,6 +241,12 @@ top_radius = 0.7
 bottom_radius = 0.7
 height = 30.0
 radial_segments = 20
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3vjxh"]
+size = Vector3(10, 12, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wtm55"]
+size = Vector3(10, 12, 10)
 
 [sub_resource type="BoxMesh" id="BoxMesh_0ejcp"]
 size = Vector3(8, 0.08, 0.12)
@@ -804,15 +806,15 @@ transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.939
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -40)
 
 [node name="Base" type="MeshInstance3D" parent="ExtractionCore" unique_id=423752363]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
-material_override = ExtResource("14_x5kbj")
-mesh = SubResource("BoxMesh_u405q")
+transform = Transform3D(3.1454477, 0, 0, 0, 1.4809381, 0, 0, 0, 5.896141, -0.7511331, -0.5000005, 0.42946705)
+material_override = ExtResource("8_ev703")
+mesh = ExtResource("10_wtm55")
 
 [node name="BaseCollision" type="StaticBody3D" parent="ExtractionCore" unique_id=1726163648]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -5)
 
 [node name="Shape" type="CollisionShape3D" parent="ExtractionCore/BaseCollision" unique_id=1792996324]
-shape = SubResource("BoxShape3D_uq1n5")
+shape = SubResource("BoxShape3D_ev703")
 
 [node name="Tower" type="MeshInstance3D" parent="ExtractionCore" unique_id=1026110193]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 35, -2)
@@ -888,8 +890,17 @@ light_color = Color(1, 0.15, 0.08, 1)
 light_energy = 8.0
 omni_range = 80.0
 
-[node name="CoreGate" parent="ExtractionCore" unique_id=376829671 instance=ExtResource("17_h0q7k")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10.6)
+[node name="HillSide_L" type="StaticBody3D" parent="ExtractionCore" unique_id=927773861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 6, 5)
+
+[node name="Shape" type="CollisionShape3D" parent="ExtractionCore/HillSide_L" unique_id=772052243]
+shape = SubResource("BoxShape3D_3vjxh")
+
+[node name="HillSide_R" type="StaticBody3D" parent="ExtractionCore" unique_id=585940260]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 6, 5)
+
+[node name="Shape" type="CollisionShape3D" parent="ExtractionCore/HillSide_R" unique_id=1806768796]
+shape = SubResource("BoxShape3D_wtm55")
 
 [node name="Village" type="Node3D" parent="." unique_id=1282733928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 26)
@@ -1039,38 +1050,74 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 12)
 
 [node name="PatrolRoute" type="Node3D" parent="." unique_id=574294799]
 
-[node name="Waypoint_0" type="Marker3D" parent="PatrolRoute" unique_id=784514484]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 2)
+[node name="Waypoint_00" type="Marker3D" parent="PatrolRoute" unique_id=1946312062]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 4)
 
-[node name="Waypoint_1" type="Marker3D" parent="PatrolRoute" unique_id=137351477]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 15)
+[node name="Waypoint_01" type="Marker3D" parent="PatrolRoute" unique_id=2042455418]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 13)
 
-[node name="Waypoint_2" type="Marker3D" parent="PatrolRoute" unique_id=1506890525]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 8)
+[node name="Waypoint_02" type="Marker3D" parent="PatrolRoute" unique_id=598908081]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 10)
 
-[node name="Waypoint_3" type="Marker3D" parent="PatrolRoute" unique_id=1051373366]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -2)
+[node name="Waypoint_03" type="Marker3D" parent="PatrolRoute" unique_id=253368190]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 15)
 
-[node name="Waypoint_4" type="Marker3D" parent="PatrolRoute" unique_id=1416392368]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -16)
+[node name="Waypoint_04" type="Marker3D" parent="PatrolRoute" unique_id=1074445879]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 9)
 
-[node name="Waypoint_5" type="Marker3D" parent="PatrolRoute" unique_id=272931392]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -12)
+[node name="Waypoint_05" type="Marker3D" parent="PatrolRoute" unique_id=1552973533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 1)
+
+[node name="Waypoint_06" type="Marker3D" parent="PatrolRoute" unique_id=1257852813]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -4)
+
+[node name="Waypoint_07" type="Marker3D" parent="PatrolRoute" unique_id=1752548796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -9)
+
+[node name="Waypoint_08" type="Marker3D" parent="PatrolRoute" unique_id=1865454838]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -2)
+
+[node name="Waypoint_09" type="Marker3D" parent="PatrolRoute" unique_id=1488421225]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -10)
+
+[node name="Waypoint_10" type="Marker3D" parent="PatrolRoute" unique_id=1569119543]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -6)
+
+[node name="Waypoint_11" type="Marker3D" parent="PatrolRoute" unique_id=1714027889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, 1)
+
+[node name="Waypoint_12" type="Marker3D" parent="PatrolRoute" unique_id=410872228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 9)
+
+[node name="Waypoint_13" type="Marker3D" parent="PatrolRoute" unique_id=1334339800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 4)
+
+[node name="Waypoint_14" type="Marker3D" parent="PatrolRoute" unique_id=1547142396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 2)
+
+[node name="Waypoint_15" type="Marker3D" parent="PatrolRoute" unique_id=1069448620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -14)
+
+[node name="Waypoint_16" type="Marker3D" parent="PatrolRoute" unique_id=585513595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -16)
+
+[node name="Waypoint_17" type="Marker3D" parent="PatrolRoute" unique_id=1843274517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -4)
 
 [node name="Extractor" parent="." unique_id=1157502450 instance=ExtResource("23_7n8uk")]
-transform = Transform3D(3.4, 0, 0, 0, 3.4, 0, 0, 0, 3.4, -18, 0, 4)
-patrol_points = Array[NodePath]([NodePath("../PatrolRoute/Waypoint_0"), NodePath("../PatrolRoute/Waypoint_1"), NodePath("../PatrolRoute/Waypoint_2"), NodePath("../PatrolRoute/Waypoint_3"), NodePath("../PatrolRoute/Waypoint_4"), NodePath("../PatrolRoute/Waypoint_5")])
-waypoint_pause = 2.6
+transform = Transform3D(3.4, 0, 0, 0, 3.4, 0, 0, 0, 3.4, -20, 0, 4)
+patrol_points = Array[NodePath]([NodePath("../PatrolRoute/Waypoint_00"), NodePath("../PatrolRoute/Waypoint_01"), NodePath("../PatrolRoute/Waypoint_02"), NodePath("../PatrolRoute/Waypoint_03"), NodePath("../PatrolRoute/Waypoint_04"), NodePath("../PatrolRoute/Waypoint_05"), NodePath("../PatrolRoute/Waypoint_06"), NodePath("../PatrolRoute/Waypoint_07"), NodePath("../PatrolRoute/Waypoint_08"), NodePath("../PatrolRoute/Waypoint_09"), NodePath("../PatrolRoute/Waypoint_10"), NodePath("../PatrolRoute/Waypoint_11"), NodePath("../PatrolRoute/Waypoint_12"), NodePath("../PatrolRoute/Waypoint_13"), NodePath("../PatrolRoute/Waypoint_14"), NodePath("../PatrolRoute/Waypoint_15"), NodePath("../PatrolRoute/Waypoint_16"), NodePath("../PatrolRoute/Waypoint_17")])
+waypoint_pause = 0.9
 vision_range = 22.0
 eye_height = 9.6
 sense_radius = 4.2
 hearing_range = 34.0
 scan_degrees = 55.0
 scan_period = 4.4
-walk_speed = 2.7
-investigate_speed = 3.5
+walk_speed = 3.3
+investigate_speed = 3.9
 chase_speed = 4.1
-turn_speed = 1.6
+turn_speed = 1.9
 catch_distance = 3.4
 lose_sight_time = 2.6
 bounds = Rect2(-52, -52, 104, 104)
@@ -1088,48 +1135,6 @@ drawing = ExtResource("27_ysjup")
 caption = "E para esconderte. La máquina patrulla estos caminos."
 radius = 3.0
 learned_action = "hide"
-
-[node name="RailwayRemains" type="Node3D" parent="." unique_id=1712627180]
-
-[node name="ToFirstCrater" type="Node3D" parent="RailwayRemains" unique_id=2134521363]
-
-[node name="Sleepers_0" parent="RailwayRemains/ToFirstCrater" unique_id=1931380302 instance=ExtResource("23_rw8oq")]
-transform = Transform3D(0.9828722, 0, 0.18428855, 0, 1, 0, -0.18428855, 0, 0.9828722, -30.5, 0, 21)
-
-[node name="Track_0" parent="RailwayRemains/ToFirstCrater" unique_id=996008107 instance=ExtResource("24_tstfd")]
-transform = Transform3D(0.9773675, 0, 0.21154836, 0, 1, 0, -0.21154836, 0, 0.9773675, -32.2, -0.04, 12.4)
-
-[node name="Broken_0" parent="RailwayRemains/ToFirstCrater" unique_id=973367481 instance=ExtResource("25_cq4tx")]
-transform = Transform3D(0.9899629, 0, 0.14132753, 0, 1, 0, -0.14132753, 0, 0.9899629, -34, -0.03, 2.6)
-
-[node name="Sleepers_1" parent="RailwayRemains/ToFirstCrater" unique_id=1000796993 instance=ExtResource("23_rw8oq")]
-transform = Transform3D(0.9757163, 0, 0.21903826, 0, 1, 0, -0.21903826, 0, 0.9757163, -35.3, 0, -4.4)
-
-[node name="BufferStop" parent="RailwayRemains/ToFirstCrater" unique_id=973461873 instance=ExtResource("26_ev703")]
-transform = Transform3D(0.9887155, 0, 0.14980537, 0, 1, 0, -0.14980537, 0, 0.9887155, -36, -0.05, -8.4)
-
-[node name="Wagon" parent="RailwayRemains/ToFirstCrater" unique_id=1124984456 instance=ExtResource("27_3vjxh")]
-transform = Transform3D(0.9639926, 0, -0.26592904, 0, 1, 0, 0.26592904, 0, 0.9639926, -27.6, -0.15, 6.8)
-
-[node name="ToSecondCrater" type="Node3D" parent="RailwayRemains" unique_id=73623564]
-
-[node name="Track_0" parent="RailwayRemains/ToSecondCrater" unique_id=1800834374 instance=ExtResource("24_tstfd")]
-transform = Transform3D(0.21951213, 0, -0.9756098, 0, 1, 0, 0.9756098, 0, 0.21951213, -19, -0.04, -3.2)
-
-[node name="Sleepers_0" parent="RailwayRemains/ToSecondCrater" unique_id=1165354706 instance=ExtResource("23_rw8oq")]
-transform = Transform3D(0.23469283, 0, -0.97206956, 0, 1, 0, 0.97206956, 0, 0.23469283, -6.5, 0, -5.8)
-
-[node name="Broken_0" parent="RailwayRemains/ToSecondCrater" unique_id=2085212111 instance=ExtResource("25_cq4tx")]
-transform = Transform3D(0.162277, 0, -0.98674524, 0, 1, 0, 0.98674524, 0, 0.162277, 2.6, -0.03, -7.6)
-
-[node name="Wagon" parent="RailwayRemains/ToSecondCrater" unique_id=852909941 instance=ExtResource("27_3vjxh")]
-transform = Transform3D(0.4930125, 0, 0.87002224, 0, 1, 0, -0.87002224, 0, 0.4930125, 11, -0.15, -15.6)
-
-[node name="Track_Plateau" parent="RailwayRemains/ToSecondCrater" unique_id=1312071352 instance=ExtResource("24_tstfd")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 23.6, 2.46, -7)
-
-[node name="BufferStop" parent="RailwayRemains/ToSecondCrater" unique_id=240071735 instance=ExtResource("26_ev703")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 29.6, 2.45, -7)
 
 [node name="GroundMist" type="Node3D" parent="." unique_id=30057899]
 
@@ -1168,3 +1173,64 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.4, -26)
 size = Vector3(26, 3.4, 26)
 shape = 0
 material = SubResource("FogMaterial_cpmpv")
+
+[node name="CaveMouth" parent="." unique_id=966824920 instance=ExtResource("24_cq4tx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -29.4)
+
+[node name="Spawn_Cave" parent="." unique_id=377166759 instance=ExtResource("8_jwi0a")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.2, -23.5)
+spawn_id = "cave"
+arrival_message = "Fuera de la cueva, la niebla cubre un mundo entero. Restos de una vía se pierden en ella."
+
+[node name="RailwayRemains" type="Node3D" parent="." unique_id=916878631]
+
+[node name="ToFirstCrater" type="Node3D" parent="RailwayRemains" unique_id=1720321885]
+
+[node name="Track_0" parent="RailwayRemains/ToFirstCrater" unique_id=996008107 instance=ExtResource("24_tstfd")]
+transform = Transform3D(-0.3939193, 0, 0.91914505, 0, 1, 0, -0.91914505, 0, -0.3939193, -4, -0.04, -25)
+
+[node name="Sleepers_0" parent="RailwayRemains/ToFirstCrater" unique_id=1931380302 instance=ExtResource("23_rw8oq")]
+transform = Transform3D(-0.6146955, 0, 0.7887645, 0, 1, 0, -0.7887645, 0, -0.6146955, -12.5, 0, -21.2)
+
+[node name="Broken_0" parent="RailwayRemains/ToFirstCrater" unique_id=973367481 instance=ExtResource("25_cq4tx")]
+transform = Transform3D(-0.59910154, 0, 0.80067307, 0, 1, 0, -0.80067307, 0, -0.59910154, -19.2, -0.03, -16.6)
+
+[node name="Sleepers_1" parent="RailwayRemains/ToFirstCrater" unique_id=120548337 instance=ExtResource("23_rw8oq")]
+transform = Transform3D(-0.41365987, 0, 0.9104315, 0, 1, 0, -0.9104315, 0, -0.41365987, -24.6, 0, -12.2)
+
+[node name="BufferStop" parent="RailwayRemains/ToFirstCrater" unique_id=973461873 instance=ExtResource("26_ev703")]
+transform = Transform3D(0.28089872, 0, 0.9597374, 0, 1, 0, -0.9597374, 0, 0.28089872, -27.8, -0.05, -11.6)
+
+[node name="Wagon" parent="RailwayRemains/ToFirstCrater" unique_id=1124984456 instance=ExtResource("27_3vjxh")]
+transform = Transform3D(0.66436386, 0, 0.7474093, 0, 1, 0, -0.7474093, 0, 0.66436386, -15.5, -0.15, -26)
+
+[node name="ToSecondCrater" type="Node3D" parent="RailwayRemains" unique_id=1467594404]
+
+[node name="Track_0" parent="RailwayRemains/ToSecondCrater" unique_id=538138193 instance=ExtResource("24_tstfd")]
+transform = Transform3D(-0.5547002, 0, -0.83205026, 0, 1, 0, 0.83205026, 0, -0.5547002, 4, -0.04, -25)
+
+[node name="Sleepers_0" parent="RailwayRemains/ToSecondCrater" unique_id=219523133 instance=ExtResource("23_rw8oq")]
+transform = Transform3D(-0.9918724, 0, -0.12723663, 0, 1, 0, 0.12723663, 0, -0.9918724, 10.6, 0, -20)
+
+[node name="Broken_0" parent="RailwayRemains/ToSecondCrater" unique_id=1894531301 instance=ExtResource("25_cq4tx")]
+transform = Transform3D(-0.96262974, 0, -0.27082086, 0, 1, 0, 0.27082086, 0, -0.96262974, 11.7, -0.03, -14.2)
+
+[node name="Wagon" parent="RailwayRemains/ToSecondCrater" unique_id=1297315113 instance=ExtResource("27_3vjxh")]
+transform = Transform3D(0.6774758, 0, -0.73554504, 0, 1, 0, 0.73554504, 0, 0.6774758, 16.2, -0.15, -18.5)
+
+[node name="Track_Plateau" parent="RailwayRemains/ToSecondCrater" unique_id=868233313 instance=ExtResource("24_tstfd")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 23.6, 2.46, -7)
+
+[node name="BufferStop" parent="RailwayRemains/ToSecondCrater" unique_id=1495988087 instance=ExtResource("26_ev703")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 29.6, 2.45, -7)
+
+[node name="ToTheShacks" type="Node3D" parent="RailwayRemains" unique_id=774034619]
+
+[node name="Sleepers_0" parent="RailwayRemains/ToTheShacks" unique_id=715036563 instance=ExtResource("23_rw8oq")]
+transform = Transform3D(-0.90884465, 0, 0.41713473, 0, 1, 0, -0.41713473, 0, -0.90884465, -1.5, 0, -16)
+
+[node name="Track_0" parent="RailwayRemains/ToTheShacks" unique_id=799490503 instance=ExtResource("24_tstfd")]
+transform = Transform3D(-0.97458404, 0, 0.22402224, 0, 1, 0, -0.22402224, 0, -0.97458404, -5, -0.04, -4)
+
+[node name="Broken_0" parent="RailwayRemains/ToTheShacks" unique_id=648670969 instance=ExtResource("25_cq4tx")]
+transform = Transform3D(-0.9898881, 0, -0.14185049, 0, 1, 0, 0.14185049, 0, -0.9898881, -7.4, -0.03, 6.5)
