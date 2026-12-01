@@ -548,6 +548,17 @@ func _build_player() -> void:
 	figure_material.shader = load("res://shaders/shadow_silhouette.gdshader")
 	figure_material.render_priority = 2
 	silhouette.set_silhouette(figure_material)
+	# The fold at a corner (iteration 8): a second copy of the figure on the neighbouring wall,
+	# laid out as if that wall went on past the corner. Each copy's part beyond the corner is
+	# behind the other wall and hidden by it, so near a corner the figure bends around it instead
+	# of jumping from one wall to the other. Child of shadow_visual: same visibility and fade.
+	shadow_twin = visual_scene.instantiate() as SombraCharacterVisual
+	shadow_twin.name = "CornerFold"
+	shadow_visual.add_child(shadow_twin)
+	shadow_twin.drives_material = false
+	shadow_twin.set_silhouette(figure_material)
+	if shadow_twin.get_art() is AnimatedSprite3D: (shadow_twin.get_art() as AnimatedSprite3D).pause()
+	shadow_twin.visible = false
 	shadow_visual.visible = false
 
 func _set_render_layers(root: Node, layers: int) -> void:
@@ -651,16 +662,19 @@ func _update_camera(delta: float) -> void:
 ## Shadow mode camera: square-on to the active wall, framing the whole height of the light square
 ## at a fixed height. It only slides horizontally with the shadow, so jumps never move it.
 func _update_shadow_camera(delta: float) -> void:
-	var zone := _zone_at(shadow_u, shadow_y + SHADOW_HEIGHT * 0.5)
-	if not zone.is_empty(): shadow_camera_zone = zone
-	var y_min: float = shadow_camera_zone.get("y_min", 0.0)
-	var y_max: float = shadow_camera_zone.get("y_max", 6.0)
-	var wall := _wall_at(shadow_u)
-	if _wall_at(shadow_camera_u) != wall: shadow_camera_u = shadow_u
+	# Iteration 8: everything here is a continuous function of the shadow's position, so crossing
+	# from one light into a touching one (or around a corner onto the next wall) never snaps the
+	# view. Before, the camera's u jumped to the shadow when the wall changed and its height
+	# followed the single square under the shadow: a 90-degree whip at corners.
+	var heights := _lit_height_range(shadow_u, shadow_y)
+	if heights.y > heights.x:
+		if shadow_camera_zone.is_empty(): shadow_camera_y = heights
+		shadow_camera_zone = {"y_min": heights.x, "y_max": heights.y}
+	shadow_camera_y = shadow_camera_y.lerp(Vector2(shadow_camera_zone.get("y_min", 0.0), shadow_camera_zone.get("y_max", 6.0)), minf(1.0, delta * 3.0))
+	var y_min: float = shadow_camera_y.x
+	var y_max: float = shadow_camera_y.y
 	shadow_camera_u = lerpf(shadow_camera_u, shadow_u, minf(1.0, delta * 4.0))
-	var inward := Vector3.BACK
-	if wall == "LEFT": inward = Vector3.RIGHT
-	elif wall == "RIGHT": inward = Vector3.LEFT
+	var inward := _shadow_camera_inward(shadow_camera_u)
 	var half_height := (y_max - y_min) * 0.5 + SHADOW_VIEW_MARGIN + SHADOW_VIEW_UI_SPACE * 0.5
 	var distance := half_height / tan(deg_to_rad(camera.fov * 0.5))
 	var anchor := _u_to_world(shadow_camera_u)
@@ -669,7 +683,48 @@ func _update_shadow_camera(delta: float) -> void:
 	var blend := minf(1.0, delta * 6.0)
 	camera.global_position = camera.global_position.lerp(desired, blend)
 	var frontal := Basis.looking_at(-inward, Vector3.UP)
+	shadow_camera_goal = Transform3D(frontal, desired)
 	camera.global_basis = camera.global_basis.orthonormalized().slerp(frontal, blend)
+
+## Width (m of wall) over which the shadow camera turns from one wall to the next at a corner.
+const CORNER_CAMERA_BLEND := 3.0
+var shadow_camera_y := Vector2(0.0, 6.0)
+## Where the shadow camera is heading (the camera eases toward it). Read by tests.
+var shadow_camera_goal := Transform3D()
+
+static func _wall_inward(wall: String) -> Vector3:
+	if wall == "LEFT": return Vector3.RIGHT
+	if wall == "RIGHT": return Vector3.LEFT
+	return Vector3.BACK
+
+## Direction from the wall toward the shadow camera at u. Square-on to one wall; when the lit path
+## goes on around a corner, it turns gradually across CORNER_CAMERA_BLEND, looking into the corner
+## halfway, so the view never jumps from one wall to the other.
+func _shadow_camera_inward(u: float) -> Vector3:
+	var span := _lit_span(shadow_u, shadow_y)
+	for corner in [20.0, 40.0]:
+		if absf(u - corner) >= CORNER_CAMERA_BLEND: continue
+		if span.x > corner - 0.05 or span.y < corner + 0.05: continue
+		var t := smoothstep(corner - CORNER_CAMERA_BLEND, corner + CORNER_CAMERA_BLEND, u)
+		var before := _wall_inward(_wall_at(corner - 1.0))
+		var after := _wall_inward(_wall_at(corner + 1.0))
+		return before.slerp(after, t).normalized()
+	return _wall_inward(_wall_at(u))
+
+## Height range (y_min, y_max) of the whole lit path the shadow stands in: every square of the
+## continuous span, so walking from one light into a touching one keeps the framing steady.
+func _lit_height_range(u: float, feet_y: float) -> Vector2:
+	var span := _lit_span(u, feet_y)
+	if span.x > span.y:
+		var zone := _zone_at(u, feet_y + SHADOW_HEIGHT * 0.5)
+		if zone.is_empty(): return Vector2(INF, -INF)
+		return Vector2(zone.y_min, zone.y_max)
+	var range_y := Vector2(INF, -INF)
+	for zone in shadow_zones:
+		if float(zone.u_max) < span.x - 0.05 or float(zone.u_min) > span.y + 0.05: continue
+		if not _zone_holds_height(zone, feet_y): continue
+		range_y = Vector2(minf(range_y.x, zone.y_min), maxf(range_y.y, zone.y_max))
+	return range_y
 
 func _rotate_camera_quarter_turn(direction: int) -> void:
 	cam_target += float(direction) * PI * 0.5
@@ -1012,6 +1067,8 @@ func _push_destination_clear(object: Node3D, movement: Vector3) -> bool:
 func _update_shadow(delta: float, has_control: bool = true) -> void:
 	var horizontal := Input.get_axis("move_left", "move_right") if has_control else 0.0
 	shadow_vu = horizontal * 4.0
+	# A and D set the side the figure faces; it stays until the next A/D or a new release.
+	if absf(horizontal) > 0.1: shadow_view = "right" if horizontal > 0.0 else "left"
 	if has_control and Input.is_action_just_pressed("jump") and shadow_grounded:
 		shadow_vy = 10.0
 		shadow_grounded = false
@@ -1022,8 +1079,11 @@ func _update_shadow(delta: float, has_control: bool = true) -> void:
 	shadow_u = clampf(shadow_u, 0.4, 59.6)
 	for platform in shadow_platforms:
 		if _overlaps_shadow(platform) and shadow_vu != 0.0:
-			if shadow_vu > 0: shadow_u = platform.u_min - SHADOW_WIDTH * 0.5
-			else: shadow_u = platform.u_max + SHADOW_WIDTH * 0.5
+			# Stop against the side it walked into. If it was already level with the silhouette
+			# (not beside it), stay put: never jump to the far side of it (iteration 8).
+			if old_u + SHADOW_WIDTH * 0.5 <= platform.u_min + 0.02: shadow_u = platform.u_min - SHADOW_WIDTH * 0.5
+			elif old_u - SHADOW_WIDTH * 0.5 >= platform.u_max - 0.02: shadow_u = platform.u_max + SHADOW_WIDTH * 0.5
+			else: shadow_u = old_u
 			shadow_vu = 0.0
 	var current_zone := _zone_at(old_u, shadow_y + SHADOW_HEIGHT * 0.5)
 	if current_zone.is_empty():
@@ -1065,7 +1125,7 @@ func _update_shadow(delta: float, has_control: bool = true) -> void:
 		audio.set_shadow_motion(absf(shadow_vu) / 4.0 if shadow_grounded else 0.0)
 	# 2D protagonist: side-view run / jump / fall animations for the figure on the wall.
 	if shadow_model is SombraCharacterVisual:
-		(shadow_model as SombraCharacterVisual).update_side_motion(shadow_vu, shadow_grounded, shadow_vy)
+		(shadow_model as SombraCharacterVisual).update_wall_motion(shadow_vu, shadow_grounded, shadow_vy, shadow_view)
 	_place_shadow_visual()
 
 func _place_shadow_visual() -> void:
@@ -1076,6 +1136,33 @@ func _place_shadow_visual() -> void:
 	if active_wall == "BACK": shadow_visual.position.z += 0.07
 	elif active_wall == "LEFT": shadow_visual.position.x += 0.07
 	else: shadow_visual.position.x -= 0.07
+	_place_corner_fold()
+
+## Half the drawn width of the figure (m): within it of a corner, the fold copy is shown.
+const CORNER_FOLD_REACH := 0.75
+var shadow_twin: SombraCharacterVisual
+
+## Position and yaw of a point at u on a given receiver wall, extended past its ends (the fold copy
+## lives on the neighbouring wall's plane, beyond the corner).
+func _u_on_wall(u: float, wall: String, offset: float) -> Transform3D:
+	var back := _current_back()
+	var inset := 0.08 + offset
+	if wall == "LEFT": return Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(-LIMIT + inset, 0.0, back + 20.0 - u))
+	if wall == "RIGHT": return Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(LIMIT - inset, 0.0, back + u - 40.0))
+	return Transform3D(Basis.IDENTITY, Vector3(u - 30.0, 0.0, back + inset))
+
+func _place_corner_fold() -> void:
+	if shadow_twin == null: return
+	var other := ""
+	for corner in [20.0, 40.0]:
+		if absf(shadow_u - corner) < CORNER_FOLD_REACH:
+			other = _wall_at(corner + 1.0) if shadow_u <= corner else _wall_at(corner - 1.0)
+	shadow_twin.visible = other != ""
+	if other == "": return
+	var xf := _u_on_wall(shadow_u, other, 0.07)
+	xf.origin.y += shadow_y
+	shadow_twin.global_transform = xf * Transform3D(Basis.from_scale(shadow_model.scale), shadow_model.position)
+	shadow_twin.mirror_frame_of(shadow_model as SombraCharacterVisual)
 
 func _overlaps_shadow(platform: Dictionary) -> bool:
 	return shadow_u - SHADOW_WIDTH * 0.5 < platform.u_max and shadow_u + SHADOW_WIDTH * 0.5 > platform.u_min and shadow_y < platform.y_max and shadow_y + SHADOW_HEIGHT > platform.y_min
@@ -1133,6 +1220,10 @@ func _rebuild_projection() -> void:
 	projection_dirty = false
 	# A shadow standing on a crate's silhouette rides along when the body moves that crate.
 	var riding := _platform_under_shadow()
+	# Where every solid silhouette was before this rebuild: tells which way one moved (bug 4).
+	var before: Dictionary = {}
+	for platform in shadow_platforms:
+		if platform.has("key"): before[platform.key] = platform
 	shadow_zones.clear()
 	shadow_platforms.clear()
 	lever_shadows.clear()
@@ -1144,35 +1235,42 @@ func _rebuild_projection() -> void:
 		if not _in_active_room(lamp) or not lamp.lit: continue
 		_aim_lamp(lamp)
 		var wall: String = lamp.facing
-		var zone := _lamp_zone(lamp)
-		if zone.is_empty(): continue
-		shadow_zones.append(zone)
-		_add_zone_visual(zone)
+		var square := _lamp_zone(lamp)
+		if square.is_empty(): continue
+		# Light only exists where it lands on a real wall (iteration 8): the square is cut to the
+		# receiver surfaces (no light, and so no shadow, over a doorway or above a wall's top).
+		var pieces := _lit_pieces(square)
+		for piece in pieces:
+			shadow_zones.append(piece)
+			_add_zone_visual(piece)
 		if wall == "BACK" or wall == "LEFT" or wall == "RIGHT":
 			for box in boxes:
 				if not box.casts_wall_shadow or not _in_active_room(box): continue
 				var bounds := box.get_collision_aabb()
 				# A crate only casts a usable shadow when it actually intercepts the light on its way to
 				# the wall: it must lie wholly beyond the lantern and cut the light pyramid.
-				if not _box_in_light_path(bounds, lamp, wall, zone, back): continue
+				if not _box_in_light_path(bounds, lamp, wall, square, back): continue
 				var size := bounds.size
 				var box_center := bounds.get_center()
 				var box_u: float = ShadowMath.wall_u(wall, box_center.x, box_center.z, back)
 				var extent := size.x if wall == "BACK" else size.z
-				var low := bounds.position.y
+				var low := maxf(0.0, bounds.position.y)
 				var high := bounds.end.y
-				if box_u + extent * 0.5 > zone.u_min and box_u - extent * 0.5 < zone.u_max and high > zone.y_min:
-					var platform := ShadowMath.box_platform(box_u, extent, maxf(0, low), high, zone)
+				for k in range(pieces.size()):
+					var piece: Dictionary = pieces[k]
+					if box_u + extent * 0.5 <= piece.u_min or box_u - extent * 0.5 >= piece.u_max or high <= piece.y_min: continue
+					var platform := ShadowMath.box_platform(box_u, extent, maxf(low, piece.y_min), minf(high, piece.y_max), piece)
 					if platform.u_max > platform.u_min and platform.y_max > platform.y_min:
-						# Thin objects (a pipe stand) draw their shadow but never block the figure.
 						platform["id"] = box.get_instance_id()
+						platform["key"] = "%d:%d:%d" % [box.get_instance_id(), lamp.get_instance_id(), k]
+						# Thin objects (a pipe stand) draw their shadow but never block the figure.
 						if box.solid_shadow: shadow_platforms.append(platform)
-						_keep_silhouette("%d:%d" % [box.get_instance_id(), lamp.get_instance_id()], platform)
+						_keep_silhouette(platform.key, platform)
 			for lever in levers:
-				if lever.projected and _in_active_room(lever): _project_lever(lever, lamp, wall, zone, back)
+				if lever.projected and _in_active_room(lever) and _lands_on_piece(lever, wall, pieces, back):
+					_project_lever(lever, lamp, wall, square, back)
 	_carry_riding_shadow(riding)
-	# Each room now exposes only the single square produced by its active lantern.
-	_lift_shadow_out_of_platforms()
+	_resolve_shadow_overlaps(before)
 	_update_shadow_reveal()
 
 ## Distance from a receiver wall along its inward normal.
@@ -1240,16 +1338,164 @@ func _carry_riding_shadow(riding: Dictionary) -> void:
 		_place_shadow_visual()
 		return
 
-func _lift_shadow_out_of_platforms() -> void:
-	# A crate pushed under a deployed shadow (or a shadow released where a crate projection
-	# already is) would otherwise leave it embedded and snapping sideways. Stand it on top.
+## Iteration 8 — a solid silhouette that ends up over the deployed shadow (the body pushed a crate
+## into it, a light came on over it, a column rose into it). Before, the shadow was put on top of
+## the silhouette: a jump onto the crate. Now it is a collision between two shadows:
+##  B) pushed: the shadow moves out of the way, sideways in the direction the silhouette moved
+##     (or up, when it rose from under the feet), if that spot is lit and free;
+##  C) a silhouette that did not move (it appeared) makes room on the nearest free side;
+##  A) no room (crushed against another silhouette, the end of the light or the light's top):
+##     the shadow is not forced through anything; it returns to the body (recall with its fade).
+## `before` = solid silhouettes of the previous rebuild by key.
+var shadow_crushes := 0
+
+func _resolve_shadow_overlaps(before: Dictionary) -> void:
 	if not shadow_deployed: return
-	for platform in shadow_platforms:
-		if _overlaps_shadow(platform):
-			shadow_y = platform.y_max
-			shadow_vy = 0.0
-			shadow_grounded = true
+	for attempt in range(4):
+		var hit := {}
+		for platform in shadow_platforms:
+			if _overlaps_shadow_deeply(platform, shadow_u, shadow_y):
+				hit = platform
+				break
+		if hit.is_empty():
 			_place_shadow_visual()
+			return
+		var move := _silhouette_motion(hit, before.get(hit.get("key", ""), {}))
+		var options: Array[Vector2] = []
+		var left := Vector2(float(hit.u_min) - SHADOW_WIDTH * 0.5 - 0.002, shadow_y)
+		var right := Vector2(float(hit.u_max) + SHADOW_WIDTH * 0.5 + 0.002, shadow_y)
+		var top := Vector2(shadow_u, float(hit.y_max))
+		var prev: Dictionary = before.get(hit.get("key", ""), {})
+		if move.y > 0.001 and not prev.is_empty() and shadow_y >= float(prev.y_max) - 0.08:
+			options = [top]
+		elif move.x > 0.001: options = [right]
+		elif move.x < -0.001: options = [left]
+		else:
+			options = [left, right] if absf(left.x - shadow_u) <= absf(right.x - shadow_u) else [right, left]
+		var placed := false
+		for spot in options:
+			if _shadow_spot_free(spot.x, spot.y):
+				shadow_u = spot.x
+				if spot.y != shadow_y:
+					shadow_y = spot.y
+					shadow_vy = 0.0
+					shadow_grounded = true
+				placed = true
+				break
+		if not placed:
+			shadow_crushes += 1
+			_recall_shadow("Otra sombra aplasta la tuya contra el borde. Vuelve al cuerpo.")
+			return
+	_place_shadow_visual()
+
+## Overlap of more than a hair (touching edges is not a collision).
+func _overlaps_shadow_deeply(platform: Dictionary, u: float, y: float) -> bool:
+	var e := 0.004
+	return u - SHADOW_WIDTH * 0.5 < float(platform.u_max) - e and u + SHADOW_WIDTH * 0.5 > float(platform.u_min) + e \
+		and y < float(platform.y_max) - e and y + SHADOW_HEIGHT > float(platform.y_min) + e
+
+## How a silhouette moved since the last rebuild: x = along the wall, y = its top. An edge cut by
+## the end of the light does not move, so the edge that moved most tells the direction.
+func _silhouette_motion(now: Dictionary, prev: Dictionary) -> Vector2:
+	if prev.is_empty(): return Vector2.ZERO
+	var a: float = float(now.u_min) - float(prev.u_min)
+	var b: float = float(now.u_max) - float(prev.u_max)
+	return Vector2(a if absf(a) > absf(b) else b, float(now.y_max) - float(prev.y_max))
+
+## A place where the whole figure is lit and touches no solid silhouette.
+func _shadow_spot_free(u: float, y: float) -> bool:
+	if not _shadow_fits_in_illumination(u, y): return false
+	for platform in shadow_platforms:
+		if _overlaps_shadow_deeply(platform, u, y): return false
+	return true
+
+## A lever's silhouette needs real wall under its pivot too (not a doorway).
+func _lands_on_piece(lever: SombraLever, wall: String, pieces: Array[Dictionary], back: float) -> bool:
+	var pivot := lever.get_pivot_world()
+	var u: float = ShadowMath.wall_u(wall, pivot.x, pivot.z, back)
+	for piece in pieces:
+		if u >= piece.u_min and u <= piece.u_max and pivot.y >= piece.y_min and pivot.y <= piece.y_max: return true
+	return false
+
+## Iteration 8 — projectable surfaces. A lantern's square is real light only where it lands on a
+## receiver wall: the meshes tagged metadata/receiver_wall whose face lies on the wall plane
+## (LeftReceiver, BackReceiver_0, BackLintel...). Doorways, gaps and the space above a wall's top
+## are not surfaces: no light square, no shadow there. Rooms without tagged walls keep the whole
+## wall (the old behaviour).
+var _surface_cache: Dictionary = {}
+
+func _receiver_surfaces(back: float) -> Dictionary:
+	var key := snappedf(back, 0.01)
+	if _surface_cache.has(key): return _surface_cache[key]
+	var by_wall := {}
+	for wall in ["LEFT", "BACK", "RIGHT"]:
+		var rects: Array[Dictionary] = []
+		var start := 0.0 if wall == "LEFT" else (20.0 if wall == "BACK" else 40.0)
+		for node in get_tree().get_nodes_in_group("room_wall_%s" % wall):
+			var mesh := node as MeshInstance3D
+			if mesh == null or mesh.mesh == null or not mesh.has_meta("receiver_wall"): continue
+			var box: AABB = mesh.global_transform * mesh.get_aabb()
+			var on_plane := false
+			var lo := 0.0
+			var hi := 0.0
+			if wall == "LEFT":
+				on_plane = absf(box.end.x + LIMIT) < 0.08
+				lo = back + 20.0 - box.end.z
+				hi = back + 20.0 - box.position.z
+			elif wall == "RIGHT":
+				on_plane = absf(box.position.x - LIMIT) < 0.08
+				lo = 40.0 + box.position.z - back
+				hi = 40.0 + box.end.z - back
+			else:
+				on_plane = absf(box.end.z - back) < 0.08
+				lo = 30.0 + box.position.x
+				hi = 30.0 + box.end.x
+			if not on_plane: continue
+			lo = maxf(lo, start)
+			hi = minf(hi, start + 20.0)
+			if hi - lo < 0.05 or box.size.y < 0.05: continue
+			rects.append({"u_min": lo, "u_max": hi, "y_min": maxf(0.0, box.position.y), "y_max": box.end.y})
+		if not rects.is_empty(): by_wall[wall] = _merge_surfaces(rects)
+	_surface_cache[key] = by_wall
+	return by_wall
+
+## Joins touching pieces of one wall that cover the same heights (two halves of a wall).
+func _merge_surfaces(rects: Array[Dictionary]) -> Array[Dictionary]:
+	rects.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.u_min < b.u_min)
+	var merged: Array[Dictionary] = []
+	for r in rects:
+		if not merged.is_empty():
+			var last: Dictionary = merged[-1]
+			if r.u_min <= last.u_max + 0.02 and absf(r.y_min - last.y_min) < 0.02 and absf(r.y_max - last.y_max) < 0.02:
+				last.u_max = maxf(last.u_max, r.u_max)
+				continue
+		merged.append(r.duplicate())
+	return merged
+
+## The parts of a lantern's square that land on a receiver surface. Each keeps the lantern, its
+## wall and the whole square (the light pyramid for crates and the body).
+func _lit_pieces(square: Dictionary) -> Array[Dictionary]:
+	var pieces: Array[Dictionary] = []
+	var surfaces: Dictionary = _receiver_surfaces(_current_back())
+	if not surfaces.has(square.wall):
+		var whole := square.duplicate()
+		whole["square"] = square
+		pieces.append(whole)
+		return pieces
+	for s in surfaces[square.wall]:
+		var lo := maxf(square.u_min, s.u_min)
+		var hi := minf(square.u_max, s.u_max)
+		var y_lo := maxf(square.y_min, s.y_min)
+		var y_hi := minf(square.y_max, s.y_max)
+		if hi - lo < 0.05 or y_hi - y_lo < 0.05: continue
+		var piece := square.duplicate()
+		piece.u_min = lo
+		piece.u_max = hi
+		piece.y_min = y_lo
+		piece.y_max = y_hi
+		piece["square"] = square
+		pieces.append(piece)
+	return pieces
 
 func _add_zone_visual(zone: Dictionary) -> void:
 	if wall_wash_material == null: wall_wash_material = _make_wall_wash_material()
@@ -1388,10 +1634,12 @@ func _update_shadow_reveal() -> void:
 		if rects.size() >= 16 or not _in_active_room(lamp): continue
 		var glow := lamp.get_glow()
 		if glow <= 0.001: continue
-		var zone := _lamp_zone(lamp)
-		if zone.is_empty(): continue
-		rects.append(Vector4(zone.u_min, zone.u_max, zone.y_min, zone.y_max))
-		strengths.append(glow)
+		var square := _lamp_zone(lamp)
+		if square.is_empty(): continue
+		for zone in _lit_pieces(square):
+			if rects.size() >= 16: break
+			rects.append(Vector4(zone.u_min, zone.u_max, zone.y_min, zone.y_max))
+			strengths.append(glow)
 	var count := rects.size()
 	while rects.size() < 16: rects.append(Vector4.ZERO)
 	while strengths.size() < 16: strengths.append(0.0)
@@ -1464,6 +1712,7 @@ func _toggle_shadow() -> void:
 			if _shadow_fits_in_illumination(shadow_u, shadow_y):
 				physical_mode = false
 				shadow_camera_u = shadow_u
+				shadow_camera_zone = {}
 				_stop_body()
 				_sfx("shadow_enter", -9.0)
 				_show_message("La tela se queda quieta. La pared empieza a respirar.", 2.5)
@@ -1486,6 +1735,7 @@ func _toggle_shadow() -> void:
 			_sfx("shadow_recall", -18.0)
 			return
 		shadow_u = candidate
+		shadow_view = _view_from_body(candidate)
 		shadow_y = 0.25
 		shadow_vu = 0.0
 		shadow_vy = 0.0
@@ -1493,8 +1743,9 @@ func _toggle_shadow() -> void:
 		shadow_deployed = true
 		physical_mode = false
 		shadow_camera_u = shadow_u
+		shadow_camera_zone = {}
 		_stop_body()
-		_lift_shadow_out_of_platforms()
+		_resolve_shadow_overlaps({})
 		_place_shadow_visual()
 		_fade_figure(true)
 		_sfx("shadow_enter", -9.0)
@@ -1503,6 +1754,25 @@ func _toggle_shadow() -> void:
 		physical_mode = true
 		_sfx("shadow_exit", -12.0)
 		_show_message("La sombra se queda en la pared.", 1.8)
+
+## Persistent orientation of the shadow figure (iteration 8): "down" = seen from the front,
+## "up" = from the back, "left"/"right" = side. Set when the shadow is released, from where the
+## body faces; then only A/D change it (W, S, jumping and stopping never do). Kept while the
+## shadow stays on the walls (also around corners); cleared when it returns to the body.
+var shadow_view := ""
+
+## The orientation a shadow released at u takes from the body: facing the wall -> front,
+## back to the wall -> back, otherwise the side it faces along the wall.
+func _view_from_body(u: float) -> String:
+	var wall := _wall_at(u)
+	var yaw := body.rotation.y
+	var facing := Vector3(sin(yaw), 0.0, cos(yaw))
+	var inward := _wall_inward(wall)
+	var toward_wall := facing.dot(-inward)
+	if toward_wall > 0.7071: return "down"
+	if toward_wall < -0.7071: return "up"
+	var along := Vector3(1, 0, 0) if wall == "BACK" else (Vector3(0, 0, -1) if wall == "LEFT" else Vector3(0, 0, 1))
+	return "right" if facing.dot(along) >= 0.0 else "left"
 
 func _stop_body() -> void:
 	# Leaving the body mid-stride would keep its walk wobble playing while it stands still.
@@ -1541,7 +1811,7 @@ func _nearest_lit_wall_u(pos: Vector3) -> float:
 				# beam, between the lantern and the wall (never from behind or beside the lantern).
 				var lamp: SombraLantern = zone.get("lamp")
 				var body_box := AABB(pos + Vector3(-0.38, 0.0, -0.38), Vector3(0.76, 1.45, 0.76))
-				if lamp and not _box_in_light_path(body_box, lamp, zone.wall, zone, _current_back()):
+				if lamp and not _box_in_light_path(body_box, lamp, zone.wall, zone.get("square", zone), _current_back()):
 					release_outside_beam = true
 					continue
 				# Per-room projection route: a forbidden wall is skipped (the next lit wall may work).
@@ -1565,6 +1835,7 @@ func _update_shadow_preview(delta: float) -> void:
 		if u >= 0.0:
 			target = 0.35 if _release_spot_occupied(u) else 0.85
 			_place_figure_on_wall(preview_visual, u, maxf(0.0, body.global_position.y - _room().global_position.y), 0.065)
+			(preview_visual.get_child(0) as SombraCharacterVisual).update_wall_motion(0.0, true, 0.0, _view_from_body(u))
 	_preview_alpha = move_toward(_preview_alpha, target, delta * 4.0)
 	preview_material.set_shader_parameter("fade", _preview_alpha)
 	preview_visual.visible = _preview_alpha > 0.01
@@ -1596,6 +1867,7 @@ func _place_figure_on_wall(node: Node3D, u: float, y: float, offset: float) -> v
 
 func _recall_shadow(text: String) -> void:
 	shadow_deployed = false
+	shadow_view = ""
 	physical_mode = true
 	_fade_figure(false)
 	shadow_vu = 0.0

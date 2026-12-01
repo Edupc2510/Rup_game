@@ -44,8 +44,14 @@ float noise(vec2 p) {
 
 float wall_u(vec3 p) {
 	if (wall_mode == 0) return p.x;
-	if (p.x < -9.5) return back_z + 20.0 - p.z;
-	if (p.x > 9.5) return 40.0 + p.z - back_z;
+	// The wall a fragment lies on is the nearest receiver plane (iteration 8). The old fixed 0.5 m
+	// band classified a strip of the BACK wall next to each corner as LEFT/RIGHT, so light (and
+	// shadows) of a side wall leaked around the corner onto the back wall.
+	float d_left = p.x + 10.0;
+	float d_right = 10.0 - p.x;
+	float d_back = p.z - back_z;
+	if (d_left < d_back && d_left <= d_right) return back_z + 20.0 - p.z;
+	if (d_right < d_back) return 40.0 + p.z - back_z;
 	return 30.0 + p.x;
 }
 

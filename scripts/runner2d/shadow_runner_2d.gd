@@ -337,6 +337,20 @@ func _move_shadow(delta: float) -> void:
 			shadow_y = ground
 			vy = 0.0
 			grounded = true
+	# Swept contact (iteration 8): in the air the ground under the feet changes with x too. Moving
+	# onto a rising slope, the surface at the new x can be above last frame's feet although the
+	# shadow was clearly over the ground: the test above then never matched and the shadow sank
+	# through the slope. If the feet were on or above the surface last frame and are now below it
+	# by no more than a walkable rise, they crossed the surface this frame: stand on it.
+	if ground > -INF and not grounded and shadow_y < ground:
+		var ground_before := _ground_at(old_x)
+		var was_above := ground_before > -INF and old_y >= ground_before - 0.02
+		if was_above and ground - shadow_y <= STEP_UP + absf(vy) * delta + 0.02:
+			shadow_y = ground
+			if vy <= 0.0:
+				vy = 0.0
+				grounded = true
+	_recover_if_embedded(delta)
 	# Ceiling of the light.
 	var zone := _zone_at(shadow_x, shadow_y + SHADOW_HEIGHT * 0.5)
 	if zone.size.x > 0.0 and shadow_y + SHADOW_HEIGHT > zone.end.y and vy > 0.0:
@@ -357,6 +371,32 @@ func _move_shadow(delta: float) -> void:
 		_die("Sin luz, la sombra se deshace.")
 		return
 	_place_figure()
+
+## Safety net, not the fix: the drawn ground has no overhangs (only its top edge counts), so feet
+## below the top edge at an x where it exists are always inside it. That can only come from
+## something outside the movement (a collapsing ground resetting under the shadow, a level edit).
+## After a few frames inside, the shadow is put back where it last stood safely.
+var _last_safe := Vector2.INF
+var _embedded_time := 0.0
+var recoveries := 0
+
+func _recover_if_embedded(delta: float) -> void:
+	var ground := _ground_at(shadow_x)
+	if grounded and ground > -INF and absf(shadow_y - ground) < 0.05:
+		_last_safe = Vector2(shadow_x, shadow_y)
+	if ground > -INF and shadow_y < ground - STEP_UP - 0.1:
+		_embedded_time += delta
+		if _embedded_time > 0.1 and _last_safe != Vector2.INF:
+			recoveries += 1
+			push_warning("Shadow found inside the ground at (%.2f, %.2f): recovered to %s" % [shadow_x, shadow_y, _last_safe])
+			shadow_x = _last_safe.x
+			shadow_y = _last_safe.y
+			vx = 0.0
+			vy = 0.0
+			grounded = true
+			_embedded_time = 0.0
+	else:
+		_embedded_time = 0.0
 
 func _place_figure() -> void:
 	figure.position = SombraWall2D.to_px(Vector2(shadow_x, shadow_y))
@@ -597,7 +637,11 @@ func _die(text: String, by_monster: bool = false) -> void:
 
 func _spawn(at: Vector2) -> void:
 	shadow_x = at.x
-	shadow_y = at.y + 0.3
+	# Never inside the drawn ground: a respawn point below its top edge appears on the surface.
+	var ground := _ground_at(at.x)
+	shadow_y = (maxf(at.y, ground) if ground > -INF else at.y) + 0.3
+	_last_safe = Vector2.INF
+	_embedded_time = 0.0
 	vx = 0.0
 	vy = 0.0
 	grounded = false

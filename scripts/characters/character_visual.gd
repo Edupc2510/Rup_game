@@ -111,6 +111,34 @@ func update_side_motion(horizontal_speed: float, grounded: bool, vertical_speed:
 	_sprite.speed_scale = 1.0
 	return true
 
+## The shadow figure on a wall with a persistent orientation (iteration 8). `view` is kept by the
+## controller: "down" (seen from the front), "up" (from the back), "left" or "right" (side). It
+## only changes when the controller changes it (A/D, a new release), never because the figure
+## stops, jumps or another key is pressed. Jump and fall have only side drawings: from the front
+## or the back the figure keeps that pose in the air.
+func update_wall_motion(horizontal_speed: float, grounded: bool, vertical_speed: float, view: String) -> bool:
+	if _sprite == null: return false
+	if view == "left" or view == "right": _side = view
+	_dir = view if view != "" else _side
+	var state := "idle"
+	if not grounded: state = "jump" if vertical_speed > 0.5 else "fall"
+	elif absf(horizontal_speed) > 0.1: state = "walk"
+	_play(state)
+	_sprite.speed_scale = 1.0
+	return true
+
+## The orientation the figure currently shows ("down", "up", "left", "right").
+func get_view() -> String:
+	return _dir
+
+## Shows exactly the frame `other` shows, without animating by itself (the corner-fold copy).
+func mirror_frame_of(other: SombraCharacterVisual) -> void:
+	if _sprite == null or other == null or other._sprite == null: return
+	if _sprite.animation != other._sprite.animation: _sprite.animation = other._sprite.animation
+	if _sprite.is_playing(): _sprite.pause()
+	if _sprite.frame != other._sprite.frame: _sprite.frame = other._sprite.frame
+	_dir = other._dir
+
 func _play(state: String) -> void:
 	var frames := _sprite.sprite_frames
 	for name in ["%s_%s" % [state, _dir], state, "idle_%s" % _dir, "idle", "default"]:
@@ -140,7 +168,12 @@ func set_silhouette(material: Material, shadow_color: Color = Color(0.035, 0.04,
 		(mesh as MeshInstance3D).material_override = material
 		(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
+## False for a copy that shares another figure's material (the corner fold): it must never
+## write its own frame into the shared material.
+var drives_material := true
+
 func _sync_silhouette_frame() -> void:
+	if not drives_material: return
 	if _silhouette_material == null or _sprite == null: return
 	var tex := _sprite.sprite_frames.get_frame_texture(_sprite.animation, _sprite.frame)
 	_silhouette_material.set_shader_parameter("sprite_texture", tex)

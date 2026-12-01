@@ -522,3 +522,26 @@ Ver `docs/AUDIO.md`.
 
 - **Música adaptativa:** autoload `Music` (`scenes/audio/music_director.tscn`).
 - **Buses:** `default_bus_layout.tres`.
+
+## Iteración 8 — reglas de sombra que afectan al diseño de salas
+
+- **La luz solo existe sobre pared real.** El cuadrado de un farol se recorta contra las mallas
+  receptoras de la sala: las que llevan `metadata/receiver_wall` y cuya cara está en el plano de
+  la pared (LEFT x = -10, RIGHT x = 10, BACK z = fondo de la sala). Por ejemplo, `LeftReceiver`,
+  `BackReceiver_0` o `BackLintel`. Una puerta, un hueco o la zona por encima del muro no reciben
+  luz. Por eso ahí no hay sombra, ni del jugador ni de las cajas, ni silueta de palanca. Si un
+  puzle necesita sombra en un tramo, ese tramo tiene que ser pared receptora. Las salas sin
+  paredes etiquetadas conservan el comportamiento anterior (la pared entera).
+- **Las cajas empujan la sombra; no la suben encima.** Si la silueta de una caja llega a la
+  sombra, la empuja de lado mientras haya luz y hueco libre. Si no queda sitio (borde de la luz u
+  otra silueta), la sombra vuelve al cuerpo. Una sombra que ya está de pie sobre la silueta viaja
+  con la caja.
+- **La orientación de la sombra la decide el cuerpo al soltarla.** Mirando a la pared, la sombra
+  sale de frente. De espaldas a la pared, sale de espaldas. De lado, sale de perfil. Después solo
+  A y D la cambian; W, S y el salto no.
+- **En las esquinas,** la silueta se dobla entre las dos paredes (una copia, `CornerFold`) y la
+  cámara de sombra gira de forma gradual a lo largo de 3 m (`CORNER_CAMERA_BLEND` en `main.gd`).
+- **Tutorial 2D:** el aterrizaje es continuo sobre las pendientes del suelo dibujado, y un punto
+  de reaparición por debajo del suelo aparece sobre la superficie.
+- **Pruebas:** `tests/shadow_fixes_check.gd`
+  (`-- --only=jumps|lights|walls|crates|facing`).
