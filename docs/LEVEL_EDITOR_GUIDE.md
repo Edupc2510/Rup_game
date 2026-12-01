@@ -423,3 +423,102 @@ ninguna escena lleva a él: solo se abre desde el menú F1 («(Referencia) …»
     encuadre (`PRESENCE_FAR` / `PRESENCE_NEAR` en `hub_world.gd`).
   - Su paso, su zancada y lo que esquiva crecen con su escala (`SombraMonster`).
   - Su ruta (`PatrolRoute`) va por terreno abierto.
+
+---
+
+# Iteración 7: la cueva en el mundo, el Extractor como oscuridad y el clímax
+
+## Flujo
+
+`s2c_discovery_cave` → mundo abierto (apareces en la **boca de la cueva**, `Spawn_Cave`) → cráteres
+→ con la estrella completa, de vuelta a la cueva → secuencia de la Puerta → `s6_extraction_core`
+→ persecución final → portal → `ending`.
+
+## Mundo abierto (`s3_underground_hub.tscn`)
+
+- **Boca de la cueva:** `CaveMouth` (`scenes/library/Cave/cave_mouth.tscn`, bajo la torre del
+  núcleo).
+  - Su hijo `Entrance` (`SombraSequenceDoor`, entrada automática) lleva a `discovery` con
+    `entry_point = from_hub`.
+  - La antigua puerta gigante (`CoreGate`) ya no existe; la base de la torre es ahora roca.
+- **Rieles:** `RailwayRemains/ToFirstCrater`, `ToSecondCrater` y `ToTheShacks` salen de la cueva
+  y se separan hacia cada cráter.
+- **Ruta del monstruo:** `PatrolRoute` tiene 18 puntos sinuosos (`Waypoint_00…17`).
+- **Avisos de cercanía:** la sombra en los bordes de la pantalla (`DREAD_MAX` en `hub_world.gd`) y
+  la niebla `DreadAura` del monstruo.
+
+## Puntos de entrada
+
+- **En el mundo abierto:** `SombraSequenceDoor.entry_point` coloca el cuerpo en el `Marker3D`
+  `Entry_<id>` de la secuencia de destino.
+- **En la cueva:** `Entry_from_hub` está junto a la grieta.
+
+## Secuencia de la Puerta (`02_LaPuertaDeLaEstrella/StarGateSequence`, `SombraStarGateSequence`)
+
+- **Cuándo se activa:** solo si llegas desde el mundo abierto con los dos fragmentos.
+- **Qué se edita:**
+  - Tiempos: `tremble_time`, `devour_time`, `open_time`, `run_time`.
+  - Oscuridad: `darkness_peak` y `darkness_run`.
+  - Sonidos.
+  - Nodos de la escena:
+    - `StandPoint`, donde se detiene.
+    - `ExtractorLight` y `ExtractorWash`, la luz roja que llega por detrás.
+    - `ExtractorShadow`, la sombra del monstruo; solo proyecta sombra.
+    - `BeyondLight` y `BeyondGlow`, lo que hay tras la puerta.
+- **La oscuridad:** es `shaders/devouring_darkness.gdshader`.
+- **Si la oscuridad te alcanza:** vuelves a `StandPoint` y la puerta sigue abierta.
+- **Recursos que usa `main.gd`:** `input_locked`, `autopilot_target` y `cinematic_shake`.
+
+## El Extractor
+
+- **`Shroud`** (`scenes/library/Enemy/soul_shroud.tscn`, dentro de `extractor.tscn`): es la misma
+  entidad en todas partes.
+  - Masas `Mass*` (`shaders/shroud_mass.gdshader`), el cuerpo oscuro.
+  - Humo `DarkSmoke`, `Tendrils` y `GroundMist`.
+  - `Souls`, luces de almas.
+  - `DreadFog` y `DreadAura`, niebla volumétrica; el aura se espesa al acercarte.
+  - Voces 3D de almas (`voices`).
+  - El metal se oscurece (`shroud_skeleton.tres`) y el ojo rojo se refuerza (`eye_scale`,
+    `eye_glow`).
+- **`SombraMonster.scripted`:** marca a los monstruos que dirige un director o una cinemática; las
+  salas no los activan ni los muestran.
+- **Ya no oye empujar cajas:** se quitó la detección por ruido de objetos en `main.gd`.
+
+## Tutorial 2D
+
+- **El monstruo:** es `ExtractorSilhouette2D/Devourer`, una masa negra que devora la pared
+  (`shaders/wall_devourer_2d.gdshader`: `edge_wobble`, `tendril_reach`, `ripple`). Al aparecer, la
+  luz parpadea y la pantalla tiembla.
+- **Límites de cámara:**
+  - Izquierda: el encuadre inicial.
+  - Derecha: el final del suelo dibujado, o `level_right_edge` si lo fijas.
+  - La sombra se detiene en el borde de la pantalla y el temblor tampoco deja ver fuera.
+
+## Nivel del jefe (`s6_extraction_core.tscn`)
+
+- **Salas 1 y 2:** no hay monstruo.
+  - Peligro: ventanas rojas y el barrido `RedSweep`, que ahora atrapa (`CATCH`).
+  - Presencia: `Presence` (`SombraPresence`) con pasos tras el muro, su sombra cruzando la luz
+    (`ShadowCaster`), niebla `DarkFog` y el destello `Glint`.
+- **Sala 3:** su única gran aparición (`BossDirector`: `p3_show_time`, `p3_camera_look`). Surge al
+  fondo, mira la sala y se hunde.
+- **Sala 4:** colocar la estrella abre `ExitDoor` y el portal, y despierta al gigante.
+- **Sala 5 (`05_ElPortal`):**
+  - `EscapePortal` (`scenes/library/World/escape_portal.tscn`): anillo, runas, obeliscos, vórtice
+    `portal_vortex.gdshader` y la luz.
+  - `Souls/Soul_0…7`: placeholders (`scenes/library/Characters/soul_npc.tscn`; cambia su `Figure` o
+    el nodo entero).
+- **Persecución (`FinalChase`, `SombraFinalChase`):**
+  - Recorrido: los puntos `Route_*` del editor.
+  - `BurstIn`: por donde irrumpe en la sala 5.
+  - `Restart_Core`: dónde espera tras una muerte.
+  - Ritmo: `catch_up_speed`, `pursue_speed`, `close_speed` y `catch_distance`. Quien corre sin
+    pararse escapa.
+  - `keep_open` y `keep_off`: lo que debe seguir abierto o apagado tras morir.
+
+## Audio
+
+Ver `docs/AUDIO.md`.
+
+- **Música adaptativa:** autoload `Music` (`scenes/audio/music_director.tscn`).
+- **Buses:** `default_bus_layout.tres`.

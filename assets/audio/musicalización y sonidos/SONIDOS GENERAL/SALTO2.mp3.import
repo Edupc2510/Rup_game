@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b5py7nsfgojnd"
+path="res://.godot/imported/SALTO2.mp3-f0234b5f2f827cfe377ccdda2abd7f25.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/SALTO2.mp3"
+dest_files=["res://.godot/imported/SALTO2.mp3-f0234b5f2f827cfe377ccdda2abd7f25.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

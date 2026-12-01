@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/music_director.gd" id="1_md"]
+[ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/MÚSICA DE EXPLORACIÓN/EXPLORACION 1.mp3" id="2_explore"]
+[ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/MÚSICA MENÚ/MENU 1.mp3" id="3_menu"]
+[ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/AMBIENTE 3.mp3" id="4_tension"]
+[ext_resource type="AudioStream" path="res://assets/audio/external/ghost_moan.mp3" id="5_souls"]
+[ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/MUSICA DE PERSECUCIÓN/persecucioin.mp3" id="6_chase"]
+[ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/AMBIENTE2.mp3" id="7_dread"]
+
+[node name="Music" type="Node"]
+script = ExtResource("1_md")
+
+[node name="Explore" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_explore")
+bus = &"Music"
+
+[node name="Menu" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_menu")
+bus = &"Music"
+
+[node name="Tension" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_tension")
+bus = &"Layers"
+
+[node name="Souls" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_souls")
+pitch_scale = 0.8
+bus = &"Layers"
+
+[node name="Chase" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_chase")
+bus = &"Layers"
+
+[node name="Dread" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_dread")
+bus = &"Layers"

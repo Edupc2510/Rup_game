@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cu41c10uwkyob"
+path="res://.godot/imported/persecucioin.mp3-2bc4273a406ef74bec95d8b1aff86c7a.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/musicalización y sonidos/MUSICA DE PERSECUCIÓN/persecucioin.mp3"
+dest_files=["res://.godot/imported/persecucioin.mp3-2bc4273a406ef74bec95d8b1aff86c7a.mp3str"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

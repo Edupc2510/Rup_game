@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cfe4ioogkb1yx"
+path="res://.godot/imported/AMBIENTE.mp3-e5c7717e8ce6667ca06d78d08477a8f5.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/AMBIENTE.mp3"
+dest_files=["res://.godot/imported/AMBIENTE.mp3-e5c7717e8ce6667ca06d78d08477a8f5.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

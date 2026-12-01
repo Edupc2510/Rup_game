@@ -31,6 +31,8 @@ extends Node
 @export var p3_resume_delay := 3.0
 ## Seconds the giant stays in sight before it sinks back (phase 3 appearance).
 @export var p3_show_time := 7.0
+## Height the camera looks at while the giant is in sight (it tilts up to show it).
+@export var p3_camera_look := 4.6
 ## Final chase to the escape portal (scripts/boss/final_chase.gd), started by the star.
 @export var final_chase: NodePath
 @export_multiline var p3_intro := "La pared revienta. La máquina entra en la galería. ¡CORRE!"
@@ -118,6 +120,10 @@ func _update_chase() -> void:
 
 func _appearance(monster: Node3D) -> void:
 	var rest := monster.position
+	# The camera lifts its gaze toward it for the moment.
+	var room: SombraRoom = _game._room()
+	var old_look: float = room.front_camera_look_height
+	room.front_camera_look_height = p3_camera_look
 	monster.position = rest + Vector3(0, -12.0, 0)
 	monster.visible = true
 	_game._sfx("monster_growl", 0.0)
@@ -143,6 +149,8 @@ func _appearance(monster: Node3D) -> void:
 	await down.finished
 	monster.visible = false
 	monster.position = rest
+	room.front_camera_look_height = old_look
+
 func _surges(delta: float, lanterns: Array[NodePath], interval: float, duration: float) -> void:
 	_surge_timer += delta
 	if not _warned and _surge_timer > interval - 1.2:

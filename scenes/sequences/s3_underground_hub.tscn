@@ -1121,10 +1121,10 @@ turn_speed = 1.9
 catch_distance = 3.4
 lose_sight_time = 2.6
 bounds = Rect2(-52, -52, 104, 104)
-step_sound = "giant_stomp"
+step_sound = "res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/sonido4.mp3"
 step_volume_db = 3.0
 step_audible_distance = 75.0
-servo_sound = "giant_servo"
+servo_sound = "res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/ABRIR O DESBLOQUEAR 2.mp3"
 stomp_shake = 0.6
 stomp_reach = 34.0
 

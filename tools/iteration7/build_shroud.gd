@@ -35,11 +35,11 @@ func _save_resources() -> void:
 	ResourceSaver.save(mass, FX + "shroud_mass.tres")
 	# The iron skeleton, almost black and rough: only edges catch the light.
 	var iron := StandardMaterial3D.new()
-	iron.albedo_color = Color(0.035, 0.035, 0.04)
-	iron.metallic = 0.75
-	iron.roughness = 0.62
+	iron.albedo_color = Color(0.018, 0.018, 0.022)
+	iron.metallic = 0.35
+	iron.roughness = 0.85
 	iron.rim_enabled = true
-	iron.rim = 0.35
+	iron.rim = 0.12
 	iron.rim_tint = 0.6
 	ResourceSaver.save(iron, FX + "shroud_skeleton.tres")
 

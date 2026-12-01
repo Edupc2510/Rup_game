@@ -39,6 +39,9 @@ var idle_phase := 0.0
 var tremor := 0.0
 ## 0..1: how much the nearby giant pulls the camera framing (see _update_camera).
 var presence := 0.0
+## The edge-of-screen darkness (devouring_darkness.gdshader) and how far it reaches at its worst.
+var _dread_mat: ShaderMaterial
+const DREAD_MAX := 0.42
 var _tremor_clock := 0.0
 
 func _ready() -> void:
@@ -51,7 +54,8 @@ func _ready() -> void:
 	audio.name = "Audio"
 	add_child(audio)
 	audio.ambience_to(-20.0, 3.0)
-	_loop_2d("wind_loop", -17.0)
+	# The cold wind of the open world (CC0, assets/audio/external/CREDITS.md).
+	_loop_path("res://assets/audio/external/cold_wind.wav", -20.0)
 	spawn = _pick_spawn()
 	_place_at_spawn()
 	var game := get_node_or_null("/root/GameState")
@@ -103,6 +107,18 @@ func _build_camera() -> void:
 	camera.make_current()
 
 func _build_ui() -> void:
+	# The Extractor's darkness at the edges of the screen: it grows as you walk into its reach
+	# (warning before any detection) and turns red when its sensor starts to fill.
+	var dread_layer := CanvasLayer.new()
+	dread_layer.layer = 0
+	add_child(dread_layer)
+	var dread := ColorRect.new()
+	dread.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dread.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dread_mat = ShaderMaterial.new()
+	_dread_mat.shader = load("res://shaders/devouring_darkness.gdshader")
+	dread.material = _dread_mat
+	dread_layer.add_child(dread)
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var root := Control.new()
@@ -158,6 +174,7 @@ func _place_at_spawn() -> void:
 
 # ---------------------------------------------------------------------------------------------
 func _process(delta: float) -> void:
+	_update_dread(delta)
 	if message_timer > 0.0:
 		message_timer -= delta
 		if message_timer <= 0.0: message.text = ""
@@ -313,3 +330,25 @@ func _loop_2d(key: String, volume_db: float) -> void:
 	add_child(player)
 	player.finished.connect(player.play)
 	player.play()
+
+func _loop_path(path: String, volume_db: float) -> void:
+	if not ResourceLoader.exists(path): return
+	var player := AudioStreamPlayer.new()
+	player.stream = load(path)
+	player.volume_db = volume_db
+	player.bus = "SFX" if AudioServer.get_bus_index("SFX") >= 0 else "Master"
+	add_child(player)
+	player.finished.connect(player.play)
+	player.play()
+
+func _update_dread(delta: float) -> void:
+	if _dread_mat == null: return
+	var near := 0.0
+	var threat := 0.0
+	for s in get_tree().get_nodes_in_group("sombra_shroud"):
+		if (s as Node3D).is_visible_in_tree(): near = maxf(near, float(s.get("proximity")))
+	for m in get_tree().get_nodes_in_group("sombra_monster"):
+		if m.has_method("get_threat"): threat = maxf(threat, float(m.get_threat()))
+	var current: float = _dread_mat.get_shader_parameter("progress") if _dread_mat.get_shader_parameter("progress") != null else 0.0
+	_dread_mat.set_shader_parameter("progress", move_toward(current, near * DREAD_MAX, delta * 0.4))
+	_dread_mat.set_shader_parameter("red", threat)

@@ -124,6 +124,8 @@ func _update_mood(gap: float) -> void:
 		_mat.set_shader_parameter("progress", lerpf(0.22, 0.74, close))
 		_mat.set_shader_parameter("red", 0.35 + 0.65 * close)
 	_game.cinematic_shake = 0.02 + close * 0.09
+	var music := get_node_or_null("/root/Music")
+	if music: music.set_darkness(0.3 + close * 0.6)
 	for p in red_lights:
 		var l := get_node_or_null(p) as Light3D
 		if l: l.light_energy = (2.0 + 2.0 * sin(_clock * 6.0)) * (0.5 + close)

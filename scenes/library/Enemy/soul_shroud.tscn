@@ -226,41 +226,41 @@ density = 0.0
 albedo = Color(0.02, 0.02, 0.03, 1)
 edge_fade = 0.8
 
-[node name="Shroud" type="Node3D" unique_id=1436505347]
+[node name="Shroud" type="Node3D" unique_id=2114136040]
 script = ExtResource("1_om40b")
 skeleton_material = ExtResource("2_w6h5c")
 
-[node name="MassCore" type="MeshInstance3D" parent="." unique_id=561092956]
+[node name="MassCore" type="MeshInstance3D" parent="." unique_id=780501122]
 transform = Transform3D(2.5, 0, 0, 0, 2.6, 0, 0, 0, 1.8, 0, 4.2, -0.7)
 material_override = ExtResource("3_dft2x")
 mesh = SubResource("SphereMesh_40dim")
 
-[node name="MassShoulderL" type="MeshInstance3D" parent="." unique_id=1707502152]
+[node name="MassShoulderL" type="MeshInstance3D" parent="." unique_id=1926734849]
 transform = Transform3D(1.3594617, -0.5494037, 0, 0.6339274, 1.1782, 0, 0, 0, 1.4, -1.9, 5.5, -0.5)
 material_override = ExtResource("3_dft2x")
 mesh = SubResource("SphereMesh_tm7v8")
 
-[node name="MassShoulderR" type="MeshInstance3D" parent="." unique_id=1428549966]
+[node name="MassShoulderR" type="MeshInstance3D" parent="." unique_id=560157436]
 transform = Transform3D(1.5035082, 0.41042417, 0, -0.5472322, 1.1276312, 0, 0, 0, 1.5, 2, 5.3, -0.4)
 material_override = ExtResource("3_dft2x")
 mesh = SubResource("SphereMesh_p3iky")
 
-[node name="MassHood" type="MeshInstance3D" parent="." unique_id=1519518536]
+[node name="MassHood" type="MeshInstance3D" parent="." unique_id=1915453466]
 transform = Transform3D(1.9, 0, 0, 0, 1.3594617, 0.7184511, 0, -0.6339274, 1.5407232, 0, 6.6, -1)
 material_override = ExtResource("3_dft2x")
 mesh = SubResource("SphereMesh_7n6xt")
 
-[node name="MassBelly" type="MeshInstance3D" parent="." unique_id=813996030]
+[node name="MassBelly" type="MeshInstance3D" parent="." unique_id=243487019]
 transform = Transform3D(1.9, 0, 0, 0, 1.5, 0, 0, 0, 1.6, 0, 2.8, -0.3)
 material_override = ExtResource("3_dft2x")
 mesh = SubResource("SphereMesh_gkdai")
 
-[node name="MassTrail" type="MeshInstance3D" parent="." unique_id=1196071479]
+[node name="MassTrail" type="MeshInstance3D" parent="." unique_id=2087735056]
 transform = Transform3D(1.6, 0, 0, 0, 1.7320508, -0.7, 0, 1, 1.2124355, 0, 3.6, -1.9)
 material_override = ExtResource("3_dft2x")
 mesh = SubResource("SphereMesh_j3dyo")
 
-[node name="DarkSmoke" type="GPUParticles3D" parent="." unique_id=389942184]
+[node name="DarkSmoke" type="GPUParticles3D" parent="." unique_id=1048046722]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
 cast_shadow = 0
 amount = 90
@@ -270,7 +270,7 @@ visibility_aabb = AABB(-12, -8, -12, 24, 24, 24)
 process_material = SubResource("ParticleProcessMaterial_e63dx")
 draw_pass_1 = SubResource("QuadMesh_eh7td")
 
-[node name="Tendrils" type="GPUParticles3D" parent="." unique_id=1000759508]
+[node name="Tendrils" type="GPUParticles3D" parent="." unique_id=93209148]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
 cast_shadow = 0
 amount = 40
@@ -280,7 +280,7 @@ visibility_aabb = AABB(-12, -8, -12, 24, 24, 24)
 process_material = SubResource("ParticleProcessMaterial_pka62")
 draw_pass_1 = SubResource("QuadMesh_404v1")
 
-[node name="GroundMist" type="GPUParticles3D" parent="." unique_id=1783319890]
+[node name="GroundMist" type="GPUParticles3D" parent="." unique_id=525800013]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 cast_shadow = 0
 amount = 50
@@ -290,7 +290,7 @@ visibility_aabb = AABB(-12, -8, -12, 24, 24, 24)
 process_material = SubResource("ParticleProcessMaterial_f186l")
 draw_pass_1 = SubResource("QuadMesh_fvaml")
 
-[node name="Souls" type="GPUParticles3D" parent="." unique_id=926674862]
+[node name="Souls" type="GPUParticles3D" parent="." unique_id=354013565]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
 cast_shadow = 0
 amount = 26
@@ -300,13 +300,13 @@ visibility_aabb = AABB(-12, -8, -12, 24, 24, 24)
 process_material = SubResource("ParticleProcessMaterial_r1yy0")
 draw_pass_1 = SubResource("QuadMesh_havck")
 
-[node name="DreadFog" type="FogVolume" parent="." unique_id=1301003578]
+[node name="DreadFog" type="FogVolume" parent="." unique_id=1490582805]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
 size = Vector3(5.5, 8, 5.5)
 shape = 0
 material = SubResource("FogMaterial_t5gd2")
 
-[node name="DreadAura" type="FogVolume" parent="." unique_id=1047306345]
+[node name="DreadAura" type="FogVolume" parent="." unique_id=125908748]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 size = Vector3(8, 4, 8)
 shape = 0

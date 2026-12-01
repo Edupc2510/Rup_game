@@ -70,11 +70,12 @@ func _run_sequence() -> void:
 	var stand := get_node(stand_point) as Node3D
 	game.autopilot_target = stand.global_position
 	var t := 0.0
-	while game.autopilot_target != null and t < 7.0:
+	while is_inside_tree() and game.autopilot_target != null and t < 7.0:
 		await get_tree().process_frame
 		t += get_process_delta_time()
 	game.autopilot_target = null
 	await _wait(0.6)
+	if not is_inside_tree(): return
 	# 2) The world trembles and darkens from the edges.
 	var rumble_player := _play(rumble, -30.0, true)
 	var steps := _footsteps()
@@ -84,10 +85,12 @@ func _run_sequence() -> void:
 	tw.tween_method(_set_darkness, 0.0, 0.55, tremble_time).set_ease(Tween.EASE_IN)
 	if rumble_player: tw.tween_property(rumble_player, "volume_db", -6.0, tremble_time)
 	await tw.finished
+	if not is_inside_tree(): return
 	var tw2 := create_tween().set_parallel(true)
 	tw2.tween_property(game, "cinematic_shake", shake_peak, devour_time)
 	tw2.tween_method(_set_darkness, 0.55, darkness_peak, devour_time).set_ease(Tween.EASE_IN)
 	await tw2.finished
+	if not is_inside_tree(): return
 	# 3) Red light behind: it is here.
 	_play(arrival_sting, -2.0)
 	_play(souls, -8.0)
@@ -101,10 +104,12 @@ func _run_sequence() -> void:
 	_mat.set_shader_parameter("red", 1.0)
 	_flicker_red()
 	await _wait(1.1)
+	if not is_inside_tree(): return
 	# 4) The star completes and the Gate opens.
 	_open_gate()
 	create_tween().tween_method(_set_darkness, darkness_peak, darkness_run, open_time)
 	await _wait(open_time)
+	if not is_inside_tree(): return
 	# 5) Run.
 	steps.set_meta("stop", true)
 	game.input_locked = false
@@ -187,6 +192,8 @@ func _build_overlay() -> void:
 
 func _set_darkness(v: float) -> void:
 	if _mat: _mat.set_shader_parameter("progress", v)
+	var music := get_node_or_null("/root/Music")
+	if music: music.set_darkness(v)
 
 func _flicker_red() -> void:
 	for p in red_lights:
@@ -221,6 +228,7 @@ func _step_loop(marker: Node, volume: float) -> void:
 	_play(footfall, volume)
 	if game: game.cinematic_shake = maxf(game.cinematic_shake, shake_peak * 0.9)
 	await _wait(randf_range(1.2, 1.7))
+	if not is_inside_tree(): return
 	_step_loop(marker, minf(-2.0, volume + 4.0))
 
 func _play(path: String, volume_db: float, loop: bool = false) -> AudioStreamPlayer:
@@ -241,4 +249,5 @@ func _set_visible(path: NodePath, on: bool) -> void:
 	if n: n.visible = on
 
 func _wait(seconds: float) -> void:
+	if not is_inside_tree(): return
 	await get_tree().create_timer(seconds).timeout

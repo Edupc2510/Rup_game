@@ -137,10 +137,10 @@ func _escape_portal() -> Node:
 	heart.position = Vector3(0, cy, -0.5)
 	heart.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add(p, heart, "Heart")
-	var key := omni(p, "PortalLight", Vector3(0, cy, 1.5), Color(1.0, 0.86, 0.66), 9.0, 26.0, true)
-	key.light_volumetric_fog_energy = 3.5
-	var shaft := spot(p, "LightShaft", Vector3(0, cy, -0.3), Vector3(0, 1.0, 16.0), Color(1.0, 0.9, 0.74), 6.0, 28.0, 32.0)
-	shaft.light_volumetric_fog_energy = 5.0
+	var key := omni(p, "PortalLight", Vector3(0, cy, 1.5), Color(1.0, 0.86, 0.66), 4.5, 24.0, true)
+	key.light_volumetric_fog_energy = 1.6
+	var shaft := spot(p, "LightShaft", Vector3(0, cy, -0.3), Vector3(0, 1.0, 16.0), Color(1.0, 0.9, 0.74), 3.0, 28.0, 30.0)
+	shaft.light_volumetric_fog_energy = 2.5
 	omni(p, "DaisGlow", Vector3(0, 1.4, 3.5), Color(1.0, 0.7, 0.4), 2.0, 9.0)
 	particles(p, "Motes", Vector3(0, 0.8, 0), Color(1.0, 0.85, 0.6), 120, 0.6, 80.0, 7.0, 0.07)
 	return p

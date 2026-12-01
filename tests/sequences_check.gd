@@ -310,6 +310,22 @@ func _discovery_cave() -> void:
 	_check(game.chapter_complete, "The crevice on the right leads out")
 	await _frames(200)
 	_check(state.current_sequence == "hub", "Out of the cave: the open world")
+	# Back with the complete star: the body walks to the Gate by itself, darkness devours the world,
+	# red light comes from behind, the Gate opens, and running through it reaches the boss.
+	state.fragments = {"installation_1": true, "installation_2": true}
+	state.entry_point = "from_hub"
+	await _load("discovery")
+	_check(game.arrived_from == "from_hub" and game.room_index == 2, "From the cave mouth, the body enters by the crevice of the Star Gate cavern")
+	var seq: Node = game.get_node("Rooms/02_LaPuertaDeLaEstrella/StarGateSequence")
+	await _frames(30)
+	_check(game.input_locked and game.autopilot_target != null, "With the star, the body walks to the Gate by itself")
+	await _until(func() -> bool: return seq._running, 60 * 25)
+	_check(seq._running and not game.input_locked and seq._mat.get_shader_parameter("progress") > 0.6, "Darkness has devoured the cavern, the Gate is open, control returns")
+	Input.action_press("move_forward")
+	await _until(func() -> bool: return state.transitioning, 60 * 8)
+	Input.action_release("move_forward")
+	await _frames(150)
+	_check(state.current_sequence == "boss", "Running through the open Gate leads to the Extraction Core")
 
 # =============================================================================================
 func _interaction_tutorial() -> void:
@@ -424,7 +440,7 @@ func _hub() -> void:
 	_check(remains != null and remains.get_node("ToFirstCrater").get_child_count() >= 5 and remains.get_node("ToSecondCrater").get_child_count() >= 5,
 		"Fragments of the old railway lead toward both craters")
 	var giant: SombraMonster = game.get_node("Extractor")
-	_check(giant.scale.x >= 3.0 and giant.step_sound == "giant_stomp" and giant.stomp_shake > 0.0, "The Extractor is a giant with heavy, ground-shaking steps")
+	_check(giant.scale.x >= 3.0 and giant.step_sound.ends_with("sonido4.mp3") and giant.stomp_shake > 0.0, "The Extractor is a giant with heavy, ground-shaking steps")
 	game.tremor = 0.0
 	game.on_monster_footfall(game.body.global_position + Vector3(60, 0, 0), giant.stomp_shake, giant.stomp_reach)
 	var far_tremor: float = game.tremor
@@ -437,16 +453,16 @@ func _hub() -> void:
 	_check(game.tremor == 0.0, "The tremor dies out between steps (no constant shaking)")
 	game.tremor = 0.0
 	await _frames(20)
-	_check(game.spawn != null and game.spawn.spawn_id == "arrival", "The body appears in the arrival crater")
+	_check(game.spawn != null and game.spawn.spawn_id == "cave", "Out of the cave, the body appears at its mouth")
 	_check(game.body.is_on_floor(), "It stands on the crater floor")
 	var doors := get_nodes_in_group("sombra_sequence_door")
-	_check(doors.size() == 3, "Two installation entrances and the core gate")
+	_check(doors.size() == 3, "Two installation entrances and the cave mouth")
 	var core: SombraSequenceDoor
 	var entrance_1: SombraSequenceDoor
 	for d in doors:
-		if d.target_sequence == "boss": core = d
+		if d.target_sequence == "discovery": core = d
 		if d.target_sequence == "installation_1": entrance_1 = d
-	_check(core.try_enter() == core.locked_message, "Without the star the core stays shut")
+	_check(core.auto_enter and core.entry_point == "from_hub" and game.get_node_or_null("ExtractionCore/CoreGate") == null, "The cave mouth is a walk-in entrance; there is no second giant door")
 	# Walking: the body moves and the camera follows.
 	var start: Vector3 = game.body.global_position
 	Input.action_press("move_right")
@@ -503,10 +519,12 @@ func _hub() -> void:
 	for d in get_nodes_in_group("sombra_sequence_door"):
 		if d.guarded_fragment != "": _check(d.try_enter() == d.done_message, "A finished installation stays closed (%s)" % d.target_sequence)
 	for d in get_nodes_in_group("sombra_sequence_door"):
-		if d.target_sequence == "boss":
+		if d.target_sequence == "discovery":
 			d.try_enter()
 	await _frames(150)
-	_check(state.current_sequence == "boss", "With the complete star the core opens")
+	var cave = current_scene
+	_check(state.current_sequence == "discovery" and cave.get("arrived_from") == "from_hub" and cave.get("room_index") == 2, "With the star, the cave mouth leads back to the Star Gate")
+	_check(cave.find_child("StarGateSequence", true, false) != null, "The return sequence runs in the cavern")
 
 # =============================================================================================
 func _installation_1() -> void:

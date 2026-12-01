@@ -87,11 +87,11 @@ const STATE_NAMES := ["DORMANT", "PATROL", "INVESTIGATE", "CHASE", "SEARCH", "RE
 @export_group("Sound")
 @export var step_stride := 2.2
 @export var growl_interval := Vector2(9.0, 17.0)
-## Footfall sound (assets/audio/<key>.wav) and how far it carries. A giant uses "giant_stomp".
+## Footfall sound (a key of assets/audio/<key>.wav or a full res:// path) and how far it carries.
 @export var step_sound := "monster_step"
 @export var step_volume_db := -2.0
 @export var step_audible_distance := 60.0
-## Hydraulics heard between footfalls (empty: none), e.g. "giant_servo".
+## Mechanical sound between footfalls (empty: none).
 @export var servo_sound := ""
 ## Each footfall shakes the camera of the game (0 = never). The game scales it by distance:
 ## nothing beyond `stomp_reach` metres, strongest next to the foot.
@@ -138,6 +138,7 @@ var _route_index := -1
 func _ready() -> void:
 	if Engine.is_editor_hint(): return
 	add_to_group("sombra_monster")
+	add_to_group("sombra_threat")
 	_initial_transform = global_transform
 	for path in chase_route:
 		var point := get_node_or_null(path) as Node3D
@@ -162,7 +163,8 @@ func _ready() -> void:
 	if servo_sound != "": _servo_player = _make_3d_player(servo_sound, step_volume_db - 9.0, step_audible_distance * 0.6)
 	_growl_player = _make_3d_player("monster_growl", 0.0, 90.0)
 	_chase_player = AudioStreamPlayer.new()
-	_chase_player.stream = _load_sound("chase_loop")
+	# With the adaptive music (autoload "Music") the chase music lives there; this one stays silent.
+	_chase_player.stream = null if get_node_or_null("/root/Music") else _load_sound("chase_loop")
 	_chase_player.volume_db = -60.0
 	_chase_player.bus = "SFX" if AudioServer.get_bus_index("SFX") >= 0 else "Master"
 	add_child(_chase_player)
@@ -601,5 +603,6 @@ func _make_3d_player(key: String, volume_db: float, max_distance: float) -> Audi
 	return p
 
 static func _load_sound(key: String) -> AudioStream:
-	var path := "res://assets/audio/%s.wav" % key
+	# A key, or a full path to any sound (e.g. the mp3s in assets/audio/musicalización y sonidos).
+	var path := key if key.begins_with("res://") else "res://assets/audio/%s.wav" % key
 	return load(path) as AudioStream if ResourceLoader.exists(path) else null

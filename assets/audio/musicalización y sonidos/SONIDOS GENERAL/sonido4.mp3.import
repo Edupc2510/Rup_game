@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b0ehsmlp1m04h"
+path="res://.godot/imported/sonido4.mp3-79c675a8b2d18822689ce9188c30ab2b.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/sonido4.mp3"
+dest_files=["res://.godot/imported/sonido4.mp3-79c675a8b2d18822689ce9188c30ab2b.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

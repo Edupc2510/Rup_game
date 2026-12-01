@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://vx5kgisybctu"
+path="res://.godot/imported/interfaz4.mp3-fcba3190c77a07763487f9f34b54fc3d.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/musicalización y sonidos/MÚSICA MENÚ/interfaz4.mp3"
+dest_files=["res://.godot/imported/interfaz4.mp3-fcba3190c77a07763487f9f34b54fc3d.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

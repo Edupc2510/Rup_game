@@ -22,6 +22,10 @@ extends Node3D
 ## The red sensor (the parent's "Eye"): size and glow so it reads through the smoke.
 @export var eye_scale := 1.7
 @export var eye_glow := 6.0
+## The souls inside it: voices heard around the mass (3D, louder the closer you are).
+@export var voices := "res://assets/audio/external/ghost_moan.mp3"
+@export var voices_db := -6.0
+@export var voices_reach := 45.0
 ## 0..1: how present the creature is (cinematics fade it in/out). 1 = fully there.
 @export_range(0.0, 1.0, 0.01) var presence := 1.0:
 	set(value):
@@ -40,6 +44,7 @@ func _ready() -> void:
 		_aura_material = (aura.material as FogMaterial).duplicate()
 		aura.material = _aura_material
 	if skeleton_material: _darken(get_parent())
+	_start_voices()
 	_apply_presence()
 	# The red sensor must read through the smoke: bigger, brighter, with its own halo in the fog.
 	var eye := get_parent().find_child("Eye", true, false) as MeshInstance3D
@@ -87,3 +92,17 @@ func _apply_presence() -> void:
 			(child as FogVolume).visible = presence > 0.02
 		elif child is MeshInstance3D:
 			(child as MeshInstance3D).transparency = 1.0 - presence
+
+func _start_voices() -> void:
+	if voices == "" or not ResourceLoader.exists(voices): return
+	var p := AudioStreamPlayer3D.new()
+	p.name = "SoulVoices"
+	p.stream = load(voices)
+	p.volume_db = voices_db
+	p.max_distance = voices_reach
+	p.unit_size = 12.0
+	p.pitch_scale = 0.72
+	p.position = Vector3(0, 4.5, 0)
+	p.bus = "SFX" if AudioServer.get_bus_index("SFX") >= 0 else "Master"
+	add_child(p)
+	p.play()

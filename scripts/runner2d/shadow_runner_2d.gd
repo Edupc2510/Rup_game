@@ -542,6 +542,7 @@ func _start_chase(text: String) -> void:
 var _chase_music: AudioStreamPlayer
 
 func _start_chase_music() -> void:
+	if get_node_or_null("/root/Music"): return   # the adaptive music plays the chase layer
 	if _chase_music == null:
 		_chase_music = AudioStreamPlayer.new()
 		_chase_music.stream = load("res://assets/audio/chase_loop.wav") if ResourceLoader.exists("res://assets/audio/chase_loop.wav") else null
