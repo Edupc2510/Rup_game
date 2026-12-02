@@ -1393,17 +1393,24 @@ func _platform_under_shadow() -> Dictionary:
 ## carries its shadow passenger (a moving platform for the shadow).
 func _carry_riding_shadow(riding: Dictionary) -> void:
 	if riding.is_empty() or not shadow_deployed: return
+	# One object can cast a silhouette on two walls (a plank in a corner): the shadow rides the one
+	# that moved least, never its twin on the other wall (iteration 9).
+	var best := {}
+	var best_moved := INF
 	for platform in shadow_platforms:
 		if platform.get("id", -1) != riding.id: continue
 		# Use the edge that did not get clipped by the light square to measure the movement.
 		var moved: float = float(platform.u_min) - float(riding.u_min)
 		if absf(float(platform.u_max) - float(riding.u_max)) < absf(moved): moved = float(platform.u_max) - float(riding.u_max)
-		shadow_u += moved
-		shadow_y = platform.y_max
-		shadow_vy = 0.0
-		shadow_grounded = true
-		_place_shadow_visual()
-		return
+		if absf(moved) < absf(best_moved):
+			best = platform
+			best_moved = moved
+	if best.is_empty(): return
+	shadow_u += best_moved
+	shadow_y = best.y_max
+	shadow_vy = 0.0
+	shadow_grounded = true
+	_place_shadow_visual()
 
 ## Iteration 8 — a solid silhouette that ends up over the deployed shadow (the body pushed a crate
 ## into it, a light came on over it, a column rose into it). Before, the shadow was put on top of

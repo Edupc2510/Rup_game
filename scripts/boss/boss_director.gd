@@ -1,12 +1,14 @@
 extends Node
 ## Final boss choreography for scenes/sequences/s6_extraction_core.tscn. Child of the main.gd
 ## root. Each phase belongs to one room; everything it touches is assigned in the Inspector.
-##   Phase 1 (presentation): the Extractor watches from behind a grate and chokes the lanterns
-##     every `p1_surge_interval` seconds; its searchlight kills on sight (ranged_catch).
-##   Phase 2 (puzzles under pressure): it patrols the pump hall and keeps cutting the power.
-##   Phase 3 (final chase): it hunts the body through the extraction corridor.
-##   Phase 4 (the core): placing the complete star overloads the core, the machine dies and the
-##     portal opens (the room is is_final_room with next_sequence = "ending").
+## There is ONE Extractor in the level (the core's); the phases move it, never copy it.
+##   Phase 1 (the antechamber): felt, not seen; it chokes the lanterns every `p1_surge_interval`
+##     seconds; its eyes (red cameras) catch.
+##   Phase 2 (the pump hall): its red windows; optional power surges (`p2_lanterns`).
+##   Phase 3 (the gallery): it rises once at `p3_rise_point` and looks; its gaze (`p3_gaze`) catches
+##     whoever is not in cover; then it sinks and goes back to the core.
+##   Phase 4 (the core): placing the complete star opens the way out and the portal and wakes it:
+##     the final chase (scripts/boss/final_chase.gd).
 
 @export_group("Phase 1 · Presentation")
 @export var p1_room := 1
@@ -33,6 +35,13 @@ extends Node
 @export var p3_show_time := 7.0
 ## Height the camera looks at while the giant is in sight (it tilts up to show it).
 @export var p3_camera_look := 4.6
+## Where the giant rises in the gallery (a Marker3D): there is only ONE Extractor in the level
+## (the core's); for its appearance it is brought here and taken back afterwards.
+@export var p3_rise_point: NodePath
+## Metres below the rise point it comes up from.
+@export var p3_rise_depth := 12.0
+## Its gaze while it looks (a SombraRedLight, inactive until then): the body must be in cover.
+@export var p3_gaze: NodePath
 ## Final chase to the escape portal (scripts/boss/final_chase.gd), started by the star.
 @export var final_chase: NodePath
 @export_multiline var p3_intro := "La pared revienta. La máquina entra en la galería. ¡CORRE!"
@@ -95,12 +104,15 @@ func _enter(index: int) -> void:
 func _on_room_restarted(index: int) -> void:
 	_surge_timer = 0.0
 	_warned = false
-	if index == p3_room: _arm_chase()
+	if index == p3_room:
+		_end_appearance()
+		_arm_chase()
 
-## Phase 3 (iteration 7): the one time the Extractor is truly seen before the end. The gallery is
-## quiet until the body crosses `p3_trigger_offset`; then the giant rises at the far end of the
-## gallery, its red sensor sweeps the room, and after `p3_show_time` it sinks back into the dark.
-## It does not hunt here: the moment is for awe; the danger remains the room's own mechanisms.
+## Phase 3 (iteration 7, iteration 9): the one time the Extractor is truly seen before the end.
+## The gallery is quiet until the body crosses `p3_trigger_offset`; then the giant rises at
+## `p3_rise_point`, its gaze (`p3_gaze`, a red light that catches) sweeps the gallery for
+## `p3_show_time` — only cover (a machine between it and the body) or a locker saves the body —
+## and it sinks back into the dark. It does not walk or hunt here.
 func _arm_chase() -> void:
 	_chase_armed = true
 	_chase_started = false
@@ -108,6 +120,45 @@ func _arm_chase() -> void:
 	if monster == null: return
 	if monster is SombraMonster: (monster as SombraMonster).active = false
 	monster.visible = false
+
+var _serial := 0
+var _tweens: Array[Tween] = []
+var _home := Transform3D()
+var _home_saved := false
+var _look_saved := -1.0
+var _appearing := false
+
+## True while the giant is up in the gallery (rising, looking or sinking).
+func is_appearing() -> bool:
+	return _appearing
+
+func _gaze(on: bool) -> void:
+	var gaze := get_node_or_null(p3_gaze)
+	if gaze: gaze.set("active", on)
+
+## Puts everything of an appearance back (a death in the middle of it, or its end).
+func _end_appearance() -> void:
+	_serial += 1
+	for tw in _tweens:
+		if tw and tw.is_valid(): tw.kill()
+	_tweens.clear()
+	_gaze(false)
+	var monster := get_node_or_null(p3_monster) as Node3D
+	if monster and _home_saved:
+		monster.visible = false
+		monster.global_transform = _home
+		var body := monster.get_node_or_null("Body") as Node3D
+		if body: body.rotation.y = 0.0
+	if _look_saved >= -0.5 and p3_room - 1 < _game.rooms.size():
+		(_game.rooms[p3_room - 1] as SombraRoom).front_camera_look_height = _look_saved
+	_look_saved = -1.0
+	if _game: _game.cinematic_shake = 0.0
+	_appearing = false
+
+func _tween() -> Tween:
+	var tw := create_tween()
+	_tweens.append(tw)
+	return tw
 
 func _update_chase() -> void:
 	var monster := get_node_or_null(p3_monster) as Node3D
@@ -119,37 +170,46 @@ func _update_chase() -> void:
 		_appearance(monster)
 
 func _appearance(monster: Node3D) -> void:
-	var rest := monster.position
+	_serial += 1
+	var serial := _serial
+	_appearing = true
+	if not _home_saved:
+		_home = monster.global_transform
+		_home_saved = true
+	var point := get_node_or_null(p3_rise_point) as Node3D
+	var rest := Transform3D(_home.basis, point.global_position) if point else _home
 	# The camera lifts its gaze toward it for the moment.
 	var room: SombraRoom = _game._room()
-	var old_look: float = room.front_camera_look_height
+	_look_saved = room.front_camera_look_height
 	room.front_camera_look_height = p3_camera_look
-	monster.position = rest + Vector3(0, -12.0, 0)
+	monster.global_transform = rest.translated(Vector3(0, -p3_rise_depth, 0))
 	monster.visible = true
 	_game._sfx("monster_growl", 0.0)
 	_say(p3_intro, 4.0)
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(monster, "position", rest, 3.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var tw := _tween().set_parallel(true)
+	tw.tween_property(monster, "global_position:y", rest.origin.y, 3.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(_game, "cinematic_shake", 0.14, 1.6)
 	await tw.finished
+	if serial != _serial: return
 	_game.cinematic_shake = 0.03
-	# It looks around: the sensor sweeps across the gallery.
+	# It looks around: its gaze sweeps the gallery floor, its head turns with it.
+	_gaze(true)
 	var body := monster.get_node_or_null("Body") as Node3D
 	if body:
-		var look := create_tween()
+		var look := _tween()
 		look.tween_property(body, "rotation:y", 0.7, p3_show_time * 0.3).set_trans(Tween.TRANS_SINE)
 		look.tween_property(body, "rotation:y", -0.7, p3_show_time * 0.4).set_trans(Tween.TRANS_SINE)
 		look.tween_property(body, "rotation:y", 0.0, p3_show_time * 0.3).set_trans(Tween.TRANS_SINE)
 	await get_tree().create_timer(p3_show_time).timeout
-	if not is_inside_tree(): return
+	if not is_inside_tree() or serial != _serial: return
+	_gaze(false)
 	_game._sfx("monster_growl", -4.0)
-	var down := create_tween().set_parallel(true)
-	down.tween_property(monster, "position", rest + Vector3(0, -14.0, 0), 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var down := _tween().set_parallel(true)
+	down.tween_property(monster, "global_position:y", rest.origin.y - p3_rise_depth - 2.0, 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	down.tween_property(_game, "cinematic_shake", 0.0, 3.0)
 	await down.finished
-	monster.visible = false
-	monster.position = rest
-	room.front_camera_look_height = old_look
+	if serial != _serial: return
+	_end_appearance()
 
 func _surges(delta: float, lanterns: Array[NodePath], interval: float, duration: float) -> void:
 	_surge_timer += delta

@@ -50,17 +50,28 @@ func _run() -> void:
 	quit(1 if failures > 0 else 0)
 
 # ---------------------------------------------------------------------------------------------
-## Prepares room 2 of the second installation (LEFT and BACK lanterns meeting at the corner),
-## both lights steady. Returns the room.
+## Prepares a room with a LEFT and a BACK lantern meeting at the corner, both lights steady: room 3
+## of the second installation («El apagón», iteration 9), its lanterns set where the old test room
+## had them (LEFT at (-6, -6), BACK at (-6, -3), 8 m squares). Crates a and b are the test crates.
+## Returns the room.
 func _two_lights_room() -> SombraRoom:
 	await _load("installation_2")
-	game._enter_room(2)
-	var r2: SombraRoom = game.rooms[1]
-	for name in ["LeftLantern", "BackLantern"]:
-		var lamp: SombraLantern = r2.get_node(name)
+	var r2: SombraRoom = game.rooms[2]
+	game.body.global_position = r2.get_spawn_position() + Vector3(0, 0.1, 0)
+	game._enter_room(3)
+	var cz := r2.get_center_z()
+	for item in [["Puzzle/LinternaIzquierda", Vector3(-6.0, 0.05, cz - 6.0)], ["Puzzle/LinternaFondo", Vector3(-6.0, 0.05, cz - 3.0)]]:
+		var lamp: SombraLantern = r2.get_node(item[0])
 		lamp.blink_on_time = 0.0
 		lamp.blink_off_time = 0.0
+		lamp.light_size = 8.0
+		lamp.global_position = item[1]
 		lamp.lit = true
+	# Out of the way: the crates (the scenarios put them where they need them) and the planks.
+	(r2.get_node("Puzzle/CajaA") as Node3D).global_position = Vector3(6.5, 0, cz + 7.5)
+	(r2.get_node("Puzzle/CajaB") as Node3D).global_position = Vector3(8.5, 0, cz + 7.5)
+	for n in ["Puzzle/TablaEsquina", "Puzzle/TablaColgante", "Puzzle/Palanca"]:
+		(r2.get_node(n) as Node3D).global_position.y += 30.0
 	game.projection_dirty = true
 	await _frames(40)
 	return r2
@@ -154,8 +165,8 @@ func _contiguous_lights() -> void:
 	_check(worst_turn < 0.6 and worst_move < 0.2, "The shadow camera turns around the corner continuously (%.3f m, %.2f° per cm)" % [worst_move, worst_turn])
 	# Two squares on the same wall, of different sizes, touching.
 	game._recall_shadow("")
-	var left: SombraLantern = r2.get_node("LeftLantern")
-	var back_lamp: SombraLantern = r2.get_node("BackLantern")
+	var left: SombraLantern = r2.get_node("Puzzle/LinternaIzquierda")
+	var back_lamp: SombraLantern = r2.get_node("Puzzle/LinternaFondo")
 	left.facing = "BACK"
 	left.light_size = 5.0
 	var back_center: float = game._lamp_zone(back_lamp).u_max
@@ -363,12 +374,12 @@ func _crate_push() -> void:
 	print("Crate silhouette vs shadow · push, crush against the light's end, crush between two")
 	for scenario in ["edge", "between", "appear", "ride"]:
 		var r2 := await _two_lights_room()
-		var back_lamp: SombraLantern = r2.get_node("BackLantern")
+		var back_lamp: SombraLantern = r2.get_node("Puzzle/LinternaFondo")
 		var back_z: float = r2.get_back_z()
-		var crate: SombraMovableBox = r2.get_node("Crate")
+		var crate: SombraMovableBox = r2.get_node("Puzzle/CajaA")
 		crate.global_position = Vector3(-8.2, crate.global_position.y, back_z + 1.6)
 		if scenario == "between":
-			var other: SombraMovableBox = game.rooms[0].get_node("StepCrate")
+			var other: SombraMovableBox = r2.get_node("Puzzle/CajaB")
 			other.global_position = Vector3(-3.0, other.global_position.y, back_z + 1.6)
 		game.projection_dirty = true
 		await _frames(5)
@@ -454,7 +465,7 @@ func _drawn_ok() -> bool:
 func _orientation() -> void:
 	print("Orientation · front/back from the body, A/D persist, W/S/jump keep it")
 	var r2 := await _two_lights_room()
-	var back_lamp: SombraLantern = r2.get_node("BackLantern")
+	var back_lamp: SombraLantern = r2.get_node("Puzzle/LinternaFondo")
 	var spot := Vector3(-5.5, 0.1, back_lamp.global_position.z - 2.0)
 	# body yaw -> expected view on the BACK wall (BACK is at -z: facing it = yaw PI)
 	var cases := [[PI, "down", "facing the wall -> seen from the front"], [0.0, "up", "back to the wall -> seen from the back"], [PI / 2.0, "right", "facing +x -> right"], [-PI / 2.0, "left", "facing -x -> left"]]

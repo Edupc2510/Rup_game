@@ -152,6 +152,110 @@ robóticas viejas colgadas del techo, `Ojos/Ojo_1..3`) barren el suelo de delant
 a su ritmo; entre sus franjas hay suelo seguro. Si la luz te alcanza, te atrapa y la sala se
 reinicia. Las taquillas siguen sirviendo para esconderse.
 
+### Instalación 2, «La corriente» — construida (sin dibujo, con los patrones de los anteriores)
+
+Escena `s5_installation_2.tscn`. El constructor `tools/iteration9/build_instalacion_2.gd` sustituye
+las salas 1 a 3. La sala 4 (el segundo fragmento) se conserva y ahora se entra por su izquierda. El
+nivel se lee **de izquierda a derecha**. Prueba completa: `tests/instalacion_2_check.gd`. En ella
+el cuerpo empuja cada caja y lámpara, y la sombra trepa y corre con las teclas.
+
+**Regla de la instalación: lámparas y conductos comparten la corriente** (`SombraPowerLine`).
+Mientras la lámpara brilla, sus conductos soplan; cuando se apaga, callan. La sombra trabaja con
+luz. Cuando la luz muere, la sombra vuelve sola al cuerpo, y el cuerpo cruza a oscuras. Así se
+pasa de la sombra al cuerpo en cada respiración de la luz.
+
+**Suelos:** hormigón con partes hundidas (bordes rotos con varillas y trozos de losa colgando,
+caída al nivel de abajo con luz fría). Un borde invisible impide caer.
+
+**Sala 1, «La lámpara que respira».** Lámpara parpadeante (4 s encendida, 3 s apagada). El suelo se
+ha hundido delante a la derecha.
+
+| Elemento | Función | Dónde |
+| --- | --- | --- |
+| Linterna | Respira sola; ilumina la pared del fondo | Delante, a la izquierda |
+| Caja fija | Primer escalón de la sombra | Fondo, izquierda |
+| Caja alta | Movible: el cuerpo la lleva hasta la caja fija | Delante; se empuja hacia el fondo |
+| Palanca (torre) | Abre la puerta enrejada | Junto a la caja alta |
+| Humos | Van con la lámpara: soplan mientras brilla | Delante de la puerta de salida |
+
+**Solución:** empujar la caja alta al fondo → soltar la sombra justo al encenderse la luz → caja
+fija → caja alta → palanca (en una sola respiración) → la luz muere, la sombra vuelve → cruzar los
+humos a oscuras.
+
+**Sala 2, «El relevo».** Tres lámparas en la pared del fondo se pasan la corriente. Cada una brilla
+3 s de cada 6 y la siguiente se enciende 2 s después, así que dos lámparas seguidas coinciden 1 s.
+Hay un abismo delante.
+
+| Elemento | Función | Dónde |
+| --- | --- | --- |
+| Linternas 1, 2, 3 | Una ola de luz de izquierda a derecha | Pared del fondo |
+| Linterna 2 | Empujable; empieza torcida y su luz deja huecos; contra el tope (bolardo) toca a sus vecinas | Centro |
+| Pinchos | Solo en el mundo de la sombra | Centro de la pared del fondo |
+| Caja | Movible: escalón sobre los pinchos | Izquierda; se empuja al centro y al fondo |
+| Palanca (baja) | Abre la puerta | Derecha |
+| Humos | Van con la lámpara 3 | Delante de la puerta |
+
+**Solución:** empujar la lámpara 2 hasta el tope → la caja ante los pinchos → soltar la sombra
+cuando se enciende la lámpara 1 → esperar al borde de su luz → con la 2 encendida, saltar a la caja
+y pasar los pinchos → con la 3, llegar a la palanca → cruzar los humos cuando la 3 se apaga.
+
+**Sala 3, «El apagón».** Dos paredes, dos alientos. El centro de la sala se ha hundido: queda un
+anillo de suelo alrededor de un pozo.
+
+| Elemento | Función | Dónde |
+| --- | --- | --- |
+| Linterna izquierda | Respira, salvo mientras alguien pisa la placa (entonces no se apaga) | Fondo izquierdo |
+| Linterna del fondo | Respira a su ritmo (2,5 s encendida, 3,5 s apagada) | Izquierda |
+| Placa | Mantiene encendida la linterna izquierda | Junto a la pared izquierda |
+| Cajas a, b | Movibles: escalones contra la pared izquierda | Delante a la izquierda |
+| Tabla de la esquina | Su silueta cae en las dos paredes: un saliente que dobla la esquina | Esquina del fondo izquierdo |
+| Tabla colgada + palanca | Abre la puerta | Pared del fondo |
+| Humos | Corriente **invertida**: soplan cuando la linterna del fondo se apaga | Delante de la puerta |
+
+**Solución:** empujar b y a contra la pared izquierda → pisar la placa → soltar la sombra → a → b →
+tabla de la esquina → esperar a que se encienda la pared del fondo → doblar la esquina, saltar a la
+tabla colgada, palanca → volver al cuerpo → cruzar los humos mientras la luz del fondo brilla.
+
+### Nivel del jefe, «El núcleo de extracción» — salas 1 a 3 reconstruidas
+
+Escena `s6_extraction_core.tscn`. El constructor `tools/iteration9/build_jefe.gd` sustituye las
+salas 1 a 3. El núcleo, el portal, la persecución final y el director se conservan. Prueba completa:
+`tests/jefe_check.gd`, que juega las salas, el núcleo, la estrella y la huida.
+
+**Un solo gigante.** En todo el nivel hay un único Extractor: `Rooms/04_TheCore/Extractor_Core`.
+- **Salas 1 y 2:** se siente: pasos tras el muro, su sombra y su niebla (`Presence`); sus ojos y sus
+  ventanas atrapan.
+- **Sala 3:** el director lo lleva al pozo (`Aparicion`), lo levanta, mira con su `Mirada` y lo
+  devuelve al núcleo.
+- **Sala 4:** despierta con la estrella para la persecución final.
+
+**Suelos:** hormigón roto con caídas; abajo, brasas rojas y vapor (su guarida).
+
+**Sala 1, «La antesala».** El suelo se ha hundido al fondo a la izquierda, hacia su guarida. Dos
+ojos (las cámaras robóticas del tutorial del cuerpo) barren el paso.
+- La linterna (E) está bajo el primer ojo: hay que encenderla cuando mira hacia otro lado.
+- El cuerpo empuja la caja alta contra la pared derecha, junto a la fija.
+- La sombra trepa a la palanca, que abre la puerta. El cuerpo, mientras tanto, espera donde no
+  llegan los ojos.
+- El gigante ahoga la linterna cada 11 s (`BossDirector.p1_surge_interval`).
+- Para salir, hay que cruzar el carril del segundo ojo cuando mira al otro lado.
+
+**Sala 2, «La sala de bombas».** Sus tres ventanas rojas iluminan el suelo por turnos. Cada una cae
+sobre un sitio clave: el punto desde donde se suelta la sombra a la izquierda, la placa y el camino
+de salida. La puerta necesita dos palancas:
+- **A, en la pared izquierda.** La linterna se enciende con E; la sombra trepa por dos bloques fijos.
+- **B, en la pared del fondo.** Su lámpara solo arde mientras el cuerpo pisa la placa. El cuerpo
+  empuja antes una caja ante los pinchos, para que la sombra la use de escalón.
+
+Cada paso de la sombra se hace entre dos turnos de la ventana que vigila al cuerpo.
+
+**Sala 3, «La galería».** Al pasar la entrada, el gigante se alza del pozo del fondo y mira: su
+mirada roja barre toda la galería. Solo se salva quien está detrás de una máquina (`Cobertura`) o
+dentro de una taquilla. Luego se hunde. Después:
+- la sombra trepa (caja fija y caja alta, que empuja el cuerpo) hasta la palanca que detiene 8 s la
+  cortina de humo;
+- el cuerpo corre por la puerta del fondo hacia el núcleo.
+
 ## Dudas abiertas
 
 1. ~~Dónde va «Antes de la puerta»~~: primera sala de la cueva (resuelto).
@@ -174,6 +278,9 @@ reinicia. Las taquillas siguen sirviendo para esconderse.
 13. **Tutorial del cuerpo, laberinto:** dos pasos del dibujo eran más estrechos que el muñeco (el
     hueco de arriba del muro central y el de debajo del muro largo de la izquierda). Se han
     ensanchado un poco sin cambiar la forma.
+14. **Instalación 2 y jefe:** no tenían dibujo. Se han diseñado con los patrones de los niveles
+    dibujados (suelos irregulares, piezas con letra, salida a la derecha y alternancia entre sombra
+    y cuerpo). Si se dibujan después, se rehacen con ese dibujo.
 
 ## Regla de puertas congruentes
 
@@ -190,6 +297,9 @@ Una puerta de salida y la de entrada de la sala siguiente son las dos bocas del 
 | Instalación 1: sala 3 → sala 4 | Derecha | Izquierda | Marco de madera; cajas de cartón / bombilla muerta y tabla caída |
 | Tutorial del cuerpo: sala 1 → sala 2 | Derecha | Izquierda | Galería de mina |
 | Tutorial del cuerpo: sala 2 → sala 3 | Derecha | Izquierda | Galería de mina / puerta industrial del almacén |
+| Instalación 2: salas 1 → 2 → 3 → 4 | Derecha | Izquierda | Puerta enrejada; marcos de madera en yeso azul |
+| Jefe: salas 1 → 2 → 3 | Derecha | Izquierda | Puerta enrejada; pórticos industriales de acero |
+| Jefe: sala 3 → núcleo | Fondo | Delante | Pasillo real (como antes) |
 
 Las puertas de la instalación salen de `_plaster_passage` (estilo `plaster`, variantes 0 a 3: como la
 puerta de la sala 1, con yeso azul, marco de madera oscura y luz fría al fondo) y las de mina de

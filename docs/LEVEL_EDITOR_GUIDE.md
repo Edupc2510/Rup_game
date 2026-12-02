@@ -513,12 +513,22 @@ ninguna escena lleva a él: solo se abre desde el menú F1 («(Referencia) …»
 
 ## Nivel del jefe (`s6_extraction_core.tscn`)
 
-- **Salas 1 y 2:** no hay monstruo.
-  - Peligro: ventanas rojas y el barrido `RedSweep`, que ahora atrapa (`CATCH`).
+Las salas 1 a 3 (`01_LaAntesala`, `02_LaSalaDeBombas`, `03_LaGaleria`) las genera
+`tools/iteration9/build_jefe.gd`. Su diseño está en `docs/LEVEL_DESIGN_REFERENCIAS.md`.
+
+- **Un solo gigante:** `Rooms/04_TheCore/Extractor_Core`. No añadas otro: el director lo lleva a la
+  galería para su aparición y lo devuelve al núcleo.
+- **Salas 1 y 2:** el gigante no está.
+  - Peligro: sus ojos (`Ojos/Ojo_*`, cámaras con `Aim` y `Mount`, como en el tutorial del cuerpo) y
+    sus ventanas rojas (`VentanasRojas`). Todos atrapan (`CATCH`).
   - Presencia: `Presence` (`SombraPresence`) con pasos tras el muro, su sombra cruzando la luz
     (`ShadowCaster`), niebla `DarkFog` y el destello `Glint`.
-- **Sala 3:** su única gran aparición (`BossDirector`: `p3_show_time`, `p3_camera_look`). Surge al
-  fondo, mira la sala y se hunde.
+- **Sala 3:** su única gran aparición (`BossDirector`).
+  - Dónde surge: `p3_rise_point`, el Marker3D `Aparicion` en el pozo. `p3_rise_depth` es cuánto sube.
+  - Su mirada: `p3_gaze`, la luz roja `Mirada`. Está inactiva y solo se enciende mientras mira.
+  - Tiempos y cámara: `p3_show_time`, `p3_camera_look`, `p3_trigger_offset`.
+  - Atrapa a quien no esté detrás de algo sólido (`Cobertura/Maquina_*`) o en una taquilla. Si mueres
+    durante la aparición, la sala se reinicia y vuelve a ocurrir.
 - **Sala 4:** colocar la estrella abre `ExitDoor` y el portal, y despierta al gigante.
 - **Sala 5 (`05_ElPortal`):**
   - `EscapePortal` (`scenes/library/World/escape_portal.tscn`): anillo, runas, obeliscos, vórtice
@@ -636,3 +646,31 @@ Ver `docs/AUDIO.md`.
   son instancias: son locales a `s4_installation_1.tscn`. Edítalas en esa escena.
 - **Ambiente de la instalación** (`_dress` en `build_instalacion_1.gd`): yeso azul, postes de madera
   y luz fría que entra por la puerta de salida (`DoorwayLight`). Ver `docs/LEVEL_DESIGN_REFERENCIAS.md`.
+
+### Piezas nuevas (Instalación 2 y jefe)
+
+- **`SombraPowerLine`** (`scripts/library/sombra_power_line.gd`): una lámpara y unos humos en la
+  misma corriente. Al empezar la escena, los humos copian el ritmo de parpadeo de `lamp`:
+  - `WHILE_LIT`: soplan mientras la lámpara brilla.
+  - `WHILE_DARK`: soplan mientras está apagada (la corriente invertida de la sala 3).
+
+  Para cambiar el ritmo, cambia solo los tiempos de la lámpara (`blink_on_time`, `blink_off_time`,
+  `blink_offset`); los humos lo siguen. Los humos conservan su aviso ámbar antes de soplar. El cable
+  del suelo (`CableCorriente`) es solo decoración para que se lea la conexión.
+- **Suelos rotos de hormigón:**
+  - `Suelo` es un `CSGPolygon3D`: edita sus puntos en el Inspector.
+  - En la sala 3 de la Instalación 2, `Suelo` es un `CSGCombiner3D` con `Losa` menos `Hueco`. El
+    `Hueco` lleva material de hormigón porque las caras del corte toman el material de la forma
+    que resta.
+  - `Bordes/Rim_*` son los bordes invisibles que impiden caer. Si mueves un borde del suelo,
+    mueve también su `Rim`.
+  - `Abajo` es lo que se ve al fondo de la caída.
+- **Linternas y palancas proyectadas:** la palanca solo proyecta su silueta si queda dentro del
+  cono de luz de la linterna, entre la linterna y la pared. Si la linterna está muy cerca de la
+  pared, el cono es estrecho y una palanca algo apartada queda fuera. Aleja la linterna o acerca la
+  palanca al centro de su cuadrado.
+- **Para soltar la sombra, el cuerpo tiene que estar dentro del haz de la linterna**, entre ella y
+  la pared. Coloca los puntos de suelta pensando en ese cono, no solo en el cuadrado de la pared.
+- **Una tabla en una esquina** proyecta en las dos paredes y hace un saliente que dobla la
+  esquina (`TablaEsquina`, sala 3 de la Instalación 2). Desde la iteración 9, la sombra que va
+  montada en ella ya no salta a la silueta gemela de la otra pared al reconstruirse las sombras.
