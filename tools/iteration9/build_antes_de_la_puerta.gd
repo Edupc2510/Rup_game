@@ -297,15 +297,16 @@ func _side_opening(r: Node3D, side: String, z_range: Vector2, height: float, sto
 	return g
 
 ## The Star Gate cavern (room 2) gets its entrance on the LEFT: the body walks in from the
-## «Antes de la puerta» corridor through a mine opening at its front left. Its front is closed
+## «Antes de la puerta» corridor through a mine opening in its left wall, near the Gate. Its front is closed
 ## (the corridor no longer connects there through the floor).
 func _cavern_left_entrance(cavern: Node3D) -> Node3D:
 	var stone: Material = (cavern.get_node("LeftReceiver") as MeshInstance3D).material_override if cavern.get_node_or_null("LeftReceiver") else (cavern.get_node("LeftReceiver_0") as MeshInstance3D).material_override
-	_side_opening(cavern, "LEFT", Vector2(7.4, 9.8), DOOR_H, stone, "Entrada")
+	# Close to the Gate: between the stalagmite at the back and the big rock of the left wall.
+	_side_opening(cavern, "LEFT", Vector2(-6.2, -3.8), DOOR_H, stone, "Entrada")
 	var old := cavern.get_node_or_null("FrontBoundary")
 	if old: old.free()
 	solid(cavern, "FrontBoundary", Vector3(20.5, 10.0, 0.3), Vector3(0, 5.0, 10.35))
-	var entry := marker(cavern, "Entry_from_antes", Vector3(-8.4, 0.08, 8.6))
+	var entry := marker(cavern, "Entry_from_antes", Vector3(-8.4, 0.08, -5.0))
 	entry.rotation_degrees.y = -90.0
 	return entry
 
