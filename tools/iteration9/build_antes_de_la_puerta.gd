@@ -46,12 +46,11 @@ func _initialize() -> void:
 		if node: node.free()
 	var r := _level(rooms)
 	rooms.move_child(r, 0)
-	# Where the body comes out in the Star Gate cavern: its front right corner, facing the Gate.
+	# Where the body comes out in the Star Gate cavern: a mine opening in its left wall.
 	var cavern := rooms.get_node("02_LaPuertaDeLaEstrella") as Node3D
 	var old_entry := cavern.get_node_or_null("Entry_from_antes")
 	if old_entry: old_entry.free()
-	var entry := marker(cavern, "Entry_from_antes", Vector3(7.2, 0.08, 8.6))
-	entry.rotation_degrees.y = 20.0
+	var entry := _cavern_left_entrance(cavern)
 	r.set("exit_to", r.get_path_to(entry))
 	var out := PackedScene.new()
 	var err := out.pack(cave)
@@ -239,33 +238,76 @@ func _pinchos(parent: Node3D) -> void:
 	spikes.set("shadow_teeth", 9)
 	spikes.set("show_danger_zone", false)
 
-## The right wall with the exit opening (DOOR_Z, DOOR_H high): two pieces and a lintel, all still
-## receiver surfaces; behind it a short rock passage. Crossing it leads to the Star Gate cavern.
+## The right wall with the exit opening, a mine adit (see _side_opening).
 func _right_wall_with_exit(r: Node3D, stone: Material) -> void:
-	for n in ["RightReceiver", "RightReceiverCollision"]:
+	_side_opening(r, "RIGHT", DOOR_Z, DOOR_H, stone, "Salida")
+
+## Replaces a room's whole LEFT/RIGHT receiver wall by the same wall with an opening (`z_range`
+## room-local, `height` high): two pieces and a lintel, all still receiver surfaces. Through it, a
+## mine adit: rough stone with timber sets, closed by rock at its far end (no hole into the void).
+## Returns the group node of the opening.
+func _side_opening(r: Node3D, side: String, z_range: Vector2, height: float, stone: Material, group_name: String) -> Node3D:
+	var sx := 1.0 if side == "RIGHT" else -1.0
+	var base := "RightReceiver" if side == "RIGHT" else "LeftReceiver"
+	for n in [base, base + "Collision", base + "_0", base + "_0Collision", base + "_1", base + "_1Collision", base.replace("Receiver", "Lintel"), base.replace("Receiver", "Lintel") + "Collision", group_name]:
 		var node := r.get_node_or_null(n)
 		if node: node.free()
-	var wall := node3d(r, "RightWall")
-	var pieces := [["RightReceiver_0", -10.0, DOOR_Z.x, 0.0, 10.0], ["RightReceiver_1", DOOR_Z.y, 10.0, 0.0, 10.0],
-		["RightLintel", DOOR_Z.x, DOOR_Z.y, DOOR_H, 10.0]]
+	var wall_x := sx * 10.25
+	var pieces := [[base + "_0", -10.0, z_range.x, 0.0, 10.0], [base + "_1", z_range.y, 10.0, 0.0, 10.0],
+		[base.replace("Receiver", "Lintel"), z_range.x, z_range.y, height, 10.0]]
 	for p in pieces:
 		var depth: float = p[2] - p[1]
-		var height: float = p[4] - p[3]
-		var piece := box(wall, p[0], Vector3(0.5, height, depth), Vector3(10.25, p[3] + height * 0.5, (p[1] + p[2]) * 0.5), stone, true)
-		piece.set_meta("receiver_wall", "RIGHT")
-	var passage := node3d(r, "Salida")
-	var mid_z := (DOOR_Z.x + DOOR_Z.y) * 0.5
-	var w := DOOR_Z.y - DOOR_Z.x
-	box(passage, "PassageFloor", Vector3(4.0, 0.75, w + 0.6), Vector3(12.5, -0.375, mid_z), pbr("aged_stone"), true)
-	box(passage, "PassageWall_Back", Vector3(4.0, 4.0, 0.5), Vector3(12.5, 2.0, DOOR_Z.x - 0.25), stone, true)
-	box(passage, "PassageWall_Front", Vector3(4.0, 4.0, 0.5), Vector3(12.5, 2.0, DOOR_Z.y + 0.25), stone, true)
-	box(passage, "PassageCeiling", Vector3(4.0, 0.5, w + 1.0), Vector3(12.5, DOOR_H + 0.25, mid_z), stone, false)
-	solid(passage, "PassageEnd", Vector3(0.3, 4.0, w), Vector3(14.6, 2.0, mid_z))
-	omni(passage, "PassageGlow", Vector3(13.0, 1.8, mid_z), CAVE_COLD, 1.6, 6.0)
-	# Cold air and light through the opening, so it reads as the way out from the corridor.
-	omni(passage, "DoorwayGlow", Vector3(9.4, 2.2, mid_z), CAVE_COLD, 2.2, 5.0)
-	var seep := spot(passage, "DoorwaySeep", Vector3(11.5, 3.0, mid_z), Vector3(7.0, 0.0, mid_z), CAVE_COLD, 4.0, 9.0, 40.0, true)
-	seep.light_volumetric_fog_energy = 2.0
+		var tall: float = p[4] - p[3]
+		var piece := box(r, p[0], Vector3(0.5, tall, depth), Vector3(wall_x, p[3] + tall * 0.5, (p[1] + p[2]) * 0.5), stone, true)
+		piece.set_meta("receiver_wall", side)
+	var g := node3d(r, group_name)
+	var mid := (z_range.x + z_range.y) * 0.5
+	var w := z_range.y - z_range.x
+	var reach := 5.5
+	var cx := sx * (10.5 + reach * 0.5)
+	# The adit: floor, rough walls and a low roof, closed by rock where it bends away.
+	box(g, "AditFloor", Vector3(reach + 0.6, 0.75, w + 1.0), Vector3(sx * (10.2 + reach * 0.5), -0.375, mid), pbr("aged_stone"), true)
+	box(g, "AditWall_A", Vector3(reach, height + 1.0, 0.5), Vector3(cx, (height + 1.0) * 0.5, z_range.x - 0.25), stone, true)
+	box(g, "AditWall_B", Vector3(reach, height + 1.0, 0.5), Vector3(cx, (height + 1.0) * 0.5, z_range.y + 0.25), stone, true)
+	box(g, "AditRoof", Vector3(reach, 0.6, w + 1.0), Vector3(cx, height + 0.3, mid), stone)
+	box(g, "AditEnd", Vector3(0.5, height + 1.0, w + 1.0), Vector3(sx * (10.5 + reach), (height + 1.0) * 0.5, mid), stone, true)
+	# Rock over the adit's flat faces and at its end: it reads as dug out of the mountain.
+	_rock_model(g, "cave_rock_wall", "AditRock_End", Vector3(sx * (10.2 + reach), 0, mid), -90.0 * sx, Vector3(0.45, 0.42, 0.35))
+	_rock_model(g, "cave_boulders", "AditRubble", Vector3(sx * (9.6 + reach), 0, mid + w * 0.25), 40.0, Vector3(0.5, 0.45, 0.5))
+	_rock_model(g, "cave_boulders", "AditRubble_2", Vector3(sx * (8.8 + reach), 0, mid - w * 0.3), 160.0, Vector3(0.35, 0.3, 0.4))
+	# Timber sets along the adit (the first one frames the opening itself).
+	var wood := pbr("worn_planks")
+	for k in range(4):
+		var x := sx * (10.05 + k * 1.6)
+		var lean := (k % 2) * 2.0 - 1.0
+		box(g, "Set_%d_PostA" % k, Vector3(0.26, height, 0.26), Vector3(x, height * 0.5, z_range.x + 0.13), wood, false, Vector3(lean * 2.5, 0, -lean * 1.5))
+		box(g, "Set_%d_PostB" % k, Vector3(0.26, height, 0.26), Vector3(x, height * 0.5, z_range.y - 0.13), wood, false, Vector3(-lean * 3.0, 0, lean * 1.0))
+		box(g, "Set_%d_Cap" % k, Vector3(0.32, 0.3, w + 0.5), Vector3(x, height - 0.05, mid), wood, false, Vector3(lean * 3.5, 0, 0))
+	# Broken, irregular edges around the opening on the room side: rocks over the jambs and lintel.
+	var face := sx * 9.85
+	_rock_model(g, "cave_boulders", "JambRock_A", Vector3(face, 0, z_range.x - 0.55), 25.0, Vector3(0.32, 1.7, 0.42))
+	_rock_model(g, "cave_boulders", "JambRock_B", Vector3(face, 0, z_range.y + 0.6), -35.0, Vector3(0.3, 1.45, 0.4))
+	_rock_model(g, "cave_boulders", "JambRock_LowB", Vector3(face - sx * 0.1, 0, z_range.y + 1.35), 70.0, Vector3(0.28, 0.6, 0.3))
+	_rock_model(g, "cave_boulders", "LintelRock", Vector3(face, height - 0.35, mid - 0.2), 10.0, Vector3(0.32, 0.6, 1.05))
+	_rock_model(g, "cave_boulders", "LintelRock_2", Vector3(face, height + 0.15, mid + 0.9), 80.0, Vector3(0.3, 0.45, 0.6))
+	_rock_model(g, "cave_stalagmite", "HangingRock", Vector3(face - sx * 0.2, height + 0.4, z_range.x + 0.3), 0.0, Vector3(0.45, 0.35, 0.45)).rotation_degrees = Vector3(180, 30, 0)
+	# Cold air and light through the opening: it reads as a way through from the room.
+	omni(g, "AditGlow", Vector3(cx, 1.8, mid), CAVE_COLD, 1.6, 6.0)
+	omni(g, "DoorwayGlow", Vector3(sx * 9.4, 2.2, mid), CAVE_COLD, 1.8, 4.5)
+	return g
+
+## The Star Gate cavern (room 2) gets its entrance on the LEFT: the body walks in from the
+## «Antes de la puerta» corridor through a mine opening at its front left. Its front is closed
+## (the corridor no longer connects there through the floor).
+func _cavern_left_entrance(cavern: Node3D) -> Node3D:
+	var stone: Material = (cavern.get_node("LeftReceiver") as MeshInstance3D).material_override if cavern.get_node_or_null("LeftReceiver") else (cavern.get_node("LeftReceiver_0") as MeshInstance3D).material_override
+	_side_opening(cavern, "LEFT", Vector2(7.4, 9.8), DOOR_H, stone, "Entrada")
+	var old := cavern.get_node_or_null("FrontBoundary")
+	if old: old.free()
+	solid(cavern, "FrontBoundary", Vector3(20.5, 10.0, 0.3), Vector3(0, 5.0, 10.35))
+	var entry := marker(cavern, "Entry_from_antes", Vector3(-8.4, 0.08, 8.6))
+	entry.rotation_degrees.y = -90.0
+	return entry
 
 ## A fixed shadow caster: a box collision the light projects 1:1 as a solid platform on the wall.
 func _caster(parent: Node, caster_name: String, foot: Vector3, size: Vector3) -> StaticBody3D:
