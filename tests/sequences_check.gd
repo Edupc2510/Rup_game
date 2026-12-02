@@ -51,6 +51,9 @@ func _check_lever_clearance(id: String) -> void:
 		# Known exception: the demo room-3 lever rides a lift column inside the fenced machine bay
 		# (1 m from BACK); moving it out needs that whole corner puzzle redesigned.
 		if lever.get_parent() is SombraLiftColumn: continue
+		# A lever pinned to one wall (projected_wall) is placed by its designer and played by its own
+		# level test (tests/instalacion_1_check.gd).
+		if lever.projected_wall != "ANY": continue
 		var room: Node = lever.get_parent()
 		while room != null and not (room is SombraRoom): room = room.get_parent()
 		if room == null: continue
@@ -533,7 +536,7 @@ func _installation_1() -> void:
 	state.fragments.clear()
 	await _load("installation_1")
 	_check(game.rooms.size() == 4 and game.fragment_id == "installation_1", "The demo rooms form the first installation")
-	_check(not game.rooms[2].release_on_back and game.rooms[2].release_on_left, "Room three forces the LEFT -> BACK projection route")
+	_check(game.rooms[0].name == "01_LaReja" and game.rooms[1].name == "02_DosPalancas" and game.rooms[2].name == "03_ElAbismo", "Rooms 1-3 follow references/Level Design (played in full by tests/instalacion_1_check.gd)")
 	var star: SombraStarFragment = game.stars[0]
 	game.room_index = 4
 	game._enter_room(4)

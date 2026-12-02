@@ -59,8 +59,9 @@ const HALF_SIZE := 10.0
 ## Where the body leaves the room: BACK (through the back wall, toward the next room in the chain)
 ## or through an opening in the LEFT or RIGHT wall.
 @export_enum("BACK", "LEFT", "RIGHT") var exit_side := "BACK"
-## Side exits only: a Marker3D (usually in the next room) where the body reappears after crossing
-## the opening. Empty: crossing it ends the sequence like a final room (is_final_room / next_sequence).
+## A Marker3D (usually in another room) where the body reappears after crossing the opening. For
+## a LEFT/RIGHT exit, empty means crossing it ends the sequence (is_final_room / next_sequence); for
+## BACK, empty means the usual walk into the next room of the chain.
 @export var exit_to: NodePath
 @export_group("Shadow rules")
 @export_multiline var blocked_release_message := "Las tuberías rompen la silueta en esa pared. Busca otra superficie."
@@ -89,11 +90,12 @@ func allows_release(wall: String) -> bool:
 	if wall == "RIGHT": return release_on_right
 	return true
 
-## True when `p` lies beyond this room's side exit (half a meter past the wall plane).
+## True when `p` (relative to the room node) lies beyond this room's exit opening, half a meter
+## past the wall plane. A BACK exit counts here only when it leads to a marker (exit_to).
 func is_past_side_exit(p: Vector3) -> bool:
 	if exit_side == "RIGHT": return p.x > HALF_SIZE + 0.5
 	if exit_side == "LEFT": return p.x < -HALF_SIZE - 0.5
-	return false
+	return p.z - center_offset_z < -HALF_SIZE - 0.5
 
 func contains_z(z: float, margin: float = 0.0) -> bool:
 	return absf(z - get_center_z()) < HALF_SIZE - margin

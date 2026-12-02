@@ -280,7 +280,15 @@ func _lit_at(u: float, y: float) -> bool:
 ## Light only lands on real wall: not over a doorway, not above the wall's top, not past a wall end.
 func _wall_limits() -> void:
 	print("Wall limits · doorway, wall top, wall ends and corners")
-	await _load("installation_1")
+	# The demo chapter (scenes/main.tscn) keeps the room with a lit doorway (level_03).
+	state.transitioning = false
+	change_scene_to_file("res://scenes/main.tscn")
+	await process_frame
+	await process_frame
+	await physics_frame
+	game = current_scene
+	if not game.game_started: game._start_game()
+	await _frames(5)
 	game._enter_room(3)
 	var r3: SombraRoom = game.rooms[2]
 	var lamp: SombraLantern = r3.get_node("Puzzle/BackWallLantern")

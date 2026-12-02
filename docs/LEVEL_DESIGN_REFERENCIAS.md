@@ -41,21 +41,62 @@ al fondo y la luz en su parte central.
 apagado, f encendido) → el cuerpo cruza donde estaba e → Q a la sombra, que sigue sobre d (o soltar otra a la
 derecha de d y subir por su escalón) → palanca (f apagado, e encendido) → salida por la derecha.
 
-### Instalación 1 (dibujo 2) — pendiente de validar la prueba
+### Instalación 1 (dibujo 2) — construida
 
-- **Sala 1.** Caja a fija y caja b alta y movible; reja que se levanta y palanca alta (rayada).
-  La sombra usa a → b → palanca (en la vista de pared, el pasto separa b de la palanca). La
-  palanca levanta la reja (la valla con flechas hacia arriba).
-- **Sala 2.** Cajas a y b movibles. Humos c y d pegados a la pared: activos hasta que una caja
-  los tape. Humo e: cíclico. Palanca: abre la puerta (arco enrejado a la derecha). En la pared 1
-  hay una palanca sobre una plataforma colgada de una cadena; en la pared 2, otra palanca sobre
-  su poste. Zona negra en el suelo: suelo roto o hueco.
-- **Sala 3.** Paredes 1, 2 y 3. La pared 2 está siempre iluminada (su luz no se ve). Dos
-  linternas empujables: empieza encendida la derecha; encender la izquierda apaga la derecha y
-  apagarla vuelve a encender la otra. Piedras a (paredes 1 y 2) y b (paredes 2 y 3), fijas.
-  Cajas c y d movibles, f fija. Placa e: pone en marcha una plataforma colgante de ida y vuelta,
-  que vuelve a su sitio si se sale de ella. Río negro en el suelo: un abismo entre las dos
-  mitades.
+Salas 1 a 3 de `s4_installation_1.tscn`, generadas con `tools/iteration9/build_instalacion_1.gd`.
+La sala 4 (el fragmento) conserva su contenido; ahora es local a la escena para poder darle una
+entrada a la izquierda. Las salas se comunican por aberturas: el cuerpo cruza una y aparece en la
+entrada de la siguiente. Prueba completa: `tests/instalacion_1_check.gd`.
+
+**Sala 1, «La reja»** (pared 1 = fondo)
+
+| Elemento | Función | Dónde |
+| --- | --- | --- |
+| Caja a | Fija; primer escalón de la sombra | Delante, a la izquierda |
+| Caja b | Alta y movible; hay que separarla de a (se empuja primero hacia atrás) hasta dejarla junto a los pinchos | Junto a a |
+| Pinchos | Solo en el mundo de la sombra | Pared 1, entre b y la torre |
+| Palanca | En una torre tras la reja: levanta la reja | Tras la reja |
+| Reja | Corta la sala de lado a lado; sube con la palanca | A media sala |
+| Linterna | Apagada al empezar; E la enciende | Delante |
+| Salida | Pasillo de hormigón en el fondo izquierdo que lleva al frente de la sala 2. La rejilla del dibujo es un ventanuco decorativo | Pared 1, izquierda |
+
+**Sala 2, «Dos palancas»** (pared 1 = izquierda, pared 2 = fondo)
+
+| Elemento | Función | Dónde |
+| --- | --- | --- |
+| Cajas a y b | Movibles: escalones en la pared 1, luego en la pared 2, y al final tapan los humos c y d | Delante, a la izquierda |
+| Palanca colgada | Sobre una tabla colgada de cadenas; su silueta cae en la pared 1, arriba, cerca de la esquina | Fondo izquierdo |
+| Palanca de la torre | Su silueta cae en la pared 2 | Junto al abismo |
+| Puerta enrejada | Se abre solo con las dos palancas | Pared derecha, delante |
+| Abismo | Hueco en el suelo; las dos linternas están sobre una roca en él | Centro y derecha |
+| Humo c | Fijo, pegado a la pared delantera del paso; una caja lo tapa | Paso hacia la puerta |
+| Humo d | Fijo, pegado al borde del abismo; una caja lo tapa | Paso hacia la puerta |
+| Humo e | Cíclico | Antes de la puerta |
+
+**Sala 3, «El abismo»** (paredes 1, 2 y 3)
+
+| Elemento | Función | Dónde |
+| --- | --- | --- |
+| Luz de la pared 2 | Siempre encendida; no se ve (está en el abismo) | — |
+| Linternas | Empujables; empieza encendida la derecha. Encender la izquierda apaga la derecha y al revés | Una a cada lado del abismo |
+| Piedra a | Fija, en la esquina de las paredes 1 y 2 | Fondo izquierdo |
+| Piedra b | Fija, en la esquina de las paredes 2 y 3 | Fondo derecho |
+| Cajas c, d | Movibles: escalones hasta a en la pared 1 | Mitad izquierda |
+| Caja f | Fija, entre los dos grupos de pinchos de la pared 3 | Mitad derecha |
+| Placa e | Mientras el cuerpo la pisa, la plataforma colgante va y viene por la pared 2; al soltarla vuelve a su sitio | Mitad izquierda, delante |
+| Pinchos | Pared 3: entre b y f, y entre f y la palanca | Pared 3 |
+| Palanca | Baja un puente sobre el abismo | Mitad derecha |
+| Abismo | Parte la sala de delante a atrás; solo se cruza por el puente | Centro |
+
+**Solución de la sala 3:**
+1. Empujar la linterna izquierda hacia el fondo y encenderla (se apaga la derecha).
+2. Colocar c y d como escalones.
+3. Soltar la sombra en la pared 1 y volver al cuerpo con Q.
+4. Pisar la placa e y pasar a la sombra con Q.
+5. Con la sombra: c → d → a, por encima de la esquina, subir a la plataforma, dejar que la lleve y saltar a b.
+6. Con el cuerpo: bajar de la placa y apagar la linterna izquierda (se enciende la derecha).
+7. Con la sombra: de b a la pared 3, saltar los pinchos hasta f y tirar de la palanca (baja el puente).
+8. El cuerpo cruza el puente y sale por la derecha.
 
 ## Dudas abiertas
 
@@ -68,8 +109,30 @@ derecha de d y subir por su escalón) → palanca (f apagado, e encendido) → s
    de cámara.
 6. **Piedra d** no tiene texto en el documento. Su forma escalonada se ha usado como subida desde
    la derecha para la segunda pulsación de la palanca.
-7. **Instalación 1, sala 2:** en la palanca de la plataforma colgada de la pared 1, ¿la cadena la
-   mueve algo, o es fija?
-8. **Instalación 1, sala 2:** ¿qué representa la zona negra del suelo?
-9. **Instalación 1, sala 3:** en la frase «Si se sale de la plataforma, regresa a su punto
-   inicial», ¿quién se sale, el cuerpo o la sombra?
+7. ~~Palancas de la sala 2~~: hacen falta las dos; la tabla colgada no se mueve (resuelto).
+8. ~~Zona negra de la sala 2~~: un abismo (resuelto).
+9. ~~Plataforma de la sala 3~~: la usa la sombra; la palanca baja un puente (resuelto).
+10. **Sala 1:** la caja b empieza junto a a, como en el dibujo. Para separarla hay que empujarla
+    antes hacia atrás. ¿Es la intención?
+11. **Sala 2:** el dibujo no muestra por dónde se entra. Como la sala 1 sale por el fondo, la
+    sala 2 se entra por delante (por el pasillo), a la izquierda.
+12. **Sala 1:** la salida se ha puesto en el fondo izquierdo (no a la derecha, junto a la torre)
+    para que el pasillo llegue al frente de la sala 2 sin cruzar el abismo. La rejilla del dibujo
+    queda como ventanuco decorativo. ¿Es correcto?
+
+## Regla de puertas congruentes
+
+Una puerta de salida y la de entrada de la sala siguiente son las dos bocas del mismo paso:
+
+- Si se sale por el **fondo**, se entra por **delante** (hay un pasillo real entre las dos salas).
+- Si se sale por la **derecha**, se entra por la **izquierda**, y al revés.
+
+| Paso | Salida | Entrada | Aspecto |
+| --- | --- | --- | --- |
+| Cueva: «Antes de la puerta» → Puerta de la Estrella | Derecha | Izquierda | Galería de mina (roca y entibado) |
+| Instalación 1: sala 1 → sala 2 | Fondo izquierdo | Delante, izquierda | Pasillo de hormigón de 4 m |
+| Instalación 1: sala 2 → sala 3 | Derecha | Izquierda | Portón con carcasa / marco dañado con cable |
+| Instalación 1: sala 3 → sala 4 | Derecha | Izquierda | Lámpara enjaulada / franjas de aviso |
+
+Las puertas industriales salen de `_industrial_passage` (variantes 0 a 3) y las de mina de
+`_mine_passage`, ambas en `tools/iteration9/build_antes_de_la_puerta.gd`.

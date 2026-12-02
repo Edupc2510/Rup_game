@@ -581,3 +581,38 @@ Ver `docs/AUDIO.md`.
   siguiente). Sin `exit_to`, cruzarla termina la secuencia.
 - **Humo horizontal:** `Hazards/smoke_pipe.tscn` girado para que su chorro cruce la sala.
 - **Archivo:** el contenido obsoleto está en `archive/` (ver su `README.md`).
+
+### Piezas nuevas (Instalación 1)
+
+- **`SombraSwingPlatform`** (`scripts/library/sombra_swing_platform.gd`): una plataforma colgante
+  que va y viene mientras su mecanismo está activo. Por ejemplo, mientras alguien pisa una placa.
+  Al soltar la placa vuelve a su sitio. Se configura con `travel` (dónde está el otro extremo) y
+  `trip_time` (segundos por trayecto). Su silueta es una plataforma, y la sombra que está encima
+  viaja con ella.
+- **`SombraLightInverter`** (`scripts/library/sombra_light_inverter.gd`): linternas que se turnan.
+  Mientras `source` está encendida, las de `targets` están apagadas, y al revés.
+- **Proyectar en una sola pared:**
+  - `projected_wall` en una palanca de pilar.
+  - `cast_on_wall` en una caja o en cualquier objeto que proyecte sombra.
+
+  Úsalos cuando dos luces alcanzan el objeto pero su sombra debe caer en una sola pared.
+- **Salida por el fondo hacia un marcador:** `exit_side = BACK` con `exit_to`. El cuerpo aparece
+  en el marcador en lugar de seguir caminando hacia la sala siguiente.
+- **`SombraSeeThrough`** con `affect_parent` activado: se pone como hijo de una caja u otro
+  objeto y lo vuelve semitransparente cuando tapa al cuerpo.
+- **Gotcha del editor por código:** un valor igual al valor por defecto del script (`lit =
+  false`, `active_time = 0`) no se guarda encima de una escena instanciada que tiene otro valor.
+  Las herramientas de la iteración 9 lo escriben a mano. En el editor no hace falta: se guarda al
+  cambiarlo en el Inspector.
+- **Puertas congruentes:** la entrada de una sala está enfrente de la salida de la anterior. Si
+  sales por el fondo, entras por delante; si sales por la derecha, entras por la izquierda. Las
+  puertas no tienen que ser iguales, pero sí del mismo estilo que el nivel:
+  - Cueva: galerías de mina.
+  - Instalación: marcos de acero con pasillo de hormigón. Hay 4 variantes: lámpara enjaulada,
+    marco dañado, carcasa de portón y franjas de aviso.
+
+  Se generan con `_side_opening(sala, lado, rango_z, altura, piedra, grupo, estilo, variante)` en
+  `tools/iteration9/build_antes_de_la_puerta.gd`. Cada abertura es un nodo con su `Entry`
+  (Marker3D) dentro: apunta el `exit_to` de la sala anterior a ese marcador.
+- **Sala 4 de la Instalación 1 (`04_The_Fragment`)** ya no es una instancia: es local a
+  `s4_installation_1.tscn` para poder abrirle la entrada izquierda. Edítala en esa escena.

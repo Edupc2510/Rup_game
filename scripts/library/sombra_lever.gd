@@ -23,6 +23,9 @@ signal activated(active: bool)
 @export var projected := false
 ## Pillar lever: the shadow must stand on something (not be mid-jump) to pull it.
 @export var needs_footing := false
+## Pillar lever: the only receiver wall its silhouette may land on (ANY = whichever lit wall it
+## faces first). Use it when two lights reach the lever and it belongs on one wall.
+@export_enum("ANY", "LEFT", "BACK", "RIGHT") var projected_wall := "ANY"
 @export_multiline var activation_message := "El hierro responde a la mano de la pared."
 
 var is_active := false

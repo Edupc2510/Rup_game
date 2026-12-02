@@ -246,7 +246,7 @@ func _right_wall_with_exit(r: Node3D, stone: Material) -> void:
 ## room-local, `height` high): two pieces and a lintel, all still receiver surfaces. Through it, a
 ## mine adit: rough stone with timber sets, closed by rock at its far end (no hole into the void).
 ## Returns the group node of the opening.
-func _side_opening(r: Node3D, side: String, z_range: Vector2, height: float, stone: Material, group_name: String) -> Node3D:
+func _side_opening(r: Node3D, side: String, z_range: Vector2, height: float, stone: Material, group_name: String, style: String = "mine", variant: int = 0) -> Node3D:
 	var sx := 1.0 if side == "RIGHT" else -1.0
 	var base := "RightReceiver" if side == "RIGHT" else "LeftReceiver"
 	for n in [base, base + "Collision", base + "_0", base + "_0Collision", base + "_1", base + "_1Collision", base.replace("Receiver", "Lintel"), base.replace("Receiver", "Lintel") + "Collision", group_name]:
@@ -261,6 +261,12 @@ func _side_opening(r: Node3D, side: String, z_range: Vector2, height: float, sto
 		var piece := box(r, p[0], Vector3(0.5, tall, depth), Vector3(wall_x, p[3] + tall * 0.5, (p[1] + p[2]) * 0.5), stone, true)
 		piece.set_meta("receiver_wall", side)
 	var g := node3d(r, group_name)
+	if style == "industrial": _industrial_passage(g, sx, z_range, height, variant)
+	else: _mine_passage(g, sx, z_range, height, stone)
+	return g
+
+## The mine adit behind an opening: rough rock, timber sets, rock and rubble at its end.
+func _mine_passage(g: Node3D, sx: float, z_range: Vector2, height: float, stone: Material) -> void:
 	var mid := (z_range.x + z_range.y) * 0.5
 	var w := z_range.y - z_range.x
 	var reach := 5.5
@@ -294,7 +300,59 @@ func _side_opening(r: Node3D, side: String, z_range: Vector2, height: float, sto
 	# Cold air and light through the opening: it reads as a way through from the room.
 	omni(g, "AditGlow", Vector3(cx, 1.8, mid), CAVE_COLD, 1.6, 6.0)
 	omni(g, "DoorwayGlow", Vector3(sx * 9.4, 2.2, mid), CAVE_COLD, 1.8, 4.5)
-	return g
+
+## An industrial doorway (the installations): a steel portal frame on the room side, a concrete
+## corridor with a pipe and a lamp, closed at its far end by a steel door (the facility goes on).
+## `variant` changes the details so no two doors look alike: 0 a caged lamp over the frame, 1 a
+## damaged frame with fallen concrete and a loose cable, 2 a gate housing over the frame, 3 warning
+## stripes on the posts and a dead bulb.
+func _industrial_passage(g: Node3D, sx: float, z_range: Vector2, height: float, variant: int) -> void:
+	var mid := (z_range.x + z_range.y) * 0.5
+	var w := z_range.y - z_range.x
+	var reach := 5.5
+	var cx := sx * (10.5 + reach * 0.5)
+	var concrete := pbr("damaged_concrete")
+	var steel := pbr("rusted_metal")
+	box(g, "CorridorFloor", Vector3(reach + 0.6, 0.75, w + 1.0), Vector3(sx * (10.2 + reach * 0.5), -0.375, mid), pbr("stained_concrete_floor"), true)
+	box(g, "CorridorWall_A", Vector3(reach, height + 1.0, 0.5), Vector3(cx, (height + 1.0) * 0.5, z_range.x - 0.25), concrete, true)
+	box(g, "CorridorWall_B", Vector3(reach, height + 1.0, 0.5), Vector3(cx, (height + 1.0) * 0.5, z_range.y + 0.25), concrete, true)
+	box(g, "CorridorRoof", Vector3(reach, 0.5, w + 1.0), Vector3(cx, height + 0.25, mid), concrete)
+	box(g, "CorridorEnd", Vector3(0.5, height + 1.0, w + 1.0), Vector3(sx * (10.5 + reach), (height + 1.0) * 0.5, mid), concrete, true)
+	var far_door := inst(g, LIB + "Gates/sealed_door.tscn", "FarDoor", Vector3(sx * (10.2 + reach), 0, mid), -90.0 * sx) as Node3D
+	far_door.scale = Vector3(w / 3.6 * 0.9, height / 4.0, 1.0)
+	# The portal on the room side.
+	var lean := 4.0 if variant == 1 else 0.0
+	box(g, "FramePost_A", Vector3(0.3, height + 0.25, 0.3), Vector3(sx * 9.9, (height + 0.25) * 0.5, z_range.x + 0.15), steel, false, Vector3(0, 0, sx * lean * 0.5))
+	box(g, "FramePost_B", Vector3(0.3, height + 0.25, 0.3), Vector3(sx * 9.9, (height + 0.25) * 0.5, z_range.y - 0.15), steel)
+	box(g, "FrameHeader", Vector3(0.36, 0.36, w + 0.8), Vector3(sx * 9.9, height + 0.1, mid), steel, false, Vector3(lean, 0, 0))
+	for k in range(2):
+		var z := z_range.x + 0.15 if k == 0 else z_range.y - 0.15
+		box(g, "BasePlate_%d" % k, Vector3(0.5, 0.06, 0.5), Vector3(sx * 9.9, 0.03, z), steel)
+	# A pipe that runs along the wall and dives into the corridor.
+	cyl(g, "WallPipe", 0.11, 0.11, reach + 1.6, Vector3(sx * (10.0 + reach * 0.5), height + 0.75 - 0.4 * variant, z_range.x + 0.45), steel, Vector3(0, 0, 90))
+	if variant == 0:
+		inst(g, LIB + "Props/caged_hanging_fixture.tscn", "DoorLamp", Vector3(sx * 9.3, height + 1.1, mid))
+		omni(g, "DoorLampGlow", Vector3(sx * 9.2, height + 0.6, mid), Color(1.0, 0.75, 0.45), 1.6, 5.0)
+	elif variant == 1:
+		box(g, "FallenConcrete", Vector3(0.9, 0.5, 0.7), Vector3(sx * 9.4, 0.25, z_range.y + 0.6), concrete, false, Vector3(12, 30, 8))
+		box(g, "FallenConcrete_2", Vector3(0.5, 0.3, 0.5), Vector3(sx * 9.6, 0.15, z_range.y + 1.3), concrete, false, Vector3(-8, 70, 15))
+		cyl(g, "LooseCable", 0.025, 0.025, 1.6, Vector3(sx * 9.7, height - 0.7, mid + 0.4), steel, Vector3(14, 0, 9), false, 6)
+		omni(g, "DoorGlow", Vector3(sx * 9.3, 2.0, mid), Color(0.55, 0.62, 0.75), 1.3, 4.5)
+	elif variant == 2:
+		box(g, "GateHousing", Vector3(0.7, 0.9, w + 1.0), Vector3(sx * 9.7, height + 0.65, mid), steel)
+		omni(g, "DoorGlow", Vector3(sx * 9.2, 2.2, mid), Color(1.0, 0.7, 0.4), 1.4, 4.5)
+	else:
+		# Warning stripes painted on the posts, and a dead bulb hanging over the frame.
+		var yellow := col(Color(0.75, 0.6, 0.12), 0.8)
+		var black := col(Color(0.05, 0.05, 0.05), 0.8)
+		for k in range(6):
+			for post in [0, 1]:
+				var z := z_range.x + 0.15 if post == 0 else z_range.y - 0.15
+				box(g, "Stripe_%d_%d" % [post, k], Vector3(0.33, 0.22, 0.33), Vector3(sx * 9.9, 0.25 + k * 0.44, z), yellow if k % 2 == 0 else black)
+		inst(g, LIB + "Props/hanging_dead_bulb.tscn", "DeadBulb", Vector3(sx * 9.4, height + 0.9, mid))
+		omni(g, "DoorGlow", Vector3(sx * 9.3, 2.0, mid), Color(0.85, 0.8, 0.65), 1.3, 4.5)
+	# A lamp halfway down the corridor, so its inside reads.
+	omni(g, "CorridorLight", Vector3(cx, height - 0.4, mid), Color(0.85, 0.78, 0.6), 1.2, 6.0)
 
 ## The Star Gate cavern (room 2) gets its entrance on the LEFT: the body walks in from the
 ## «Antes de la puerta» corridor through a mine opening in its left wall, near the Gate. Its front is closed

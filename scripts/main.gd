@@ -1009,7 +1009,7 @@ func _update_body(delta: float) -> void:
 			break
 	var room := _room()
 	# A side exit (an opening in the LEFT/RIGHT wall): on to a marker in another room, or the end.
-	if room.exit_side != "BACK":
+	if room.exit_side != "BACK" or not room.exit_to.is_empty():
 		if not _side_exit_busy and room.is_past_side_exit(body.global_position - room.global_position):
 			if not room.exit_to.is_empty() and room.get_node_or_null(room.exit_to) is Node3D:
 				_through_side_exit(room.get_node(room.exit_to) as Node3D)
@@ -1280,6 +1280,7 @@ func _rebuild_projection() -> void:
 		if wall == "BACK" or wall == "LEFT" or wall == "RIGHT":
 			for box in boxes:
 				if not box.casts_wall_shadow or not _in_active_room(box): continue
+				if box.cast_on_wall != "ANY" and box.cast_on_wall != wall: continue
 				var bounds := box.get_collision_aabb()
 				# A crate only casts a usable shadow when it actually intercepts the light on its way to
 				# the wall: it must lie wholly beyond the lantern and cut the light pyramid.
@@ -1301,7 +1302,7 @@ func _rebuild_projection() -> void:
 						if box.solid_shadow: shadow_platforms.append(platform)
 						_keep_silhouette(platform.key, platform)
 			for lever in levers:
-				if lever.projected and _in_active_room(lever) and _lands_on_piece(lever, wall, pieces, back):
+				if lever.projected and _in_active_room(lever) and (lever.projected_wall == "ANY" or lever.projected_wall == wall) and _lands_on_piece(lever, wall, pieces, back):
 					_project_lever(lever, lamp, wall, square, back)
 	_draw_shadow_spikes(back)
 	_carry_riding_shadow(riding)
@@ -2185,7 +2186,7 @@ func _on_plate_changed(pressed: bool, plate: SombraPressurePlate) -> void:
 
 func _on_column_move_started(active: bool, column: SombraLiftColumn) -> void:
 	_sfx("column_grind", -3.0, column.global_position + Vector3.UP * 3.0)
-	if active and physical_mode: _show_message("La piedra cruje tras la barandilla.", 2.2)
+	if active and physical_mode and column.move_message != "": _show_message(column.move_message, 2.2)
 
 ## The body picks up the star fragment by walking into it: the demo ends.
 func _check_star_pickup() -> void:

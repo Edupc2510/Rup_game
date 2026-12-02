@@ -14,12 +14,15 @@ extends Node3D
 @export var margin := 0.3
 ## Height (m) above the body's feet that must stay visible (roughly its chest).
 @export var body_height := 0.8
+## Fade the meshes of the parent node too (put this as a child of a crate or any object).
+@export var affect_parent := false
 
 var _amount := 0.0
 var _meshes: Array[GeometryInstance3D] = []
 
 func _ready() -> void:
-	for node in find_children("*", "GeometryInstance3D", true, false):
+	var root: Node = get_parent() if affect_parent and get_parent() else self
+	for node in root.find_children("*", "GeometryInstance3D", true, false):
 		_meshes.append(node as GeometryInstance3D)
 
 func _process(delta: float) -> void:

@@ -14,6 +14,9 @@ extends StaticBody3D
 ## Whether the shadow can stand on and bump into its silhouette. Off for thin objects (a pipe
 ## stand): their shadow is drawn on the wall but the shadow figure passes in front of it.
 @export var solid_shadow := true
+## The only receiver wall its silhouette may land on (ANY = every lit wall in front of it). Use it
+## for an object two lights reach when its shadow belongs on one wall only.
+@export_enum("ANY", "LEFT", "BACK", "RIGHT") var cast_on_wall := "ANY"
 
 var _initial_transform: Transform3D
 

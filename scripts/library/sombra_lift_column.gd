@@ -12,6 +12,8 @@ signal move_started(active: bool)
 ## Movement from the rest position to the active position (local to the parent).
 @export var active_offset := Vector3(0, -1.6, 0)
 @export_range(0.1, 6.0, 0.05) var move_duration := 1.8
+## Message shown when it starts moving while the body is controlled ("" = none).
+@export_multiline var move_message := "La piedra cruje tras la barandilla."
 
 var is_active := false
 var _rest_position := Vector3.ZERO
