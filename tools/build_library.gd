@@ -12,20 +12,20 @@ const AMBER := Color(1.0, 0.68, 0.38)
 func _initialize() -> void:
 	_parse_args()
 	build(LIB + "Enemy/extractor.tscn", _extractor)
-	build(LIB + "Enemy/extractor_silhouette.tscn", _extractor_silhouette)
+	build("res://archive/shadow_tutorial_3d/library/Enemy/extractor_silhouette.tscn", _extractor_silhouette)
 	build(LIB + "Hiding/locker.tscn", _locker)
 	build(LIB + "Hiding/boiler_hideout.tscn", _boiler_hideout)
 	build(LIB + "Hazards/steam_vent.tscn", _steam_vent)
 	build(LIB + "Hazards/wall_spikes.tscn", _wall_spikes)
 	build(LIB + "Hazards/wall_crusher.tscn", _wall_crusher)
 	build(LIB + "Hazards/wall_saw.tscn", _wall_saw)
-	build(LIB + "Runner/runner_lamp.tscn", _runner_lamp)
-	build(LIB + "Runner/runner_crate.tscn", _runner_crate.bind(Vector2(1.6, 1.4)))
-	build(LIB + "Runner/runner_crate_tall.tscn", _runner_crate.bind(Vector2(1.6, 2.8)))
-	build(LIB + "Runner/runner_girder.tscn", _runner_girder)
-	build(LIB + "Runner/runner_shutter.tscn", _runner_shutter)
-	build(LIB + "Runner/runner_lever.tscn", _runner_lever)
-	build(LIB + "Runner/runner_marker.tscn", _runner_marker)
+	build("res://archive/shadow_tutorial_3d/library/Runner/runner_lamp.tscn", _runner_lamp)
+	build("res://archive/shadow_tutorial_3d/library/Runner/runner_crate.tscn", _runner_crate.bind(Vector2(1.6, 1.4)))
+	build("res://archive/shadow_tutorial_3d/library/Runner/runner_crate_tall.tscn", _runner_crate.bind(Vector2(1.6, 2.8)))
+	build("res://archive/shadow_tutorial_3d/library/Runner/runner_girder.tscn", _runner_girder)
+	build("res://archive/shadow_tutorial_3d/library/Runner/runner_shutter.tscn", _runner_shutter)
+	build("res://archive/shadow_tutorial_3d/library/Runner/runner_lever.tscn", _runner_lever)
+	build("res://archive/shadow_tutorial_3d/library/Runner/runner_marker.tscn", _runner_marker)
 	build(LIB + "Tutorial/hint_note.tscn", _hint_note)
 	build(LIB + "World/installation_entrance.tscn", _entrance)
 	build(LIB + "World/core_gate.tscn", _core_gate)
@@ -88,7 +88,7 @@ func _extractor() -> Node:
 	return mon
 
 func _extractor_silhouette() -> Node:
-	var chaser := begin(Node3D.new(), "ExtractorSilhouette", "res://scripts/runner/runner_chaser.gd")
+	var chaser := begin(Node3D.new(), "ExtractorSilhouette", "res://archive/shadow_tutorial_3d/scripts/runner_chaser.gd")
 	var shade := ink()
 	var shape := node3d(chaser, "Shape")
 	box(shape, "Body", Vector3(2.6, 2.4, 0.02), Vector3(-1.4, 5.0, 0), shade, false, Vector3(0, 0, -6))
@@ -213,7 +213,7 @@ func _wall_saw() -> Node:
 
 # ---------------------------------------------------------------- shadow tutorial pieces
 func _runner_lamp() -> Node:
-	var light := begin(Node3D.new(), "RunnerLamp", "res://scripts/runner/runner_light.gd")
+	var light := begin(Node3D.new(), "RunnerLamp", "res://archive/shadow_tutorial_3d/scripts/runner_light.gd")
 	var spot_light := SpotLight3D.new()
 	spot_light.light_color = AMBER
 	spot_light.light_energy = 42.0
@@ -227,7 +227,7 @@ func _runner_lamp() -> Node:
 	return light
 
 func _runner_crate(size: Vector2) -> Node:
-	var caster := begin(Node3D.new(), "RunnerCrate", "res://scripts/runner/runner_caster.gd")
+	var caster := begin(Node3D.new(), "RunnerCrate", "res://archive/shadow_tutorial_3d/scripts/runner_caster.gd")
 	caster.set("size", size)
 	var planks := pbr("worn_planks")
 	box(caster, "Crate", Vector3(size.x, size.y, 1.6), Vector3(0, size.y * 0.5, 0), planks)
@@ -236,7 +236,7 @@ func _runner_crate(size: Vector2) -> Node:
 	return caster
 
 func _runner_girder() -> Node:
-	var caster := begin(Node3D.new(), "RunnerGirder", "res://scripts/runner/runner_caster.gd")
+	var caster := begin(Node3D.new(), "RunnerGirder", "res://archive/shadow_tutorial_3d/scripts/runner_caster.gd")
 	caster.set("size", Vector2(2.6, 0.4))
 	var rust := pbr("rusted_metal")
 	box(caster, "Flange", Vector3(2.6, 0.08, 0.5), Vector3(0, 0.36, 0), rust)
@@ -246,7 +246,7 @@ func _runner_girder() -> Node:
 	return caster
 
 func _runner_shutter() -> Node:
-	var caster := begin(Node3D.new(), "RunnerShutter", "res://scripts/runner/runner_caster.gd")
+	var caster := begin(Node3D.new(), "RunnerShutter", "res://archive/shadow_tutorial_3d/scripts/runner_caster.gd")
 	caster.set("size", Vector2(1.2, 6.5))
 	caster.set("mechanism_offset", Vector3(0, 6.3, 0))
 	box(caster, "Plate", Vector3(1.2, 6.5, 0.2), Vector3(0, 3.25, 0), pbr("rusted_metal"))
@@ -254,7 +254,7 @@ func _runner_shutter() -> Node:
 	return caster
 
 func _runner_lever() -> Node:
-	var lever := begin(Node3D.new(), "RunnerLever", "res://scripts/runner/runner_lever.gd")
+	var lever := begin(Node3D.new(), "RunnerLever", "res://archive/shadow_tutorial_3d/scripts/runner_lever.gd")
 	# A physical mechanism standing in front of the wall (not bolted to it); the shadow world
 	# sees its projection (drawn by shadow_runner.gd at this node's wall position).
 	inst(lever, LIB + "Industrial/kit_lever_machine.tscn", "Machine", Vector3(0, -0.88, 1.4))
@@ -264,7 +264,7 @@ func _runner_lever() -> Node:
 	return lever
 
 func _runner_marker() -> Node:
-	return begin(Node3D.new(), "RunnerMarker", "res://scripts/runner/runner_marker.gd")
+	return begin(Node3D.new(), "RunnerMarker", "res://archive/shadow_tutorial_3d/scripts/runner_marker.gd")
 
 func _hint_note() -> Node:
 	var hint := begin(Node3D.new(), "HintNote", "res://scripts/library/sombra_hint_trigger.gd")

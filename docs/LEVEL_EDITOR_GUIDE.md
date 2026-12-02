@@ -545,3 +545,32 @@ Ver `docs/AUDIO.md`.
   de reaparición por debajo del suelo aparece sobre la superficie.
 - **Pruebas:** `tests/shadow_fixes_check.gd`
   (`-- --only=jumps|lights|walls|crates|facing`).
+
+## Iteración 9 — organización y piezas nuevas
+
+- **Una sola linterna base: `scenes/library/Lanterns/lantern.tscn`.** Modelo, luz y script
+  (`SombraLantern`) viven solo aquí. Las tres linternas de la biblioteca heredan de ella y solo
+  cambian su configuración en el Inspector:
+  - `Static_Lanterns/static_lantern.tscn`: fija y se enciende con E.
+  - `Movable_Lanterns/movable_lantern.tscn`: empujable y gira con E.
+  - `Movable_Lanterns/blinking_lantern.tscn`: parpadea sola.
+
+  Para cambiar el aspecto de todas, edita la base. Para una linterna distinta, instancia la base
+  y ajusta `facing`, `lit`, `interaction`, `pushable`, `light_size` y los tiempos de parpadeo.
+- **`SombraSeeThrough`** (`scripts/library/sombra_see_through.gd`): ponlo en el nodo que agrupa
+  las mallas de un objeto cercano a la cámara. Se vuelve semitransparente mientras tapa al
+  cuerpo. No cambia sus colisiones ni su sombra.
+- **Piedras y objetos fijos que proyectan sombra:** un `StaticBody3D` con
+  `sombra_movable_box.gd` (`pushable` desactivado) y su `CollisionShape3D` de caja. La silueta en
+  la pared es esa caja (1:1). Para un contorno escalonado, usa varias cajas (ver `PiedraD`). El
+  aspecto (rocas) va debajo, sin colisión propia.
+- **Paredes irregulares:** el borde superior puede ser roto (piezas de distinta altura), pero la
+  junta entre dos piezas debe quedar **fuera** del área iluminada. Dentro de la luz se notaría
+  una costura.
+- **Humo fijo:** el humo de la biblioteca es cíclico (2 s encendido y 2,5 s apagado) y una caja
+  lo tapa. Para un humo fijo, pon `active_time` e `inactive_time` a 0 y desactiva
+  `blockable_by_crates`.
+- **Prueba de diseño de niveles:** `scenes/sequences/ld1_antes_de_la_puerta.tscn`, en el menú
+  F1. Su interpretación está en `docs/LEVEL_DESIGN_REFERENCIAS.md` y su prueba en
+  `tests/level_design_check.gd`.
+- **Archivo:** el contenido obsoleto está en `archive/` (ver su `README.md`).

@@ -14,7 +14,7 @@ const IRON := Color(0.1, 0.1, 0.11)
 func _initialize() -> void:
 	_parse_args()
 	# The live shadow tutorial is the hand-made 2D scene; this only rebuilds the old 3D backup.
-	build(SEQ + "s1_shadow_tutorial_3d.tscn", _s1_shadow_tutorial)
+	build("res://archive/shadow_tutorial_3d/s1_shadow_tutorial_3d.tscn", _s1_shadow_tutorial)
 	build(SEQ + "s2_body_tutorial.tscn", _s2_body_tutorial)
 	build(SEQ + "s2b_interaction_tutorial.tscn", _s2b_interaction_tutorial)
 	build(SEQ + "s3_underground_hub.tscn", _s3_hub)
@@ -120,7 +120,7 @@ func room_light(r: Node3D, light_name: String, pos: Vector3, color: Color, energ
 # SEQUENCE 1 — Shadow tutorial: the factory wall
 # =============================================================================================
 func _s1_shadow_tutorial() -> Node:
-	var s := begin(Node3D.new(), "ShadowTutorial", "res://scripts/runner/shadow_runner.gd")
+	var s := begin(Node3D.new(), "ShadowTutorial", "res://archive/shadow_tutorial_3d/scripts/shadow_runner.gd")
 	s.set("start_x", 2.0)
 	look(s)
 	var moon := DirectionalLight3D.new()
@@ -172,30 +172,30 @@ func _s1_shadow_tutorial() -> Node:
 		[112.0, 24.0, true], [125.0, 2.0, false], [134.0, 16.0, true], [153.0, 22.0, false], [170.0, 12.0, true], [181.0, 10.0, false]]
 	for k in range(areas.size()):
 		var a: Array = areas[k]
-		var lamp := inst(lights, LIB + "Runner/runner_lamp.tscn", "Lamp_%02d" % k, Vector3(a[0], 0, 0))
+		var lamp := inst(lights, "res://archive/shadow_tutorial_3d/library/Runner/runner_lamp.tscn", "Lamp_%02d" % k, Vector3(a[0], 0, 0))
 		lamp.set("size", Vector2(a[1], 8.0))
 		lamp.set("has_floor", a[2])
 	var casters := node3d(s, "Silhouettes")
 	var c := 0
 	for item in [[8.0, 0.0, false], [12.2, 0.0, false], [14.6, 0.0, true], [47.4, 0.0, false], [108.0, 0.0, false], [117.0, 0.0, false]]:
-		inst(casters, LIB + ("Runner/runner_crate_tall.tscn" if item[2] else "Runner/runner_crate.tscn"), "Crate_%02d" % c, Vector3(item[0], item[1], 1.8))
+		inst(casters, "res://archive/shadow_tutorial_3d/library/Runner/" + ("runner_crate_tall.tscn" if item[2] else "runner_crate.tscn"), "Crate_%02d" % c, Vector3(item[0], item[1], 1.8))
 		c += 1
 	var g := 0
 	for item in [[30.0, 1.4], [59.0, 0.4], [63.5, 1.2], [67.5, 0.6], [71.5, 1.8], [75.5, 0.8], [145.0, 0.4], [149.0, 1.0], [153.0, 0.4], [157.0, 1.2], [161.0, 0.6]]:
-		inst(casters, LIB + "Runner/runner_girder.tscn", "Girder_%02d" % g, Vector3(item[0], item[1], 1.2))
+		inst(casters, "res://archive/shadow_tutorial_3d/library/Runner/runner_girder.tscn", "Girder_%02d" % g, Vector3(item[0], item[1], 1.2))
 		g += 1
-	var shutter_a := inst(casters, LIB + "Runner/runner_shutter.tscn", "Shutter_A", Vector3(52.0, 0, 0.6))
-	var shutter_b := inst(casters, LIB + "Runner/runner_shutter.tscn", "Shutter_B", Vector3(138.0, 0, 0.6))
+	var shutter_a := inst(casters, "res://archive/shadow_tutorial_3d/library/Runner/runner_shutter.tscn", "Shutter_A", Vector3(52.0, 0, 0.6))
+	var shutter_b := inst(casters, "res://archive/shadow_tutorial_3d/library/Runner/runner_shutter.tscn", "Shutter_B", Vector3(138.0, 0, 0.6))
 	# Lever stands: the machines the levers sit on. Their silhouettes are drawn (not solid).
 	for item in [["StandA", 48.0, 2.9], ["StandB", 134.0, 0.6]]:
-		var stand := inst(casters, LIB + "Runner/runner_crate.tscn", item[0], Vector3(item[1], 0, 1.4))
+		var stand := inst(casters, "res://archive/shadow_tutorial_3d/library/Runner/runner_crate.tscn", item[0], Vector3(item[1], 0, 1.4))
 		stand.set("size", Vector2(0.7, item[2]))
 		stand.set("solid", false)
 	var levers := node3d(s, "Levers")
-	var lever_a := inst(levers, LIB + "Runner/runner_lever.tscn", "Lever_A", Vector3(48.0, 3.2, 0.0))
+	var lever_a := inst(levers, "res://archive/shadow_tutorial_3d/library/Runner/runner_lever.tscn", "Lever_A", Vector3(48.0, 3.2, 0.0))
 	lever_a.set("targets", paths(lever_a, [shutter_a]))
 	lever_a.set("activation_message", "La persiana de hierro sube con un chirrido.")
-	var lever_b := inst(levers, LIB + "Runner/runner_lever.tscn", "Lever_B", Vector3(134.0, 1.0, 0.0))
+	var lever_b := inst(levers, "res://archive/shadow_tutorial_3d/library/Runner/runner_lever.tscn", "Lever_B", Vector3(134.0, 1.0, 0.0))
 	lever_b.set("targets", paths(lever_b, [shutter_b]))
 	lever_b.set("activation_message", "¡Sigue!")
 	var hazards := node3d(s, "Hazards")
@@ -205,19 +205,19 @@ func _s1_shadow_tutorial() -> Node:
 	inst(hazards, LIB + "Hazards/wall_spikes.tscn", "Spikes_C", Vector3(130.0, 0, 0)).set("size", Vector3(2.0, 0.7, 1.4))
 	var events := node3d(s, "Events")
 	for x in [25.0, 55.0, 80.0, 101.0, 126.0, 141.5, 164.5]:
-		inst(events, LIB + "Runner/runner_marker.tscn", "Checkpoint_%d" % int(x), Vector3(x, 0, 0))
-	var chase := inst(events, LIB + "Runner/runner_marker.tscn", "ChaseStart", Vector3(104.0, 0, 0))
+		inst(events, "res://archive/shadow_tutorial_3d/library/Runner/runner_marker.tscn", "Checkpoint_%d" % int(x), Vector3(x, 0, 0))
+	var chase := inst(events, "res://archive/shadow_tutorial_3d/library/Runner/runner_marker.tscn", "ChaseStart", Vector3(104.0, 0, 0))
 	chase.set("kind", 1)
 	chase.set("text", "Un rugido metálico a tu espalda. Algo enorme ha visto la sombra. ¡CORRE!")
-	var msg := inst(events, LIB + "Runner/runner_marker.tscn", "FactoryMessage", Vector3(40.0, 0, 0))
+	var msg := inst(events, "res://archive/shadow_tutorial_3d/library/Runner/runner_marker.tscn", "FactoryMessage", Vector3(40.0, 0, 0))
 	msg.set("kind", 2)
 	msg.set("text", "Más adelante, la fábrica respira. Algo se mueve en la oscuridad.")
-	var exit := inst(events, LIB + "Runner/runner_marker.tscn", "TheHole", Vector3(181.0, 0, 0))
+	var exit := inst(events, "res://archive/shadow_tutorial_3d/library/Runner/runner_marker.tscn", "TheHole", Vector3(181.0, 0, 0))
 	exit.set("kind", 3)
 	exit.set("width", 10.0)
 	exit.set("text", "El suelo se abre bajo la sombra. Todo cae... muy hondo.")
 	exit.set("next_sequence", "body_tutorial")
-	inst(s, LIB + "Enemy/extractor_silhouette.tscn", "MonsterSilhouette", Vector3(-30, 0, 0.05))
+	inst(s, "res://archive/shadow_tutorial_3d/library/Enemy/extractor_silhouette.tscn", "MonsterSilhouette", Vector3(-30, 0, 0.05))
 	# The end of the wall: a collapse closes the way, the only way left is down the hole.
 	var world := node3d(s, "ShadowWorld")
 	var shade := ink(Color(0.035, 0.04, 0.065, 1.0))

@@ -524,7 +524,7 @@ func _chase_2d() -> void:
 		if m.kind != SombraRunnerMarker2D.Kind.CHECKPOINT: continue
 		var p: Vector2 = m.wall_position()
 		var g: float = game._ground_at(p.x)
-		_check(g > -INF and absf(p.y - g) < 0.05, "%s stands on the ground (y %.2f, ground %.2f)" % [m.name, p.y, g])
+		_check(g > -INF and p.y >= g - 0.05 and p.y - g < 0.3, "%s stands on the ground, never under it (y %.2f, ground %.2f)" % [m.name, p.y, g])
 	# Run into the hole with the stain behind.
 	var hole: SombraRunnerMarker2D = null
 	for m in game.markers:

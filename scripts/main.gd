@@ -1182,9 +1182,14 @@ func _wall_rotation(u: float) -> float:
 func _is_lit(u: float, y: float) -> bool:
 	return ShadowMath.is_illuminated(u, y, shadow_zones)
 
+## Tolerance (m) when deciding which lit piece holds a point: two pieces that touch (lights side
+## by side, or one wall cut into pieces of different heights) leave float gaps of ~1e-7 between
+## them; without it a shadow standing exactly there had no light and froze (iteration 9).
+const ZONE_EPSILON := 0.01
+
 func _zone_at(u: float, y: float) -> Dictionary:
 	for zone in shadow_zones:
-		if u >= zone.u_min and u <= zone.u_max and y >= zone.y_min and y <= zone.y_max:
+		if u >= zone.u_min - ZONE_EPSILON and u <= zone.u_max + ZONE_EPSILON and y >= zone.y_min and y <= zone.y_max:
 			return zone
 	return {}
 
@@ -1198,7 +1203,7 @@ func _shadow_fits_in_illumination(u: float, feet_y: float) -> bool:
 func _lit_span(u: float, feet_y: float) -> Vector2:
 	var span := Vector2(INF, -INF)
 	for zone in shadow_zones:
-		if _zone_holds_height(zone, feet_y) and u >= zone.u_min and u <= zone.u_max:
+		if _zone_holds_height(zone, feet_y) and u >= zone.u_min - ZONE_EPSILON and u <= zone.u_max + ZONE_EPSILON:
 			span = Vector2(minf(span.x, zone.u_min), maxf(span.y, zone.u_max))
 	if span.x > span.y: return span
 	var grown := true

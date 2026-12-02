@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/runner/runner_light.gd" id="1_ddgvu"]
+[ext_resource type="Script" path="res://archive/shadow_tutorial_3d/scripts/runner_light.gd" id="1_ddgvu"]
 [ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="2_nveod"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_ox0yr"]

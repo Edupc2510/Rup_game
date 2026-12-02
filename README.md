@@ -4,7 +4,7 @@
 
 La escena principal es `scenes/sequences/title.tscn`. El orden de juego es:
 
-1. Tutorial de sombra (fábrica exterior y persecución), en 2D: `scenes/sequences/s1_shadow_tutorial.tscn`. La versión 3D anterior se conserva en `s1_shadow_tutorial_3d.tscn`.
+1. Tutorial de sombra (fábrica exterior y persecución), en 2D: `scenes/sequences/s1_shadow_tutorial.tscn`. La versión 3D anterior está archivada en `archive/shadow_tutorial_3d/`.
 2. Tutorial del cuerpo (cueva iluminada, calderas y sigilo).
 3. Mundo subterráneo (el cráter).
 4. Dos instalaciones con un fragmento de estrella cada una. La primera es la demo original.

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/runner/runner_marker.gd" id="1_hmxqs"]
+[ext_resource type="Script" path="res://archive/shadow_tutorial_3d/scripts/runner_marker.gd" id="1_hmxqs"]
 
 [node name="RunnerMarker" type="Node3D" unique_id=37259716]
 script = ExtResource("1_hmxqs")
