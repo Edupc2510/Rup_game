@@ -262,6 +262,7 @@ func _side_opening(r: Node3D, side: String, z_range: Vector2, height: float, sto
 		piece.set_meta("receiver_wall", side)
 	var g := node3d(r, group_name)
 	if style == "industrial": _industrial_passage(g, sx, z_range, height, variant)
+	elif style == "plaster": _plaster_passage(g, sx, z_range, height, variant)
 	else: _mine_passage(g, sx, z_range, height, stone)
 	return g
 
@@ -353,6 +354,39 @@ func _industrial_passage(g: Node3D, sx: float, z_range: Vector2, height: float, 
 		omni(g, "DoorGlow", Vector3(sx * 9.3, 2.0, mid), Color(0.85, 0.8, 0.65), 1.3, 4.5)
 	# A lamp halfway down the corridor, so its inside reads.
 	omni(g, "CorridorLight", Vector3(cx, height - 0.4, mid), Color(0.85, 0.78, 0.6), 1.2, 6.0)
+
+## A doorway like the first installation room's (scenes/rooms/level_01.tscn): a dark wood frame
+## in the plaster wall, a short plaster corridor that turns away at its end, cold light from beyond.
+## `variant`: 0 bare, 1 an old barred door left ajar, 2 cardboard boxes piled inside, 3 a dead
+## bulb and a fallen board.
+func _plaster_passage(g: Node3D, sx: float, z_range: Vector2, height: float, variant: int) -> void:
+	var mid := (z_range.x + z_range.y) * 0.5
+	var w := z_range.y - z_range.x
+	var reach := 4.5
+	var cx := sx * (10.5 + reach * 0.5)
+	var plaster := pbr("weathered_blue_plaster")
+	var wood := pbr("dark_wood_frame")
+	box(g, "CorridorFloor", Vector3(reach + 0.6, 0.75, w + 1.0), Vector3(sx * (10.2 + reach * 0.5), -0.375, mid), pbr("stained_concrete_floor"), true)
+	box(g, "CorridorWall_A", Vector3(reach, height + 2.0, 0.5), Vector3(cx, (height + 2.0) * 0.5, z_range.x - 0.25), plaster, true)
+	box(g, "CorridorWall_B", Vector3(reach, height + 2.0, 0.5), Vector3(cx, (height + 2.0) * 0.5, z_range.y + 0.25), plaster, true)
+	box(g, "CorridorRoof", Vector3(reach, 0.5, w + 1.0), Vector3(cx, height + 0.75, mid), plaster)
+	box(g, "CorridorEnd", Vector3(0.5, height + 2.0, w + 1.0), Vector3(sx * (10.5 + reach), (height + 2.0) * 0.5, mid), plaster, true)
+	# The frame, as the first room's door: two posts and a head of dark wood, a little proud of the wall.
+	box(g, "FramePost_A", Vector3(0.32, height + 0.4, 0.36), Vector3(sx * 9.93, (height + 0.4) * 0.5, z_range.x - 0.16), wood)
+	box(g, "FramePost_B", Vector3(0.32, height + 0.4, 0.36), Vector3(sx * 9.93, (height + 0.4) * 0.5, z_range.y + 0.16), wood)
+	box(g, "FrameHead", Vector3(0.38, 0.36, w + 0.8), Vector3(sx * 9.93, height + 0.22, mid), wood)
+	if variant == 1:
+		var bars := inst(g, LIB + "Gates/barred_door.tscn", "OldBarredDoor", Vector3(sx * 10.9, height * 0.5, z_range.y - 0.1), sx * 70.0) as Node3D
+		bars.scale = Vector3(w / 3.6 * 0.8, height / 6.4, 1.0)
+	elif variant == 2:
+		for k in range(3):
+			inst(g, LIB + "Props/cardboard_box.tscn", "CardboardBox_%d" % k, Vector3(sx * (12.6 + k * 0.5), 0.6 * (k / 2), z_range.y - 0.5 - (k % 2) * 0.6), k * 23.0)
+	elif variant == 3:
+		inst(g, LIB + "Props/hanging_dead_bulb.tscn", "DeadBulb", Vector3(sx * 11.8, height + 0.5, mid))
+		box(g, "FallenBoard", Vector3(0.12, 2.4, 0.3), Vector3(sx * 10.8, 1.1, z_range.x + 0.3), wood, false, Vector3(24, 0, sx * 18))
+	# Cold light round the corridor's far end: the way on is lit, the room is dark.
+	var far := omni(g, "CorridorGlow", Vector3(sx * (9.6 + reach), height - 0.4, mid), Color(0.8, 0.87, 1.0), 1.8, 5.0)
+	far.light_volumetric_fog_energy = 0.3
 
 ## The Star Gate cavern (room 2) gets its entrance on the LEFT: the body walks in from the
 ## «Antes de la puerta» corridor through a mine opening in its left wall, near the Gate. Its front is closed

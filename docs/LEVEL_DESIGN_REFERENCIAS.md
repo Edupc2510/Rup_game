@@ -48,7 +48,8 @@ La sala 4 (el fragmento) conserva su contenido; ahora es local a la escena para 
 entrada a la izquierda. Las salas se comunican por aberturas: el cuerpo cruza una y aparece en la
 entrada de la siguiente. Prueba completa: `tests/instalacion_1_check.gd`.
 
-**Sala 1, «La reja»** (pared 1 = fondo)
+**Sala 1, «La reja»** (pared 1 = fondo). Es la sala 1 de antes (`scenes/rooms/level_01.tscn`, la que
+sigue la imagen `references/ambience.jfif`) con las piezas del dibujo; ahora es local a la escena.
 
 | Elemento | Función | Dónde |
 | --- | --- | --- |
@@ -58,20 +59,22 @@ entrada de la siguiente. Prueba completa: `tests/instalacion_1_check.gd`.
 | Palanca | En una torre tras la reja: levanta la reja | Tras la reja |
 | Reja | Corta la sala de lado a lado; sube con la palanca | A media sala |
 | Linterna | Apagada al empezar; E la enciende | Delante |
-| Salida | Pasillo de hormigón en el fondo izquierdo que lleva al frente de la sala 2. La rejilla del dibujo es un ventanuco decorativo | Pared 1, izquierda |
+| Salida | La puerta del fondo a la derecha de siempre, con su luz fría | Pared 1, derecha |
 
 **Sala 2, «Dos palancas»** (pared 1 = izquierda, pared 2 = fondo)
 
 | Elemento | Función | Dónde |
 | --- | --- | --- |
+| Linterna | Una sola, en una isla de roca en el centro del abismo; E la gira (pared 1 → pared 2 → pared 3). No se empuja | Centro |
+| Camino de roca | Única forma de llegar a la isla; el abismo la rodea como una herradura | De delante a la isla |
 | Cajas a y b | Movibles: escalones en la pared 1, luego en la pared 2, y al final tapan los humos c y d | Delante, a la izquierda |
 | Palanca colgada | Sobre una tabla colgada de cadenas; su silueta cae en la pared 1, arriba, cerca de la esquina | Fondo izquierdo |
-| Palanca de la torre | Su silueta cae en la pared 2 | Junto al abismo |
-| Puerta enrejada | Se abre solo con las dos palancas | Pared derecha, delante |
-| Abismo | Hueco en el suelo; las dos linternas están sobre una roca en él | Centro y derecha |
-| Humo c | Fijo, pegado a la pared delantera del paso; una caja lo tapa | Paso hacia la puerta |
-| Humo d | Fijo, pegado al borde del abismo; una caja lo tapa | Paso hacia la puerta |
-| Humo e | Cíclico | Antes de la puerta |
+| Palanca de la torre | Su silueta cae en la pared 2 | Fondo, tras el abismo |
+| Puerta enrejada | Se abre solo con las dos palancas | Pared derecha, al fondo |
+| Abismo | Hueco en el suelo alrededor de la isla y hacia la derecha | Centro y derecha |
+| Humo c | Fijo; una caja lo tapa | Al fondo, en el paso hacia la puerta |
+| Humo d | Fijo; una caja lo tapa | Al fondo, tras c |
+| Humo e | Cíclico | Al fondo, justo antes de la puerta |
 
 **Sala 3, «El abismo»** (paredes 1, 2 y 3)
 
@@ -114,11 +117,8 @@ entrada de la siguiente. Prueba completa: `tests/instalacion_1_check.gd`.
 9. ~~Plataforma de la sala 3~~: la usa la sombra; la palanca baja un puente (resuelto).
 10. **Sala 1:** la caja b empieza junto a a, como en el dibujo. Para separarla hay que empujarla
     antes hacia atrás. ¿Es la intención?
-11. **Sala 2:** el dibujo no muestra por dónde se entra. Como la sala 1 sale por el fondo, la
-    sala 2 se entra por delante (por el pasillo), a la izquierda.
-12. **Sala 1:** la salida se ha puesto en el fondo izquierdo (no a la derecha, junto a la torre)
-    para que el pasillo llegue al frente de la sala 2 sin cruzar el abismo. La rejilla del dibujo
-    queda como ventanuco decorativo. ¿Es correcto?
+11. **Sala 2:** el dibujo no muestra por dónde se entra. Como la sala 1 sale por el fondo a la
+    derecha, la sala 2 se entra por delante a la derecha.
 
 ## Regla de puertas congruentes
 
@@ -130,9 +130,21 @@ Una puerta de salida y la de entrada de la sala siguiente son las dos bocas del 
 | Paso | Salida | Entrada | Aspecto |
 | --- | --- | --- | --- |
 | Cueva: «Antes de la puerta» → Puerta de la Estrella | Derecha | Izquierda | Galería de mina (roca y entibado) |
-| Instalación 1: sala 1 → sala 2 | Fondo izquierdo | Delante, izquierda | Pasillo de hormigón de 4 m |
-| Instalación 1: sala 2 → sala 3 | Derecha | Izquierda | Portón con carcasa / marco dañado con cable |
-| Instalación 1: sala 3 → sala 4 | Derecha | Izquierda | Lámpara enjaulada / franjas de aviso |
+| Instalación 1: sala 1 → sala 2 | Fondo derecho | Delante, derecha | La puerta de madera de la sala 1 |
+| Instalación 1: sala 2 → sala 3 | Derecha | Izquierda | Marco de madera desnudo / vieja puerta enrejada entreabierta |
+| Instalación 1: sala 3 → sala 4 | Derecha | Izquierda | Marco de madera; cajas de cartón / bombilla muerta y tabla caída |
 
-Las puertas industriales salen de `_industrial_passage` (variantes 0 a 3) y las de mina de
+Las puertas de la instalación salen de `_plaster_passage` (estilo `plaster`, variantes 0 a 3: como la
+puerta de la sala 1, con yeso azul, marco de madera oscura y luz fría al fondo) y las de mina de
 `_mine_passage`, ambas en `tools/iteration9/build_antes_de_la_puerta.gd`.
+
+## Ambiente de la instalación
+
+Referencia: `references/ambience.jfif` y la sala 1 de siempre (`level_01.tscn`). Todas las salas de
+la Instalación 1 usan:
+
+- Paredes de yeso azul gastado (`weathered_blue_plaster`) con postes de madera oscura en las
+  esquinas y suciedad abajo.
+- Sala oscura. La única luz cálida es la de las linternas.
+- Luz fría que entra por la puerta de salida (el camino a seguir se ve iluminado) y un haz frío
+  por una grieta del techo, con niebla volumétrica.

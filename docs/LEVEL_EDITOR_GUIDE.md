@@ -608,11 +608,14 @@ Ver `docs/AUDIO.md`.
   sales por el fondo, entras por delante; si sales por la derecha, entras por la izquierda. Las
   puertas no tienen que ser iguales, pero sí del mismo estilo que el nivel:
   - Cueva: galerías de mina.
-  - Instalación: marcos de acero con pasillo de hormigón. Hay 4 variantes: lámpara enjaulada,
-    marco dañado, carcasa de portón y franjas de aviso.
+  - Instalación: como la puerta de la sala 1. Marco de madera oscura, pasillo de yeso azul y luz
+    fría al fondo (estilo `plaster`). Hay 4 variantes: desnuda, con una puerta enrejada
+    entreabierta, con cajas de cartón, y con bombilla muerta y tabla caída.
 
   Se generan con `_side_opening(sala, lado, rango_z, altura, piedra, grupo, estilo, variante)` en
   `tools/iteration9/build_antes_de_la_puerta.gd`. Cada abertura es un nodo con su `Entry`
   (Marker3D) dentro: apunta el `exit_to` de la sala anterior a ese marcador.
-- **Sala 4 de la Instalación 1 (`04_The_Fragment`)** ya no es una instancia: es local a
-  `s4_installation_1.tscn` para poder abrirle la entrada izquierda. Edítala en esa escena.
+- **Salas 1 y 4 de la Instalación 1** (`01_LaReja`, copia de `level_01`, y `04_The_Fragment`) ya no
+  son instancias: son locales a `s4_installation_1.tscn`. Edítalas en esa escena.
+- **Ambiente de la instalación** (`_dress` en `build_instalacion_1.gd`): yeso azul, postes de madera
+  y luz fría que entra por la puerta de salida (`DoorwayLight`). Ver `docs/LEVEL_DESIGN_REFERENCIAS.md`.

@@ -6,12 +6,14 @@ extends "res://tools/iteration9/build_antes_de_la_puerta.gd"
 ## entrance (SombraRoom.exit_side / exit_to).
 ##   Godot --headless --path . --script res://tools/iteration9/build_instalacion_1.gd
 ##
-## Room 1 «La reja»       wall 1 (back). Crate a fixed, crate b tall and movable, shadow spikes, the
-##                        lever on a tower behind the grate: it lifts the grate (la reja).
+## Room 1 «La reja»       the old first room (level_01: the «ambience» reference, its door at the
+##                        back right) with the drawing's pieces: wall 1 (back). Crate a fixed, crate b
+##                        tall and movable, shadow spikes, the lever on a tower behind the grate.
 ## Room 2 «Dos palancas»  walls 1 (left) and 2 (back). Crates a, b movable; a lever on a plank hanging
 ##                        from a chain (wall 1) and one on a tower (wall 2): BOTH open the barred
-##                        door. A chasm in the floor (the lanterns stand on a rock in it). Smokes c
-##                        and d steady until a crate plugs them (each against a wall), e cycles.
+##                        door. ONE lantern that turns, on a rock island in a horseshoe chasm, reached
+##                        by a narrow rock path. Smokes c, d (steady until a crate plugs them) and e
+##                        (cycles) at the back, before the door.
 ## Room 3 «El abismo»     walls 1, 2, 3. Wall 2 always lit (its light is not seen). Two pushable
 ##                        lanterns that take turns (the right one starts lit). Rocks a (walls 1-2)
 ##                        and b (walls 2-3) fixed; crates c, d movable, f fixed. Plate e swings a
@@ -65,7 +67,8 @@ func _initialize() -> void:
 ## broken top outside the light), no connector toward the next room (rooms join by openings).
 func _shell(rooms: Node, room_name: String, cz: float, o: Dictionary) -> Node3D:
 	var opts := {"connector": o.get("connector", false), "back_segments": o.get("back", [[-10.0, -6.0], [-6.0, 6.5], [6.5, 10.0]]),
-		"lintels": o.get("lintels", []), "spawn": o.get("spawn", Vector3(0, 0.08, 7.0)), "first": o.get("first", false)}
+		"lintels": o.get("lintels", []), "spawn": o.get("spawn", Vector3(0, 0.08, 7.0)), "first": o.get("first", false),
+		"wall_mat": pbr("weathered_blue_plaster")}
 	for key in ["enter_message", "release_on_left", "release_on_back", "release_on_right"]:
 		if o.has(key): opts[key] = o[key]
 	var r := room(rooms, room_name, cz, opts)
@@ -180,39 +183,44 @@ func _floor(r: Node3D, rects: Array) -> void:
 		var rc: Rect2 = rects[k]
 		box(g, "Slab_%d" % k, Vector3(rc.size.x, 0.75, rc.size.y), Vector3(rc.get_center().x, -0.375, rc.get_center().y), pbr("stained_concrete_floor"), true)
 
-## Light industrial dressing: pipes along the walls high up, a hanging dead bulb, a fallen girder.
-func _dress(r: Node3D, seed: int) -> void:
+## The look of the first room (scenes/rooms/level_01.tscn, the «ambience» reference): weathered blue
+## plaster, dark wood posts at the corners, grime low on the walls, a few dead pipes up high, and
+## the light: dark inside, cold light pouring in through the way out, one cold shaft from a crack in
+## the ceiling. The lanterns are the only warm light. `exit_at` is the exit door's centre on the
+## floor (room-local) and `out` the direction from it to the outside.
+func _dress(r: Node3D, seed: int, exit_at: Vector3, out: Vector3) -> void:
 	var g := node3d(r, "Dressing")
 	var metal := pbr("rusted_metal")
+	var wood := pbr("dark_wood_frame")
 	cyl(g, "PipeLeft", 0.14, 0.14, 19.0, Vector3(-9.6, 8.7, 0), metal, Vector3(90, 0, 0))
-	cyl(g, "PipeLeft_2", 0.09, 0.09, 19.0, Vector3(-9.6, 8.25, 0), metal, Vector3(90, 0, 0))
 	cyl(g, "PipeRight", 0.16, 0.16, 19.0, Vector3(9.6, 9.0, 0), metal, Vector3(90, 0, 0))
-	box(g, "FallenGirder", Vector3(7.5, 0.35, 0.3), Vector3(-6.5 + seed * 2.0, 9.3, 4.0), metal, false, Vector3(0, 20 + seed * 9, -12))
-	inst(g, LIB + "Props/hanging_dead_bulb.tscn", "DeadBulb", Vector3(2.0 - seed * 3.0, 9.2, 2.0))
-	omni(g, "RoomFill", Vector3(0, 7.5, 4.0), INDUSTRIAL, 0.9, 22.0)
-
-## The way from a room's back wall (between x0 and x1) to the front of the next room in the chain:
-## a 4 m concrete corridor with a steel frame at each end and a lamp. The body walks through it
-## (no jump cut): out through the back of one room, in through the front of the next.
-func _back_corridor(r: Node3D, x0: float, x1: float, height: float) -> Node3D:
-	var g := node3d(r, "Salida")
-	var w := x1 - x0
-	var mid := (x0 + x1) * 0.5
-	var concrete := pbr("damaged_concrete")
-	var steel := pbr("rusted_metal")
-	box(g, "CorridorFloor", Vector3(w + 1.0, 0.75, 4.2), Vector3(mid, -0.375, -12.0), pbr("stained_concrete_floor"), true)
-	box(g, "CorridorWall_A", Vector3(0.5, height + 1.0, 4.0), Vector3(x0 - 0.25, (height + 1.0) * 0.5, -12.0), concrete, true)
-	box(g, "CorridorWall_B", Vector3(0.5, height + 1.0, 4.0), Vector3(x1 + 0.25, (height + 1.0) * 0.5, -12.0), concrete, true)
-	box(g, "CorridorRoof", Vector3(w + 1.0, 0.5, 4.0), Vector3(mid, height + 0.25, -12.0), concrete)
-	for k in range(2):
-		var z := -10.1 if k == 0 else -13.9
-		box(g, "Frame_%d_PostA" % k, Vector3(0.3, height + 0.25, 0.3), Vector3(x0 + 0.15, (height + 0.25) * 0.5, z), steel)
-		box(g, "Frame_%d_PostB" % k, Vector3(0.3, height + 0.25, 0.3), Vector3(x1 - 0.15, (height + 0.25) * 0.5, z), steel)
-		box(g, "Frame_%d_Header" % k, Vector3(w + 0.8, 0.36, 0.36), Vector3(mid, height + 0.1, z), steel, false, Vector3(0, 0, 2.0 if k == 0 else -1.5))
-	cyl(g, "CeilingPipe", 0.1, 0.1, 4.0, Vector3(x0 + 0.35, height - 0.25, -12.0), steel, Vector3(90, 0, 0))
-	inst(g, LIB + "Props/hanging_dead_bulb.tscn", "Bulb", Vector3(mid, height - 0.2, -12.0))
-	omni(g, "CorridorLight", Vector3(mid, height - 0.6, -12.0), Color(0.9, 0.78, 0.55), 1.4, 6.0)
-	return g
+	inst(g, LIB + "Props/hanging_dead_bulb.tscn", "DeadBulb", Vector3(2.0 - seed * 3.0, 10.0, 2.0 + seed))
+	for corner in [Vector3(-9.8, 5, 9.72), Vector3(9.8, 5, 9.72), Vector3(-9.72, 5, -9.75), Vector3(9.72, 5, -9.75)]:
+		box(g, "CornerPost_%s%s" % ["Front" if corner.z > 0 else "Back", "Left" if corner.x < 0 else "Right"], Vector3(0.42, 10, 0.5), corner, wood)
+	var grime := [["GrimeBack", Vector3(0, 0.8, -10), Vector3(90, 0, 0)], ["GrimeLeft", Vector3(-10, 0.8, 0), Vector3(90, 0, -90)],
+		["GrimeRight", Vector3(10, 0.8, 0), Vector3(90, 0, 90)]]
+	for item in grime:
+		var d := inst(g, LIB + "Environment/wall_grime_decal.tscn", item[0], item[1]) as Node3D
+		d.rotation_degrees = item[2]
+	# Cold light through the way out (as through the first room's door).
+	var light := spot(g, "DoorwayLight", exit_at + out * 2.8 + Vector3(0, 2.7, 0), exit_at - out * 9.0 + Vector3(0, 0, 1.5), Color(0.78, 0.86, 1.0), 16.0, 22.0, 42.0, true)
+	light.light_volumetric_fog_energy = 0.55
+	light.light_specular = 0.3
+	light.shadow_blur = 1.4
+	light.spot_attenuation = 0.55
+	light.spot_angle_attenuation = 1.3
+	light.shadow_caster_mask = 4294443007
+	var glow := omni(g, "DoorwayGlow", exit_at + out * 2.0 + Vector3(0, 2.2, 0), Color(0.8, 0.87, 1.0), 4.5, 5.5)
+	glow.light_volumetric_fog_energy = 0.3
+	# A shaft of cold light from a crack in the ceiling (away from the lit walls' middle).
+	var crack_at := Vector3(-7.2 + seed * 5.0, 9.9, 7.4 - seed * 2.0)
+	var crack := spot(g, "CeilingCrackLight", crack_at, crack_at + Vector3(2.5, -9.9, -3.0), Color(0.7, 0.8, 1.0), 24.0, 13.0, 24.0, true)
+	crack.light_volumetric_fog_energy = 1.4
+	crack.light_specular = 0.25
+	crack.shadow_blur = 1.2
+	crack.spot_attenuation = 0.4
+	crack.spot_angle_attenuation = 2.2
+	crack.shadow_caster_mask = 4294443007
 
 ## A marker inside a side opening group (where the body walks in).
 func _entry(group: Node3D, pos: Vector3, yaw: float) -> Marker3D:
@@ -224,58 +232,72 @@ func _entry(group: Node3D, pos: Vector3, yaw: float) -> Marker3D:
 # Room 1 — La reja
 # =============================================================================================
 func _room_1(rooms: Node) -> Node3D:
-	var r := _shell(rooms, "01_LaReja", 0.0, {"first": true, "spawn": Vector3(2.5, 0.08, 8.0),
-		# The way out is at the back left (the corridor reaches room 2 at its front left).
-		"back": [[-10.0, -9.6], [-7.6, 6.5], [6.5, 10.0]], "lintels": [[-9.6, -7.6]],
-		"broken_tops": [["BackReceiver_0", 8.8], ["BackReceiver_2", 9.3]],
-		"enter_message": "La primera sala de la instalación. Una reja corta el paso hacia el fondo."})
-	r.set("exit_side", "BACK")
+	# The room as it was (scenes/rooms/level_01.tscn: the «ambience» reference), made part of this
+	# scene so the drawing's pieces can go in: its walls, door at the back right, light and props.
+	var r := (load("res://scenes/rooms/level_01.tscn") as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
+	r.name = "01_LaReja"
+	rooms.add_child(r)
+	r.owner = scene_owner
+	r.scene_file_path = ""
+	for c in r.get_children(): _own(c)
+	r.set("camera_mode", "FRONT")
+	r.set("spawn_offset", Vector3(2.5, 0.08, 8.0))
+	r.set("enter_message", "La primera sala de la instalación. Una reja corta el paso hacia el fondo.")
+	# Its old lantern and lever make way for the drawing's.
+	for n in ["FirstLantern", "LeverMachine_1", "ShadowLever_1"]:
+		var old := r.get_node_or_null(n)
+		if old: old.free()
 	var p := node3d(r, "Puzzle")
 	# The grate across the room: it rises when the lever is pulled (the drawing's arrows).
-	var reja := inst(p, LIB + "Gates/iron_grate.tscn", "Reja", Vector3(0, 0, -3.0))
+	var reja := r.get_node("ImpassableIronGrate") as Node3D
+	r.remove_child(reja)
+	p.add_child(reja)
+	reja.name = "Reja"
+	reja.owner = scene_owner
+	reja.position = Vector3(0, 0, -3.0)
+	(r.get_node("GrateThreshold") as Node3D).position.z = -3.0
+	(r.get_node("SetDressing/SpinningWheel") as Node3D).position = Vector3(8.2, 0, -6.4)
 	_crate(p, "CajaA", Vector3(-4.0, 0, 1.5), false, false)
 	_crate(p, "CajaB", Vector3(-2.0, 0, 1.5), true, true)
 	_wall_spikes(p, "Pinchos", Vector3(1.1, 0, -9.6), 1.0, "BACK")
+	# The lever on its tower behind the grate, left of the door (the drawing's barred opening).
 	var lever := pillar_lever(p, "Palanca", Vector3(2.0, 0, -6.5), true, [reja])
 	lever.set("activation_message", "Algo rechina tras la reja. La reja sube.")
 	lantern(r, "Linterna", Vector3(-1.5, 0.05, 9.0), {"facing": "BACK", "lit": false, "interaction": 1, "light_size": 12.0})
-	# The lintel comes down to the corridor's height.
-	var lintel := r.get_node("BackLintel_3") as MeshInstance3D
-	(lintel.mesh as BoxMesh).size.y = 6.8
-	lintel.position.y = 6.6
-	var lintel_body := r.get_node("BackLintel_3Collision") as StaticBody3D
-	lintel_body.position.y = 6.6
-	((lintel_body.get_node("Shape") as CollisionShape3D).shape as BoxShape3D).size.y = 6.8
-	_back_corridor(r, -9.6, -7.6, 3.2)
-	# The barred window of the drawing, high on wall 1 beside the tower (out of the light).
-	var bars := inst(r, LIB + "Gates/barred_door.tscn", "Ventanuco", Vector3(7.2, 5.2, -9.9)) as Node3D
-	bars.scale = Vector3(0.5, 0.4, 1.0)
-	_dress(r, 0)
 	return r
 
 # =============================================================================================
 # Room 2 — Dos palancas
 # =============================================================================================
+## Floor plan (room-local x, z; the camera at +z):
+##   front strip z 3..10 (in from room 1 at the front right, x 3.6..7.6), left side x -10..-5, back
+##   strip z -10..-6 (the door on the right wall at its end). The chasm takes the rest; in it, a
+##   rock island with the lantern, joined to the front strip by a narrow path of rock: chasm all
+##   round the island, a horseshoe open only where the path is.
+const ISLAND := Rect2(-2.7, -4.7, 3.4, 3.4)
+const ISLAND_PATH := Rect2(-1.7, -1.3, 1.4, 4.3)
+
 func _room_2(rooms: Node) -> Node3D:
-	var r := _shell(rooms, "02_DosPalancas", -24.0, {"back": [[-10.0, 10.0]], "front_gap": Vector2(-9.6, -7.6),
-		"broken_tops": [], "spawn": Vector3(-8.4, 0.08, 8.2),
-		"enter_message": "Dos palancas, una puerta. El suelo se hunde en el centro."})
+	var r := _shell(rooms, "02_DosPalancas", -24.0, {"back": [[-10.0, 10.0]], "front_gap": Vector2(3.6, 7.6),
+		"broken_tops": [], "spawn": Vector3(5.6, 0.08, 8.2),
+		"enter_message": "Una sola linterna, en una isla de roca. El suelo se hunde a su alrededor."})
 	r.set("exit_side", "RIGHT")
-	# The floor: the left part and a front strip toward the door; the chasm takes the rest.
-	_floor(r, [Rect2(-10.0, -10.0, 7.0, 20.0), Rect2(-3.0, 6.0, 13.0, 4.0), Rect2(-2.2, -7.0, 2.6, 12.0)])
+	_floor(r, [Rect2(-10.0, 3.0, 20.0, 7.0), Rect2(-10.0, -10.0, 5.0, 13.0), Rect2(-5.0, -10.0, 15.0, 4.0)])
 	var chasm := node3d(r, "Abismo")
-	_chasm_depth(chasm, Rect2(-3.0, -10.0, 13.0, 16.0))
-	_rim(chasm, "Rim_West", Vector3(-3.0, 0, -10.0), Vector3(-3.0, 0, 6.0))
-	_rim(chasm, "Rim_Front", Vector3(-3.0, 0, 6.0), Vector3(10.0, 0, 6.0))
+	_chasm_depth(chasm, Rect2(-5.0, -6.0, 15.0, 9.0))
+	_rim(chasm, "Rim_West", Vector3(-5.0, 0, -6.0), Vector3(-5.0, 0, 3.0))
+	_rim(chasm, "Rim_Back", Vector3(-5.0, 0, -6.0), Vector3(10.0, 0, -6.0))
+	_rim(chasm, "Rim_Front_A", Vector3(-5.0, 0, 3.0), Vector3(ISLAND_PATH.position.x, 0, 3.0))
+	_rim(chasm, "Rim_Front_B", Vector3(ISLAND_PATH.end.x, 0, 3.0), Vector3(10.0, 0, 3.0))
+	_island(chasm)
 	var p := node3d(r, "Puzzle")
-	# Both lanterns stand on a rock in the chasm: one lights wall 1 (left), one wall 2 (back), and
-	# their squares meet at the corner.
-	lantern(p, "LinternaPared1", Vector3(0.3, 0.05, -6.0), {"facing": "LEFT", "lit": true, "interaction": 0, "light_size": 8.0})
-	lantern(p, "LinternaPared2", Vector3(-1.5, 0.05, 4.0), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 17.0})
-	_crate(p, "CajaA", Vector3(-5.0, 0, 8.0), false, true)
-	_crate(p, "CajaB", Vector3(-5.6, 0, 4.4), true, true)
-	# The barred door on the right wall; both levers must be pulled to open it.
-	var door := _barred_gate(r, "Puerta", 7.8)
+	# The only lantern, on the island: E turns it (left wall -> back wall -> right wall).
+	lantern(p, "LinternaGiratoria", Vector3(ISLAND.get_center().x, 0.05, ISLAND.get_center().y),
+		{"facing": "LEFT", "lit": true, "interaction": 2, "light_size": 17.0})
+	_crate(p, "CajaA", Vector3(-7.0, 0, 6.2), false, true)
+	_crate(p, "CajaB", Vector3(-7.6, 0, 4.4), true, true)
+	# The barred door on the right wall at the back; both levers must be pulled to open it.
+	var door := _barred_gate(r, "Puerta", -8.0)
 	var plank := _hanging_plank(p, "TablaColgante", Vector3(-8.0, 4.4, -9.0))
 	var lever_1 := inst(p, LIB + "Levers/pillar_lever.tscn", "PalancaColgante", Vector3(-8.0, 4.4, -9.0))
 	lever_1.set("projected", true)
@@ -284,19 +306,47 @@ func _room_2(rooms: Node) -> Node3D:
 	lever_1.set("targets", paths(lever_1, [door]))
 	lever_1.set("activation_message", "La palanca colgada cede. Falta otra.")
 	plank.set_meta("lever", "PalancaColgante")
-	var lever_2 := pillar_lever(p, "PalancaTorre", Vector3(-4.6, 0, -1.5), true, [door])
+	var lever_2 := pillar_lever(p, "PalancaTorre", Vector3(0.8, 0, -9.2), true, [door])
 	lever_2.set("projected_wall", "BACK")
 	lever_2.set("activation_message", "La palanca de la torre cede.")
-	# Smokes: c against the front wall, d against the chasm's rim (a crate plugs each and leaves
-	# the other half of the strip free), e cycles on its own.
-	_vent(p, "HumoC", Vector3(1.0, 0, 9.0), Vector3(1.8, 3.0, 8.0), true, true)
-	_vent(p, "HumoD", Vector3(4.0, 0, 6.9), Vector3(1.8, 3.0, 8.0), true, true)
-	_vent(p, "HumoE", Vector3(6.8, 0, 8.0), Vector3(1.8, 3.0, 4.4), false, false)
-	box(r, "FrontWall", Vector3(13.0, 1.4, 0.4), Vector3(3.5, 0.7, 10.2), pbr("aged_plaster_wall"), true)
-	# In through the front left (the corridor from room 1), out through the barred door on the right.
-	_side_opening(r, "RIGHT", Vector2(6.4, 9.2), 3.2, pbr("aged_plaster_wall"), "Salida", "industrial", 2)
-	_dress(r, 1)
+	# The smokes at the back, across the strip that leads to the door: c and d burn until a crate
+	# stands on them, e comes and goes.
+	_vent(p, "HumoC", Vector3(4.2, 0, -8.0), Vector3(1.8, 3.0, 4.0), true, true)
+	_vent(p, "HumoD", Vector3(6.2, 0, -8.0), Vector3(1.8, 3.0, 4.0), true, true)
+	_vent(p, "HumoE", Vector3(8.2, 0, -8.0), Vector3(1.8, 3.0, 4.0), false, false)
+	# In through the front right (from room 1's door at its back right), out through the barred door.
+	_side_opening(r, "RIGHT", Vector2(-9.4, -6.6), 3.2, pbr("weathered_blue_plaster"), "Salida", "plaster", 0)
+	_dress(r, 1, Vector3(10.2, 0, -8.0), Vector3.RIGHT)
 	return r
+
+## The rock island and the narrow rock path to it: rock pillars rising from the chasm, invisible
+## edges so nobody walks off them.
+func _island(chasm: Node3D) -> void:
+	var g := node3d(chasm, "Isla")
+	var rock := pbr("cave_stone")
+	for item in [["Isla", ISLAND], ["Camino", ISLAND_PATH]]:
+		var rc: Rect2 = item[1]
+		box(g, item[0], Vector3(rc.size.x, 6.0, rc.size.y), Vector3(rc.get_center().x, -3.0, rc.get_center().y), rock, true)
+	var i0 := ISLAND.position
+	var i1 := ISLAND.end
+	var p0 := ISLAND_PATH.position.x
+	var p1 := ISLAND_PATH.end.x
+	var edges := [[Vector3(i0.x, 0, i0.y), Vector3(i0.x, 0, i1.y)], [Vector3(i1.x, 0, i0.y), Vector3(i1.x, 0, i1.y)],
+		[Vector3(i0.x, 0, i0.y), Vector3(i1.x, 0, i0.y)], [Vector3(i0.x, 0, i1.y), Vector3(p0, 0, i1.y)],
+		[Vector3(p1, 0, i1.y), Vector3(i1.x, 0, i1.y)], [Vector3(p0, 0, i1.y), Vector3(p0, 0, 3.0)], [Vector3(p1, 0, i1.y), Vector3(p1, 0, 3.0)]]
+	for k in range(edges.size()):
+		var a: Vector3 = edges[k][0]
+		var b: Vector3 = edges[k][1]
+		var mid := (a + b) * 0.5
+		solid(g, "Edge_%d" % k, Vector3(maxf(absf(b.x - a.x), 0.2), 1.2, maxf(absf(b.z - a.z), 0.2)), Vector3(mid.x, 0.6, mid.z))
+	# Rough rock round the island's sides, below its top.
+	var rocks := [Vector3(i0.x, -0.9, i0.y + 0.8), Vector3(i1.x, -1.1, i0.y + 1.6), Vector3(i0.x + 1.6, -1.0, i0.y),
+		Vector3(i1.x, -0.8, i1.y - 0.4), Vector3(i0.x, -1.2, i1.y - 0.6), Vector3(p0, -1.7, 1.4), Vector3(p1, -1.8, 0.4)]
+	for k in range(rocks.size()):
+		_rock_model(g, "cave_boulders", "Rock_%d" % k, rocks[k], k * 53.0, Vector3(0.5, 0.55, 0.5))
+	# A few loose stones on top, at the island's edge (out of the way).
+	_rock_model(g, "cave_boulders", "Stone_A", Vector3(i0.x + 0.35, 0.0, i0.y + 0.35), 20.0, Vector3(0.14, 0.1, 0.14))
+	_rock_model(g, "cave_boulders", "Stone_B", Vector3(i1.x - 0.3, 0.0, i0.y + 0.5), 110.0, Vector3(0.1, 0.08, 0.12))
 
 ## A barred door in the right wall between z0..z0+2.8 (room-local), opened by two inputs.
 func _barred_gate(r: Node3D, gate_name: String, z_center: float) -> Node3D:
@@ -373,10 +423,10 @@ func _room_3(rooms: Node) -> Node3D:
 	lever.set("projected_wall", "RIGHT")
 	lever.set("activation_message", "Al otro lado, algo cede: un puente baja sobre el abismo.")
 	# In on the left (from room 2's right door), out on the right (to the fragment room's left).
-	var entrance := _side_opening(r, "LEFT", Vector2(5.0, 7.4), 3.2, pbr("aged_plaster_wall"), "Entrada", "industrial", 1)
+	var entrance := _side_opening(r, "LEFT", Vector2(5.0, 7.4), 3.2, pbr("weathered_blue_plaster"), "Entrada", "plaster", 1)
 	_entry(entrance, Vector3(-8.4, 0.08, 6.2), -90.0)
-	_side_opening(r, "RIGHT", Vector2(5.0, 7.4), 3.2, pbr("aged_plaster_wall"), "Salida", "industrial", 0)
-	_dress(r, 2)
+	_side_opening(r, "RIGHT", Vector2(5.0, 7.4), 3.2, pbr("weathered_blue_plaster"), "Salida", "plaster", 2)
+	_dress(r, 2, Vector3(10.2, 0, 6.2), Vector3.RIGHT)
 	return r
 
 ## A fixed rock against two walls: a box caster (its silhouette lands on both walls) under rock.
@@ -461,7 +511,7 @@ func _room_4(rooms: Node) -> Node3D:
 		if old: old.free()
 	var wall := r.get_node_or_null("LeftReceiver") as MeshInstance3D
 	var wall_mat: Material = wall.material_override if wall else pbr("aged_plaster_wall")
-	var entrance := _side_opening(r, "LEFT", Vector2(3.0, 5.4), 3.2, wall_mat, "Entrada", "industrial", 3)
+	var entrance := _side_opening(r, "LEFT", Vector2(3.0, 5.4), 3.2, wall_mat, "Entrada", "plaster", 3)
 	_entry(entrance, Vector3(-8.4, 0.08, 4.2), -90.0)
 	_front_boundary(r, Vector2.ZERO)
 	return r
