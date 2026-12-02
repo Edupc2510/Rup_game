@@ -258,7 +258,7 @@ func _room_1(rooms: Node) -> Node3D:
 	(r.get_node("GrateThreshold") as Node3D).position.z = -3.0
 	(r.get_node("SetDressing/SpinningWheel") as Node3D).position = Vector3(8.2, 0, -6.4)
 	_crate(p, "CajaA", Vector3(-4.0, 0, 1.5), false, false)
-	_crate(p, "CajaB", Vector3(-2.0, 0, 1.5), true, true)
+	_crate(p, "CajaB", Vector3(-0.3, 0, 1.5), true, true)
 	_wall_spikes(p, "Pinchos", Vector3(1.1, 0, -9.6), 1.0, "BACK")
 	# The lever on its tower behind the grate, left of the door (the drawing's barred opening).
 	var lever := pillar_lever(p, "Palanca", Vector3(2.0, 0, -6.5), true, [reja])
@@ -270,53 +270,59 @@ func _room_1(rooms: Node) -> Node3D:
 # Room 2 — Dos palancas
 # =============================================================================================
 ## Floor plan (room-local x, z; the camera at +z):
-##   front strip z 3..10 (in from room 1 at the front right, x 3.6..7.6), left side x -10..-5, back
-##   strip z -10..-6 (the door on the right wall at its end). The chasm takes the rest; in it, a
+##   front strip z 2.5..10 (in from room 1 at the front right, x 3.6..7.6), left side x -10..-4, back
+##   strip z -10..-3.5 (the door on the right wall at its end), wide enough to push both crates and
+##   to walk past them once they plug the smokes. The chasm takes the rest; in it, a
 ##   rock island with the lantern, joined to the front strip by a narrow path of rock: chasm all
 ##   round the island, a horseshoe open only where the path is.
-const ISLAND := Rect2(-2.7, -4.7, 3.4, 3.4)
-const ISLAND_PATH := Rect2(-1.7, -1.3, 1.4, 4.3)
+const ISLAND := Rect2(-1.8, -2.3, 3.0, 2.8)
+const ISLAND_PATH := Rect2(-0.95, 0.5, 1.3, 2.0)
+const CHASM := Rect2(-4.0, -3.5, 14.0, 6.0)
 
 func _room_2(rooms: Node) -> Node3D:
 	var r := _shell(rooms, "02_DosPalancas", -24.0, {"back": [[-10.0, 10.0]], "front_gap": Vector2(3.6, 7.6),
 		"broken_tops": [], "spawn": Vector3(5.6, 0.08, 8.2),
 		"enter_message": "Una sola linterna, en una isla de roca. El suelo se hunde a su alrededor."})
 	r.set("exit_side", "RIGHT")
-	_floor(r, [Rect2(-10.0, 3.0, 20.0, 7.0), Rect2(-10.0, -10.0, 5.0, 13.0), Rect2(-5.0, -10.0, 15.0, 4.0)])
+	_floor(r, [Rect2(-10.0, CHASM.end.y, 20.0, 10.0 - CHASM.end.y), Rect2(-10.0, -10.0, CHASM.position.x + 10.0, CHASM.end.y + 10.0),
+		Rect2(CHASM.position.x, -10.0, 10.0 - CHASM.position.x, CHASM.position.y + 10.0)])
 	var chasm := node3d(r, "Abismo")
-	_chasm_depth(chasm, Rect2(-5.0, -6.0, 15.0, 9.0))
-	_rim(chasm, "Rim_West", Vector3(-5.0, 0, -6.0), Vector3(-5.0, 0, 3.0))
-	_rim(chasm, "Rim_Back", Vector3(-5.0, 0, -6.0), Vector3(10.0, 0, -6.0))
-	_rim(chasm, "Rim_Front_A", Vector3(-5.0, 0, 3.0), Vector3(ISLAND_PATH.position.x, 0, 3.0))
-	_rim(chasm, "Rim_Front_B", Vector3(ISLAND_PATH.end.x, 0, 3.0), Vector3(10.0, 0, 3.0))
+	_chasm_depth(chasm, CHASM)
+	var c0 := CHASM.position
+	var c1 := CHASM.end
+	_rim(chasm, "Rim_West", Vector3(c0.x, 0, c0.y), Vector3(c0.x, 0, c1.y))
+	_rim(chasm, "Rim_Back", Vector3(c0.x, 0, c0.y), Vector3(10.0, 0, c0.y))
+	_rim(chasm, "Rim_Front_A", Vector3(c0.x, 0, c1.y), Vector3(ISLAND_PATH.position.x, 0, c1.y))
+	_rim(chasm, "Rim_Front_B", Vector3(ISLAND_PATH.end.x, 0, c1.y), Vector3(10.0, 0, c1.y))
 	_island(chasm)
 	var p := node3d(r, "Puzzle")
 	# The only lantern, on the island: E turns it (left wall -> back wall -> right wall).
-	lantern(p, "LinternaGiratoria", Vector3(ISLAND.get_center().x, 0.05, ISLAND.get_center().y),
-		{"facing": "LEFT", "lit": true, "interaction": 2, "light_size": 17.0})
-	_crate(p, "CajaA", Vector3(-7.0, 0, 6.2), false, true)
-	_crate(p, "CajaB", Vector3(-7.6, 0, 4.4), true, true)
+	lantern(p, "LinternaGiratoria", Vector3(ISLAND.get_center().x, 0.05, ISLAND.position.y + 0.3),
+		{"facing": "LEFT", "lit": true, "interaction": 2, "light_size": 19.0})
+	_crate(p, "CajaA", Vector3(-6.0, 0, 6.0), false, true)
+	_crate(p, "CajaB", Vector3(-8.0, 0, 1.5), true, true)
 	# The barred door on the right wall at the back; both levers must be pulled to open it.
-	var door := _barred_gate(r, "Puerta", -8.0)
-	var plank := _hanging_plank(p, "TablaColgante", Vector3(-8.0, 4.4, -9.0))
-	var lever_1 := inst(p, LIB + "Levers/pillar_lever.tscn", "PalancaColgante", Vector3(-8.0, 4.4, -9.0))
+	var door := _barred_gate(r, "Puerta", -6.0)
+	var plank := _hanging_plank(p, "TablaColgante", Vector3(-8.0, 4.4, -8.6))
+	var lever_1 := inst(p, LIB + "Levers/pillar_lever.tscn", "PalancaColgante", Vector3(-8.0, 4.4, -8.6))
 	lever_1.set("projected", true)
 	lever_1.set("projected_wall", "LEFT")
 	plank.set("cast_on_wall", "LEFT")
 	lever_1.set("targets", paths(lever_1, [door]))
 	lever_1.set("activation_message", "La palanca colgada cede. Falta otra.")
 	plank.set_meta("lever", "PalancaColgante")
-	var lever_2 := pillar_lever(p, "PalancaTorre", Vector3(0.8, 0, -9.2), true, [door])
+	var lever_2 := pillar_lever(p, "PalancaTorre", Vector3(0.8, 0, -9.4), true, [door])
 	lever_2.set("projected_wall", "BACK")
 	lever_2.set("activation_message", "La palanca de la torre cede.")
 	# The smokes at the back, across the strip that leads to the door: c and d burn until a crate
-	# stands on them, e comes and goes.
-	_vent(p, "HumoC", Vector3(4.2, 0, -8.0), Vector3(1.8, 3.0, 4.0), true, true)
-	_vent(p, "HumoD", Vector3(6.2, 0, -8.0), Vector3(1.8, 3.0, 4.0), true, true)
-	_vent(p, "HumoE", Vector3(8.2, 0, -8.0), Vector3(1.8, 3.0, 4.0), false, false)
+	# stands on them, e comes and goes. c is plugged first (pushed from the left); then the other
+	# crate rolls behind it, along the lane by the back wall, onto d. The body walks past in front.
+	_vent(p, "HumoC", Vector3(4.2, 0, -5.8), Vector3(1.8, 3.0, 7.0), true, true)
+	_vent(p, "HumoD", Vector3(6.2, 0, -7.7), Vector3(1.8, 3.0, 7.0), true, true)
+	_vent(p, "HumoE", Vector3(8.2, 0, -6.0), Vector3(1.8, 3.0, 7.0), false, false)
 	# In through the front right (from room 1's door at its back right), out through the barred door.
-	_side_opening(r, "RIGHT", Vector2(-9.4, -6.6), 3.2, pbr("weathered_blue_plaster"), "Salida", "plaster", 0)
-	_dress(r, 1, Vector3(10.2, 0, -8.0), Vector3.RIGHT)
+	_side_opening(r, "RIGHT", Vector2(-7.4, -4.6), 3.2, pbr("weathered_blue_plaster"), "Salida", "plaster", 0)
+	_dress(r, 1, Vector3(10.2, 0, -6.0), Vector3.RIGHT)
 	return r
 
 ## The rock island and the narrow rock path to it: rock pillars rising from the chasm, invisible
@@ -333,7 +339,7 @@ func _island(chasm: Node3D) -> void:
 	var p1 := ISLAND_PATH.end.x
 	var edges := [[Vector3(i0.x, 0, i0.y), Vector3(i0.x, 0, i1.y)], [Vector3(i1.x, 0, i0.y), Vector3(i1.x, 0, i1.y)],
 		[Vector3(i0.x, 0, i0.y), Vector3(i1.x, 0, i0.y)], [Vector3(i0.x, 0, i1.y), Vector3(p0, 0, i1.y)],
-		[Vector3(p1, 0, i1.y), Vector3(i1.x, 0, i1.y)], [Vector3(p0, 0, i1.y), Vector3(p0, 0, 3.0)], [Vector3(p1, 0, i1.y), Vector3(p1, 0, 3.0)]]
+		[Vector3(p1, 0, i1.y), Vector3(i1.x, 0, i1.y)], [Vector3(p0, 0, i1.y), Vector3(p0, 0, CHASM.end.y)], [Vector3(p1, 0, i1.y), Vector3(p1, 0, CHASM.end.y)]]
 	for k in range(edges.size()):
 		var a: Vector3 = edges[k][0]
 		var b: Vector3 = edges[k][1]
@@ -341,7 +347,7 @@ func _island(chasm: Node3D) -> void:
 		solid(g, "Edge_%d" % k, Vector3(maxf(absf(b.x - a.x), 0.2), 1.2, maxf(absf(b.z - a.z), 0.2)), Vector3(mid.x, 0.6, mid.z))
 	# Rough rock round the island's sides, below its top.
 	var rocks := [Vector3(i0.x, -0.9, i0.y + 0.8), Vector3(i1.x, -1.1, i0.y + 1.6), Vector3(i0.x + 1.6, -1.0, i0.y),
-		Vector3(i1.x, -0.8, i1.y - 0.4), Vector3(i0.x, -1.2, i1.y - 0.6), Vector3(p0, -1.7, 1.4), Vector3(p1, -1.8, 0.4)]
+		Vector3(i1.x, -0.8, i1.y - 0.4), Vector3(i0.x, -1.2, i1.y - 0.6), Vector3(p0, -1.7, 1.6), Vector3(p1, -1.8, 1.0)]
 	for k in range(rocks.size()):
 		_rock_model(g, "cave_boulders", "Rock_%d" % k, rocks[k], k * 53.0, Vector3(0.5, 0.55, 0.5))
 	# A few loose stones on top, at the island's edge (out of the way).

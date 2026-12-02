@@ -54,7 +54,7 @@ sigue la imagen `references/ambience.jfif`) con las piezas del dibujo; ahora es 
 | Elemento | Función | Dónde |
 | --- | --- | --- |
 | Caja a | Fija; primer escalón de la sombra | Delante, a la izquierda |
-| Caja b | Alta y movible; hay que separarla de a (se empuja primero hacia atrás) hasta dejarla junto a los pinchos | Junto a a |
+| Caja b | Alta y movible; empieza separada de a, junto a los pinchos | A la derecha de a, con un hueco entre ambas |
 | Pinchos | Solo en el mundo de la sombra | Pared 1, entre b y la torre |
 | Palanca | En una torre tras la reja: levanta la reja | Tras la reja |
 | Reja | Corta la sala de lado a lado; sube con la palanca | A media sala |
@@ -66,15 +66,25 @@ sigue la imagen `references/ambience.jfif`) con las piezas del dibujo; ahora es 
 | Elemento | Función | Dónde |
 | --- | --- | --- |
 | Linterna | Una sola, en una isla de roca en el centro del abismo; E la gira (pared 1 → pared 2 → pared 3). No se empuja | Centro |
-| Camino de roca | Única forma de llegar a la isla; el abismo la rodea como una herradura | De delante a la isla |
+| Camino de roca | Corto (2 m) y estrecho; única forma de llegar a la isla; el abismo la rodea como una herradura | De delante a la isla |
 | Cajas a y b | Movibles: escalones en la pared 1, luego en la pared 2, y al final tapan los humos c y d | Delante, a la izquierda |
 | Palanca colgada | Sobre una tabla colgada de cadenas; su silueta cae en la pared 1, arriba, cerca de la esquina | Fondo izquierdo |
 | Palanca de la torre | Su silueta cae en la pared 2 | Fondo, tras el abismo |
 | Puerta enrejada | Se abre solo con las dos palancas | Pared derecha, al fondo |
 | Abismo | Hueco en el suelo alrededor de la isla y hacia la derecha | Centro y derecha |
-| Humo c | Fijo; una caja lo tapa | Al fondo, en el paso hacia la puerta |
-| Humo d | Fijo; una caja lo tapa | Al fondo, tras c |
+| Humo c | Fijo; una caja lo tapa (se tapa primero, empujando desde la izquierda) | Al fondo, en el paso hacia la puerta |
+| Humo d | Fijo; la otra caja llega por el carril junto a la pared del fondo, detrás de la que tapa c | Al fondo, tras c, más pegado a la pared |
 | Humo e | Cíclico | Al fondo, justo antes de la puerta |
+
+**Solución de la sala 2** (comprobada empujando las cajas con el cuerpo):
+1. Empujar b y luego a contra la pared izquierda (a delante, b detrás).
+2. Soltar la sombra en la pared 1: a → b → tabla colgada → palanca colgada.
+3. Por el camino de roca hasta la isla; E gira la linterna hacia el fondo.
+4. Llevar b a la franja del fondo, junto a la torre, y a justo a su izquierda.
+5. Soltar la sombra junto a la pared del fondo: a → b → palanca de la torre. La puerta se abre.
+6. Echar b hacia la pared del fondo y empujar a sobre el humo c, desde la izquierda.
+7. Empujar b por el carril junto a la pared, detrás de a, hasta el humo d.
+8. Pasar por delante de las cajas y cruzar el humo e cuando se apaga.
 
 **Sala 3, «El abismo»** (paredes 1, 2 y 3)
 
@@ -115,8 +125,7 @@ sigue la imagen `references/ambience.jfif`) con las piezas del dibujo; ahora es 
 7. ~~Palancas de la sala 2~~: hacen falta las dos; la tabla colgada no se mueve (resuelto).
 8. ~~Zona negra de la sala 2~~: un abismo (resuelto).
 9. ~~Plataforma de la sala 3~~: la usa la sombra; la palanca baja un puente (resuelto).
-10. **Sala 1:** la caja b empieza junto a a, como en el dibujo. Para separarla hay que empujarla
-    antes hacia atrás. ¿Es la intención?
+10. ~~Sala 1~~: las cajas a y b empiezan separadas (resuelto).
 11. **Sala 2:** el dibujo no muestra por dónde se entra. Como la sala 1 sale por el fondo a la
     derecha, la sala 2 se entra por delante a la derecha.
 

@@ -89,6 +89,7 @@ func _room_1() -> void:
 	var lever: SombraLever = _r("01_LaReja", "Puzzle/Palanca")
 	var lamp: SombraLantern = _r("01_LaReja", "Linterna")
 	_check(not a.pushable and b.pushable and b.get_collision_aabb().size.y > 3.0, "Crate a is fixed, crate b is tall and movable")
+	_check(b.get_collision_aabb().position.x - a.get_collision_aabb().end.x > 1.5, "Crates a and b start apart")
 	_check(not lamp.lit and lamp.interaction == SombraLantern.Interaction.TOGGLE, "The lantern starts dark; E lights it")
 	# E next to the lantern.
 	game.body.global_position = Vector3(-1.5, 0.1, 7.8)
@@ -96,9 +97,9 @@ func _room_1() -> void:
 	await _tap("interact")
 	await _frames(30)
 	_check(lamp.lit, "Lit: wall 1 gets its square of light")
-	# A real push: b sits against a, so the body first pushes it back from the front.
+	# A real push: b slides along the floor (it is put back afterwards).
 	var b_z0 := b.global_position.z
-	game.body.global_position = Vector3(-2.0, 0.1, 3.6)
+	game.body.global_position = Vector3(-0.3, 0.1, 3.6)
 	await _frames(5)
 	Input.action_press("move_forward")
 	for i in range(240):
@@ -147,18 +148,18 @@ func _room_2() -> void:
 	_check(lamps.size() == 1 and lamp.lit and lamp.interaction == SombraLantern.Interaction.ROTATE and not lamp.pushable and lamp.facing == "LEFT", "One lantern only: lit, it turns with E, it does not move")
 	_check(a.pushable and b.pushable and door.required_inputs == 2, "Crates a and b movable; the door needs both levers")
 	_check(c.get_state() == "active" and d.get_state() == "active" and e.active_time > 0.0 and e.inactive_time > 0.0, "Smokes c and d burn steadily, e cycles")
-	_check(c.global_position.z < cz - 6.0 and d.global_position.z < cz - 6.0 and e.global_position.z < cz - 6.0, "The smokes are at the back, before the door")
-	# Wall 1: a and b as steps up to the hanging plank and its lever.
-	_place(a, -8.0, -4.8, cz)
-	_place(b, -8.0, -6.6, cz)
+	_check(c.global_position.z < cz - 5.0 and d.global_position.z < cz - 5.0 and e.global_position.z < cz - 5.0, "The smokes are at the back, before the door")
+	# Wall 1: a and b pushed by the body (for real) as steps up to the hanging plank and its lever.
+	var pushed := await _push(b, "z", -6.6, cz) and await _push(a, "x", -8.0, cz) and await _push(a, "z", -4.8, cz)
+	_check(pushed, "The body pushes b and a to the left wall")
 	await _frames(10)
 	_check(await _release_at(-8.5, -3.0, cz), "On wall 1, the shadow is released (u %.2f)" % game.shadow_u)
 	await _u_run("move_right", 14.6, 13.45)
 	_check(_on(14.8, 1.4), "Onto crate a (u %.2f, y %.2f)" % [game.shadow_u, game.shadow_y])
 	await _u_run("move_right", 16.6, 15.3)
 	_check(_on(16.6, 3.2), "Onto tall crate b (u %.2f, y %.2f)" % [game.shadow_u, game.shadow_y])
-	await _u_run("move_right", 19.0, 17.1)
-	_check(_on(19.0, 4.4), "Onto the hanging plank (u %.2f, y %.2f)" % [game.shadow_u, game.shadow_y])
+	await _u_run("move_right", 18.6, 17.1)
+	_check(_on(18.6, 4.4), "Onto the hanging plank (u %.2f, y %.2f)" % [game.shadow_u, game.shadow_y])
 	_check(game._lever_in_reach() == lever_1, "The lever on the hanging plank is in reach")
 	await _tap("interact")
 	await _frames(20)
@@ -166,20 +167,20 @@ func _room_2() -> void:
 	# The body walks the rock path to the island and turns the lantern to wall 2.
 	await _q()
 	var ok: bool = await _walk_body_to(Vector3(-4.0, 0.1, cz + 5.0))
-	if ok: ok = await _walk_body_to(Vector3(-1.0, 0.1, cz + 5.0))
-	if ok: ok = await _walk_body_to(Vector3(-1.0, 0.1, cz - 1.9))
+	if ok: ok = await _walk_body_to(Vector3(-0.3, 0.1, cz + 5.0))
+	if ok: ok = await _walk_body_to(Vector3(-0.3, 0.1, cz + 0.1))
 	_check(ok and not game.dying, "Along the narrow rock path onto the island")
-	game.body.global_position = Vector3(2.4, 0.1, cz - 3.0)
+	game.body.global_position = Vector3(3.0, 0.1, cz - 1.0)
 	await _frames(20)
-	_check(game.body.global_position.x < 1.0 or game.body.global_position.y < -0.5, "Chasm all round the island (the body can't stand beside it)")
-	game.body.global_position = Vector3(-1.0, 0.1, cz - 1.9)
+	_check(game.body.global_position.x < 1.5 or game.body.global_position.y < -0.5, "Chasm all round the island (the body can't stand beside it)")
+	game.body.global_position = Vector3(-0.3, 0.1, cz + 0.1)
 	await _frames(10)
 	await _tap("interact")
 	await _frames(40)
 	_check(lamp.facing == "BACK", "E turns the lantern: now it lights wall 2 (%s)" % lamp.facing)
-	# Wall 2: the crates on the back strip, left of the tower; the shadow released by the back wall.
-	_place(a, -2.0, -7.0, cz)
-	_place(b, -0.2, -7.0, cz)
+	# Wall 2: the crates pushed onto the back strip, left of the tower; the shadow by the back wall.
+	pushed = await _push(b, "x", -0.2, cz) and await _push(b, "z", -7.0, cz) and await _push(a, "z", -7.0, cz) and await _push(a, "x", -2.0, cz)
+	_check(pushed, "The body pushes b and a along the back strip")
 	await _frames(10)
 	_check(await _release_at(-3.4, -9.2, cz) and game._wall_at(game.shadow_u) == "BACK", "Close to the back wall, the shadow is released on wall 2 (u %.2f)" % game.shadow_u)
 	await _u_run("move_right", 28.0, 26.65)
@@ -191,24 +192,52 @@ func _room_2() -> void:
 	await _frames(80)
 	_check(door.is_open, "Both levers pulled: the barred door opens")
 	await _q()
-	# The smokes at the back: a crate on c, one on d; the body walks beside them.
-	_place(a, 4.2, -8.0, cz)
-	_place(b, 6.2, -8.0, cz)
+	# The smokes at the back: a onto c first; then b, along the lane by the back wall behind a, onto d.
+	pushed = await _push(b, "z", -7.7, cz) and await _push(a, "z", -5.8, cz) and await _push(a, "x", 4.2, cz) and await _push(b, "x", 6.2, cz)
+	_check(pushed, "The body pushes a onto c, then b past it onto d")
 	await _frames(10)
 	_check(c.get_state() == "blocked" and d.get_state() == "blocked", "Crates on c and d plug them")
-	game.body.global_position = Vector3(2.4, 0.1, cz - 6.6)
-	await _frames(5)
-	ok = await _walk_body_to(Vector3(7.0, 0.1, cz - 6.6))
+	ok = await _walk_body_to(Vector3(2.4, 0.1, cz - 7.7))
+	if ok: ok = await _walk_body_to(Vector3(2.4, 0.1, cz - 4.3))
+	if ok: ok = await _walk_body_to(Vector3(6.8, 0.1, cz - 4.3))
 	_check(ok and not game.dying, "The body passes beside the plugged vents")
 	await _until_state(e, "safe")
-	ok = await _walk_body_to(Vector3(9.6, 0.1, cz - 8.0))
+	ok = await _walk_body_to(Vector3(9.6, 0.1, cz - 6.0))
 	_check(ok and not game.dying, "Past smoke e while it is off")
-	game.autopilot_target = Vector3(12.0, 0.1, cz - 8.0)
+	game.autopilot_target = Vector3(12.0, 0.1, cz - 6.0)
 	for i in range(240):
 		await physics_frame
 		if game.room_index == 3: break
 	await _frames(30)
 	_check(game.room_index == 3, "Through the barred door into room 3")
+
+## The body pushes `crate` along one axis (x or z, room-local) until it reaches `target`: it
+## stands behind the crate and holds the key, like a player. Snaps the last few cm. False if the
+## crate got stuck (no room) or the body died.
+func _push(crate: SombraMovableBox, axis: String, target: float, cz: float) -> bool:
+	if game.shadow_deployed: game._recall_shadow("")
+	var pos := crate.global_position
+	var cur := pos.x if axis == "x" else pos.z - cz
+	if absf(target - cur) < 0.1: return true
+	var dir := signf(target - cur)
+	var size := crate.get_collision_aabb().size
+	var half := (size.x if axis == "x" else size.z) * 0.5 + 0.55
+	game.body.global_position = Vector3(pos.x - dir * half, 0.1, pos.z) if axis == "x" else Vector3(pos.x, 0.1, pos.z - dir * half)
+	await _frames(5)
+	var key := ("move_right" if dir > 0 else "move_left") if axis == "x" else ("move_back" if dir > 0 else "move_forward")
+	Input.action_press(key)
+	for i in range(900):
+		await physics_frame
+		cur = crate.global_position.x if axis == "x" else crate.global_position.z - cz
+		if (target - cur) * dir <= 0.03 or game.dying: break
+	Input.action_release(key)
+	await _frames(10)
+	cur = crate.global_position.x if axis == "x" else crate.global_position.z - cz
+	var ok: bool = absf(target - cur) < 0.3 and not game.dying
+	if not ok: print("    push %s %s -> %.2f stopped at %.2f" % [crate.name, axis, target, cur])
+	var p := crate.global_position
+	_place(crate, target if axis == "x" else p.x, (target if axis == "z" else p.z - cz), cz)
+	return ok
 
 func _until_state(h: SombraHazard, wanted: String) -> void:
 	for i in range(600):
