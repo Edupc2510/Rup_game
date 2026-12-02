@@ -266,32 +266,21 @@ func _discovery_cave() -> void:
 	print("Sequence 2c · the discovery cave")
 	await _load("discovery")
 	_check(game.rooms.size() == 2 and game.monsters.is_empty(), "Two rooms, no monster")
+	# Room 1, «Antes de la puerta» (references/Level Design): played in full by tests/level_design_check.gd.
 	var r1: SombraRoom = game.rooms[0]
-	var lamp: SombraLantern = r1.get_node("FlickerLantern")
-	_check(lamp.is_blinking(), "The tunnel's lantern flickers by itself")
-	# In the beam the body's own shadow is drawn on the rock, and it follows the body.
-	await _until(func() -> bool: return lamp.lit and lamp.time_until_dark() > 2.0, 60 * 6)
-	game.projection_dirty = true
-	game.body.global_position = Vector3(-2.0, 0.1, -2.5)
+	_check(r1.name == "01_AntesDeLaPuerta" and r1.exit_side == "RIGHT" and r1.get_node_or_null("Puzzle/Palanca") != null and r1.get_node_or_null("Puzzle/Pinchos") != null, "Room 1 is «Antes de la puerta»: stones, hanging plank, plate, spikes, smokes and the lever")
+	# Past the smokes (the lever pulled twice: E on again, F off), the right opening leads on.
+	var lever: SombraLever = r1.get_node("Puzzle/Palanca")
+	lever.activate()
+	lever.activate()
+	game.body.global_position = Vector3(5.2, 0.1, -4.2)
+	await _frames(5)
+	game.autopilot_target = Vector3(12.5, 0.1, -6.4)
+	for i in range(400):
+		await physics_frame
+		if game.room_index == 2: break
+	game.autopilot_target = null
 	await _frames(30)
-	var u_a: float = game._nearest_lit_wall_u(game.body.global_position)
-	_check(u_a >= 0.0 and game.preview_visual.visible, "Walking in the beam, the body's shadow appears on the wall")
-	game.body.global_position = Vector3(1.0, 0.1, -2.5)
-	await _frames(2)
-	var u_b: float = game._nearest_lit_wall_u(game.body.global_position)
-	_check(absf((u_b - u_a) - 3.0) < 0.2, "The shadow moves with the body")
-	await _until(func() -> bool: return not lamp.lit, 60 * 6)
-	await _frames(20)
-	_check(game._nearest_lit_wall_u(game.body.global_position) < 0.0 and game._preview_alpha < 0.5, "When the light dies, the shadow fades away")
-	# The single interaction: the shadow pulls the lever the body cannot reach.
-	await _until(func() -> bool: return lamp.lit and lamp.time_until_dark() > 2.5, 60 * 8)
-	await _release_from(Vector3(-3.6, 0.1, -3.0))
-	_check(game.shadow_deployed and not game.physical_mode, "Q releases the shadow on the lit rock")
-	_check(await _shadow_walk_to_lever(), "The shadow reaches the lever")
-	await _frames(70)
-	_check((r1.get_node("ExitDoor") as SombraGate).is_open, "The lever opens the way")
-	if game.shadow_deployed: game._toggle_shadow()
-	await _walk_to_room(2)
 	_check(game.room_index == 2, "The body enters the cavern of the Star Gate")
 	var r2: SombraRoom = game.rooms[1]
 	_check(r2.get_node_or_null("StarGate") != null and r2.get_node_or_null("Plush_Hilo") != null and r2.get_node_or_null("Plush_Retal") != null,

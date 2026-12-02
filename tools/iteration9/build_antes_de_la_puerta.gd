@@ -1,24 +1,29 @@
 extends "res://tools/build_levels.gd"
-## Iteration 9 (authoring): level-design proof «Antes de la puerta», built from
-## references/Level Design (drawing 1.png + Level Design.docx). Writes
-## scenes/sequences/ld1_antes_de_la_puerta.tscn: an ordinary scene run by scripts/main.gd, edited
-## by hand in Godot afterwards. Never overwrites it unless -- --force.
-##   Godot --headless --path . --script res://tools/iteration9/build_antes_de_la_puerta.gd [-- --force]
+## Iteration 9 (authoring): «Antes de la puerta», built from references/Level Design (drawing 1 +
+## Level Design.docx). It is the first room of the discovery cave: this tool REPLACES room
+## 01 of scenes/sequences/s2c_discovery_cave.tscn (the room before the Star Gate) and keeps
+## everything else of that scene. Edit the result by hand in Godot afterwards.
+##   Godot --headless --path . --script res://tools/iteration9/build_antes_de_la_puerta.gd
 ##
 ## The room is a wide, shallow rock corridor seen from the front (camera FRONT). Wall 1 is the
-## back wall; its lit area (the grey zone of the drawing) is the only projectable surface used.
+## back wall; its lit area (the grey zone of the drawing) is the projectable surface used.
 ## Elements, named after the letters of the drawing:
 ##   PiedraA      fixed stone close to the camera; turns see-through when it hides the body.
 ##   ColganteB    plank on chains; plate C lowers it to the height that bridges stones A and D.
 ##   PlacaC       pressure plate: lowers ColganteB while the body stands on it.
 ##   PiedraD      fixed stone (tall block + lower step on its right) with the lever on top.
 ##   Palanca      shadow lever on PiedraD: switches smoke E off and smoke F on; again: F off, E on.
-##   HumoE        smoke curtain across the corridor between plate C and stone D (starts ON).
-##   HumoF        smoke curtain closing the far right corner, in front of the exit (starts OFF).
-## Solution: stand on C (B comes down) -> Q -> shadow: A -> B -> D -> lever (E off, F on) ->
-## body crosses E -> Q from the right of D -> shadow climbs D's step -> lever (F off) -> exit.
+##   Pinchos      spikes that exist only in the shadow world, on wall 1 between stones A and D.
+##   HumoE        horizontal smoke jet across the corridor between plate C and stone D (starts ON).
+##   HumoF        horizontal smoke jet closing the right end, in front of the exit (starts OFF).
+##   Salida       opening in the RIGHT wall, behind smoke F: on to the Star Gate cavern.
+## Solution: Q left of stone A (the shadow waits there) -> body onto plate C (B comes down) -> Q ->
+## shadow: A -> B -> D -> lever (E off, F on) -> body crosses E -> Q right of D -> shadow climbs
+## D's step -> lever (F off, E on) -> body through the right opening.
 
-const OUT := "res://scenes/sequences/ld1_antes_de_la_puerta.tscn"
+const CAVE_SCENE := "res://scenes/sequences/s2c_discovery_cave.tscn"
+const OLD_ROOM := "01_LaSombra"
+const ROOM_NAME := "01_AntesDeLaPuerta"
 const CAVE := "res://scenes/library/Cave/"
 const WARM := Color(1.0, 0.66, 0.34)
 const CAVE_COLD := Color(0.5, 0.6, 0.76)
@@ -26,35 +31,58 @@ const CAVE_COLD := Color(0.5, 0.6, 0.76)
 const FRONT_Z := -2.6
 ## Depth at which the puzzle pieces stand (between the lantern and wall 1).
 const PIECE_Z := -6.5
+## The exit opening in the right wall (room-local z range) and its height.
+const DOOR_Z := Vector2(-7.6, -5.2)
+const DOOR_H := 3.2
 
 func _initialize() -> void:
 	_parse_args()
-	build(OUT, _level)
-	_write_steady_smoke()
-	print("Antes de la puerta done.")
+	var packed := load(CAVE_SCENE) as PackedScene
+	var cave := packed.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+	scene_owner = cave
+	var rooms := cave.get_node("Rooms")
+	for old in [OLD_ROOM, ROOM_NAME]:
+		var node := rooms.get_node_or_null(old)
+		if node: node.free()
+	var r := _level(rooms)
+	rooms.move_child(r, 0)
+	# Where the body comes out in the Star Gate cavern: its front right corner, facing the Gate.
+	var cavern := rooms.get_node("02_LaPuertaDeLaEstrella") as Node3D
+	var old_entry := cavern.get_node_or_null("Entry_from_antes")
+	if old_entry: old_entry.free()
+	var entry := marker(cavern, "Entry_from_antes", Vector3(7.2, 0.08, 8.6))
+	entry.rotation_degrees.y = 20.0
+	r.set("exit_to", r.get_path_to(entry))
+	var out := PackedScene.new()
+	var err := out.pack(cave)
+	if err != OK: push_error("Could not pack the cave (%d)" % err)
+	else:
+		ResourceSaver.save(out, CAVE_SCENE)
+		_write_steady_smoke()
+		print("  rebuilt room 1 of ", CAVE_SCENE)
+	cave.free()
 	quit(0)
 
-func _level() -> Node:
-	var s := begin(Node3D.new(), "AntesDeLaPuerta", MAIN_SCRIPT)
-	s.set("show_start_screen", false)
-	var rooms := node3d(s, "Rooms")
+func _level(rooms: Node) -> Node3D:
 	var stone := pbr("cave_stone")
-	var r := room(rooms, "01_AntesDeLaPuerta", 0.0, {"first": true, "connector": false, "wall_mat": stone,
+	var r := room(rooms, ROOM_NAME, 0.0, {"first": true, "connector": false, "wall_mat": stone,
 		"spawn": Vector3(-8.4, 0.08, -6.0),
-		# Wall 1: pieces of different heights at its ends (a broken skyline, outside the lit area so no
-		# seam crosses the light) and the exit opening on the right,
-		# behind smoke F. Every piece is flush with the wall plane, so light and shadow work on all.
-		"back_segments": [[-10.0, -4.2], [-4.2, 7.0], [7.0, 7.9], [9.8, 10.0]], "lintels": [[7.9, 9.8]],
-		"is_final_room": true, "next_sequence": "discovery",
-		"exit_message": "Detrás del humo, el pasillo sigue hacia la puerta."})
+		"enter_message": "Un túnel de roca. Más adelante, una luz vieja sobre la piedra.",
+		# Wall 1: pieces of different heights at its ends (a broken skyline, outside the lit area so
+		# no seam crosses the light). Every piece is flush with the wall plane.
+		"back_segments": [[-10.0, -4.2], [-4.2, 7.0], [7.0, 10.0]], "lintels": []})
+	r.set("exit_side", "RIGHT")
 	_shape_room(r, stone)
+	_right_wall_with_exit(r, stone)
 	var pieces := node3d(r, "Puzzle")
 	var b := _colgante_b(pieces)
 	_piedra_a(pieces)
 	var placa := plate(pieces, "PlacaC", Vector3(0.15, 0, -6.0), [b])
 	placa.set("plate_size", Vector2(1.3, 1.3))
-	var humo_e := _smoke_line(pieces, "HumoE", [[1.45, -9.1], [1.45, -7.3], [1.45, -5.5], [1.45, -3.6]], Vector3(0.8, 3.0, 1.9), "DISABLE")
-	var humo_f := _smoke_line(pieces, "HumoF", [[8.1, -9.1], [8.7, -7.4], [9.2, -5.7], [9.4, -3.8]], Vector3(1.8, 3.0, 1.8), "ENABLE")
+	_pinchos(pieces)
+	# Horizontal smoke: jets from pipes in wall 1 that cross the whole corridor toward the camera.
+	var humo_e := _smoke_jet(pieces, "HumoE", 1.45, 1.0, "DISABLE")
+	var humo_f := _smoke_jet(pieces, "HumoF", 8.9, 2.0, "ENABLE")
 	_piedra_d(pieces)
 	var lever := inst(pieces, LIB + "Levers/pillar_lever.tscn", "Palanca", Vector3(2.6, 3.2, PIECE_Z))
 	lever.set("targets", paths(lever, humo_e + humo_f))
@@ -63,11 +91,12 @@ func _level() -> Node:
 	lever.set("activation_message", "La palanca cruje. Un humo se apaga y otro despierta.")
 	# The light of wall 1: an old lantern far in front, out of the camera's view (the drawing only
 	# shows its grey square on the wall). Lit for good; nothing toggles it.
-	lantern(r, "LinternaPared1", Vector3(1.4, 0.05, 6.0), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 10.0})
+	lantern(r, "LinternaPared1", Vector3(1.0, 0.05, 6.0), {"facing": "BACK", "lit": true, "interaction": 0, "light_size": 11.0})
+	hint(r, "release", Vector3(-6.5, 0, -6.0), "hint_release",
+		"Esa sombra eres tú. Q la suelta sobre la roca iluminada; Q otra vez vuelve al cuerpo.", "shadow_switch", 3.4)
 	_ceiling(r)
 	_light(r)
-	look(s, "res://materials/environment/cave_environment.tres")
-	return s
+	return r
 
 # ---------------------------------------------------------------------------------------------
 ## Corridor shell: a shallow walkable floor with a broken front edge, irregular side walls of rock,
@@ -96,10 +125,6 @@ func _shape_room(r: Node3D, stone: Material) -> void:
 		box(ground, "BrokenSlab_%d" % k, Vector3(sl[2], 0.5, 2.2), Vector3(sl[0], sl[3], -1.1 + sl[1] * 0.4), pbr("aged_stone"), false, Vector3(sl[4], fmod(k * 23.0, 17.0) - 8.0, sl[4] * 0.6))
 	box(ground, "CavedInDepth", Vector3(20.5, 0.4, 13.0), Vector3(0, -2.2, 3.6), col(Color(0.03, 0.03, 0.035)))
 	# Invisible edge of the walkable corridor (the drop in front), plus rubble that marks it.
-	# The exit: a short passage behind the opening of wall 1, closed by smoke F.
-	box(ground, "ExitPassageFloor", Vector3(2.4, 0.75, 4.0), Vector3(8.85, -0.375, -12.0), pbr("aged_stone"), true)
-	box(ground, "ExitPassageWall", Vector3(0.5, 6.0, 4.0), Vector3(7.6, 3.0, -12.0), stone, true)
-	solid(ground, "ExitPassageEnd", Vector3(3.0, 6.0, 0.3), Vector3(8.85, 3.0, -14.1))
 	solid(ground, "FrontEdge", Vector3(20.5, 4.0, 0.3), Vector3(0, 2.0, FRONT_Z))
 	var rubble := node3d(ground, "EdgeRubble")
 	for k in range(4):
@@ -113,8 +138,8 @@ func _shape_room(r: Node3D, stone: Material) -> void:
 	var rock := node3d(r, "Rock")
 	inst(rock, CAVE + "cave_rock_wall.tscn", "LeftWallRock", Vector3(-10.5, 0, -6.0), 90.0)
 	inst(rock, CAVE + "cave_rock_wall.tscn", "LeftCornerRock", Vector3(-8.9, 0, -10.6), 10.0)
-	inst(rock, CAVE + "cave_rock_wall.tscn", "RightWallRock", Vector3(10.6, 0, -6.5), -90.0)
-	(inst(rock, CAVE + "cave_rock_wall.tscn", "RightExitJamb", Vector3(10.4, 0, -9.2), -60.0) as Node3D).scale = Vector3(0.5, 1.0, 0.6)
+	inst(rock, CAVE + "cave_rock_wall.tscn", "RightWallRock", Vector3(10.7, 0, 1.5), -90.0)
+	(inst(rock, CAVE + "cave_rock_wall.tscn", "RightExitJamb", Vector3(10.7, 0, -9.4), -70.0) as Node3D).scale = Vector3(0.35, 1.0, 0.5)
 	# Above the broken skyline of wall 1: the rock continues into darkness.
 	for k in range(4):
 		var high := inst(rock, CAVE + "cave_rock_wall.tscn", "HighRock_%d" % k, Vector3(-8.0 + k * 5.5, 8.4 + (k % 2) * 0.8, -11.6), (k * 29) % 21 - 10.0) as Node3D
@@ -161,7 +186,7 @@ func _colgante_b(parent: Node3D) -> Node:
 ## no crate plugs them, but those values equal the script defaults, so Godot would not save them
 ## over the vent scene's: they are written into the saved scene explicitly.
 func _write_steady_smoke() -> void:
-	var text := FileAccess.get_file_as_string(OUT)
+	var text := FileAccess.get_file_as_string(CAVE_SCENE)
 	var lines := text.split("
 ")
 	var out := PackedStringArray()
@@ -177,27 +202,70 @@ func _write_steady_smoke() -> void:
 		if line.begins_with("[node"): in_vent = line.begins_with("[node name=\"Humo") and line.contains("instance=")
 		if in_vent and line == "blockable_by_crates = true": continue
 		cleaned.append(line)
-	var file := FileAccess.open(OUT, FileAccess.WRITE)
+	var file := FileAccess.open(CAVE_SCENE, FileAccess.WRITE)
 	file.store_string("
 ".join(cleaned))
 	file.close()
 
-## A line of smoke vents that act as one curtain (same mechanism mode). Returns the vents.
-func _smoke_line(parent: Node3D, line_name: String, spots: Array, size: Vector3, mode: String) -> Array:
-	var group := node3d(parent, line_name)
-	var vents: Array = []
-	for k in range(spots.size()):
-		var v := inst(group, LIB + "Hazards/smoke_vent.tscn", "%s_%d" % [line_name, k], Vector3(spots[k][0], 0, spots[k][1]))
-		v.set("size", size)
-		v.set("mechanism_mode", mode)
-		# Steady smoke: the reference gives these no on/off cycle (only the lever switches them).
-		v.set("active_time", 0.0)
-		v.set("inactive_time", 0.0)
-		# ENABLE: off until the lever turns it on.
-		v.set("enabled", mode != "ENABLE")
-		v.set("death_message", "El humo quema la tela. Vuelves a intentarlo.")
-		vents.append(v)
-	return vents
+## A horizontal smoke jet: a pipe set in wall 1 blows smoke across the whole corridor, toward the
+## camera (the library smoke pipe turned so its jet runs along +Z). `width` = its thickness along
+## the wall. Steady (no cycle): only the lever switches it. Returns [the hazard].
+func _smoke_jet(parent: Node3D, jet_name: String, x: float, width: float, mode: String) -> Array:
+	var group := node3d(parent, jet_name)
+	var length := FRONT_Z + 10.0
+	# The pipe sits 3.3 m behind the node along the jet: put it in wall 1 (z = -10).
+	var v := inst(group, LIB + "Hazards/smoke_pipe.tscn", jet_name + "_0", Vector3(x, 0, -10.0 + 3.3), -90.0)
+	v.set("size", Vector3(length, 2.4, width))
+	v.set("mechanism_mode", mode)
+	v.set("enabled", mode != "ENABLE")
+	# Steady (written into the saved scene by _write_steady_smoke).
+	v.set("active_time", 0.0)
+	v.set("inactive_time", 0.0)
+	v.set("blockable_by_crates", false)
+	v.set("death_message", "El humo quema la tela. Vuelves a intentarlo.")
+	# Centre the deadly box on the corridor (from wall 1 to the front edge).
+	(v as Node3D).position.z = -10.0 + length * 0.5
+	return [v]
+
+## Spikes that exist only in the shadow world: a hazard on wall 1 between stones A and D, drawn
+## there as a row of teeth where the light falls. The body is never hurt by them.
+func _pinchos(parent: Node3D) -> void:
+	var spikes := with_script(Node3D.new(), "res://scripts/library/sombra_hazard.gd") as Node3D
+	spikes.position = Vector3(0.6, 0.0, -9.6)
+	add(parent, spikes, "Pinchos")
+	spikes.set("size", Vector3(3.2, 0.7, 1.0))
+	spikes.set("affects_body", false)
+	spikes.set("affects_shadow", true)
+	spikes.set("shadow_teeth", 9)
+	spikes.set("show_danger_zone", false)
+
+## The right wall with the exit opening (DOOR_Z, DOOR_H high): two pieces and a lintel, all still
+## receiver surfaces; behind it a short rock passage. Crossing it leads to the Star Gate cavern.
+func _right_wall_with_exit(r: Node3D, stone: Material) -> void:
+	for n in ["RightReceiver", "RightReceiverCollision"]:
+		var node := r.get_node_or_null(n)
+		if node: node.free()
+	var wall := node3d(r, "RightWall")
+	var pieces := [["RightReceiver_0", -10.0, DOOR_Z.x, 0.0, 10.0], ["RightReceiver_1", DOOR_Z.y, 10.0, 0.0, 10.0],
+		["RightLintel", DOOR_Z.x, DOOR_Z.y, DOOR_H, 10.0]]
+	for p in pieces:
+		var depth: float = p[2] - p[1]
+		var height: float = p[4] - p[3]
+		var piece := box(wall, p[0], Vector3(0.5, height, depth), Vector3(10.25, p[3] + height * 0.5, (p[1] + p[2]) * 0.5), stone, true)
+		piece.set_meta("receiver_wall", "RIGHT")
+	var passage := node3d(r, "Salida")
+	var mid_z := (DOOR_Z.x + DOOR_Z.y) * 0.5
+	var w := DOOR_Z.y - DOOR_Z.x
+	box(passage, "PassageFloor", Vector3(4.0, 0.75, w + 0.6), Vector3(12.5, -0.375, mid_z), pbr("aged_stone"), true)
+	box(passage, "PassageWall_Back", Vector3(4.0, 4.0, 0.5), Vector3(12.5, 2.0, DOOR_Z.x - 0.25), stone, true)
+	box(passage, "PassageWall_Front", Vector3(4.0, 4.0, 0.5), Vector3(12.5, 2.0, DOOR_Z.y + 0.25), stone, true)
+	box(passage, "PassageCeiling", Vector3(4.0, 0.5, w + 1.0), Vector3(12.5, DOOR_H + 0.25, mid_z), stone, false)
+	solid(passage, "PassageEnd", Vector3(0.3, 4.0, w), Vector3(14.6, 2.0, mid_z))
+	omni(passage, "PassageGlow", Vector3(13.0, 1.8, mid_z), CAVE_COLD, 1.6, 6.0)
+	# Cold air and light through the opening, so it reads as the way out from the corridor.
+	omni(passage, "DoorwayGlow", Vector3(9.4, 2.2, mid_z), CAVE_COLD, 2.2, 5.0)
+	var seep := spot(passage, "DoorwaySeep", Vector3(11.5, 3.0, mid_z), Vector3(7.0, 0.0, mid_z), CAVE_COLD, 4.0, 9.0, 40.0, true)
+	seep.light_volumetric_fog_energy = 2.0
 
 ## A fixed shadow caster: a box collision the light projects 1:1 as a solid platform on the wall.
 func _caster(parent: Node, caster_name: String, foot: Vector3, size: Vector3) -> StaticBody3D:

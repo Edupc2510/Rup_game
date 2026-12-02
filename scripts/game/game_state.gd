@@ -20,8 +20,6 @@ const SEQUENCES := {
 	"installation_1": "res://scenes/sequences/s4_installation_1.tscn",
 	"installation_2": "res://scenes/sequences/s5_installation_2.tscn",
 	"boss": "res://scenes/sequences/s6_extraction_core.tscn",
-	# Level-design proofs (iteration 9), out of the normal flow until approved (F1 menu).
-	"ld_antes_puerta": "res://scenes/sequences/ld1_antes_de_la_puerta.tscn",
 	"ending": "res://scenes/sequences/ending.tscn",
 }
 const DEV_ENTRIES := [
@@ -35,7 +33,6 @@ const DEV_ENTRIES := [
 	["5 · Segunda instalación (luz intermitente)", "installation_2", 1],
 	["6 · Jefe final: el Núcleo de Extracción", "boss", 2],
 	["Final", "ending", 2],
-	["LD · Antes de la puerta (prueba de diseño)", "ld_antes_puerta", 0],
 	["Pantalla de título", "title", 0],
 ]
 const FRAGMENT_IDS := ["installation_1", "installation_2"]

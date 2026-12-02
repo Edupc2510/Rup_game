@@ -55,6 +55,14 @@ const HALF_SIZE := 10.0
 @export var release_on_left := true
 @export var release_on_back := true
 @export var release_on_right := true
+@export_group("Exit")
+## Where the body leaves the room: BACK (through the back wall, toward the next room in the chain)
+## or through an opening in the LEFT or RIGHT wall.
+@export_enum("BACK", "LEFT", "RIGHT") var exit_side := "BACK"
+## Side exits only: a Marker3D (usually in the next room) where the body reappears after crossing
+## the opening. Empty: crossing it ends the sequence like a final room (is_final_room / next_sequence).
+@export var exit_to: NodePath
+@export_group("Shadow rules")
 @export_multiline var blocked_release_message := "Las tuberías rompen la silueta en esa pared. Busca otra superficie."
 @export_group("")
 
@@ -80,6 +88,12 @@ func allows_release(wall: String) -> bool:
 	if wall == "BACK": return release_on_back
 	if wall == "RIGHT": return release_on_right
 	return true
+
+## True when `p` lies beyond this room's side exit (half a meter past the wall plane).
+func is_past_side_exit(p: Vector3) -> bool:
+	if exit_side == "RIGHT": return p.x > HALF_SIZE + 0.5
+	if exit_side == "LEFT": return p.x < -HALF_SIZE - 0.5
+	return false
 
 func contains_z(z: float, margin: float = 0.0) -> bool:
 	return absf(z - get_center_z()) < HALF_SIZE - margin

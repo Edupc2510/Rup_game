@@ -1008,10 +1008,39 @@ func _update_body(delta: float) -> void:
 			_enter_room(i + 1)
 			break
 	var room := _room()
+	# A side exit (an opening in the LEFT/RIGHT wall): on to a marker in another room, or the end.
+	if room.exit_side != "BACK":
+		if not _side_exit_busy and room.is_past_side_exit(body.global_position - room.global_position):
+			if not room.exit_to.is_empty() and room.get_node_or_null(room.exit_to) is Node3D:
+				_through_side_exit(room.get_node(room.exit_to) as Node3D)
+			elif room.is_final_room and not chapter_complete:
+				chapter_complete = true
+				_show_message(room.exit_message, 6.0)
+				if room.next_sequence != "": _go_to_sequence(room.next_sequence, 1.6)
+		return
 	if room.is_final_room and body.global_position.z < room.get_back_z() - 0.5 and not chapter_complete:
 		chapter_complete = true
 		_show_message(room.exit_message, 6.0)
 		if room.next_sequence != "": _go_to_sequence(room.next_sequence, 1.6)
+
+var _side_exit_busy := false
+
+## Crossing a room's side opening: a short fade, and the body walks on from `marker` (facing its
+## -Z), in whatever room holds it.
+func _through_side_exit(marker: Node3D) -> void:
+	_side_exit_busy = true
+	var state := get_node_or_null("/root/GameState")
+	if state: state.flash(Color(0, 0, 0), 0.9)
+	await get_tree().create_timer(0.25).timeout
+	if not is_inside_tree(): return
+	body.global_position = marker.global_position
+	var forward := -marker.global_basis.z
+	body.rotation.y = atan2(forward.x, forward.z)
+	body.velocity = Vector3.ZERO
+	autopilot_target = null
+	var index := _room_index_of(marker.global_position.z)
+	if index != room_index: _enter_room(index)
+	_side_exit_busy = false
 
 func _try_push(direction: Vector3, delta: float) -> bool:
 	if direction.length_squared() < 0.01: return false
@@ -1274,9 +1303,23 @@ func _rebuild_projection() -> void:
 			for lever in levers:
 				if lever.projected and _in_active_room(lever) and _lands_on_piece(lever, wall, pieces, back):
 					_project_lever(lever, lamp, wall, square, back)
+	_draw_shadow_spikes(back)
 	_carry_riding_shadow(riding)
 	_resolve_shadow_overlaps(before)
 	_update_shadow_reveal()
+
+## Shadow-world spikes (a SombraHazard with affects_shadow and shadow_teeth > 0, standing against a
+## receiver wall): drawn on that wall as a row of teeth, in the same ink as every shadow and only
+## where light falls. They are not platforms: the shadow falls onto them and is torn off.
+func _draw_shadow_spikes(back: float) -> void:
+	for hazard in hazards:
+		if not hazard.affects_shadow or hazard.shadow_teeth <= 0 or not _in_active_room(hazard): continue
+		var wall := _lever_wall(hazard)
+		var c := hazard.global_position
+		var half: float = (hazard.size.x if wall == "BACK" else hazard.size.z) * 0.5
+		var u: float = ShadowMath.wall_u(wall, c.x, c.z, back)
+		var rect := {"u_min": u - half, "u_max": u + half, "y_min": c.y, "y_max": c.y + hazard.size.y, "teeth": hazard.shadow_teeth}
+		_keep_silhouette("spikes:%d" % hazard.get_instance_id(), rect)
 
 ## Distance from a receiver wall along its inward normal.
 func _wall_distance(point: Vector3, wall: String, back: float) -> float:
@@ -1676,6 +1719,7 @@ func _keep_silhouette(key: String, platform: Dictionary) -> void:
 	var entry: Dictionary = silhouettes[key]
 	entry.platform = platform
 	entry.target = 1.0
+	(entry.node as MeshInstance3D).set_instance_shader_parameter("teeth", float(platform.get("teeth", 0)))
 	_place_platform_quad(entry.node, platform)
 
 func _place_platform_quad(mesh: MeshInstance3D, platform: Dictionary) -> void:

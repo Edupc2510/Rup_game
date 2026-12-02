@@ -570,7 +570,14 @@ Ver `docs/AUDIO.md`.
 - **Humo fijo:** el humo de la biblioteca es cíclico (2 s encendido y 2,5 s apagado) y una caja
   lo tapa. Para un humo fijo, pon `active_time` e `inactive_time` a 0 y desactiva
   `blockable_by_crates`.
-- **Prueba de diseño de niveles:** `scenes/sequences/ld1_antes_de_la_puerta.tscn`, en el menú
-  F1. Su interpretación está en `docs/LEVEL_DESIGN_REFERENCIAS.md` y su prueba en
-  `tests/level_design_check.gd`.
+- **«Antes de la puerta»** es la primera sala de la cueva (`s2c_discovery_cave.tscn`, sala
+  `01_AntesDeLaPuerta`). Su interpretación está en `docs/LEVEL_DESIGN_REFERENCIAS.md` y su
+  prueba en `tests/level_design_check.gd`.
+- **Pinchos del mundo de la sombra:** un `SombraHazard` con `affects_shadow` activado,
+  `affects_body` desactivado y `shadow_teeth` (número de púas) mayor que 0, pegado a una pared
+  receptora. Se dibuja en esa pared como una fila de púas, solo donde hay luz.
+- **Salida por un lateral:** en la sala, grupo *Exit*: `exit_side` = LEFT o RIGHT (una abertura
+  en esa pared) y `exit_to` = un Marker3D donde reaparece el cuerpo (por ejemplo, en la sala
+  siguiente). Sin `exit_to`, cruzarla termina la secuencia.
+- **Humo horizontal:** `Hazards/smoke_pipe.tscn` girado para que su chorro cruce la sala.
 - **Archivo:** el contenido obsoleto está en `archive/` (ver su `README.md`).

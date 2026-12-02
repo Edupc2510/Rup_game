@@ -26,6 +26,9 @@ extends Node3D
 		_refresh_outline()
 @export var affects_body := true
 @export var affects_shadow := false
+## Shadow-world hazards (affects_shadow): draw them on the wall as a row of this many spikes,
+## visible only where light falls, like every shadow. 0 = not drawn (a hazard with its own look).
+@export_range(0, 60) var shadow_teeth := 0
 ## Seconds active and inactive per cycle (both > 0: intermittent). 0 = always active.
 @export_range(0.0, 20.0, 0.05) var active_time := 0.0
 @export_range(0.0, 20.0, 0.05) var inactive_time := 0.0
