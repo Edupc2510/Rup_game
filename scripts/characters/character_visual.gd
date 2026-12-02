@@ -127,6 +127,17 @@ func update_wall_motion(horizontal_speed: float, grounded: bool, vertical_speed:
 	_sprite.speed_scale = 1.0
 	return true
 
+## Lying on its side (1) or standing (0), in between while getting up. A billboard always stands
+## upright, so the sprite stops facing the camera while it is not standing (the FRONT camera
+## looks along -Z, which the plain sprite faces anyway).
+func set_lying(amount: float) -> void:
+	var art := get_art()
+	if art == null: return
+	if _sprite: _sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y if amount <= 0.001 else BaseMaterial3D.BILLBOARD_DISABLED
+	# The art's origin is at its feet (sprite_offset): it tips over round them, onto the floor.
+	art.rotation_degrees.z = 88.0 * amount
+	art.position.y = (0.05 if _model else 0.0) + 0.14 * amount
+
 ## The orientation the figure currently shows ("down", "up", "left", "right").
 func get_view() -> String:
 	return _dir

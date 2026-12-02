@@ -112,6 +112,10 @@ var audio: SombraAudio
 signal room_restarted(index: int)
 ## Title screen shown when the game starts as the main scene (never in tests or sub-scenes).
 @export var show_start_screen := true
+## The body starts lying on the floor at the first room's spawn and gets up before the player
+## takes control (the body tutorial: it has just fallen). Seconds lying, then getting up.
+@export var start_lying := false
+@export_range(0.0, 5.0, 0.1) var lying_time := 1.6
 ## Full game: id stored in GameState when this sequence's star fragment is picked up
 ## ("installation_1"). Used when the fragment itself has no fragment_id. Empty = demo ending.
 @export var fragment_id := ""
@@ -154,6 +158,20 @@ func _ready() -> void:
 	elif not red_lights.is_empty(): audio.loop_at("machine_loop", red_lights[0], -15.0)
 	get_viewport().size_changed.connect(_on_resize)
 	_apply_entry_point()
+	if start_lying and arrived_from == "": _get_up()
+
+## The body lies on its side, then rights itself; no control until it stands.
+func _get_up() -> void:
+	if character_model == null: return
+	input_locked = true
+	character_model.set_lying(1.0)
+	await get_tree().create_timer(lying_time).timeout
+	if not is_inside_tree() or character_model == null: return
+	var tween := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_method(character_model.set_lying, 1.0, 0.0, 0.8)
+	await tween.finished
+	character_model.set_lying(0.0)
+	input_locked = false
 
 func _setup_input() -> void:
 	var actions := {"move_forward": [KEY_W], "move_back": [KEY_S], "move_left": [KEY_A], "move_right": [KEY_D],
@@ -2049,7 +2067,7 @@ func _check_hazards() -> void:
 ## Called by SombraMonster (group "sombra_game") when it reaches the body.
 func on_player_caught(by: Node) -> void:
 	if by is SombraRedLight:
-		_die("La luz roja se clava en ti. Algo, al otro lado del muro, te ha visto.", Color(0.55, 0.05, 0.03))
+		_die("La luz roja se clava en ti. Sus ojos te han visto.", Color(0.55, 0.05, 0.03))
 		return
 	_die("La máquina te arranca del suelo... Despiertas de nuevo junto a la entrada.", Color(0.55, 0.05, 0.03))
 

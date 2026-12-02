@@ -111,6 +111,47 @@ sigue la imagen `references/ambience.jfif`) con las piezas del dibujo; ahora es 
 7. Con la sombra: de b a la pared 3, saltar los pinchos hasta f y tirar de la palanca (baja el puente).
 8. El cuerpo cruza el puente y sale por la derecha.
 
+### Tutorial del cuerpo (Level Design 2) — construido
+
+Fuente: `references/Level Design/Level Design 2.pdf` (dibujado sobre la plantilla de planta,
+`docs/plantillas/`) y `Level Design 2.docx`. Escena `s2_body_tutorial.tscn`, generada con
+`tools/iteration9/build_tutorial_cuerpo.gd`. El nivel se lee **de izquierda a derecha**: cada sala se
+entra por la izquierda y se sale por la derecha. No hay sombra. Prueba completa (el cuerpo camina
+y empuja todo): `tests/tutorial_cuerpo_check.gd`.
+
+**Sala 1, «La caída».** Una franja diagonal de suelo de cueva entre dos abismos, con bordes de
+precipicio irregulares (un borde invisible impide caer).
+
+| Elemento | Función | Dónde |
+| --- | --- | --- |
+| E | El muñeco aparece tirado y se levanta (`start_lying` en la raíz de la escena) | Bolsillo de la izquierda |
+| Humos a, b, c | Horizontales, siempre encendidos. Cada uno sale de un borde y deja hueco en el otro: zigzag | Primera mitad de la franja |
+| Humos d, e, f | Horizontales, cíclicos (1,5 s encendidos, 2,5 s apagados), uno tras otro: una ola | Antes de la salida, de borde a borde |
+| Salida | Galería en la pared derecha | Arriba a la derecha |
+
+**Sala 2, «El laberinto».** Muros de roca bajos (1,5 m) e irregulares siguiendo los trazos del
+dibujo (`MAZE` en el constructor: una línea por muro). Las cajas están dibujadas de 1 m: son la caja
+de la biblioteca a escala 0,6 (1,08 m).
+
+| Elemento | Función | Dónde |
+| --- | --- | --- |
+| Caja a → placa b | Apaga el humo h | Abajo, en el centro |
+| Caja c → placa d | Apaga el humo i | Arriba a la izquierda |
+| Caja e → placa f | Apaga el humo j | En el centro |
+| Caja g | Tapa el humo k; el cuerpo pasa por su lado | Abajo a la derecha del centro |
+| Humos h, i, j, k | Verticales (rejillas en el suelo), siempre encendidos hasta que se apagan o se tapan | Huecos del laberinto |
+
+**Solución de la sala 2:** a → b (h se apaga) → por h hacia el norte, rodeando por la izquierda
+hasta el pasillo de arriba → c → d (i se apaga) → bajo el muro largo, por i y por el hueco de arriba
+del muro central a la mitad derecha → e → f (j se apaga) → por j y por la derecha hasta g → g sobre k
+→ rodear g → salida.
+
+**Sala 3, «El almacén».** El almacén de antes sin la habitación roja del fondo ni la puerta del
+fondo: entrada por la izquierda, salida por la derecha. Tres **ojos del monstruo** (cámaras
+robóticas viejas colgadas del techo, `Ojos/Ojo_1..3`) barren el suelo de delante a atrás, cada uno
+a su ritmo; entre sus franjas hay suelo seguro. Si la luz te alcanza, te atrapa y la sala se
+reinicia. Las taquillas siguen sirviendo para esconderse.
+
 ## Dudas abiertas
 
 1. ~~Dónde va «Antes de la puerta»~~: primera sala de la cueva (resuelto).
@@ -128,6 +169,11 @@ sigue la imagen `references/ambience.jfif`) con las piezas del dibujo; ahora es 
 10. ~~Sala 1~~: las cajas a y b empiezan separadas (resuelto).
 11. **Sala 2:** el dibujo no muestra por dónde se entra. Como la sala 1 sale por el fondo a la
     derecha, la sala 2 se entra por delante a la derecha.
+12. **Tutorial del cuerpo, humo k:** la caja g que lo tapa llenaría el hueco del dibujo. El hueco se
+    ha ensanchado (3,2 m) para que el cuerpo pase por el lado de la caja sobre la rejilla tapada.
+13. **Tutorial del cuerpo, laberinto:** dos pasos del dibujo eran más estrechos que el muñeco (el
+    hueco de arriba del muro central y el de debajo del muro largo de la izquierda). Se han
+    ensanchado un poco sin cambiar la forma.
 
 ## Regla de puertas congruentes
 
@@ -142,6 +188,8 @@ Una puerta de salida y la de entrada de la sala siguiente son las dos bocas del 
 | Instalación 1: sala 1 → sala 2 | Fondo derecho | Delante, derecha | La puerta de madera de la sala 1 |
 | Instalación 1: sala 2 → sala 3 | Derecha | Izquierda | Marco de madera desnudo / vieja puerta enrejada entreabierta |
 | Instalación 1: sala 3 → sala 4 | Derecha | Izquierda | Marco de madera; cajas de cartón / bombilla muerta y tabla caída |
+| Tutorial del cuerpo: sala 1 → sala 2 | Derecha | Izquierda | Galería de mina |
+| Tutorial del cuerpo: sala 2 → sala 3 | Derecha | Izquierda | Galería de mina / puerta industrial del almacén |
 
 Las puertas de la instalación salen de `_plaster_passage` (estilo `plaster`, variantes 0 a 3: como la
 puerta de la sala 1, con yeso azul, marco de madera oscura y luz fría al fondo) y las de mina de

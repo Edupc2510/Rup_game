@@ -38,6 +38,8 @@ signal detected
 @export var sweep_from := Vector3(-6, 0, 0)
 @export var sweep_to := Vector3(6, 0, 0)
 @export_range(0.5, 30.0, 0.1) var sweep_period := 7.0
+## Seconds the sweep is ahead of the others: lights with the same period stop moving in step.
+@export_range(0.0, 30.0, 0.1) var sweep_offset := 0.0
 ## Seconds the circle rests at each end of the sweep.
 @export_range(0.0, 5.0, 0.1) var sweep_hold := 0.8
 @export_group("Windows")
@@ -169,7 +171,7 @@ func _update_pattern() -> void:
 		"SWEEP":
 			_source = global_position
 			var period := maxf(0.5, sweep_period)
-			var t := fmod(_clock, period) / period
+			var t := fmod(_clock + sweep_offset, period) / period
 			# Ping-pong with a short rest at each end, eased so the turn is readable.
 			var hold := clampf(sweep_hold / period, 0.0, 0.4)
 			var phase := 0.0
@@ -235,6 +237,12 @@ func _update_visuals(shining: bool) -> void:
 		_ring.global_transform = Transform3D(Basis.from_scale(Vector3(radius, 1, radius)), _center + Vector3.UP * 0.03)
 		var pulse := 0.55 + 0.45 * get_threat()
 		_ring_material.albedo_color = Color(light_color.r, light_color.g, light_color.b, pulse)
+	# Optional child "Aim": the eye's head (a camera, a lens) turns to look at the red circle.
+	var aim := get_node_or_null("Aim") as Node3D
+	if aim:
+		var look := _center - aim.global_position
+		if look.length() > 0.1 and absf(look.normalized().y) < 0.995:
+			aim.global_basis = Basis.looking_at(look, Vector3.UP).scaled(aim.global_basis.get_scale())
 	var lamp := _lamp()
 	if lamp:
 		lamp.visible = shining

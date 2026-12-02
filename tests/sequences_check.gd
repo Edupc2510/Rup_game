@@ -213,56 +213,24 @@ func _supported(x: float, y: float) -> bool:
 
 # =============================================================================================
 func _body_tutorial() -> void:
-	print("Sequence 2 · body tutorial (push, smoke, surveillance)")
+	print("Sequence 2 · body tutorial (left to right: the fall, the maze, the store)")
 	await _load("body_tutorial")
+	# Played in full, crate by crate, by tests/tutorial_cuerpo_check.gd (references/Level Design 2).
 	_check(game.rooms.size() == 3 and game.monsters.is_empty(), "Three rooms and no monster in sight (it only watches)")
 	_check(game._room().camera_mode == "FRONT", "The body tutorial uses the fixed front composition")
+	_check(game.start_lying, "The body starts lying where it fell")
+	game.input_locked = false
 	game._toggle_shadow()
-	_check(game.physical_mode and not game.shadow_deployed, "The lit cave does not let the shadow go (too much light)")
-	var room_a: SombraRoom = game.rooms[0]
-	_check(room_a.get_node_or_null("FirstVent") == null, "Room A only teaches moving and pushing (smoke is room B's lesson)")
-	var crate_a: SombraMovableBox = room_a.get_node("Crate")
-	await _push(crate_a, Vector3(0, 0, -1), -4.0, "z")
-	await _frames(10)
-	_check((room_a.get_node("ExitDoor") as SombraGate).is_open, "Room A: the crate on the plate opens the door")
-	await _walk_to_room(2)
-	_check(game.room_index == 2, "The body walks into the smoke conduits")
-	# Room B: a crate plugs the vent that never stops.
-	var room_b: SombraRoom = game.rooms[1]
-	var plug: SombraHazard = room_b.get_node("PluggableVent")
-	_check(plug.is_active(), "Room B: the last vent never stops by itself")
-	await _push(room_b.get_node("PlugCrate"), Vector3(0, 0, -1), room_b.get_center_z() - 5.0, "z")
-	await _frames(5)
-	_check(plug.get_state() == "blocked" and not plug.is_active(), "Room B: pushing the crate onto it plugs it")
-	await _walk_to_room(3)
-	# Room C: something watches through the opening; its red light sweeps the store.
-	var room_c: SombraRoom = game.rooms[2]
-	var watch: SombraRedLight = room_c.get_node("Surveillance")
-	_check(watch.pattern == "SWEEP" and watch.on_detect == "CATCH", "Room C: a red light sweeps the store from the opening")
-	_check(room_c.get_node_or_null("Extractor") == null and game.monsters.is_empty(), "Room C: the monster is never shown, only its light")
-	# Standing in the sweep: caught (a red flash, back to the room's entrance).
-	var caught := false
-	for i in range(60 * 12):
-		await physics_frame
-		var spot: Dictionary = watch.get_spot()
-		if spot.lit: game.body.global_position = Vector3(spot.center.x, 0.1, spot.center.z)
-		if game.dying: caught = true; break
-	_check(caught, "Room C: standing in the red light gets the body caught")
-	await _frames(90)
-	# Waiting for the light to swing away, then crossing behind it: safe.
-	var lane_x := 5.5
-	await _until(func() -> bool: return watch.get_spot().center.x < room_c.global_position.x - 3.0, 60 * 10)
-	game.body.global_position = Vector3(lane_x, 0.1, room_c.get_center_z() + 3.0)
-	Input.action_press("move_forward")
-	var left := false
-	for i in range(60 * 6):
-		await physics_frame
-		if game.chapter_complete: left = true; break
-		if game.dying: break
-	Input.action_release("move_forward")
-	_check(left and not game.dying, "Room C: crossing while the light looks away reaches the open exit")
-	await _frames(200)
-	_check(state.current_sequence == "discovery", "The store leads to the discovery cave (not the combined tutorial)")
+	_check(game.physical_mode and not game.shadow_deployed, "No shadow in the body tutorial")
+	var names := []
+	for r in game.rooms: names.append(String(r.name))
+	_check(names == ["01_LaCaida", "02_ElLaberinto", "03_ElAlmacen"], "Rooms: la caída, el laberinto, el almacén")
+	var sides := true
+	for r in game.rooms: sides = sides and r.exit_side == "RIGHT"
+	_check(sides, "Every room is left on the right (the level reads left to right)")
+	var store: SombraRoom = game.rooms[2]
+	_check(store.is_final_room and store.next_sequence == "discovery", "The store ends the tutorial and leads to the discovery cave")
+	_check(store.get_node("Ojos").get_child_count() == 3, "Three red eyes watch the store")
 
 # =============================================================================================
 func _discovery_cave() -> void:

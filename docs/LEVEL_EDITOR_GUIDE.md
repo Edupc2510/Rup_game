@@ -378,13 +378,30 @@ ninguna escena lleva a él: solo se abre desde el menú F1 («(Referencia) …»
 
 ## Tutorial del cuerpo (`s2_body_tutorial.tscn`)
 
-- Sala A: moverse y empujar la caja a la placa (se quitó el primer respiradero, repetía la sala B).
-- Sala B: sin cambios (ritmo del humo y tapar el respiradero con una caja).
-- Sala C: **ya no hay monstruo**. `Surveillance` (un `red_searchlight` en la abertura del fondo)
-  barre la sala con `SWEEP`; si te alcanza (`on_detect = CATCH`) la sala se reinicia.
-  - Recorrido: `sweep_from` / `sweep_to`, velocidad: `sweep_period`, pausa: `sweep_hold`.
-  - Intensidad: el nodo hijo `Surveillance/Lamp`.
-  - `WatcherGlow` es el resplandor rojo de lo que mira desde el otro lado.
+> Reconstruido en la iteración 9 (`tools/iteration9/build_tutorial_cuerpo.gd`, a partir de
+> `references/Level Design/Level Design 2.pdf`). Se lee de izquierda a derecha. Ver
+> `docs/LEVEL_DESIGN_REFERENCIAS.md`.
+
+- **Raíz `BodyTutorial`:** `start_lying` (el muñeco empieza tirado) y `lying_time` (segundos en el
+  suelo antes de levantarse).
+- **`01_LaCaida`:**
+  - El suelo es `Suelo`, un `CSGPolygon3D`: mueve sus puntos en el inspector para cambiar la forma
+    de la franja. `Bordes/Rim_*` son los bordes invisibles del precipicio y `EdgeRock_*`, sus rocas.
+  - Cada humo es `Humos/HumoX/HumoX_0`: la tubería de la biblioteca estirada a lo largo de su chorro
+    (`scale.x`). Los cíclicos usan `active_time`, `inactive_time` y `cycle_offset`.
+- **`02_ElLaberinto`:**
+  - `Muros/Muro_NN`: cada muro es una `Collision` invisible, un núcleo y rocas encima. Muévelo o
+    escálalo entero.
+  - `Puzzle`: cajas `CajaA/C/E/G` (escala 0,6), placas `PlacaB/D/F` y humos `HumoH/I/J/K`.
+- **`03_ElAlmacen`:**
+  - `Ojos/Ojo_1..3` son `red_searchlight` con aspecto de cámara.
+  - El hijo `Aim` (la cabeza) gira solo hacia el círculo rojo. `Mount` es la barra que la cuelga
+    del techo.
+  - Ajustes de cada ojo:
+    - recorrido: `sweep_from` / `sweep_to`;
+    - velocidad: `sweep_period`;
+    - pausa: `sweep_hold`;
+    - desfase: `sweep_offset` (nuevo).
   - Las taquillas siguen sirviendo para esconderse.
 
 ## La cueva (`s2c_discovery_cave.tscn`, la genera `tools/iteration6/build_discovery_cave.gd`)
