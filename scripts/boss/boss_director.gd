@@ -54,7 +54,7 @@ extends Node
 @export var portal: NodePath
 ## Red detection lights of the core room: they die with the machine.
 @export var p4_red_lights: Array[NodePath] = []
-@export_multiline var p4_intro := "The heart of the machine. This is where it keeps everything it has torn away."
+@export_multiline var p4_intro := "What's that sound? Is it really the others?"
 @export_multiline var finale_message := "The star blazes. The light gets into every gear and the machine is left without a shadow."
 @export_multiline var portal_message := "Where the machine stood, a portal of light opens."
 

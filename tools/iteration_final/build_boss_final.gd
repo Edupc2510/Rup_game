@@ -1,8 +1,8 @@
 extends "res://tools/iteration_final/final_base.gd"
 ## Final iteration — the final chase moves to the room before the portal (s6_extraction_core.tscn):
-##  - Rooms/04_TheCore/ChaseSpikes: rows of floor spikes hidden under the floor; when the core
-##    overloads they burst up and turn the room into a zigzag run (out of the cage, down the right
-##    side, left behind the cage, round the end of the spikes, right along the dais to the exit);
+##  - Rooms/04_TheCore/ChaseGas: rows of gas vents (smoke_vent), off until the core
+##    overloads: then they blow without pause and turn the room into a zigzag run (out of the cage, down the right
+##    side, left behind the cage, round the end of the gas, right along the dais to the exit);
 ##  - FinalChase: the giant follows the same zigzag (route markers), no burst-in in the portal room
 ##    (teleport_room = 0), the chase ends when the body reaches room 5: the exit door closes behind it
 ##    (seal_door) and the giant stays behind; the pulsing red lights move into the core room;
@@ -10,7 +10,7 @@ extends "res://tools/iteration_final/final_base.gd"
 ##   Godot --headless --path . --script res://tools/iteration_final/build_boss_final.gd
 
 const BOSS := "res://scenes/sequences/s6_extraction_core.tscn"
-const SPIKES := "res://scenes/library/Hazards/floor_spikes.tscn"
+const GAS_VENT := "res://scenes/library/Hazards/smoke_vent.tscn"
 ## Chase route in the core room's local coordinates (the room is at z = -72).
 const ROUTE := [Vector3(-8, 0, 8.5), Vector3(-1, 0, 4.6), Vector3(3.4, 0, 2.6), Vector3(3.4, 0, -3.6),
 	Vector3(-1.3, 0, -3.6), Vector3(-1.3, 0, -5.8), Vector3(4.6, 0, -5.8), Vector3(5.5, 0, -8.8)]
@@ -19,13 +19,16 @@ func _initialize() -> void:
 	var root := open(BOSS)
 	var core := root.get_node("Rooms/04_TheCore") as Node3D
 	var chase := root.get_node("FinalChase") as Node3D
-	# Spike rows (hidden until the chase).
-	var spikes := group(core, "ChaseSpikes")
+	# Gas vents (silent until the chase).
+	var spikes := group(core, "ChaseGas")
 	var paths: Array[NodePath] = []
 	var i := 0
 	for x in [1.0, 3.0, 5.0, 7.0, 9.0]:
-		var s := inst(SPIKES, spikes, "Row_%d" % i, xform(Vector3(x, 0, -4.8)))
+		# Flattened to the old spike rows' footprint (2 × 0.6 m): the zigzag corridors stay as wide.
+		var s := inst(GAS_VENT, spikes, "Row_%d" % i, xform(Vector3(x, 0, -4.8), 0.0, Vector3(1, 1, 0.3)))
 		s.set("enabled", false)
+		s.set("active_time", 0.0)
+		s.set("inactive_time", 0.0)
 		paths.append(chase.get_path_to(s))
 		i += 1
 	chase.set("rising_hazards", paths)

@@ -35,7 +35,7 @@ extends Node3D
 @export_range(0.0, 20.0, 0.05) var cycle_offset := 0.0
 ## Seconds of visible warning before it activates.
 @export_range(0.0, 3.0, 0.05) var warning_time := 0.8
-@export_multiline var death_message := "The smoke burns the cloth. Try again."
+@export_multiline var death_message := "Your cloth isn't smoke-proof. Try again."
 @export var enabled := true
 @export_group("Control")
 @export_enum("DISABLE", "PAUSE", "ENABLE") var mechanism_mode := "DISABLE"
@@ -57,6 +57,10 @@ var _initial_enabled := true
 var _active_visual: Node3D
 var _warning_visual: Node3D
 var _lamp_material: StandardMaterial3D
+## Loop heard while it blows (body hazards).
+@export var loop_sound: AudioStream = preload("res://assets/audio/sfx/smoke_vent_loop.mp3")
+@export var loop_volume_db := 12.0
+var _hiss: AudioStreamPlayer3D
 var _zone: MeshInstance3D
 var _zone_material: StandardMaterial3D
 var _outline: MeshInstance3D
@@ -74,6 +78,19 @@ func _ready() -> void:
 		_lamp_material.emission_enabled = true
 		lamp.material_override = _lamp_material
 	if show_danger_zone and affects_body: _build_danger_zone()
+	# Final iteration 2: the recorded hiss of a smoke vent (3D), while it blows. Every body hazard
+	# is a smoke or gas emission now (no physical spikes in the 3D world).
+	if affects_body and loop_sound:
+		_hiss = AudioStreamPlayer3D.new()
+		var s := loop_sound.duplicate()
+		if s is AudioStreamMP3: (s as AudioStreamMP3).loop = true
+		_hiss.stream = s
+		_hiss.volume_db = loop_volume_db
+		_hiss.unit_size = 2.5
+		_hiss.max_distance = 14.0
+		_hiss.position = Vector3.UP * 0.6
+		_hiss.bus = "SFX"
+		add_child(_hiss)
 
 ## "off", "blocked", "paused", "safe", "warning" or "active".
 func get_state() -> String:
@@ -132,6 +149,12 @@ func _process(delta: float) -> void:
 	_pause_left = maxf(0.0, _pause_left - delta)
 	var state := get_state()
 	var now_active := state == "active"
+	if _hiss:
+		var near := true
+		var player := get_tree().get_first_node_in_group("sombra_player") as Node3D
+		if player: near = player.global_position.distance_to(global_position) < 16.0
+		if now_active and near and not _hiss.playing: _hiss.play()
+		elif (not now_active or not near) and _hiss.playing: _hiss.stop()
 	if now_active and not _was_active:
 		var sound := get_node_or_null("Sound") as AudioStreamPlayer3D
 		if sound and sound.stream: sound.play()

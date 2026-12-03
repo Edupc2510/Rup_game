@@ -100,17 +100,12 @@ func _show_in_world() -> void:
 	_world.top_level = true
 	add_child(_world)
 	_world.global_position = global_position + world_offset
-	var paper := Sprite3D.new()
-	paper.texture = load("res://assets/hints/paper.png")
-	paper.pixel_size = world_size * 1.2 / 320.0
-	paper.shaded = false
-	paper.position = Vector3(0, -world_size * 0.22, -0.02)
-	paper.rotation_degrees.z = tilt_degrees
-	paper.modulate.a = 0.0
+	# Final iteration 2: the ink blot itself (no paper sheet), its caption below in white.
+	var paper := Node3D.new()
 	_world.add_child(paper)
 	var sprite := Sprite3D.new()
-	sprite.texture = drawing
-	sprite.pixel_size = world_size / 256.0
+	sprite.texture = SombraText.hint_texture(drawing)
+	sprite.pixel_size = world_size / maxf(256.0, float(sprite.texture.get_width()) if sprite.texture else 256.0)
 	sprite.shaded = false
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
 	sprite.modulate = Color(1, 1, 1, 0.0)
@@ -122,14 +117,15 @@ func _show_in_world() -> void:
 	label.pixel_size = world_size / 1100.0
 	label.width = 1000.0
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD
-	label.modulate = Color(0.16, 0.12, 0.1, 0.0)
+	label.modulate = Color(0.93, 0.92, 0.9, 0.0)
+	label.outline_modulate = Color(0.01, 0.012, 0.02, 0.9)
+	label.outline_size = 10
 	label.outline_size = 0
 	label.position = Vector3(0, -world_size * 0.48, 0.01)
 	_world.add_child(label)
 	var tween := create_tween().set_parallel(true)
 	tween.tween_property(sprite, "modulate:a", 1.0, 0.5)
 	tween.tween_property(label, "modulate:a", 1.0, 0.5)
-	tween.tween_property(paper, "modulate:a", 0.97, 0.5)
 
 func _hide() -> void:
 	if not _shown: return

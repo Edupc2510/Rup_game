@@ -28,7 +28,7 @@
 [ext_resource type="PackedScene" path="res://scenes/library/Tutorial/hint_note.tscn" id="25_wfp83"]
 [ext_resource type="PackedScene" path="res://scenes/library/Wasteland/buffer_stop.tscn" id="26_ev703"]
 [ext_resource type="PackedScene" path="res://scenes/library/Wasteland/wagon_wreck.tscn" id="27_3vjxh"]
-[ext_resource type="Texture2D" path="res://assets/hints/hint_hide.png" id="27_ysjup"]
+[ext_resource type="Texture2D" path="res://art/hints/hint_esconderse.png" id="27_ysjup"]
 [ext_resource type="PackedScene" path="res://scenes/library/Rocks/giant_rock_b.tscn" id="30_wtm55"]
 [ext_resource type="PackedScene" path="res://scenes/library/Rocks/giant_rock_a.tscn" id="31_47lyq"]
 [ext_resource type="Texture2D" path="res://assets/third_party/brackeys_vfx/smoke_05_a.png" id="32_jwi0a"]
@@ -1242,7 +1242,6 @@ lose_sight_time = 2.6
 bounds = Rect2(-52, -52, 104, 104)
 step_volume_db = 3.0
 step_audible_distance = 75.0
-servo_sound = "res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/ABRIR O DESBLOQUEAR 2.mp3"
 stomp_shake = 0.6
 stomp_reach = 34.0
 
@@ -1298,7 +1297,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -29.4)
 [node name="Spawn_Cave" parent="." unique_id=377166759 instance=ExtResource("8_jwi0a")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.2, -23.5)
 spawn_id = "cave"
-arrival_message = "Honestly, I'd rather stay in the cave, you know?|I remember the rails used to take us where we needed to go..."
+arrival_message = "Honestly, I would have liked to stay in the cave, you know?"
 
 [node name="RailwayRemains" type="Node3D" parent="." unique_id=916878631]
 

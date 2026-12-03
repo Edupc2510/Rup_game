@@ -1,8 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/npcs/npc_placeholder.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/npc_base.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://art/npcs/npc_4.png" id="2_art"]
 
 [node name="Npc01RailWaiter" instance=ExtResource("1_base")]
-npc_name = "NPC 1 · The one who waits on the rails"
-cloak_color = Color(0.36, 0.34, 0.3, 1)
-sitting = true
+npc_id = "npc_rails"
+npc_name = "NPC 1 · The one who waits on the rails (npc_4)"
+drawing = ExtResource("2_art")
+height = 1.35
+first_lines = PackedStringArray("You're new here, aren't you? It's been a long time since anyone came down here... alive.", "There's hardly anything left out here, just fog. And those rails...", "The machine broke the star. No one knows where the missing pieces ended up...", "Be careful if you hear its footsteps. They say it prowls around here...")
+star_lines = PackedStringArray()
+repeat_lines = PackedStringArray("Maybe those rails will take you somewhere... Be very careful...", "Several dared to go... none of them came back...")

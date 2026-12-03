@@ -2,11 +2,11 @@
 class_name SombraCharacterVisual2D
 extends Node2D
 ## The protagonist in 2D scenes: the SAME animated drawings as SombraCharacterVisual (3D), from
-## assets/characters/protagonist_2d/protagonist_frames.tres, played by an AnimatedSprite2D.
+## assets/characters/rup/rup_frames.tres (RUP, final iteration 2), played by an AnimatedSprite2D.
 ## Gameplay only calls update_side_motion() and set_silhouette(); swap the art without touching
 ## the controller. The node's origin is at the character's feet.
 
-@export var sprite_frames: SpriteFrames = preload("res://assets/characters/protagonist_2d/protagonist_frames.tres"):
+@export var sprite_frames: SpriteFrames = preload("res://assets/characters/rup/rup_frames.tres"):
 	set(value):
 		sprite_frames = value
 		if is_inside_tree(): _build()

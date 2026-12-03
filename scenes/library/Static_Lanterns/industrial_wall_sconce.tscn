@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/polyhaven/models/industrial_wall_sconce/industrial_wall_sconce_1k.gltf" id="1_model"]
+
+[node name="IndustrialWallSconce" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.16)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 0.9
+shadow_enabled = false
+omni_range = 3.2
+omni_attenuation = 1.6

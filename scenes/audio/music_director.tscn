@@ -1,28 +1,61 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/audio/music_director.gd" id="1_md"]
-[ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/MÚSICA DE EXPLORACIÓN/EXPLORACION 1.mp3" id="2_explore"]
-[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/fondo_mundoAbierto.mp3" id="3_hub"]
-[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/menu_1.mp3" id="4_menu"]
-[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/creditos.mp3" id="5_credits"]
-[ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/AMBIENTE 3.mp3" id="6_tension"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/installations.mp3" id="2_inst"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/crater.mp3" id="3_hub"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/menu.mp3" id="4_menu"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/credits.mp3" id="5_credits"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/stealth.mp3" id="6_tension"]
 [ext_resource type="AudioStream" path="res://assets/audio/soundtrack/latidos_corazon.mp3" id="7_heart"]
 [ext_resource type="AudioStream" path="res://assets/audio/soundtrack/gritos_almas.mp3" id="8_souls"]
 [ext_resource type="AudioStream" path="res://assets/audio/soundtrack/alerta_enemigo.mp3" id="9_alert"]
-[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/persecucion.mp3" id="10_chase"]
-[ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/AMBIENTE2.mp3" id="11_dread"]
-[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/sala_1.mp3" id="12_s1"]
-[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/sala_2.mp3" id="13_s2"]
-[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/sala_3.mp3" id="14_s3"]
-[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/sala_4.mp3" id="15_s4"]
-[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/puerta.mp3" id="16_door"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/chase.mp3" id="10_chase"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/stealth_heavy.mp3" id="11_dread"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/dead_factory.mp3" id="12_factory"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/cave.mp3" id="13_cave"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/factory_exterior_1.mp3" id="14_fext"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/cave_1.mp3" id="15_c1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/cave_2.mp3" id="16_c2"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/cave_3.mp3" id="17_c3"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/cave_4.mp3" id="18_c4"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/star_gate_hall.mp3" id="19_gate"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/rails_fog_1.mp3" id="20_rails"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/boiler_room_1.mp3" id="21_b1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/boiler_room_2.mp3" id="22_b2"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/boiler_room_3.mp3" id="23_b3"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/boiler_room_4.mp3" id="24_b4"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/boiler_room_loop.mp3" id="25_bl"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/factory_machinery.mp3" id="26_mach"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/factory_exterior_4.mp3" id="27_fext4"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/core_1.mp3" id="28_core1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/core_2.mp3" id="29_core2"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/core_3.mp3" id="30_core3"]
 
 [node name="Music" type="Node"]
 script = ExtResource("1_md")
-default_base = ExtResource("2_explore")
+base_db = -13.0
+base_in_rooms_db = -17.0
+room_db = 0.0
+default_base = ExtResource("2_inst")
 hub_base = ExtResource("3_hub")
-room_streams = Array[AudioStream]([ExtResource("12_s1"), ExtResource("13_s2"), ExtResource("14_s3"), ExtResource("15_s4")])
-door_hall_stream = ExtResource("16_door")
+sequence_music = {
+"body_tutorial": ExtResource("13_cave"),
+"boss": null,
+"discovery": ExtResource("13_cave"),
+"hub": ExtResource("3_hub"),
+"installation_1": ExtResource("2_inst"),
+"installation_2": ExtResource("2_inst"),
+"shadow_tutorial": ExtResource("12_factory")
+}
+sequence_ambience = {
+"body_tutorial": [ExtResource("15_c1"), ExtResource("16_c2"), ExtResource("17_c3")],
+"boss": [ExtResource("28_core1"), ExtResource("30_core3"), ExtResource("28_core1"), ExtResource("29_core2"), null],
+"discovery": [ExtResource("18_c4"), ExtResource("19_gate")],
+"hub": [ExtResource("20_rails")],
+"installation_1": [ExtResource("21_b1"), ExtResource("23_b3"), ExtResource("24_b4"), ExtResource("25_bl")],
+"installation_2": [ExtResource("26_mach"), ExtResource("22_b2"), ExtResource("27_fext4"), ExtResource("25_bl")],
+"shadow_tutorial": [ExtResource("14_fext")]
+}
 
 [node name="BaseA" type="AudioStreamPlayer" parent="."]
 bus = &"Music"

@@ -6,6 +6,21 @@ extends Node
 
 const DIR := "res://assets/audio/"
 const LOOPS := ["ambience_loop", "crate_scrape_loop", "shadow_move_loop", "star_hum_loop", "chase_loop", "wind_loop", "machine_loop"]
+const OVERRIDES := {
+	"gate_open": "res://assets/audio/sfx/metal_hinge.mp3",
+	"door_open": "res://assets/audio/sfx/metal_hinge.mp3",
+	"portal_open": "res://assets/audio/sfx/portal_open_1.mp3",
+	"crate_scrape_loop": "res://assets/audio/sfx/crate_drag_1.mp3",
+	"column_grind": "res://assets/audio/sfx/wall_groan_1.mp3",
+	"metal_creak": "res://assets/audio/sfx/wall_groan_2.mp3",
+	"monster_growl": "res://assets/audio/enemy/extractor_breath_3.mp3",
+	"monster_alert": "res://assets/audio/enemy/spotted_1.mp3",
+}
+## Final iteration 2: one-shot sounds with recorded variants (one at random each time it plays).
+const VARIANTS := {
+	"portal_open": ["res://assets/audio/sfx/portal_open_1.mp3", "res://assets/audio/sfx/portal_open_2.mp3", "res://assets/audio/sfx/portal_open_3.mp3", "res://assets/audio/sfx/portal_open_4.mp3"],
+}
+var _variants: Dictionary = {}
 
 var _streams: Dictionary = {}
 var _ambience: AudioStreamPlayer
@@ -31,6 +46,21 @@ func _ready() -> void:
 				stream.loop_begin = 0
 				stream.loop_end = int(stream.get_length() * stream.mix_rate)
 			_streams[key] = stream
+	# Final iteration 2: the new recorded sounds (assets/audio/sfx, enemy) replace the old synthetic
+	# ones of the same role. Keys stay the same, so every call site keeps working.
+	for key in OVERRIDES:
+		var path: String = OVERRIDES[key]
+		if not ResourceLoader.exists(path): continue
+		var s := load(path) as AudioStream
+		if key in LOOPS:
+			s = s.duplicate()
+			if s is AudioStreamMP3: (s as AudioStreamMP3).loop = true
+		_streams[key] = s
+	for key in VARIANTS:
+		var list: Array[AudioStream] = []
+		for p in VARIANTS[key]:
+			if ResourceLoader.exists(p): list.append(load(p))
+		if not list.is_empty(): _variants[key] = list
 	_ambience = _loop_player("ambience_loop", "Ambience")
 	_scrape = _loop_player("crate_scrape_loop", "SFX")
 	_whisper = _loop_player("shadow_move_loop", "SFX")
@@ -43,10 +73,11 @@ func _process(delta: float) -> void:
 func has_sound(key: String) -> bool:
 	return _streams.has(key)
 
-## Fades the ambience bed in (or to a new level) over `seconds`.
+## Fades the ambience bed in (or to a new level) over `seconds`. The old synthetic bed now sits far
+## under the recorded ambiences of the adaptive music (−16 dB lower than asked).
 func ambience_to(volume_db: float, seconds: float) -> void:
 	var tween := create_tween()
-	tween.tween_property(_ambience, "volume_db", volume_db, seconds)
+	tween.tween_property(_ambience, "volume_db", volume_db - 16.0, seconds)
 
 ## One-shot. With a position it plays in 3D at that point; pitch varies slightly every time.
 func play(key: String, volume_db: float = -8.0, at: Variant = null, pitch_jitter: float = 0.05) -> void:
@@ -54,12 +85,14 @@ func play(key: String, volume_db: float = -8.0, at: Variant = null, pitch_jitter
 	history.append(key)
 	if history.size() > 64: history.pop_front()
 	var player: Node
+	var stream: AudioStream = _streams[key]
+	if _variants.has(key): stream = (_variants[key] as Array).pick_random()
 	if at is Vector3:
 		var p3 := AudioStreamPlayer3D.new()
 		p3.unit_size = 6.0
 		p3.max_db = 0.0
 		p3.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
-		p3.stream = _streams[key]
+		p3.stream = stream
 		p3.volume_db = volume_db
 		p3.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
 		p3.bus = "SFX"
@@ -69,7 +102,7 @@ func play(key: String, volume_db: float = -8.0, at: Variant = null, pitch_jitter
 		player = p3
 	else:
 		var p2 := AudioStreamPlayer.new()
-		p2.stream = _streams[key]
+		p2.stream = stream
 		p2.volume_db = volume_db
 		p2.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
 		p2.bus = "SFX"

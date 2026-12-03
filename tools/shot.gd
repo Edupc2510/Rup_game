@@ -17,6 +17,7 @@ func _run() -> void:
 	var size := _arg("size", "1280x720").split("x")
 	root.size = Vector2i(int(size[0]), int(size[1]))
 	var gs := root.get_node_or_null("GameState")
+	if _arg("locale", "") != "": TranslationServer.set_locale(_arg("locale", ""))
 	var id := _arg("scene", "hub")
 	var frags := int(_arg("frags", "0"))
 	if gs:
@@ -65,6 +66,20 @@ func _run() -> void:
 		g.shadow_camera_u = su
 		g._fade_figure(true)
 		print("release: zone ", zone.get("u_min"), "..", zone.get("u_max"), " y ", zone.get("y_min"))
+	var sx := _arg("sx", "")
+	if sx != "" and g.get("shadow_x") != null:
+		g._cinematic = false
+		g.wake_left = 0.0
+		g._fall_camera = false
+		g.shadow_x = float(sx)
+		g.shadow_y = float(_arg("sy", "0"))
+		g._camera_placed = false
+	var campx := _arg("campx", "")
+	if campx != "" and g.get("camera") != null:
+		g.finished = true
+		g._fall_camera = true
+		g.camera.position = Vector2(float(campx.get_slice(",", 0)), float(campx.get_slice(",", 1)))
+		for l in g.lights: l.set("active", true)
 	if _arg("hole", "0") == "1" and g.has_method("_finish"):
 		g._cinematic = false
 		for mk in g.markers:
@@ -74,8 +89,19 @@ func _run() -> void:
 	if _arg("opengates", "0") == "1":
 		for gate in g.find_children("*", "", true, false):
 			if gate is SombraGate: gate.open()
+	var talk := _arg("talk", "")
+	if talk != "":
+		for i in range(20): await process_frame
+		for n in g.find_children("*", "", true, false):
+			if n is SombraNPC and String(n.name).contains(talk):
+				n._advance()
+				if _arg("talk2", "0") == "1": n._advance()
 	var call := _arg("call", "")
 	if call != "" and g.has_method(call): g.call(call)
+	var gcall := _arg("gcall", "")
+	if gcall != "":
+		get_root().get_node("GameState").call(gcall)
+		for i in range(30): await process_frame
 	var burst := _arg("burst", "")
 	if burst != "":
 		# --burst=count:seconds — real-time spaced captures (the frames of a cinematic).

@@ -112,7 +112,7 @@ func _shadow_tutorial() -> void:
 	for lever in game.levers:
 		if lever.visible and lever.material == SombraWall2D.silhouette_material(): lever_silhouettes += 1
 	_check(lever_silhouettes == 2, "Both levers are visible as silhouettes in the shadow world")
-	_check(game.model is SombraCharacterVisual2D and game.model.get_sprite() != null and game.model.get_sprite().sprite_frames == load("res://assets/characters/protagonist_2d/protagonist_frames.tres"), "The shadow uses the protagonist's own animated drawings")
+	_check(game.model is SombraCharacterVisual2D and game.model.get_sprite() != null and game.model.get_sprite().sprite_frames == load("res://assets/characters/rup/rup_frames.tres"), "The shadow uses the protagonist's own animated drawings")
 	_check(game.wall_material.get_shader_parameter("zone_count") > 0, "The lit areas near the camera reach the shaders")
 	_check(not game.dead and absf(game.shadow_y) < 0.05, "The shadow starts standing in the first light")
 	var deaths := 0

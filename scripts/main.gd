@@ -672,10 +672,10 @@ func _update_camera(delta: float) -> void:
 	# and the shadows those objects cast are untouched). Walls, floor, levers, the light square,
 	# the projected crate platforms and the shadow figure stay visible.
 	camera.cull_mask = SHADOW_VIEW_CULL_MASK if not physical_mode else 0xFFFFF
-	# In shadow mode the light square fills the frame: narrative messages move to the top so they
-	# never cover the shadow; the key prompt stays below the square.
-	message.anchor_top = 0.04 if not physical_mode else 0.72
-	message.anchor_bottom = 0.12 if not physical_mode else 0.8
+	# Final iteration 2: subtitles always sit at the bottom of the screen (SombraText.style_subtitle),
+	# in both modes (the hint cards sit at mid-right height, out of their way).
+	message.anchor_top = 0.74
+	message.anchor_bottom = 0.93
 
 ## Shadow mode camera: square-on to the active wall, framing the whole height of the light square
 ## at a fixed height. It only slides horizontally with the shadow, so jumps never move it.
@@ -903,14 +903,10 @@ func _build_ui() -> void:
 	prompt.add_theme_constant_override("shadow_offset_y", 2)
 	root.add_child(prompt)
 	message = Label.new()
-	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	message.anchor_left = 0.2
-	message.anchor_right = 0.8
-	message.anchor_top = 0.72
-	message.anchor_bottom = 0.8
-	message.add_theme_font_size_override("font_size", 20)
-	message.add_theme_color_override("font_color", Color(0.95, 0.7, 0.43))
+	SombraText.style_subtitle(message)
 	root.add_child(message)
+	# Button prompts are taught by the hints (final script): never shown.
+	prompt.visible = false
 	var fade := ColorRect.new()
 	fade.color = Color(0.02, 0.027, 0.036, 1.0)
 	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -947,7 +943,7 @@ func _process(delta: float) -> void:
 		q_hold_done = false
 	if Input.is_action_pressed("shadow_switch") and q_started >= 0.0 and not q_hold_done and shadow_deployed:
 		if Time.get_ticks_msec() / 1000.0 - q_started >= 0.4:
-			_recall_shadow("The shadow folds back into the cloth.")
+			_recall_shadow("Your shadow is part of you too.||Great, you caught your own shadow.||Just like at the start...||The best of both worlds.")
 			q_hold_done = true
 	if Input.is_action_just_released("shadow_switch"):
 		if not q_hold_done: _toggle_shadow()
@@ -966,7 +962,7 @@ func _process(delta: float) -> void:
 	_update_prompt()
 	message.text = message_queue.update(delta)
 	if shadow_deployed and not _shadow_fits_in_illumination(shadow_u, shadow_y):
-		_recall_shadow("The light goes out. The shadow returns to the body.")
+		_recall_shadow("Uh... your shadow ran out of light.||No light... back to you.")
 	_update_camera(delta)
 
 var message_timer := 0.0
@@ -1334,6 +1330,9 @@ func _rebuild_projection() -> void:
 						# Thin objects (a pipe stand) draw their shadow but never block the figure.
 						if box.solid_shadow: shadow_platforms.append(platform)
 						_keep_silhouette(platform.key, platform)
+						# Final iteration 2: a hanging plank's chains cast their shadow too, from the
+						# plank up to the top of the light (drawn only: the figure passes in front).
+						_project_chains(box, wall, piece, back, high, k, lamp)
 			for lever in levers:
 				if lever.projected and _in_active_room(lever) and (lever.projected_wall == "ANY" or lever.projected_wall == wall) and _lands_on_piece(lever, wall, pieces, back):
 					_project_lever(lever, lamp, wall, square, back)
@@ -1341,6 +1340,17 @@ func _rebuild_projection() -> void:
 	_carry_riding_shadow(riding)
 	_resolve_shadow_overlaps(before)
 	_update_shadow_reveal()
+
+func _project_chains(box: Node3D, wall: String, piece: Dictionary, back: float, from_y: float, k: int, lamp: Node) -> void:
+	for chain in box.get_children():
+		if not (chain is Node3D and String(chain.name).begins_with("Chain")): continue
+		var p := (chain as Node3D).global_position
+		var u: float = ShadowMath.wall_u(wall, p.x, p.z, back)
+		if u < float(piece.u_min) or u > float(piece.u_max): continue
+		var top: float = float(piece.y_max)
+		if from_y >= top: continue
+		var line := {"u_min": u - 0.045, "u_max": u + 0.045, "y_min": maxf(from_y, float(piece.y_min)), "y_max": top, "wall": wall}
+		_keep_silhouette("chain:%d:%s:%d:%d" % [box.get_instance_id(), chain.name, lamp.get_instance_id(), k], line)
 
 ## Shadow-world spikes (a SombraHazard with affects_shadow and shadow_teeth > 0, standing against a
 ## receiver wall): drawn on that wall as a row of teeth, in the same ink as every shadow and only
@@ -1444,7 +1454,7 @@ func _resolve_shadow_overlaps(before: Dictionary) -> void:
 	if not (is_finite(shadow_u) and is_finite(shadow_y)):
 		shadow_u = clampf(shadow_camera_u, 0.4, 59.6) if is_finite(shadow_camera_u) else 5.0
 		shadow_y = 0.0
-		_recall_shadow(tr("Another shadow crushes yours against the edge. Back to the body."))
+		_recall_shadow(tr("You just crushed your shadow. That shouldn't be legal.||Breaking news: YOU CRUSHED YOUR SHADOW."))
 		return
 	for attempt in range(4):
 		var hit := {}
@@ -1479,7 +1489,7 @@ func _resolve_shadow_overlaps(before: Dictionary) -> void:
 				break
 		if not placed:
 			shadow_crushes += 1
-			_recall_shadow("Another shadow crushes yours against the edge. Back to the body.")
+			_recall_shadow("You just crushed your shadow. That shouldn't be legal.||Breaking news: YOU CRUSHED YOUR SHADOW.")
 			return
 	_place_shadow_visual()
 
@@ -1815,9 +1825,9 @@ func _toggle_shadow() -> void:
 				shadow_camera_zone = {}
 				_stop_body()
 				_sfx("shadow_enter", -9.0)
-				_show_message("The cloth goes still. The wall begins to breathe.", 2.5)
+				_show_message("Back into the dark.||I think this works better...||Little shadow, we're back.", 2.5)
 			else:
-				_recall_shadow("There's no light here to hold the shadow.")
+				_recall_shadow("No light, no shadow, little one.")
 			return
 		if not _room().shadow_allowed:
 			_show_message(_room().no_shadow_message, 2.6)
@@ -1825,13 +1835,13 @@ func _toggle_shadow() -> void:
 		var candidate := _nearest_lit_wall_u(body.global_position)
 		if candidate < 0.0:
 			if release_blocked_by_room: _show_message(_room().blocked_release_message, 3.0)
-			elif release_outside_beam: _show_message("Your shadow falls outside the light. Stand between the lantern and the wall.", 2.6)
-			else: _show_message("You need a lit wall to release the shadow.", 2.0)
+			elif release_outside_beam: _show_message("You do know the shadow only appears when you're between the lantern and the wall, right?||Step into the beam of light to get a shadow.", 2.6)
+			else: _show_message("Hmm... I don't see a lit wall to cast your shadow on...||You need a lit wall, little one.", 2.0)
 			return
 		# The silhouette is born on the wall at the body's height: if a crate (or any solid caster)
 		# already throws its shadow there, the spot is occupied. Never stand it on top of the crate.
 		if _release_spot_occupied(candidate):
-			_show_message("Another shadow already fills that spot on the wall. Find a free gap in the light.", 2.6)
+			_show_message("Another shadow beat you to that spot...||Find a place where your shadow fits.", 2.6)
 			_sfx("shadow_recall", -18.0)
 			return
 		shadow_u = candidate
@@ -1849,11 +1859,11 @@ func _toggle_shadow() -> void:
 		_place_shadow_visual()
 		_fade_figure(true)
 		_sfx("shadow_enter", -9.0)
-		_show_message("A second silhouette wakes in the light.", 2.5)
+		_show_message("Shadow, I choose you.||Looks like your shadow wants to go another way.||I like your shadow better.", 2.5)
 	else:
 		physical_mode = true
 		_sfx("shadow_exit", -12.0)
-		_show_message("The shadow stays on the wall.", 1.8)
+		_show_message("Your shadow stays still... How obedient.||Are you going to leave it there?||I guess you have a reason to leave your shadow there.", 1.8)
 
 ## Persistent orientation of the shadow figure (iteration 8): "down" = seen from the front,
 ## "up" = from the back, "left"/"right" = side. Set when the shadow is released, from where the
@@ -2012,15 +2022,15 @@ func _interact() -> void:
 	if nearest == null: return
 	if nearest.interaction == SombraLantern.Interaction.TOGGLE:
 		nearest.toggle()
-		_show_message("The lantern lights up." if nearest.lit else "The lantern goes out.", 2.0)
+		_show_message("You lit the lantern. Now what?" if nearest.lit else "You put out the lantern... You'd better have a good plan.", 2.0)
 		_sfx("lantern_on" if nearest.lit else "lantern_off", -5.0, nearest.global_position)
 	elif not nearest.lit:
 		nearest.lit = true
-		_show_message("The wick catches. The dust turns golden.", 2.5)
+		_show_message("You lit the lantern. Can it turn?", 2.5)
 		_sfx("lantern_on", -5.0, nearest.global_position)
 	else:
 		nearest.rotate_facing()
-		_show_message("The lantern turns toward another wall.", 1.8)
+		_show_message("Side to side...||We turned it a bit.", 1.8)
 		_sfx("lantern_rotate", -7.0, nearest.global_position)
 	_aim_lamp(nearest)
 	projection_dirty = true
@@ -2062,7 +2072,7 @@ func _hide_spot_in_reach() -> SombraHideSpot:
 	return null
 
 func _enter_hiding(spot: SombraHideSpot) -> void:
-	if shadow_deployed: _recall_shadow("The shadow retreats with you.")
+	if shadow_deployed: _recall_shadow("Leaving your shadow outside? Take responsibility. Your shadow comes back to you.||You left your shadow alone. It came back to you; feel bad about what you did.")
 	hiding_in = spot
 	spot.set_occupied(true)
 	body.velocity = Vector3.ZERO
@@ -2071,7 +2081,7 @@ func _enter_hiding(spot: SombraHideSpot) -> void:
 	if character_model: character_model.visible = false
 	_sfx("hide_in", -6.0, spot.global_position)
 	get_tree().call_group("sombra_hint", "notify_event", "hide")
-	_show_message("You hold your breath.", 2.0)
+	_show_message("DON'T BREATHE.", 2.0)
 
 func _leave_hiding() -> void:
 	if hiding_in == null: return
@@ -2093,15 +2103,15 @@ func _check_hazards() -> void:
 			_die(hazard.death_message, Color(0.9, 0.6, 0.35))
 			return
 		if hazard.affects_shadow and shadow_deployed and hazard.contains_point(shadow_visual.global_position + Vector3.UP * SHADOW_HEIGHT * 0.5, 0.15):
-			_recall_shadow("Something sharp cuts the silhouette. The shadow returns to the body.")
+			_recall_shadow("Try not to play with scissors.||You didn't have to fall there...||Measure your jump better. I don't want that to happen again.")
 			return
 
 ## Called by SombraMonster (group "sombra_game") when it reaches the body.
 func on_player_caught(by: Node) -> void:
 	if by is SombraRedLight:
-		_die("The red light pins you down. Its eyes have seen you.", Color(0.55, 0.05, 0.03))
+		_die("I don't think that's a good sign...", Color(0.55, 0.05, 0.03))
 		return
-	_die("The machine tears you off the ground... You wake again by the entrance.", Color(0.55, 0.05, 0.03))
+	_die("The machine didn't even leave your shadow...||The machine even licked its fingers.||The machine enjoyed how slow you were...", Color(0.55, 0.05, 0.03))
 
 func _die(text: String, color: Color) -> void:
 	if dying or ending: return
@@ -2291,7 +2301,7 @@ func _show_fragment_card(star: SombraStarFragment) -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ending_layer.add_child(root)
-	var line := "It's as if the fragment were calling your name..." if count < 2 else "The second fragment seeks the first. Together, they become a star again."
+	var line := "It's as if the fragment were calling your name..." if count < 2 else "The fragment seems to be looking for the door. Let's go."
 	var title := _title_label(tr("FRAGMENT %d OF 2") % count, 40, 14, Color(0.95, 0.86, 0.62), 0.42, 0.52)
 	var sub := _title_label(line, 20, 2, Color(0.86, 0.8, 0.68), 0.53, 0.6)
 	for label in [title, sub]:
@@ -2427,7 +2437,7 @@ func _restart_room() -> void:
 	shadow_visual.visible = false
 	projection_dirty = true
 	_activate_room_monsters()
-	_show_message("The room settles back into place.", 2.2)
+	_show_message("Do you feel a kind of déjà vu?||Just like we started. Don't ruin it.", 2.2)
 	room_restarted.emit(room_index)
 
 func _on_resize() -> void:

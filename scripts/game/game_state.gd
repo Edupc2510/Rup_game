@@ -180,6 +180,37 @@ func flash(color: Color, seconds: float = 0.6) -> void:
 	tween.tween_property(_fade, "color:a", 0.0, seconds * 0.65)
 	tween.tween_callback(func() -> void: _fade.color = Color(0.008, 0.01, 0.016, 0.0))
 
+## Pause (final iteration 2): Esc or P during play opens scenes/ui/pause_menu.tscn.
+const NO_PAUSE := ["title", "ending", ""]
+var _pause: Node
+
+func _input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo: return
+	if (key.physical_keycode == KEY_ESCAPE or key.physical_keycode == KEY_P) and _pause == null \
+			and not transitioning and _dev_layer == null and not (current_sequence in NO_PAUSE):
+		open_pause()
+		get_viewport().set_input_as_handled()
+
+func open_pause() -> void:
+	_pause = (load("res://scenes/ui/pause_menu.tscn") as PackedScene).instantiate()
+	add_child(_pause)
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var bus := AudioServer.get_bus_index("Music")
+	if bus >= 0: AudioServer.set_bus_volume_db(bus, -10.0)
+	_pause.closed.connect(func() -> void:
+		get_tree().paused = false
+		if bus >= 0: AudioServer.set_bus_volume_db(bus, -2.0)
+		# The open world plays with the mouse captured (camera).
+		if current_sequence == "hub": Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
+	_pause.tree_exited.connect(func() -> void:
+		_pause = null
+		if bus >= 0: AudioServer.set_bus_volume_db(bus, -2.0))
+
+func is_paused_by_menu() -> bool:
+	return _pause != null
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not OS.is_debug_build(): return
 	var key := event as InputEventKey

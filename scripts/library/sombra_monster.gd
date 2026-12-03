@@ -91,6 +91,15 @@ const STATE_NAMES := ["DORMANT", "PATROL", "INVESTIGATE", "CHASE", "SEARCH", "RE
 @export var step_sound := "res://assets/audio/soundtrack/monster_metal_step.wav"
 @export var step_volume_db := -2.0
 @export var step_audible_distance := 60.0
+## Final iteration 2: recorded footfalls (one is picked at random on each step), breaths (its growl)
+## and the whispers of the souls inside it (heard now and then when the player is close).
+@export var model_material: Material = preload("res://materials/enemy/extractor_skin.tres")
+@export var step_sounds: Array[AudioStream] = [preload("res://assets/audio/enemy/extractor_step_1.wav"), preload("res://assets/audio/enemy/extractor_step_2.wav"), preload("res://assets/audio/enemy/extractor_step_3.wav"), preload("res://assets/audio/enemy/extractor_step_4.wav")]
+@export var breath_sounds: Array[AudioStream] = [preload("res://assets/audio/enemy/extractor_breath_1.mp3"), preload("res://assets/audio/enemy/extractor_breath_2.mp3"), preload("res://assets/audio/enemy/extractor_breath_3.mp3")]
+@export var whisper_sounds: Array[AudioStream] = [preload("res://assets/audio/enemy/soul_whisper_1.mp3"), preload("res://assets/audio/enemy/soul_whisper_2.mp3"), preload("res://assets/audio/enemy/soul_whisper_3.mp3"), preload("res://assets/audio/enemy/soul_whisper_4.mp3")]
+@export var whisper_distance := 14.0
+var _whisper_left := 6.0
+var _whisper_player: AudioStreamPlayer3D
 ## Mechanical sound between footfalls (empty: none).
 @export var servo_sound := ""
 ## Each footfall shakes the camera of the game (0 = never). The game scales it by distance:
@@ -158,6 +167,11 @@ func _ready() -> void:
 		beam.light_volumetric_fog_energy = 2.5
 	var body := get_node_or_null("Body") as Node3D
 	if body: _body_rest = body.position
+	# Final iteration 2: the team's 3D model (Body/Model) wears its own textured material.
+	var model := get_node_or_null("Body/Model")
+	if model:
+		for mi in model.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).material_override = model_material
 	_gait = maxf(1.0, global_transform.basis.get_scale().x * 0.5)
 	_step_player = _make_3d_player(step_sound, step_volume_db, step_audible_distance)
 	if servo_sound != "": _servo_player = _make_3d_player(servo_sound, step_volume_db - 9.0, step_audible_distance * 0.6)
@@ -567,6 +581,13 @@ func _animate(delta: float) -> void:
 	var body := get_node_or_null("Body") as Node3D
 	if body: body.position = _body_rest + Vector3.UP * (absf(sin(_walk_phase * 1.6)) * 0.18 if _moving else sin(Time.get_ticks_msec() * 0.0012) * 0.05)
 	if body: body.rotation.y = _scan
+	# The team's model has no rig: it rocks from side to side and dips its head with each step
+	# (the same walk phase that triggers the footfalls), and breathes when still.
+	if body and has_node("Body/Model"):
+		var sway := sin(_walk_phase * 1.6 * 0.5) * 0.05 if _moving else sin(Time.get_ticks_msec() * 0.0011) * 0.01
+		var nod := absf(sin(_walk_phase * 1.6)) * 0.035 if _moving else 0.0
+		body.rotation.z = lerpf(body.rotation.z, sway, minf(1.0, delta * 6.0))
+		body.rotation.x = lerpf(body.rotation.x, nod, minf(1.0, delta * 6.0))
 	var arm := find_child("Arm", true, false) as Node3D
 	if arm:
 		var reach := -0.9 if state == State.CHASE else 0.0
@@ -589,9 +610,11 @@ func _sounds(delta: float) -> void:
 		_strike = strike
 		_step_accum = 0.0
 		_servo_done = false
-		if _step_player and _step_player.stream:
-			_step_player.pitch_scale = randf_range(0.85, 1.05)
-			_step_player.play()
+		if _step_player:
+			if not step_sounds.is_empty(): _step_player.stream = step_sounds[randi() % step_sounds.size()]
+			if _step_player.stream:
+				_step_player.pitch_scale = randf_range(0.9, 1.05)
+				_step_player.play()
 		# The ground answers every footfall: the game shakes its camera by proximity.
 		if stomp_shake > 0.0:
 			get_tree().call_group("sombra_game", "on_monster_footfall", global_position, stomp_shake, stomp_reach)
@@ -605,8 +628,25 @@ func _sounds(delta: float) -> void:
 		if _growl_timer <= 0.0:
 			_growl_timer = randf_range(growl_interval.x, growl_interval.y)
 			_play_growl()
+		# The souls it carries: a faint whisper from its body now and then, only when close.
+		_whisper_left -= delta
+		var p := _find_player()
+		if _whisper_left <= 0.0 and p and global_position.distance_to(p.global_position) < whisper_distance * _gait and not whisper_sounds.is_empty():
+			_whisper_left = randf_range(7.0, 14.0)
+			if _whisper_player == null:
+				_whisper_player = AudioStreamPlayer3D.new()
+				_whisper_player.unit_size = 6.0 * _gait
+				_whisper_player.max_distance = whisper_distance * _gait
+				_whisper_player.position = Vector3.UP * 3.0
+				_whisper_player.bus = "SFX"
+				add_child(_whisper_player)
+			_whisper_player.stream = whisper_sounds[randi() % whisper_sounds.size()]
+			_whisper_player.volume_db = 14.0
+			_whisper_player.pitch_scale = randf_range(0.85, 1.0)
+			_whisper_player.play()
 
 func _play_growl() -> void:
+	if _growl_player and not breath_sounds.is_empty(): _growl_player.stream = breath_sounds[randi() % breath_sounds.size()]
 	if _growl_player and _growl_player.stream:
 		_growl_player.pitch_scale = randf_range(0.8, 1.0)
 		_growl_player.play()

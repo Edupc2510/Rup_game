@@ -40,16 +40,23 @@ extends Node
 ## Distances (m) to an active giant: the heartbeat starts at `near_far` and is full at `near_close`.
 @export var near_far := 26.0
 @export var near_close := 7.0
-## Base track per sequence id ("" = default_base).
+## Base track per sequence id (missing = default_base; null = no base music, ambience only).
 @export var default_base: AudioStream
 @export var hub_base: AudioStream
-## Room ambience per room number (1..4) and the Star Gate hall.
+@export var sequence_music: Dictionary = {}
+## Ambience per sequence: an array; room N of the sequence plays entry N-1 (wrapping). Sequences
+## without rooms (the 2D tutorial, the hub) play entry 0. A null entry = no ambience in that room.
+@export var sequence_ambience: Dictionary = {}
+## Rooms whose ambience is music (it replaces the base instead of sitting under it): "seq:room".
+@export var music_rooms: PackedStringArray = ["discovery:2"]
+## Old single-sequence setup (kept for compatibility; sequence_ambience takes precedence).
 @export var room_streams: Array[AudioStream] = []
 @export var door_hall_stream: AudioStream
-## Sequences whose rooms use `room_streams` (room N plays entry N-1, wrapping).
 @export var room_sequences: PackedStringArray = ["installation_1", "installation_2", "boss"]
-@export var sting_spotted := "res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/sonidotension2.mp3"
-@export var sting_chase := "res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/sonidotension1.mp3"
+@export var sting_spotted := "res://assets/audio/enemy/spotted_1.mp3"
+@export var sting_chase := "res://assets/audio/enemy/spotted_2.mp3"
+## Heartbeat while hidden (final iteration 2): its level follows how close the enemy's eyes are.
+@export var hidden_heartbeat_db := -2.0
 @export var sting_cooldown := 9.0
 @export var menu_sequences: PackedStringArray = ["title", ""]
 @export var credits_sequences: PackedStringArray = ["ending"]
@@ -82,6 +89,9 @@ func _ready() -> void:
 		_loop(p.stream)
 		if p.stream and n in LAYERS: p.play()
 	for s in room_streams + [default_base, hub_base, door_hall_stream]: _loop(s)
+	for s in sequence_music.values(): _loop(s)
+	for list in sequence_ambience.values():
+		for s in list: _loop(s)
 
 func _loop(stream: AudioStream) -> void:
 	if stream is AudioStreamMP3: (stream as AudioStreamMP3).loop = true
@@ -108,12 +118,17 @@ func _process(delta: float) -> void:
 	_update_base(seq, quiet, delta)
 	_update_room(seq, quiet, delta)
 	var spotted := threat > 0.55
+	# Hidden in a locker: the heartbeat answers the enemy's eyes — loud when they sweep close, fading
+	# as they move away, gone when the danger has passed.
+	var player := get_tree().get_first_node_in_group("sombra_player") as Node3D
+	hidden = player != null and bool(player.get_meta("hidden", false))
+	eye_level = _eye_level(player) if hidden else 0.0
 	var targets := {
 		"Menu": 1.0 if menu else 0.0,
 		"Credits": 1.0 if credits else 0.0,
 		"Tension": 0.0 if quiet else clampf(maxf(threat * 0.8, darkness * 0.7), 0.0, 1.0),
 		# The heartbeat answers nearness only (above a threshold): never a constant bed.
-		"Heartbeat": 0.0 if quiet else clampf(maxf(smoothstep(0.25, 0.9, near), 1.0 if chasing else 0.0), 0.0, 1.0),
+		"Heartbeat": 0.0 if quiet else (smoothstep(0.05, 0.85, eye_level) if hidden else clampf(maxf(smoothstep(0.35, 0.95, near), 1.0 if chasing else 0.0), 0.0, 1.0)),
 		"Souls": 0.0 if quiet else clampf(smoothstep(0.45, 1.0, near) * 0.8 + darkness * 0.3, 0.0, 1.0),
 		"Alert": 0.0 if quiet else (1.0 if spotted and not chasing else clampf(threat - 0.2, 0.0, 0.6)),
 		"Chase": 1.0 if chasing and not quiet else 0.0,
@@ -146,16 +161,43 @@ func _top_db(n: String) -> float:
 		"Menu": return menu_db
 		"Credits": return credits_db
 		"Tension": return tension_db
-		"Heartbeat": return heartbeat_db
+		"Heartbeat": return hidden_heartbeat_db if hidden else heartbeat_db
 		"Souls": return souls_db
 		"Alert": return alert_db
 		"Chase": return chase_db
 		"Dread": return dread_db
 	return -80.0
 
+## True while the player hides; 0..1 how close the enemy's eyes are (red lights, the giant's gaze).
+var hidden := false
+var eye_level := 0.0
+
+func _eye_level(player: Node3D) -> float:
+	if player == null: return 0.0
+	var level := 0.0
+	for light in get_tree().get_nodes_in_group("sombra_red_light"):
+		if not light.get("active") or not light.get("in_active_room"): continue
+		var spot: Dictionary = light.get_spot()
+		if not spot.get("lit", false): continue
+		var c: Vector3 = spot.center
+		var d := Vector2(c.x - player.global_position.x, c.z - player.global_position.z).length() - float(spot.radius)
+		level = maxf(level, clampf(1.0 - d / 7.0, 0.0, 1.0))
+	for m in get_tree().get_nodes_in_group("sombra_monster"):
+		var monster := m as Node3D
+		if monster == null or not monster.is_visible_in_tree() or not bool(monster.get("active")): continue
+		level = maxf(level, smoothstep(22.0, 5.0, monster.global_position.distance_to(player.global_position)))
+		if monster.has_method("get_threat"): level = maxf(level, float(monster.get_threat()))
+	return level
+
+func _current_room() -> int:
+	var game := get_tree().get_first_node_in_group("sombra_game")
+	return int(game.get("room_index")) if game and game.get("room_index") != null else 0
+
 ## The place's music: a cross-fade between two players when the wanted track changes.
 func _update_base(seq: String, quiet: bool, delta: float) -> void:
 	var wanted: AudioStream = null if quiet else (hub_base if seq == "hub" and hub_base else default_base)
+	if not quiet and sequence_music.has(seq): wanted = sequence_music[seq]
+	if not quiet and ("%s:%d" % [seq, _current_room()]) in music_rooms: wanted = null
 	if wanted != _base_stream:
 		_base_stream = wanted
 		if wanted:
@@ -177,7 +219,11 @@ func _update_base(seq: String, quiet: bool, delta: float) -> void:
 ## The room's ambience (installations, the core, the Star Gate hall).
 func _update_room(seq: String, quiet: bool, delta: float) -> void:
 	var wanted: AudioStream = null
-	if not quiet:
+	if not quiet and sequence_ambience.has(seq):
+		var list: Array = sequence_ambience[seq]
+		var room := _current_room()
+		if not list.is_empty(): wanted = list[(maxi(room, 1) - 1) % list.size()]
+	elif not quiet:
 		var game := get_tree().get_first_node_in_group("sombra_game")
 		var room := int(game.get("room_index")) if game and game.get("room_index") != null else 0
 		if seq in room_sequences and room > 0 and not room_streams.is_empty():

@@ -57,3 +57,37 @@ class Queue:
 
 	func busy() -> bool:
 		return current != ""
+
+## The one subtitle style of the game (final iteration 2): bottom of the screen, centred, wrapped,
+## white smoke with a dark outline, in the game's typeface (IM FELL English, the project theme).
+const SUBTITLE_COLOR := Color(0.93, 0.92, 0.9)
+static func style_subtitle(label: Label, font_size: int = 26) -> void:
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.anchor_left = 0.12
+	label.anchor_right = 0.88
+	label.anchor_top = 0.74
+	label.anchor_bottom = 0.93
+	label.offset_left = 0
+	label.offset_right = 0
+	label.offset_top = 0
+	label.offset_bottom = 0
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", SUBTITLE_COLOR)
+	label.add_theme_color_override("font_outline_color", Color(0.01, 0.012, 0.02, 0.92))
+	label.add_theme_constant_override("outline_size", 9)
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	label.add_theme_constant_override("shadow_offset_x", 2)
+	label.add_theme_constant_override("shadow_offset_y", 3)
+
+## The new hint drawings (art/hints, 2420×1668 with wide empty margins): the ink blot only.
+static func hint_texture(tex: Texture2D) -> Texture2D:
+	if tex == null or tex is AtlasTexture: return tex
+	if tex.get_width() == 2420 and tex.get_height() == 1668:
+		var a := AtlasTexture.new()
+		a.atlas = tex
+		a.region = Rect2(470, 250, 1290, 1130)
+		return a
+	return tex

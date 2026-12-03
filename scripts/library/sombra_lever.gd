@@ -26,7 +26,7 @@ signal activated(active: bool)
 ## Pillar lever: the only receiver wall its silhouette may land on (ANY = whichever lit wall it
 ## faces first). Use it when two lights reach the lever and it belongs on one wall.
 @export_enum("ANY", "LEFT", "BACK", "RIGHT") var projected_wall := "ANY"
-@export_multiline var activation_message := "The iron answers the hand on the wall."
+@export_multiline var activation_message := "You pulled the lever. CONGRATULATIONS!"
 
 var is_active := false
 var _handle: Node3D

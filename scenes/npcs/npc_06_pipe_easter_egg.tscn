@@ -1,8 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/npcs/npc_placeholder.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/npc_base.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://art/npcs/npc_3.png" id="2_art"]
 
 [node name="Npc06PipeEasterEgg" instance=ExtResource("1_base")]
-npc_name = "NPC 6 · The one by the pipe (easter egg)"
-cloak_color = Color(0.3, 0.38, 0.4, 1)
-sitting = true
+npc_id = "npc_pipe_mouse"
+npc_name = "NPC 6 · The one by the pipe, easter egg (npc_3)"
+drawing = ExtResource("2_art")
+height = 0.75
+first_lines = PackedStringArray("Explorer! Don't you see a pipe I could take to get to my cheese?", "Sometimes I think it would be fun if I could turn the world upside down, don't you think?", "Hmm... Why aren't you saying anything? Surely you won't help me because you want all the cheese for yourself.")
+star_lines = PackedStringArray()
+repeat_lines = PackedStringArray("What a rat! I can see you want my cheese. You'd better go look for the star.")

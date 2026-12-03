@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/library/sombra_hint_trigger.gd" id="1_w7abq"]
-[ext_resource type="Texture2D" path="res://assets/hints/hint_lever.png" id="2_g4hwp"]
+[ext_resource type="Texture2D" path="res://art/hints/hint_palanca.PNG" id="2_g4hwp"]
 
 [node name="HintNote" type="Node3D" unique_id=200809056]
 script = ExtResource("1_w7abq")

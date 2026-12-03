@@ -89,6 +89,8 @@ func update_motion(velocity: Vector3, pushing: bool, camera_yaw: float, delta: f
 		var state := "push" if pushing and moving else ("walk" if moving else "idle")
 		_play(state)
 		_sprite.speed_scale = walk_fps_scale if moving else 1.0
+		# Final iteration 2: the RUP idles are single drawings; a slow breath keeps them alive.
+		_sprite.scale = Vector3(1.0, 1.0 + (0.018 * sin(_phase * 2.3) if state == "idle" else 0.0), 1.0)
 		return
 	if _model == null: return
 	if moving:

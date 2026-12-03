@@ -225,8 +225,8 @@ en azul, los pinchos en rojo y las notas como círculos amarillos.
   InputMap o los eventos `push`, `hide` y `lever`. Si está vacío, desaparece por tiempo. `hint_id`
   evita que reaparezca una vez aprendida.
 - **Durante una persecución:** las pistas se ocultan.
-- **Para usar tus dibujos:** sustituye los PNG de `assets/hints/` conservando el nombre, o arrastra
-  otra textura a `drawing`. El papel es `assets/hints/paper.png`. El diseño de la tarjeta está en
+- **Para usar tus dibujos:** los dibujos están en `art/hints/` (estilo final, sin papel); sustituye
+  un PNG conservando el nombre, o arrastra otra textura a `drawing`. El diseño de la tarjeta está en
   `scenes/ui/hint_card.tscn`.
 
 ## Herramientas de autoría (no se ejecutan en el juego)

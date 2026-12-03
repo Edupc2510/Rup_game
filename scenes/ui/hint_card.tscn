@@ -1,8 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hint_card.gd" id="1_card"]
-[ext_resource type="Texture2D" path="res://assets/hints/paper.png" id="2_paper"]
-[ext_resource type="Texture2D" path="res://assets/hints/hint_lever.png" id="3_drawing"]
+[ext_resource type="Texture2D" path="res://art/hints/hint_palanca.PNG" id="3_drawing"]
 
 [node name="HintCard" type="Control"]
 layout_mode = 3
@@ -14,20 +13,16 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_card")
 
-[node name="Paper" type="TextureRect" parent="."]
+[node name="Paper" type="Control" parent="."]
 layout_mode = 0
-offset_right = 300.0
-offset_bottom = 310.0
+offset_right = 330.0
+offset_bottom = 340.0
 mouse_filter = 2
-texture = ExtResource("2_paper")
-expand_mode = 1
 
 [node name="Drawing" type="TextureRect" parent="Paper"]
 layout_mode = 0
-offset_left = 20.0
-offset_top = 16.0
-offset_right = 280.0
-offset_bottom = 180.0
+offset_right = 330.0
+offset_bottom = 285.0
 mouse_filter = 2
 texture = ExtResource("3_drawing")
 expand_mode = 1
@@ -35,13 +30,15 @@ stretch_mode = 5
 
 [node name="Caption" type="Label" parent="Paper"]
 layout_mode = 0
-offset_left = 14.0
-offset_top = 182.0
-offset_right = 286.0
-offset_bottom = 296.0
-theme_override_colors/font_color = Color(0.16, 0.12, 0.1, 1)
-theme_override_font_sizes/font_size = 15
-text = "Presiona E para activar"
+offset_left = -20.0
+offset_top = 278.0
+offset_right = 350.0
+offset_bottom = 340.0
+theme_override_colors/font_color = Color(0.93, 0.92, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.01, 0.012, 0.02, 0.92)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 19
+text = "Press E to activate"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3

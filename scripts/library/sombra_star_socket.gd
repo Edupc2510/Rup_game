@@ -8,8 +8,8 @@ extends Node3D
 signal star_placed
 
 @export var radius := 2.2
-@export var prompt_text := "E   Place the star"
-@export_multiline var missing_message := "A star-shaped lock. It needs the whole star."
+@export var prompt_text := ""
+@export_multiline var missing_message := "It's in your hands. You know what to do."
 ## Optional: must be open first (e.g. a shutter a lever raises). Empty = always reachable.
 @export var requires_open: NodePath
 

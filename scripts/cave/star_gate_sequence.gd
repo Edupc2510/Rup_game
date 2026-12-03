@@ -37,8 +37,8 @@ extends Node3D
 @export var rumble := "res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/AMBIENTE 3.mp3"
 @export var footfall := "res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/sonido4.mp3"
 @export var arrival_sting := "res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/sonidotension1.mp3"
-@export var gate_sound := "res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/ABRIR O DESBLOQUEAR.mp3"
-@export var souls := "res://assets/audio/external/ghost_moan.mp3"
+@export var gate_sound := "res://assets/audio/music/star_gate_opening.mp3"
+@export var souls := "res://assets/audio/enemy/soul_whisper_2.mp3"
 
 var game: Node
 var overlay: ColorRect

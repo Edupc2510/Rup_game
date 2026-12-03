@@ -1,8 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/npcs/npc_placeholder.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/npc_base.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://art/npcs/npc_5.png" id="2_art"]
 
 [node name="Npc05WhatRemains" instance=ExtResource("1_base")]
-npc_name = "NPC 5 · What remains of someone"
-cloak_color = Color(0.2, 0.2, 0.22, 1)
-sitting = false
+npc_id = "npc_what_remains"
+npc_name = "NPC 5 · What remains of someone (npc_5)"
+drawing = ExtResource("2_art")
+height = 1.45
+first_lines = PackedStringArray("Don't go on... or go on, but without it seeing you.", "Those cameras on the ceiling are its eyes. If you stay in their red light, it finds you.", "Further in, it peers out itself. When the ground shakes, put some iron between you and its gaze, or get into a locker.", "I stood still in the light. That's why this is all that's left of me.")
+star_lines = PackedStringArray()
+repeat_lines = PackedStringArray("Iron between you and its gaze.")

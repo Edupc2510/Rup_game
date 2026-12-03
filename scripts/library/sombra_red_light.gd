@@ -55,7 +55,11 @@ signal detected
 @export_enum("DISABLE", "PAUSE", "ENABLE") var mechanism_mode := "DISABLE"
 @export_range(0.5, 30.0, 0.5) var pause_time := 6.0
 @export var light_color := Color(1.0, 0.08, 0.05)
+## Recorded motor hum of the light (3D, at the light, while it shines).
+@export var motor_sound: AudioStream = preload("res://assets/audio/enemy/red_light_motor_1.mp3")
+@export var motor_volume_db := 10.0
 @export_group("")
+var _motor: AudioStreamPlayer3D
 
 var exposure := 0.0
 ## Set by the room controller: lights of rooms the body is not in rest.
@@ -82,11 +86,11 @@ func _ready() -> void:
 	add_to_group("sombra_threat")
 	add_to_group("sombra_red_light")
 	_ring = MeshInstance3D.new()
-	var disc := CylinderMesh.new()
-	disc.top_radius = 1.0
-	disc.bottom_radius = 1.0
-	disc.height = 0.02
-	disc.radial_segments = 40
+	# Final iteration 2 (off-centre circles): a 2×2 plane, whose UVs span 0..1 around its centre.
+	# The old CylinderMesh mapped its top cap to a corner region of the texture, so the circle
+	# texture never sat on the light's point.
+	var disc := PlaneMesh.new()
+	disc.size = Vector2(2.0, 2.0)
 	_ring.mesh = disc
 	_ring.top_level = true
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -96,6 +100,8 @@ func _ready() -> void:
 	_ring_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	_ring_material.albedo_texture = _ring_texture()
 	_ring_material.disable_fog = true
+	_ring_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_ring_material.render_priority = 1
 	_ring.material_override = _ring_material
 	add_child(_ring, false, Node.INTERNAL_MODE_BACK)
 	_warn_ring = MeshInstance3D.new()
@@ -110,6 +116,21 @@ func _ready() -> void:
 	if lamp:
 		lamp.top_level = true
 		lamp.light_color = light_color
+	# The hum of its motor (recorded), from the light itself, only while it shines.
+	if motor_sound:
+		_motor = AudioStreamPlayer3D.new()
+		# Final iteration 2: three recorded motors; the default one is swapped for a random one per light.
+		var src: AudioStream = motor_sound
+		if motor_sound.resource_path.ends_with("red_light_motor_1.mp3"): src = load("res://assets/audio/enemy/red_light_motor_%d.mp3" % (randi() % 3 + 1))
+		var s := src.duplicate()
+		if s is AudioStreamMP3: (s as AudioStreamMP3).loop = true
+		_motor.stream = s
+		_motor.volume_db = motor_volume_db
+		_motor.unit_size = 3.0
+		_motor.max_distance = 16.0
+		_motor.bus = "SFX"
+		_motor.top_level = true
+		add_child(_motor, false, Node.INTERNAL_MODE_BACK)
 	_apply_visibility()
 
 ## 0..1 for the stealth meter.
@@ -256,6 +277,11 @@ func _set_pane_glow(pane: MeshInstance3D, glow: float) -> void:
 	m.emission_energy_multiplier = glow * 4.0
 
 func _update_visuals(shining: bool) -> void:
+	if _motor:
+		_motor.global_position = _source
+		var want := shining and in_active_room
+		if want and not _motor.playing: _motor.play()
+		elif not want and _motor.playing: _motor.stop()
 	if _warn_ring:
 		var paused := not active or _pause_left > 0.0
 		var blink := fmod(_clock * 5.0, 1.0) < 0.55

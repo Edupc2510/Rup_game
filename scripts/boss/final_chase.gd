@@ -51,7 +51,7 @@ extends Node3D
 @export var keep_open: Array[NodePath] = []
 ## Threats switched off for the chase (the core's red windows): kept off after a death too.
 @export var keep_off: Array[NodePath] = []
-@export_multiline var start_message := "The star overloads the core. Something huge wakes in the dark... Run for the portal!"
+@export_multiline var start_message := "THE TIME HAS COME! RUN, LITTLE ONE!"
 
 var running := false
 ## True once the body reached the safe room (the chase is over for good).
@@ -81,7 +81,8 @@ func _ready() -> void:
 		if h == null: continue
 		h.set_meta("rise_to", h.position)
 		h.position.y -= rise_depth
-		h.visible = false
+		# Gas vents (rise_depth 0) stay visible on the floor, inert, until the core overloads.
+		h.visible = rise_depth <= 0.0
 		h.set("enabled", false)
 
 func begin() -> void:

@@ -15,6 +15,16 @@ extends SombraRunnerCaster2D
 	set(value):
 		chain_inset = value
 		queue_redraw()
+## Final iteration 2: the chains climb all the way to the ceiling (the hanging structures drawn at
+## the top of the wall), whatever the platform's height: `ceiling_height` meters above the floor.
+@export var chain_to_ceiling := true:
+	set(value):
+		chain_to_ceiling = value
+		queue_redraw()
+@export var ceiling_height := 20.0:
+	set(value):
+		ceiling_height = value
+		queue_redraw()
 ## Size (meters) of one chain link.
 @export var link_size := 0.16:
 	set(value):
@@ -30,7 +40,12 @@ func _draw() -> void:
 	var ink := SombraWall2D.INK
 	var top := -size.y * ppm
 	var link := maxf(4.0, link_size * ppm)
-	var count := maxi(1, int(chain_length * ppm / link))
+	var length_m := chain_length
+	if chain_to_ceiling:
+		# From the plank's top to the ceiling, in this node's (scaled) space.
+		var here_m := -global_position.y / ppm + size.y * global_scale.y
+		length_m = maxf(chain_length, (ceiling_height - here_m) / maxf(0.01, global_scale.y))
+	var count := maxi(1, int(length_m * ppm / link))
 	for side in [-1.0, 1.0]:
 		var x: float = side * (size.x * 0.5 - chain_inset) * ppm
 		# Alternating links: an open oval seen flat, then one seen edge-on.

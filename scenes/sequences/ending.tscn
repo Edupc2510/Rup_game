@@ -4,15 +4,7 @@
 [ext_resource type="Texture2D" path="res://art/Title/IMG_1137.PNG" id="2_logo"]
 [ext_resource type="FontFile" path="res://assets/fonts/IMFeENsc28P.ttf" id="3_sc"]
 [ext_resource type="FontFile" path="res://assets/fonts/IMFeENit28P.ttf" id="4_it"]
-[ext_resource type="Shader" path="res://shaders/menu_backdrop.gdshader" id="5_bg"]
-
-[sub_resource type="ShaderMaterial" id="Dawn"]
-shader = ExtResource("5_bg")
-shader_parameter/top_color = Color(0.05, 0.06, 0.09, 1)
-shader_parameter/horizon_color = Color(0.32, 0.34, 0.4, 1)
-shader_parameter/fog_color = Color(0.62, 0.62, 0.66, 1)
-shader_parameter/lantern_position = Vector2(0.5, 0.62)
-shader_parameter/lantern_strength = 0.9
+[ext_resource type="Texture2D" path="res://art/Key Art/Key Art.png" id="5_key"]
 
 [sub_resource type="AtlasTexture" id="LogoCrop"]
 atlas = ExtResource("2_logo")
@@ -28,7 +20,6 @@ grow_vertical = 2
 script = ExtResource("1_script")
 
 [node name="Background" type="ColorRect" parent="."]
-material = SubResource("Dawn")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -36,6 +27,23 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="KeyArt" type="TextureRect" parent="."]
+modulate = Color(0.32, 0.31, 0.36, 0)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -0.05
+anchor_top = -0.05
+anchor_right = 1.05
+anchor_bottom = 1.05
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(960, 540)
+mouse_filter = 2
+texture = ExtResource("5_key")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Shade" type="ColorRect" parent="."]
 layout_mode = 1
@@ -45,42 +53,42 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0, 0, 0, 0.45)
+color = Color(0, 0, 0, 0.35)
 
 [node name="Lines" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.15
-anchor_top = 0.25
+anchor_top = 0.3
 anchor_right = 0.85
-anchor_bottom = 0.75
-theme_override_constants/separation = 34
+anchor_bottom = 0.7
+theme_override_constants/separation = 30
 alignment = 1
 
 [node name="Line1" type="Label" parent="Lines"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_it")
-theme_override_font_sizes/font_size = 30
-theme_override_colors/font_color = Color(0.9, 0.88, 0.84, 1)
-text = "The star found its light, and the machine was left without a shadow."
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.93, 0.92, 0.9, 1)
+text = "You defeated the machine..."
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Line2" type="Label" parent="Lines"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_it")
-theme_override_font_sizes/font_size = 30
-theme_override_colors/font_color = Color(0.9, 0.88, 0.84, 1)
-text = "Through the portal comes a brightness no one down here remembered."
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.93, 0.92, 0.9, 1)
+text = "You saved everyone who was left down here..."
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Line3" type="Label" parent="Lines"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_it")
-theme_override_font_sizes/font_size = 30
-theme_override_colors/font_color = Color(0.9, 0.88, 0.84, 1)
-text = "A cloth body and its shadow cross it together."
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.93, 0.92, 0.9, 1)
+text = "And you freed those of us who couldn't escape..."
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -88,7 +96,7 @@ autowrap_mode = 3
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.25
-anchor_top = 0.2
+anchor_top = 0.22
 anchor_right = 0.75
 anchor_bottom = 0.75
 mouse_filter = 2
@@ -99,149 +107,269 @@ stretch_mode = 5
 [node name="Roll" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.2
-anchor_right = 0.8
+anchor_left = 0.25
+anchor_right = 0.75
 offset_top = 800.0
-offset_bottom = 1700.0
-theme_override_constants/separation = 14
+offset_bottom = 2100.0
+theme_override_constants/separation = 6
 
-[node name="H_Game" type="Label" parent="Roll"]
+[node name="Top" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 60
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+text = " "
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Role_1" type="Label" parent="Roll"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_sc")
-theme_override_font_sizes/font_size = 44
-theme_override_colors/font_color = Color(1, 0.78, 0.5, 1)
-text = "RUP"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+text = "GAME DESIGNER"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Team" type="Label" parent="Roll"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(0.78, 0.8, 0.85, 1)
-text = "Made by the SOMBRA team"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="TeamNames" type="Label" parent="Roll"]
+[node name="Name_1" type="Label" parent="Roll"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_it")
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.55, 0.58, 0.65, 1)
-text = "[Team names to be added]"
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.95, 0.94, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+text = "Eduardo Pantoja"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Gap1" type="Label" parent="Roll"]
+[node name="Gap_1" type="Label" parent="Roll"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.55, 0.58, 0.65, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
 text = " "
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="H_Music" type="Label" parent="Roll"]
+[node name="Role_2" type="Label" parent="Roll"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_sc")
-theme_override_font_sizes/font_size = 30
-theme_override_colors/font_color = Color(1, 0.78, 0.5, 1)
-text = "Music and sound"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Music" type="Label" parent="Roll"]
-layout_mode = 2
 theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.78, 0.8, 0.85, 1)
-text = "Original soundtrack: the SOMBRA team"
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+text = "ART DIRECTION"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Sounds" type="Label" parent="Roll"]
+[node name="Name_2" type="Label" parent="Roll"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(0.55, 0.58, 0.65, 1)
-text = "Additional sounds: qubodup and umplix (OpenGameArt, CC0)"
+theme_override_fonts/font = ExtResource("4_it")
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.95, 0.94, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+text = "Leonardo Guerra"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Gap2" type="Label" parent="Roll"]
+[node name="Gap_2" type="Label" parent="Roll"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.55, 0.58, 0.65, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
 text = " "
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="H_Art" type="Label" parent="Roll"]
+[node name="Role_3" type="Label" parent="Roll"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_sc")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+text = "NARRATIVE DESIGN"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Name_3" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_it")
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.95, 0.94, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+text = "Cesar Bedoya"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Gap_3" type="Label" parent="Roll"]
+layout_mode = 2
 theme_override_font_sizes/font_size = 30
-theme_override_colors/font_color = Color(1, 0.78, 0.5, 1)
-text = "Art and assets"
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+text = " "
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Role_4" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_sc")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+text = "SOUND DESIGN"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Name_4" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_it")
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.95, 0.94, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+text = "Bryan Estefano Cuba"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Gap_4" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+text = " "
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Role_5" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_sc")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+text = "ASSETS & 3D MODELS"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Name_5" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_it")
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.95, 0.94, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+text = "Steffano Flor"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Gap_5" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+text = " "
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Gap_6" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 50
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+text = " "
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="H_Third" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_sc")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+text = "THIRD-PARTY ASSETS"
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Art1" type="Label" parent="Roll"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.78, 0.8, 0.85, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.95, 0.94, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
 text = "3D models and textures: Poly Haven (CC0)"
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Art2" type="Label" parent="Roll"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.78, 0.8, 0.85, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.95, 0.94, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
 text = "Textures: ambientCG (CC0)"
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Art3" type="Label" parent="Roll"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(0.55, 0.58, 0.65, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
 text = "Visual effects: Brackeys VFX Bundle, with textures by Picster, Kenney, Thomas Iché and CodeManu (CC0)"
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Art4" type="Label" parent="Roll"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(0.55, 0.58, 0.65, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
 text = "Typeface: IM FELL English by Igino Marini (SIL Open Font License 1.1)"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Gap3" type="Label" parent="Roll"]
+[node name="Sounds" type="Label" parent="Roll"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.55, 0.58, 0.65, 1)
-text = " "
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="H_Tools" type="Label" parent="Roll"]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("3_sc")
-theme_override_font_sizes/font_size = 30
-theme_override_colors/font_color = Color(1, 0.78, 0.5, 1)
-text = "Made with"
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+text = "Additional sounds: qubodup and umplix (OpenGameArt, CC0)"
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Engine" type="Label" parent="Roll"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.78, 0.8, 0.85, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
 text = "Godot Engine (MIT License)"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Gap4" type="Label" parent="Roll"]
+[node name="Gap_7" type="Label" parent="Roll"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
-theme_override_colors/font_color = Color(0.55, 0.58, 0.65, 1)
+theme_override_font_sizes/font_size = 70
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
 text = " "
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -249,8 +377,10 @@ autowrap_mode = 3
 [node name="Thanks" type="Label" parent="Roll"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_it")
-theme_override_font_sizes/font_size = 34
-theme_override_colors/font_color = Color(1, 0.78, 0.5, 1)
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(1, 0.8, 0.52, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
 text = "Thank you for playing"
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -258,9 +388,9 @@ autowrap_mode = 3
 [node name="Prompt" type="Label" parent="."]
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 0.86
+anchor_top = 0.88
 anchor_right = 1.0
-anchor_bottom = 0.92
+anchor_bottom = 0.94
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.75, 0.76, 0.8, 1)
 text = "THANK YOU FOR PLAYING · PRESS SPACE"

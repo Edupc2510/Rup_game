@@ -98,7 +98,7 @@ Además:
 | Puerta secundaria de la sala de la Estrella | Adelantada 2 m: paredes, dintel, túnel y marcador | Constructor `build_cave_npcs_final.gd` |
 | Ventanas rojas | La mancha de la siguiente ventana parpadea en el suelo, en el sitio exacto, durante `warning_time` (1,3 s; 1,4 s en la sala de bombas) y la ventana parpadea. Al encenderse hay `arm_time` (0,35 s) antes de que cuente | `sombra_red_light.gd` |
 | Persecución final en la sala anterior al portal | Ver detalle debajo | `final_chase.gd`, `build_boss_final.gd` |
-| Más dificultad con pinchos | Ver detalle debajo | `scenes/library/Hazards/floor_spikes.tscn` |
+| Más dificultad (antes pinchos, ahora humo) | Ver detalle debajo | `scenes/library/Hazards/smoke_vent.tscn` |
 
 **Endurecimiento contra el cierre con cajas y sombras:**
 - el cuerpo nunca empuja la caja sobre la que está ni empuja en el aire;
@@ -106,17 +106,16 @@ Además:
 - una posición de sombra no válida devuelve la sombra al cuerpo.
 
 **Persecución final:**
-- Al colocar la estrella brotan 5 hileras de pinchos y la sala del núcleo se convierte en un zigzag de unos 23 m.
+- Al colocar la estrella se abren 5 hileras de respiraderos de humo (`ChaseGas`) y la sala del núcleo se convierte en un zigzag de unos 23 m.
 - El gigante sigue la misma ruta que el jugador, así que nunca corta camino.
 - Al entrar en la sala del portal, la puerta se cierra tras el cuerpo, el gigante se queda y se hunde, y el portal pasa a ser un lugar de llegada.
 - Las luces rojas que laten se trasladaron a la sala del núcleo.
 
-**Pinchos:**
-- Nueva pieza `floor_spikes` de 2 m, que mata al cuerpo, marca su zona en el suelo y avisa antes de salir.
+**Humo en lugar de pinchos (iteración final 2):**
+- En el mundo físico ya no hay pinchos: la pieza `floor_spikes` se eliminó y sus usos pasaron a `smoke_vent` (el humo es el único peligro del cuerpo). Los pinchos de sombra siguen igual.
 - Usos:
-  - el laberinto de la persecución;
-  - la salida de la Instalación 2, sala 1, con la corriente invertida (`CorrienteSalida`).
-- Mecánica de la salida: los pinchos suben cuando la lámpara se apaga y los humos soplan cuando se enciende. Hay que cruzar los humos a oscuras, esperar en el hueco y cruzar los pinchos con luz.
+  - el laberinto de la persecución (`Rooms/04_TheCore/ChaseGas`);
+  - la salida de la Instalación 2, sala 1 (`GasSalida_0` y `GasSalida_1`, constructor `build_inst2_exit_gas.gd`).
 
 ## 6. Menú, guardado, idioma
 
@@ -192,3 +191,83 @@ Cada capa tiene `metadata/depth` para el paralaje con el ratón (`parallax_pixel
 El fondo procedural ya solo pinta cielo, niebla y polvo (`procedural_shapes = 0`).
 
 **Versión anterior guardada:** `scenes/ui/menu_versions/menu_v1_procedural.tscn`, con su propio shader `shaders/menu_backdrop_v1.gdshader`. Para volver a ella, sustituir el contenido de `scenes/sequences/title.tscn` por esa escena, conservando la primera línea con el `uid` de title.
+
+## 11. Iteración final 2: producción, UI, audio, personajes y pulido (03/12/2026)
+
+### Textos
+- Todos los subtítulos van abajo, en blanco humo, con IM FELL (`SombraText.style_subtitle`), también en el modo sombra y en el tutorial 2D. Los avisos de tecla ya no se muestran.
+- Textos EN/ES tomados del guion final `docs/Guion_textos_y_dialogos.docx`, en `locale/strings.csv`. Con coma, las líneas salen en secuencia; sin coma, son variantes al azar.
+- Las tarjetas de pista van a media altura a la derecha, para no tapar nunca los subtítulos.
+
+### Audio (copias de `references/Assets/Audios_nuevos` en `assets/audio/music`, `ambience`, `sfx` y `enemy`)
+
+| Contexto | Música | Ambiente |
+| --- | --- | --- |
+| Menú | `menu` | |
+| Tutorial de sombra (2D) | `dead_factory` | `factory_exterior_1` |
+| Tutorial del cuerpo | `cave` | `cave_1-3` |
+| Cueva de la Estrella | `cave` (sala 2: `star_gate_hall`) | `cave_4`. Al abrir la Puerta suena `star_gate_opening` |
+| Mundo abierto | `crater` | `rails_fog_1` |
+| Instalaciones 1 y 2 | `installations` | `boiler_room_*`, `factory_machinery`, `factory_exterior_4` |
+| Jefe | | `core_1-3`. Sala 4: susurros y gritos de almas espaciales |
+| Sigilo / persecución | `stealth`, `stealth_heavy`, `chase` | |
+| Créditos | `credits` | |
+
+- **Enemigo:**
+  - pasos `extractor_step_1-4`, recortados al golpe;
+  - respiración `extractor_breath_*`;
+  - detección `spotted_1/2`;
+  - susurros `soul_whisper_*`.
+- **Luces rojas:** motor `red_light_motor_1-3` (uno al azar por luz).
+- **Humo:** `smoke_vent_loop`.
+- **Otros efectos:** puertas `metal_hinge`, portales `portal_open_1-4`, cajas `crate_drag_1`, paredes `wall_groan_1/2`.
+- **Latido:** al esconderse en un casillero suena un latido cuyo volumen sigue la cercanía del ojo del enemigo (`MusicDirector.hidden_heartbeat_db`), con subida y bajada suaves.
+- **Sala 4 del jefe:** nodo `Rooms/04_TheCore/SoulWhispers` (`scripts/audio/soul_whispers.gd`).
+  - 5 puntos `Voice_N` repartidos por la sala, con pausas de 6 a 13 s y tono y volumen al azar.
+  - Solo suena mientras el jugador está en esa sala.
+
+### Personajes
+- **Enemigo:** `assets/models/enemy/extractor_game.glb`, reducido en Blender de 1 000 026 a 40 001 triángulos y sin texturas incrustadas (1,5 MB). El original `enemy.glb` se conserva como fuente. Usa el material `materials/enemy/extractor_skin.tres` con las texturas PBR del equipo. El modelo no tiene esqueleto: el balanceo, el cabeceo y el paso son procedurales.
+- **RUP:** `assets/characters/rup/rup_frames.tres`, construido con `tools/iteration_final/build_rup_frames.gd` desde `references/Assets/Sprites`.
+- **NPC:** `scripts/npcs/sombra_npc.gd`, con escenas en `scenes/npcs/`. Respiran y se balancean. Al acercarse aparece «…»; con E muestran un bocadillo de cómic, que se cierra al alejarse. Solo hay un bocadillo a la vez y respeta el idioma. npc_1 y npc_2 están en la Puerta de la Estrella.
+
+### Mundo
+- **Pinchos físicos → humo** (sección 5).
+- **Gota inicial del 2D:** ahora es sombra (tinta) y cae sobre la cabeza del personaje.
+- **Cadenas:**
+  - en el 2D llegan al techo (`chain_to_ceiling`);
+  - en 3D, las cadenas de las tablas colgantes proyectan su sombra en la pared, desde la tabla hasta lo alto de la luz (`main.gd`, `_project_chains`). Son solo dibujo: no son plataformas.
+- **Abismos:** fondo negro puro y bordes rotos (`build_abyss.gd`).
+- **Ambientación** (`tools/iteration_final/build_level_props.gd`, nodo `Dressing` de cada sala):
+  - en las instalaciones, bombonas y llantas en las esquinas (las cuevas solo llevan roca);
+  - apliques industriales tenues en las paredes que ninguna linterna ilumina;
+  - parches de chapa ondulada, ladrillo roto o roca.
+  - El constructor nunca coloca nada a menos de 2,2 m de una pieza de puzle.
+- **Dibujos de pared:** `art/wall_details` se recortó de nuevo a partir de los `details_*` actualizados.
+
+### UI
+- **Pausa:** Esc o P (`scenes/ui/pause_menu.tscn`). Opciones: Continuar y Menú principal, con confirmación que guarda el último punto de control.
+- **Créditos cinematográficos** en `ending.tscn`: el key art de fondo y la música `credits`.
+- **Pistas:** el estilo nuevo está en `art/hints`. Las que faltaban se generaron con `generate_hints.gd`.
+
+### Assets nuevos de Poly Haven (CC0)
+- **Texturas 1K:** `cliff_side`, `broken_wall`, `corrugated_iron_02` y `metal_grate_rusty`. Corresponden a los materiales `materials/pbr/cliff_rock`, `broken_brick_wall`, `corrugated_iron` y `rusty_grate`.
+- **Modelos 1K:**
+
+  | Modelo | Escena | Polígonos |
+  | --- | --- | --- |
+  | `propane_tank` | `Props/propane_tank` | 5,2k |
+  | `rusted_wheel_rim_01` | `Props/rusted_wheel_rim` | 16k |
+  | `industrial_wall_sconce` | `Static_Lanterns/industrial_wall_sconce` | 9,8k |
+
+- **Descartados por rendimiento:**
+  - `modular_chainlink_fence` (89k polígonos);
+  - `overhead_crane` (90k).
+
+### Limpieza (tras comprobar que nada los referencia)
+- **Pistas antiguas:** se borraron las de `assets/hints`, salvo las 4 que usa `archive/`.
+- **Sprites:** se borró el antiguo `assets/characters/protagonist_2d`.
+- **Banda sonora:** se borraron las copias sin uso de `assets/audio/soundtrack`; los originales siguen en `references/Assets/Audio`.
+- **Audio nuevo:** se borraron las copias que no se usaban; los originales siguen en `references/Assets/Audios_nuevos`.
+- **Modelo del enemigo:** se borraron las texturas que Godot había extraído por duplicado del modelo.
+- **Comprobación:** no queda ninguna ruta `res://` rota.

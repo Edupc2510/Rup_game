@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/npcs/sombra_npc.gd" id="1_npc"]
+
+[sub_resource type="CylinderShape3D" id="Body"]
+height = 1.4
+radius = 0.4
+
+[node name="NPC" type="Node3D"]
+script = ExtResource("1_npc")
+
+[node name="Sprite" type="Sprite3D" parent="."]
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture_filter = 3
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Body")
+
+[node name="Name" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+billboard = 1
+text = "NPC"
+font_size = 40
+outline_size = 8

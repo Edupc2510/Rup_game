@@ -104,7 +104,7 @@ func _exit_to(index: int, target: Vector3) -> bool:
 	# Final iteration: exit spikes on an inverted power line (room 1): wait in the safe pocket
 	# between the vents and the spikes until they are down and stay down a while, then go.
 	var spikes: Array[SombraHazard] = []
-	for h in game._room().find_children("Pinchos_Salida_*", "", true, false):
+	for h in game._room().find_children("GasSalida_*", "", true, false):
 		if h is SombraHazard: spikes.append(h)
 	if not spikes.is_empty():
 		var pocket := Vector3(target.x - 5.0, target.y, target.z)
@@ -192,7 +192,7 @@ func _respira() -> void:
 	# wait in the pocket between vents and spikes until the lamp lights again, then cross.
 	if ok: ok = await _walk_body_to(Vector3(7.0, 0.1, cz - 6.4))
 	_check(ok and not game.dying, "In the dark the body crosses the resting vents into the pocket")
-	var spikes: Array = [_r(room, "Puzzle/Pinchos_Salida_0"), _r(room, "Puzzle/Pinchos_Salida_1")]
+	var spikes: Array = [_r(room, "Puzzle/GasSalida_0"), _r(room, "Puzzle/GasSalida_1")]
 	await _until_safe(spikes, 1.2)
 	_check(not game.dying and lamp.lit, "In the pocket, the body waits for the light: the spikes sink")
 	if ok: ok = await _walk_body_to(Vector3(9.4, 0.1, cz - 6.4))

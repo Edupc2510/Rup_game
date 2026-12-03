@@ -66,7 +66,7 @@ const FALL_DEPTH := 1.2
 ## it startles, shakes its head and stands up. No control until it has stood up.
 @export var wake_sequence := true
 ## Where the drop forms (m, on the wall): the end of the pipe above the start.
-@export var drip_origin := Vector2(-3.7, 11.9)
+@export var drip_origin := Vector2(2.0, 12.5)
 ## Seconds asleep before the drop forms.
 @export_range(0.0, 5.0, 0.1) var asleep_time := 1.6
 @export_group("Fall")
@@ -251,8 +251,11 @@ func _build_ui() -> void:
 	layer.layer = 3
 	add_child(layer)
 	message = _make_label(Vector4(0.15, 0.85, 0.06, 0.14), 23, Color(0.12, 0.09, 0.08))
+	# Final iteration 2: subtitles at the bottom here too (over the dark ground), same style.
+	SombraText.style_subtitle(message)
 	layer.add_child(message)
 	prompt = _make_label(Vector4(0.3, 0.7, 0.86, 0.94), 19, Color(0.16, 0.12, 0.1))
+	prompt.visible = false
 	layer.add_child(prompt)
 
 ## Dark ink letters with a pale halo: readable both on the lit wall and in the dark.
@@ -732,9 +735,7 @@ func _finish(marker: SombraRunnerMarker2D) -> void:
 		if wanted != line_index and wanted >= 0 and wanted < lines.size():
 			line_index = wanted
 			_show_message(lines[line_index], fall_line_time)
-			message.add_theme_color_override("font_color", Color(0.92, 0.88, 0.82))
-			message.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-			message.add_theme_constant_override("outline_size", 8)
+
 		await get_tree().process_frame
 	if not is_inside_tree(): return
 	message.text = ""
@@ -812,6 +813,9 @@ func _awaken() -> void:
 	await grow.finished
 	var ground_y := _ground_at(drip_origin.x)
 	var target := SombraWall2D.to_px(Vector2(drip_origin.x, ground_y if ground_y > -INF else start_y))
+	# Right over the sleeping shadow: the drop lands on its head (seated height).
+	if absf(drip_origin.x - shadow_x) < 1.2:
+		target = SombraWall2D.to_px(Vector2(shadow_x, shadow_y + SHADOW_HEIGHT * 0.56))
 	var vy_px := 0.0
 	while drop.position.y < target.y and is_inside_tree():
 		var dt := get_process_delta_time()
@@ -857,17 +861,15 @@ func _awaken() -> void:
 
 ## The water drop: a small bright teardrop (drawn, not ink: it catches the light).
 func _make_drop() -> Node2D:
+	# Final iteration 2: the drop is a SHADOW like everything on this wall — drawn in the same ink
+	# (the silhouette material), only visible where the light falls.
 	var drop := Node2D.new()
 	drop.z_index = 12
+	drop.material = SombraWall2D.silhouette_material()
 	drop.draw.connect(func() -> void:
-		var r := 0.17 * SombraWall2D.PPM
-		var ink := Color(0.12, 0.16, 0.22, 0.95)
-		var water := Color(0.5, 0.62, 0.76, 0.95)
-		drop.draw_circle(Vector2(0, r * 0.4), r * 1.15, ink)
-		drop.draw_colored_polygon(PackedVector2Array([Vector2(-r * 0.95, 0.2 * r), Vector2(0, -r * 1.9), Vector2(r * 0.95, 0.2 * r)]), ink)
-		drop.draw_circle(Vector2(0, r * 0.4), r * 0.9, water)
-		drop.draw_colored_polygon(PackedVector2Array([Vector2(-r * 0.7, 0.1 * r), Vector2(0, -r * 1.45), Vector2(r * 0.7, 0.1 * r)]), water)
-		drop.draw_circle(Vector2(-r * 0.3, r * 0.1), r * 0.25, Color(0.95, 0.97, 1.0, 0.95)))
+		var r := 0.16 * SombraWall2D.PPM
+		drop.draw_circle(Vector2(0, r * 0.4), r, Color.WHITE)
+		drop.draw_colored_polygon(PackedVector2Array([Vector2(-r * 0.85, 0.15 * r), Vector2(0, -r * 1.8), Vector2(r * 0.85, 0.15 * r)]), Color.WHITE))
 	add_child(drop)
 	return drop
 
@@ -887,7 +889,8 @@ func _splash(at: Vector2) -> void:
 	p.gravity = Vector2(0, 900)
 	p.scale_amount_min = 2.0
 	p.scale_amount_max = 4.0
-	p.color = Color(0.32, 0.42, 0.55, 0.95)
+	p.color = Color.WHITE
+	p.material = SombraWall2D.silhouette_material()
 	add_child(p)
 	p.emitting = true
 	get_tree().create_timer(1.0).timeout.connect(p.queue_free)

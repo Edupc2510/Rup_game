@@ -13,7 +13,7 @@ signal move_started(active: bool)
 @export var active_offset := Vector3(0, -1.6, 0)
 @export_range(0.1, 6.0, 0.05) var move_duration := 1.8
 ## Message shown when it starts moving while the body is controlled ("" = none).
-@export_multiline var move_message := "The stone creaks behind the railing."
+@export_multiline var move_message := "I don't know how that works, but you lowered the stone."
 
 var is_active := false
 var _rest_position := Vector3.ZERO

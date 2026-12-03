@@ -1,8 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/npcs/npc_placeholder.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/npc_base.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://art/npcs/npc_2.png" id="2_art"]
 
 [node name="Npc03StoneListener" instance=ExtResource("1_base")]
-npc_name = "NPC 3 · The one who listens to the stone"
-cloak_color = Color(0.4, 0.32, 0.34, 1)
-sitting = false
+npc_id = "npc_stone_listener"
+npc_name = "NPC 3 · The one who listens to the stone (npc_2)"
+drawing = ExtResource("2_art")
+height = 1.5
+first_lines = PackedStringArray("Don't touch the stone. Sometimes, at night, the door breathes.", "And when it breathes, something on the other side of the fog answers.")
+star_lines = PackedStringArray("You've brought it... The stone is calling you... Rup.", "This is too good to be true. Hurry, I feel something bad is about to happen.", "When the door opens, don't look back. Run.")
+repeat_lines = PackedStringArray("Listen... do you hear it? Me neither. Better that way.")

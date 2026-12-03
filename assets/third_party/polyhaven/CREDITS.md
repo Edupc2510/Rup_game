@@ -33,3 +33,9 @@ Added in the final iteration (2026-12-02, CC0):
   Barrel_01 (Props/rusty_barrel), industrial_wall_lamp, modular_electric_cables, rollershutter_door
   — chosen on Poly Haven because the Sketchfab, Free3D and itch.io links could not be used (see
   docs/ITERACION_FINAL.md).
+
+Added in the final iteration 2 (2026-12-03, CC0):
+- Textures (1K): cliff_side, broken_wall, corrugated_iron_02, metal_grate_rusty
+  (materials/pbr/cliff_rock, broken_brick_wall, corrugated_iron, rusty_grate)
+- Models (1K glTF): propane_tank (5.2k polys), rusted_wheel_rim_01 (16k), industrial_wall_sconce (9.8k)
+  — https://polyhaven.com/a/<name>

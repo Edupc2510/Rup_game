@@ -7,8 +7,11 @@ func present(drawing: Texture2D, caption: String, screen_position: Vector2, tilt
 	var paper := get_node("Paper") as Control
 	var picture := get_node("Paper/Drawing") as TextureRect
 	var label := get_node("Paper/Caption") as Label
-	if drawing: picture.texture = drawing
+	if drawing: picture.texture = SombraText.hint_texture(drawing)
 	label.text = caption
+	# Final iteration 2: hints sit low on the right (texts live at the bottom of the screen).
+	# Right side, middle height: never over the subtitles (bottom band, SombraText.style_subtitle).
+	screen_position = Vector2(clampf(screen_position.x, 0.8, 0.86), clampf(screen_position.y, 0.4, 0.48))
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	paper.anchor_left = screen_position.x

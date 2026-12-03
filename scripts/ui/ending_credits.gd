@@ -5,7 +5,7 @@ extends Control
 ## Every text is a node of the scene: edit, add or remove credit lines there.
 
 @export var line_step := 2.4
-@export var roll_speed := 46.0
+@export var roll_speed := 38.0
 @export var next_sequence := "title"
 
 @onready var lines: Array[Label] = [$Lines/Line1, $Lines/Line2, $Lines/Line3]
@@ -33,6 +33,14 @@ func _ready() -> void:
 	tw.tween_interval(2.2)
 	tw.tween_property(logo, "modulate:a", 0.0, 1.4)
 	tw.tween_callback(func() -> void: _rolling = true)
+	# Behind the roll, the key art fades in, dark, with a slow push-in (a film's end titles).
+	var art := get_node_or_null("KeyArt") as Control
+	if art:
+		var a := create_tween()
+		a.tween_interval(line_step * 3.0 + 8.0)
+		a.tween_property(art, "modulate:a", 1.0, 3.0)
+		var z := create_tween()
+		z.tween_property(art, "scale", Vector2(1.12, 1.12), 70.0).set_trans(Tween.TRANS_SINE)
 
 func _process(delta: float) -> void:
 	_time += delta

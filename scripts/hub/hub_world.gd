@@ -155,16 +155,9 @@ func _build_ui() -> void:
 	prompt.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
 	root.add_child(prompt)
 	message = Label.new()
-	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	message.autowrap_mode = TextServer.AUTOWRAP_WORD
-	message.anchor_left = 0.15
-	message.anchor_right = 0.85
-	message.anchor_top = 0.72
-	message.anchor_bottom = 0.84
-	message.add_theme_font_size_override("font_size", 20)
-	message.add_theme_color_override("font_color", Color(0.95, 0.7, 0.43))
-	message.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
+	SombraText.style_subtitle(message)
 	root.add_child(message)
+	prompt.visible = false
 	if ResourceLoader.exists("res://scenes/ui/stealth_meter.tscn"):
 		root.add_child((load("res://scenes/ui/stealth_meter.tscn") as PackedScene).instantiate())
 
@@ -435,7 +428,7 @@ func _present_monster() -> void:
 		var side := Vector3(-to_giant.z, 0, to_giant.x)
 		# Low, over the shoulder, looking up at the giant (its height reads against the fog).
 		var reveal := body.global_position - to_giant * 2.6 + side * 1.4 + Vector3.UP * 1.1
-		var look := giant + Vector3.UP * 5.5 * monster.scale.y / 3.4
+		var look := giant + Vector3.UP * monster.eye_height * 0.75
 		var k_in := smoothstep(0.0, 1.6, t)
 		var k_out := smoothstep(intro_duration - 1.5, intro_duration, t)
 		var k := k_in * (1.0 - k_out)

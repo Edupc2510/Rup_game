@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1_pause"]
+[ext_resource type="Texture2D" path="res://art/Title/IMG_1137.PNG" id="2_logo"]
+[ext_resource type="FontFile" path="res://assets/fonts/IMFeENsc28P.ttf" id="3_sc"]
+[ext_resource type="FontFile" path="res://assets/fonts/IMFeENit28P.ttf" id="4_it"]
+
+[sub_resource type="AtlasTexture" id="LogoCrop"]
+atlas = ExtResource("2_logo")
+region = Rect2(391, 303, 2029, 1075)
+
+[sub_resource type="StyleBoxEmpty" id="Flat"]
+content_margin_left = 18.0
+content_margin_right = 18.0
+
+[sub_resource type="Theme" id="PauseTheme"]
+default_font = ExtResource("3_sc")
+default_font_size = 34
+Button/colors/font_color = Color(0.68, 0.71, 0.78, 1)
+Button/colors/font_focus_color = Color(1, 0.8, 0.52, 1)
+Button/colors/font_hover_color = Color(1, 0.8, 0.52, 1)
+Button/colors/font_pressed_color = Color(1, 0.88, 0.66, 1)
+Button/colors/font_outline_color = Color(0, 0, 0, 0.8)
+Button/constants/outline_size = 4
+Button/styles/focus = SubResource("Flat")
+Button/styles/hover = SubResource("Flat")
+Button/styles/normal = SubResource("Flat")
+Button/styles/pressed = SubResource("Flat")
+Label/colors/font_color = Color(0.93, 0.92, 0.9, 1)
+Label/colors/font_outline_color = Color(0, 0, 0, 0.85)
+Label/constants/outline_size = 5
+
+[node name="PauseMenu" type="CanvasLayer"]
+layer = 40
+script = ExtResource("1_pause")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.025, 0.04, 0.78)
+
+[node name="Logo" type="TextureRect" parent="."]
+anchors_preset = -1
+anchor_left = 0.36
+anchor_top = 0.1
+anchor_right = 0.64
+anchor_bottom = 0.38
+mouse_filter = 2
+texture = SubResource("LogoCrop")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Center" type="Control" parent="."]
+anchors_preset = -1
+anchor_left = 0.3
+anchor_top = 0.42
+anchor_right = 0.7
+anchor_bottom = 0.85
+theme = SubResource("PauseTheme")
+mouse_filter = 2
+
+[node name="Main" type="VBoxContainer" parent="Center"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Title" type="Label" parent="Center/Main"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.52, 1)
+theme_override_font_sizes/font_size = 40
+text = "Paused"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="Center/Main"]
+layout_mode = 2
+text = "Resume"
+
+[node name="MainMenu" type="Button" parent="Center/Main"]
+layout_mode = 2
+text = "Main menu"
+
+[node name="Confirm" type="VBoxContainer" parent="Center"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Question" type="Label" parent="Center/Confirm"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_it")
+theme_override_font_sizes/font_size = 26
+text = "Your progress is saved at the start of each area. Return to the main menu?"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Confirm"]
+layout_mode = 2
+theme_override_constants/separation = 60
+alignment = 1
+
+[node name="Yes" type="Button" parent="Center/Confirm/Buttons"]
+layout_mode = 2
+text = "Yes"
+
+[node name="No" type="Button" parent="Center/Confirm/Buttons"]
+layout_mode = 2
+text = "No"

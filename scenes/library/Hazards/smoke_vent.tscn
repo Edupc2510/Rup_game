@@ -131,7 +131,7 @@ script = ExtResource("1_o2j41")
 size = Vector3(1.8, 3, 1.8)
 active_time = 2.0
 inactive_time = 2.5
-death_message = "The smoke burns the cloth. Watch the vent: when its light is green, you can pass."
+death_message = "Green means go. Wait for it."
 blockable_by_crates = true
 
 [node name="Frame" type="MeshInstance3D" parent="." unique_id=750312871]

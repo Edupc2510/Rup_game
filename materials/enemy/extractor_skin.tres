@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/models/enemy/enemy_texture_pbr_20250901.png" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/models/enemy/enemy_texture_pbr_20250901_normal.png" id="2_normal"]
+
+[resource]
+resource_name = "extractor_skin"
+albedo_texture = ExtResource("1_albedo")
+metallic = 0.15
+roughness = 0.72
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+rim_enabled = true
+rim = 0.25
+rim_tint = 0.6

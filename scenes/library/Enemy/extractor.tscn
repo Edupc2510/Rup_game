@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://assets/models/enemy/extractor_game.glb" id="90_model"]
+
 [ext_resource type="Script" path="res://scripts/library/sombra_monster.gd" id="1_aajn2"]
 [ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="2_rsnw7"]
 [ext_resource type="PackedScene" path="res://scenes/library/Enemy/soul_shroud.tscn" id="3_shroud"]
@@ -129,67 +131,79 @@ metadata/keep_in_shadow_view = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, 0)
 
 [node name="Hull" type="MeshInstance3D" parent="Body" unique_id=1684987829]
+visible = false
 material_override = ExtResource("2_rsnw7")
 mesh = SubResource("CylinderMesh_1f52h")
 
 [node name="Collar" type="MeshInstance3D" parent="Body" unique_id=541433183]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.1, 0)
 material_override = SubResource("StandardMaterial3D_sx8kw")
 mesh = SubResource("CylinderMesh_e0v8j")
 
 [node name="SoulDrum" type="MeshInstance3D" parent="Body" unique_id=812566826]
+visible = false
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, -0.1, 1.05)
 material_override = SubResource("StandardMaterial3D_duntr")
 mesh = SubResource("CylinderMesh_h1hkp")
 
 [node name="DrumBar_0" type="MeshInstance3D" parent="Body" unique_id=1367589842]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, -0.1, 1.55)
 material_override = SubResource("StandardMaterial3D_sx8kw")
 mesh = SubResource("BoxMesh_8el2n")
 
 [node name="DrumBar_1" type="MeshInstance3D" parent="Body" unique_id=512553548]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 1.55)
 material_override = SubResource("StandardMaterial3D_sx8kw")
 mesh = SubResource("BoxMesh_xrxnd")
 
 [node name="DrumBar_2" type="MeshInstance3D" parent="Body" unique_id=215105370]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, -0.1, 1.55)
 material_override = SubResource("StandardMaterial3D_sx8kw")
 mesh = SubResource("BoxMesh_necgv")
 
 [node name="Hood" type="MeshInstance3D" parent="Body" unique_id=974942259]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 0.9781476, 0.2079117, 0, -0.2079117, 0.9781476, 0, 1.55, 0.3)
 material_override = SubResource("StandardMaterial3D_sx8kw")
 mesh = SubResource("BoxMesh_8p51t")
 
 [node name="Jaw" type="MeshInstance3D" parent="Body" unique_id=1191065180]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 0.99026805, -0.1391731, 0, 0.1391731, 0.99026805, 0, 0.95, 0.85)
 material_override = ExtResource("2_rsnw7")
 mesh = SubResource("BoxMesh_gbadx")
 
 [node name="Eye" type="MeshInstance3D" parent="Body" unique_id=400548370]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 1.18)
 material_override = SubResource("StandardMaterial3D_6ytxv")
 mesh = SubResource("SphereMesh_32rf4")
 
 [node name="Searchlight" type="SpotLight3D" parent="Body" unique_id=921132520]
-transform = Transform3D(-1, 0, 0, 0, 0.80124694, 0.5983338, 0, 0.5983338, -0.80124694, 0, 1.45, 1.3)
+transform = Transform3D(-1, 0, 0, 0, 0.80124694, 0.5983338, 0, 0.5983338, -0.80124694, 0, 0.35, 2.0)
 light_color = Color(1, 0.85, 0.6, 1)
 light_energy = 3.0
 spot_range = 16.0
 spot_angle = 24.0
 
 [node name="Stack_L" type="MeshInstance3D" parent="Body" unique_id=2128677124]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 2, -0.7)
 material_override = ExtResource("2_rsnw7")
 mesh = SubResource("CylinderMesh_2jjms")
 
 [node name="Stack_R" type="MeshInstance3D" parent="Body" unique_id=103811637]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.9, -0.75)
 material_override = ExtResource("2_rsnw7")
 mesh = SubResource("CylinderMesh_y512i")
 
 [node name="Arm" type="Node3D" parent="." unique_id=1190460914]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 5, 0.3)
 
 [node name="Upper" type="MeshInstance3D" parent="Arm" unique_id=1231926822]
@@ -218,6 +232,7 @@ material_override = SubResource("StandardMaterial3D_sx8kw")
 mesh = SubResource("BoxMesh_k7xu1")
 
 [node name="Legs" type="Node3D" parent="." unique_id=1103661947]
+visible = false
 
 [node name="Leg0" type="Node3D" parent="Legs" unique_id=357552096]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 3.4, 0.8)
@@ -292,3 +307,6 @@ material_override = SubResource("StandardMaterial3D_sx8kw")
 mesh = SubResource("BoxMesh_231v2")
 
 [node name="Shroud" parent="." instance=ExtResource("3_shroud")]
+
+[node name="Model" parent="Body" instance=ExtResource("90_model")]
+transform = Transform3D(0, 0, -9.5, 0, 9.5, 0, 9.5, 0, 0, 2.85, -1.45, -0.6)

@@ -1,8 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/npcs/npc_placeholder.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/npc_base.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://art/npcs/npc_1.png" id="2_art"]
 
 [node name="Npc02GateKeeper" instance=ExtResource("1_base")]
-npc_name = "NPC 2 · The keeper of the gate"
-cloak_color = Color(0.28, 0.3, 0.38, 1)
-sitting = false
+npc_id = "npc_gate_keeper"
+npc_name = "NPC 2 · The keeper of the gate (npc_1)"
+drawing = ExtResource("2_art")
+height = 1.55
+first_lines = PackedStringArray("Hey, you. You're an explorer, right? Can you help us?", "The machine tore pieces off the door's star so that no one could escape.", "Bring them back. I'll guard the door. The machine won't get through here.")
+star_lines = PackedStringArray("The star... You got it! I never thought I'd see it again.", "Stand in front of the door. It will know what to do.")
+repeat_lines = PackedStringArray("Two rays. Not one less.")
