@@ -309,4 +309,4 @@ mesh = SubResource("BoxMesh_231v2")
 [node name="Shroud" parent="." instance=ExtResource("3_shroud")]
 
 [node name="Model" parent="Body" instance=ExtResource("90_model")]
-transform = Transform3D(0, 0, -9.5, 0, 9.5, 0, 9.5, 0, 0, 2.85, -1.45, -0.6)
+transform = Transform3D(0, 0, -12.5, 0, 12.5, 0, 12.5, 0, 0, 3.0, -4.31, -0.85)

@@ -127,6 +127,7 @@ var _growl_timer := 10.0
 var _eye_material: StandardMaterial3D
 var _arm_rest := Vector3.ZERO
 var _body_rest := Vector3.ZERO
+var _model_scale := Vector3.ONE
 var _step_player: AudioStreamPlayer3D
 var _servo_player: AudioStreamPlayer3D
 ## Gait of a scaled-up machine: longer strides, slower legs and wider steering (1 up to scale 2).
@@ -167,6 +168,7 @@ func _ready() -> void:
 		beam.light_volumetric_fog_energy = 2.5
 	var body := get_node_or_null("Body") as Node3D
 	if body: _body_rest = body.position
+	if has_node("Body/Model"): _model_scale = (get_node("Body/Model") as Node3D).scale
 	# Final iteration 2: the team's 3D model (Body/Model) wears its own textured material.
 	var model := get_node_or_null("Body/Model")
 	if model:
@@ -579,13 +581,19 @@ func _animate(delta: float) -> void:
 				(leg as Node3D).rotation.x = lerpf((leg as Node3D).rotation.x, swing, minf(1.0, delta * 8.0))
 				i += 1
 	var body := get_node_or_null("Body") as Node3D
-	if body: body.position = _body_rest + Vector3.UP * (absf(sin(_walk_phase * 1.6)) * 0.18 if _moving else sin(Time.get_ticks_msec() * 0.0012) * 0.05)
+	var model := get_node_or_null("Body/Model") as Node3D
+	if body and model == null: body.position = _body_rest + Vector3.UP * (absf(sin(_walk_phase * 1.6)) * 0.18 if _moving else sin(Time.get_ticks_msec() * 0.0012) * 0.05)
 	if body: body.rotation.y = _scan
-	# The team's model has no rig: it rocks from side to side and dips its head with each step
-	# (the same walk phase that triggers the footfalls), and breathes when still.
-	if body and has_node("Body/Model"):
+	# The team's model has no rig. Its feet stay on the ground (the model's origin is at its soles):
+	# each footfall (the same walk phase that triggers the step sound) is a heavy stomp, the whole
+	# body squashing down onto its legs and widening; it rocks from side to side, dips its head,
+	# leans forward when it hunts, and breathes slowly when still.
+	if body and model:
+		var step := 1.0 - absf(sin(_walk_phase * 1.6))
+		var squash := (step * step * 0.06) if _moving else (0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.0011)) * 0.018
+		model.scale = _model_scale * Vector3(1.0 + squash * 0.45, 1.0 - squash, 1.0 + squash * 0.45)
 		var sway := sin(_walk_phase * 1.6 * 0.5) * 0.05 if _moving else sin(Time.get_ticks_msec() * 0.0011) * 0.01
-		var nod := absf(sin(_walk_phase * 1.6)) * 0.035 if _moving else 0.0
+		var nod := (step * 0.045 if _moving else 0.0) + (0.1 if state == State.CHASE else 0.0)
 		body.rotation.z = lerpf(body.rotation.z, sway, minf(1.0, delta * 6.0))
 		body.rotation.x = lerpf(body.rotation.x, nod, minf(1.0, delta * 6.0))
 	var arm := find_child("Arm", true, false) as Node3D
