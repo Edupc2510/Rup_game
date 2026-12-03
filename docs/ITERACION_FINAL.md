@@ -172,3 +172,23 @@ Pruebas nuevas:
 Pruebas actualizadas a las reglas nuevas: `jefe_check`, `instalacion_2_check`, `sequences_check`, `smoke_check` y `shadow_fixes_check`.
 
 Herramienta de capturas: `tools/shot.gd`. Admite ráfagas (`--burst`), recortes, encender linternas, colocar la sombra, abrir puertas y lanzar la caída.
+
+## 10. Menú, versión 2 (03/12/2026)
+
+El fondo del menú se compone con los dibujos «Detalles» del tutorial 2D, partidos en techo y suelo (`art/menu/ceiling_N.png` y `ground_N.png`, generados con `tools/iteration_final/split_details_for_menu.gd`) y recoloreados por shader (`shaders/menu_layer.gdshader`).
+
+Capas, en el nodo `Layers` de `title.tscn`, de atrás hacia delante:
+1. `CeilingFar` (techo 4, espejado, neblinoso).
+2. `GroundFar` (suelo 2, espejado).
+3. `CeilingNear` (techo 0, casi negro).
+4. `GroundMid` (suelo 3).
+5. `GroundNear` (suelo 0, negro, con el borde calentado por la linterna).
+6. `LanternGlow`: la linterna (`shaders/menu_glow.gdshader`).
+
+Cada capa tiene `metadata/depth` para el paralaje con el ratón (`parallax_pixels` en el script del menú).
+
+**Para cambiar un dibujo:** cambiar la textura de la capa. **Para cambiar colores:** ajustar `color_top`, `color_bottom`, `fog_amount` y `glow_strength` en su material.
+
+El fondo procedural ya solo pinta cielo, niebla y polvo (`procedural_shapes = 0`).
+
+**Versión anterior guardada:** `scenes/ui/menu_versions/menu_v1_procedural.tscn`, con su propio shader `shaders/menu_backdrop_v1.gdshader`. Para volver a ella, sustituir el contenido de `scenes/sequences/title.tscn` por esa escena, conservando la primera línea con el `uid` de title.

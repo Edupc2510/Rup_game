@@ -8,10 +8,80 @@
 [ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/MÚSICA MENÚ/interfaz1.mp3" id="6_hover"]
 [ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/MÚSICA MENÚ/interfaz2.mp3" id="7_click"]
 
+[ext_resource type="Shader" path="res://shaders/menu_layer.gdshader" id="10_layer"]
+[ext_resource type="Shader" path="res://shaders/menu_glow.gdshader" id="11_glow"]
+[ext_resource type="Texture2D" path="res://art/menu/ceiling_4.png" id="12_ceil_far"]
+[ext_resource type="Texture2D" path="res://art/menu/ceiling_0.png" id="13_ceil_near"]
+[ext_resource type="Texture2D" path="res://art/menu/ground_2.png" id="14_ground_far"]
+[ext_resource type="Texture2D" path="res://art/menu/ground_3.png" id="15_ground_mid"]
+[ext_resource type="Texture2D" path="res://art/menu/ground_0.png" id="16_ground_near"]
+
 [sub_resource type="ShaderMaterial" id="Backdrop"]
 shader = ExtResource("2_bg")
-shader_parameter/lantern_position = Vector2(0.5, 0.955)
-shader_parameter/lantern_strength = 0.4
+shader_parameter/lantern_position = Vector2(3, 3)
+shader_parameter/lantern_strength = 0.0
+shader_parameter/procedural_shapes = 0.0
+
+[sub_resource type="ShaderMaterial" id="CeilingFarMat"]
+shader = ExtResource("10_layer")
+shader_parameter/color_top = Color(0.17, 0.2, 0.28, 1)
+shader_parameter/color_bottom = Color(0.24, 0.27, 0.36, 1)
+shader_parameter/opacity = 0.75
+shader_parameter/fog_amount = 0.55
+shader_parameter/fog_from_top = false
+shader_parameter/glow_screen_pos = Vector2(0.76, 0.8)
+shader_parameter/glow_reach = 0.28
+shader_parameter/glow_strength = 0
+
+[sub_resource type="ShaderMaterial" id="GroundFarMat"]
+shader = ExtResource("10_layer")
+shader_parameter/color_top = Color(0.22, 0.25, 0.34, 1)
+shader_parameter/color_bottom = Color(0.2, 0.23, 0.31, 1)
+shader_parameter/opacity = 0.8
+shader_parameter/fog_amount = 0.7
+shader_parameter/fog_from_top = false
+shader_parameter/glow_screen_pos = Vector2(0.76, 0.8)
+shader_parameter/glow_reach = 0.28
+shader_parameter/glow_strength = 0.05
+
+[sub_resource type="ShaderMaterial" id="CeilingNearMat"]
+shader = ExtResource("10_layer")
+shader_parameter/color_top = Color(0.02, 0.025, 0.04, 1)
+shader_parameter/color_bottom = Color(0.06, 0.07, 0.1, 1)
+shader_parameter/opacity = 1
+shader_parameter/fog_amount = 0
+shader_parameter/fog_from_top = false
+shader_parameter/glow_screen_pos = Vector2(0.76, 0.8)
+shader_parameter/glow_reach = 0.28
+shader_parameter/glow_strength = 0
+
+[sub_resource type="ShaderMaterial" id="GroundMidMat"]
+shader = ExtResource("10_layer")
+shader_parameter/color_top = Color(0.1, 0.11, 0.16, 1)
+shader_parameter/color_bottom = Color(0.07, 0.08, 0.12, 1)
+shader_parameter/opacity = 0.95
+shader_parameter/fog_amount = 0.35
+shader_parameter/fog_from_top = false
+shader_parameter/glow_screen_pos = Vector2(0.76, 0.8)
+shader_parameter/glow_reach = 0.28
+shader_parameter/glow_strength = 0.35
+
+[sub_resource type="ShaderMaterial" id="GroundNearMat"]
+shader = ExtResource("10_layer")
+shader_parameter/color_top = Color(0.025, 0.027, 0.04, 1)
+shader_parameter/color_bottom = Color(0.012, 0.014, 0.022, 1)
+shader_parameter/opacity = 1
+shader_parameter/fog_amount = 0
+shader_parameter/fog_from_top = false
+shader_parameter/glow_screen_pos = Vector2(0.76, 0.8)
+shader_parameter/glow_reach = 0.28
+shader_parameter/glow_strength = 0.9
+
+[sub_resource type="ShaderMaterial" id="GlowMat"]
+shader = ExtResource("11_glow")
+shader_parameter/position = Vector2(0.76, 0.8)
+shader_parameter/halo = 0.075
+shader_parameter/strength = 0.45
 
 [sub_resource type="AtlasTexture" id="LogoCrop"]
 atlas = ExtResource("3_logo")
@@ -80,6 +150,108 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="Layers" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CeilingFar" type="TextureRect" parent="Layers"]
+material = SubResource("CeilingFarMat")
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -0.06
+anchor_top = -0.02
+anchor_right = 1.06
+anchor_bottom = 0.3
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("12_ceil_far")
+expand_mode = 1
+stretch_mode = 6
+flip_h = true
+metadata/depth = 0.25
+
+[node name="GroundFar" type="TextureRect" parent="Layers"]
+material = SubResource("GroundFarMat")
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -0.06
+anchor_top = 0.5
+anchor_right = 1.06
+anchor_bottom = 0.86
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("14_ground_far")
+expand_mode = 1
+stretch_mode = 6
+flip_h = true
+metadata/depth = 0.3
+
+[node name="CeilingNear" type="TextureRect" parent="Layers"]
+material = SubResource("CeilingNearMat")
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -0.06
+anchor_top = -0.03
+anchor_right = 1.06
+anchor_bottom = 0.4
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("13_ceil_near")
+expand_mode = 1
+stretch_mode = 6
+metadata/depth = 0.9
+
+[node name="GroundMid" type="TextureRect" parent="Layers"]
+material = SubResource("GroundMidMat")
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -0.06
+anchor_top = 0.56
+anchor_right = 1.06
+anchor_bottom = 1.08
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("15_ground_mid")
+expand_mode = 1
+stretch_mode = 6
+metadata/depth = 0.6
+
+[node name="GroundNear" type="TextureRect" parent="Layers"]
+material = SubResource("GroundNearMat")
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -0.06
+anchor_top = 0.64
+anchor_right = 1.06
+anchor_bottom = 1.06
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("16_ground_near")
+expand_mode = 1
+stretch_mode = 6
+metadata/depth = 1.2
+
+[node name="LanternGlow" type="ColorRect" parent="Layers"]
+material = SubResource("GlowMat")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+metadata/depth = 1.0
 
 [node name="Logo" type="TextureRect" parent="."]
 layout_mode = 1

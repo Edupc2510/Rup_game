@@ -19,6 +19,10 @@ extends Control
 
 var _resolutions: PackedStringArray = []
 var _busy := false
+## Menu v2: the drawing layers (Layers/*, metadata "depth") drift slightly with the mouse and time.
+@export var parallax_pixels := 22.0
+var _layer_base: Dictionary = {}
+var _clock := 0.0
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -45,6 +49,22 @@ func _ready() -> void:
 	var tw := create_tween()
 	tw.tween_property(logo, "modulate:a", 1.0, 1.6).set_delay(0.3)
 	tw.tween_property($Center, "modulate:a", 1.0, 0.8)
+	_store_layers.call_deferred()
+
+func _store_layers() -> void:
+	for layer in get_node("Layers").get_children() if has_node("Layers") else []:
+		_layer_base[layer] = (layer as Control).position
+
+func _process(delta: float) -> void:
+	_clock += delta
+	if _layer_base.is_empty(): return
+	var vp := get_viewport_rect().size
+	var mouse := get_viewport().get_mouse_position() / vp - Vector2(0.5, 0.5)
+	for layer in _layer_base:
+		var depth := float((layer as Control).get_meta("depth", 0.0))
+		var drift := Vector2(sin(_clock * 0.09 + depth * 2.0), cos(_clock * 0.07 + depth)) * 4.0 * depth
+		var target: Vector2 = _layer_base[layer] - mouse * parallax_pixels * depth + drift
+		(layer as Control).position = (layer as Control).position.lerp(target, minf(1.0, delta * 3.0))
 
 func _refresh_continue() -> void:
 	var state := get_node_or_null("/root/GameState")

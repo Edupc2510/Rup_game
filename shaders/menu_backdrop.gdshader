@@ -12,6 +12,9 @@ uniform vec2 lantern_position = vec2(0.5, 0.93);
 uniform float lantern_strength = 0.55;
 uniform float fog_speed = 0.012;
 uniform float aspect = 1.7778;
+// 1 = the shader draws its own rocks, stalactites and ground; 0 = only sky, fog, lantern and dust
+// (menu v2: the shapes come from the "Detalles" drawings, layered above).
+uniform float procedural_shapes : hint_range(0.0, 1.0) = 1.0;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -43,21 +46,21 @@ void fragment() {
 	// Far spires, then nearer ones: each layer darker and less fogged.
 	float y = 1.0 - uv.y;
 	float far = smoothstep(0.004, -0.004, y - ridge(uv.x + t * 0.3, 3.1, 0.36, 0.2, 7.0));
-	col = mix(col, mix(rock_color.rgb, fog_color.rgb, 0.5), far * 0.8);
+	col = mix(col, mix(rock_color.rgb, fog_color.rgb, 0.5), far * 0.8 * procedural_shapes);
 	float mid = smoothstep(0.004, -0.004, y - ridge(uv.x * 0.8 - t * 0.2, 9.7, 0.2, 0.22, 4.0));
-	col = mix(col, mix(rock_color.rgb, fog_color.rgb, 0.22), mid * 0.92);
+	col = mix(col, mix(rock_color.rgb, fog_color.rgb, 0.22), mid * 0.92 * procedural_shapes);
 	// Hanging stalactites from the unseen ceiling.
 	float cc = uv.x * 9.0 + 0.37;
 	float drip = pow(max(0.0, 1.0 - abs(fract(cc) - 0.5) * (2.5 + hash(vec2(floor(cc), 2.0)) * 3.0)), 2.5) * (0.08 + hash(vec2(floor(cc), 5.0)) * 0.2);
 	float ceil_edge = 0.03 + fbm(vec2(uv.x * 4.0, 2.0)) * 0.08 + drip;
-	col = mix(col, rock_color.rgb, smoothstep(0.004, -0.004, uv.y - ceil_edge) * 0.95);
+	col = mix(col, rock_color.rgb, smoothstep(0.004, -0.004, uv.y - ceil_edge) * 0.95 * procedural_shapes);
 	// Drifting fog banks.
 	float fog = fbm(vec2(uv.x * 2.2 * aspect * 0.5 + t * 3.0, uv.y * 3.5 - t));
 	fog *= smoothstep(0.25, 0.85, uv.y);
 	col = mix(col, fog_color.rgb, fog * 0.38);
 	// Ground in the front.
 	float ground = smoothstep(0.003, -0.003, y - (0.07 + fbm(vec2(uv.x * 5.0, 4.0)) * 0.05));
-	col = mix(col, rock_color.rgb * 0.7, ground);
+	col = mix(col, rock_color.rgb * 0.7, ground * procedural_shapes);
 	// The warm lantern island.
 	vec2 d = (uv - lantern_position) * vec2(aspect, 1.0);
 	float flicker = 0.92 + 0.08 * noise(vec2(TIME * 6.0, 1.0));
