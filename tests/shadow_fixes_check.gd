@@ -564,7 +564,9 @@ func _chase_2d() -> void:
 	await _frames(10)
 	_check(game.chaser.visible and game.chaser.devouring, "The stain stays and keeps eating after the fall")
 	var view_right: float = game.camera.position.x / SombraWall2D.PPM + game.get_viewport_rect().size.x * 0.5 / game.camera_zoom / SombraWall2D.PPM
-	for i in range(400):
+	# Final iteration: the fall lasts (lines, darkness closing in) before the view is devoured.
+	var until := Time.get_ticks_msec() + 20000
+	while Time.get_ticks_msec() < until:
 		if game.devoured: break
 		await process_frame
 	_check(game.devoured and game.chaser.front_x() > view_right, "It eats the whole view (front %.1f m, view ends at %.1f m)" % [game.chaser.front_x(), view_right])

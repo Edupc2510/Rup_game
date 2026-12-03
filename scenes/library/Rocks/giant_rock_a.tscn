@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/polyhaven/models/rock_face_01/rock_face_01_1k.gltf" id="1_model"]
+
+[node name="GiantRockA" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]

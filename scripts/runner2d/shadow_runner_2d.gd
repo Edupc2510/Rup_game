@@ -31,7 +31,7 @@ const FALL_DEPTH := 1.2
 
 @export var start_x := 2.0
 @export var start_y := 0.0
-@export_multiline var opening_message := "El cuerpo no responde. Pero su sombra, sí."
+@export_multiline var opening_message := "You woke up... Do you remember anything?"
 ## Seconds the shadow takes to peel off the limp body and stand up (no control meanwhile).
 @export_range(0.0, 5.0, 0.05) var wake_up_time := 1.4
 @export_group("Look")
@@ -61,6 +61,19 @@ const FALL_DEPTH := 1.2
 @export var details_hide_rect := Rect2()
 ## Size of the controllable shadow (its drawing and its body).
 @export_range(0.5, 3.0, 0.05) var figure_scale := 1.0
+@export_group("Awakening")
+## Final iteration: the shadow starts sitting, asleep; a drop of water falls from the pipe above,
+## it startles, shakes its head and stands up. No control until it has stood up.
+@export var wake_sequence := true
+## Where the drop forms (m, on the wall): the end of the pipe above the start.
+@export var drip_origin := Vector2(-3.7, 11.9)
+## Seconds asleep before the drop forms.
+@export_range(0.0, 5.0, 0.1) var asleep_time := 1.6
+@export_group("Fall")
+## Final iteration: the fall into the hole lasts; the darkness closes in; the title appears right
+## after the hole's last line (the name). Seconds each line of the hole's text stays.
+@export var fall_line_time := 2.7
+@export var title_hold := 2.8
 @export_group("")
 
 var shadow_x := 0.0
@@ -102,10 +115,15 @@ var chase_respawn := Vector2.INF
 var message: Label
 var prompt: Label
 var message_timer := 0.0
+var message_queue := SombraText.Queue.new()
 var audio: SombraAudio
 var shake := 0.0
 var wake_left := 0.0
 var _camera_placed := false
+## True while a cinematic drives the figure (awakening, the fall): no control, no wake scaling.
+var _cinematic := false
+## True while the fall drives the camera.
+var _fall_camera := false
 ## Left edge (m) of the opening view, with lock_start_view; -INF otherwise.
 var _left_edge := -INF
 ## Right edge (m) of the level the camera may show; INF = none.
@@ -160,8 +178,13 @@ func _ready() -> void:
 	audio.ambience_to(-15.0, 4.0)
 	respawn = Vector2(start_x, start_y)
 	_spawn(respawn)
-	wake_left = wake_up_time
-	_show_message(opening_message, 5.0)
+	if wake_sequence:
+		_cinematic = true
+		wake_left = 9999.0
+		_awaken.call_deferred()
+	else:
+		wake_left = wake_up_time
+		_show_message(opening_message, 5.0)
 
 func _setup_input() -> void:
 	var actions := {"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT], "jump": [KEY_SPACE, KEY_W],
@@ -248,15 +271,14 @@ func _make_label(anchors: Vector4, font_size: int, color: Color) -> Label:
 	return label
 
 func _show_message(text: String, seconds: float = 3.0) -> void:
-	message.text = text
+	message_queue.show(text, seconds)
+	message.text = message_queue.current
 	message_timer = seconds
 
 # ---------------------------------------------------------------------------------------------
 func _process(delta: float) -> void:
 	_flicker_left = maxf(0.0, _flicker_left - delta)
-	if message_timer > 0.0:
-		message_timer -= delta
-		if message_timer <= 0.0: message.text = ""
+	message.text = message_queue.update(delta)
 	_rebuild_platforms()
 	SombraHintTrigger2D.focus_position = Vector2(shadow_x, shadow_y)
 	_update_camera(delta)
@@ -265,11 +287,11 @@ func _process(delta: float) -> void:
 		_f3_down = not _f3_down
 		if _f3_down: show_collisions = not show_collisions
 	_update_debug()
-	if dead or finished: return
+	if dead or finished or _cinematic: return
 	var lever := _lever_in_reach()
-	prompt.text = "E   Tirar de la palanca" if lever else ""
+	prompt.text = "E   Pull the lever" if lever else ""
 	if Input.is_action_just_pressed("interact") and lever: lever.activate()
-	if Input.is_action_just_pressed("restart_room"): _die("La sombra se recompone.")
+	if Input.is_action_just_pressed("restart_room"): _die("You woke up... blah blah blah. Now do it right.||Haven't we lived through this before?||Wow... déjà vu.")
 
 func _physics_process(delta: float) -> void:
 	if dead or finished: return
@@ -280,7 +302,7 @@ func _physics_process(delta: float) -> void:
 		chaser.advance(delta, shadow_x)
 		shake = maxf(shake, 0.04)
 		if chaser.front_x() > shadow_x - SHADOW_WIDTH * 0.5:
-			_die("La oscuridad alcanza la sombra y la devora.", true)
+			_die("Next time let's run faster, okay?||And there goes our savior.", true)
 
 func _move_shadow(delta: float) -> void:
 	var awake := wake_left <= 0.0
@@ -364,11 +386,11 @@ func _move_shadow(delta: float) -> void:
 	var exit := _exit_marker_at(shadow_x)
 	if shadow_y < _fall_limit(shadow_x):
 		if exit: _finish(exit)
-		else: _die("La sombra cae al vacío y se deshace.")
+		else: _die("Nope, not that way.||Try to make it to the other side next time.||Tired of jumping?")
 		return
 	# A jump across a dark gap lasts ~0.6 s; only lingering in darkness dissolves the shadow.
 	if dark_time > DARK_GRACE and exit == null:
-		_die("Sin luz, la sombra se deshace.")
+		_die("No light, no shadow... Start over.||Try to go faster, the light is going out.||Tell me it wasn't you who turned off the light.")
 		return
 	_place_figure()
 
@@ -400,6 +422,7 @@ func _recover_if_embedded(delta: float) -> void:
 
 func _place_figure() -> void:
 	figure.position = SombraWall2D.to_px(Vector2(shadow_x, shadow_y))
+	if _cinematic: return
 	if not model.update_side_motion(vx, grounded, vy):
 		model.scale.x = facing
 	# Waking up: the shadow rises from the floor and darkens as it gathers itself.
@@ -409,6 +432,7 @@ func _place_figure() -> void:
 	figure_material.set_shader_parameter("fade", clampf(t * 2.0, 0.0, 1.0) if not dead else 0.0)
 
 func _update_camera(delta: float) -> void:
+	if _fall_camera: return
 	# Looks ahead while exploring; in the chase it holds back so the monster looms behind.
 	var ahead := 0.4 if chase_active else 2.2 * facing
 	var target := SombraWall2D.to_px(Vector2(shadow_x + ahead, clampf(shadow_y + 2.0 * figure_scale, camera_min_height, camera_max_height)))
@@ -577,7 +601,7 @@ func _start_chase(text: String) -> void:
 	var game := get_node_or_null("/root/GameState")
 	if game: game.chasers = 1
 	_start_chase_music()
-	_show_message(text if text != "" else "¡Corre!", 3.0)
+	_show_message(text if text != "" else "RUN!", 3.0)
 
 var _chase_music: AudioStreamPlayer
 
@@ -655,45 +679,225 @@ func _spawn(at: Vector2) -> void:
 
 func _finish(marker: SombraRunnerMarker2D) -> void:
 	finished = true
+	_cinematic = true
 	var was_chased := chase_active and chaser != null
 	chase_active = false
 	audio.play("fall_whoosh", -2.0)
-	_show_message(marker.text if marker.text != "" else "El suelo cede. Todo cae.", 4.0)
-	var tween := create_tween()
-	tween.tween_property(figure, "position:y", figure.position.y + 8.0 * SombraWall2D.PPM, 1.2).set_ease(Tween.EASE_IN)
+	message_queue.clear()
 	var game := get_node_or_null("/root/GameState")
-	if was_chased:
-		# The stain does not vanish when the shadow escapes into the hole: it goes on and eats the
-		# whole wall in view (the camera stays at the hole), then the sequence ends.
-		chaser.devour_all()
-		var half_view := get_viewport_rect().size.x * 0.5 / camera_zoom / SombraWall2D.PPM
-		var t := 0.0
-		while is_inside_tree() and t < 6.0:
-			var view_right := camera.position.x / SombraWall2D.PPM + half_view
-			if chaser.front_x() > view_right + 3.0: break
-			shake = maxf(shake, 0.25)
-			await get_tree().process_frame
-			t += get_process_delta_time()
-		if not is_inside_tree(): return
-		devoured = true
-		if _chase_music: _chase_music.stop()
-		if game:
-			game.chasers = 0
-			game.go_to(marker.next_sequence, 1.2)
-		return
-	if chaser: chaser.stop()
+	if game: game.chasers = 0
 	if _chase_music: _chase_music.stop()
-	if game:
-		game.chasers = 0
-		await get_tree().create_timer(1.4).timeout
-		game.go_to(marker.next_sequence, 1.8)
+	# The stain does not vanish when the shadow escapes into the hole: it goes on and eats the
+	# wall above while the shadow falls.
+	if was_chased: chaser.devour_all()
+	elif chaser: chaser.stop()
+	var music := get_node_or_null("/root/Music")
+	# --- The fall (final iteration): the camera goes down with the shadow, which tumbles and
+	# shrinks into the depth; streaks rush up past it; the darkness closes in; the hole's lines are
+	# said one by one and the title appears right after the last one (the name).
+	_fall_camera = true
+	var lines := SombraText.lines(marker.text)
+	var dark_layer := CanvasLayer.new()
+	dark_layer.layer = 2
+	add_child(dark_layer)
+	var dark := ColorRect.new()
+	dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var dark_mat := ShaderMaterial.new()
+	dark_mat.shader = load("res://shaders/fall_darkness.gdshader")
+	dark.material = dark_mat
+	dark_layer.add_child(dark)
+	var streaks := _make_fall_streaks(dark_layer)
+	var total := fall_line_time * maxf(1.0, float(lines.size())) + 0.6
+	var line_index := -1
+	var t := 0.0
+	var fall_speed := 0.0
+	var start_cam := camera.position
+	var depth := 0.0
+	while is_inside_tree() and t < total:
+		var dt := get_process_delta_time()
+		t += dt
+		fall_speed = minf(fall_speed + 18.0 * dt, 16.0)
+		depth += fall_speed * dt
+		# The figure falls, turns over slowly and gets smaller (it falls away from us, deep).
+		var away := clampf(t / total, 0.0, 1.0)
+		figure.position.y += fall_speed * dt * SombraWall2D.PPM * 0.55
+		figure.rotation = sin(t * 0.9) * 0.6 + t * 0.35
+		figure.scale = Vector2.ONE * figure_scale * lerpf(1.0, 0.35, ease(away, 0.6))
+		camera.position = camera.position.lerp(Vector2(start_cam.x, figure.position.y - 60.0), minf(1.0, dt * 3.5))
+		dark_mat.set_shader_parameter("progress", smoothstep(0.05, 1.0, away))
+		_move_fall_streaks(streaks, dt, fall_speed)
+		if music: music.set_darkness(0.4 + away * 0.6)
+		var wanted := int((t - 0.3) / fall_line_time)
+		if wanted != line_index and wanted >= 0 and wanted < lines.size():
+			line_index = wanted
+			_show_message(lines[line_index], fall_line_time)
+			message.add_theme_color_override("font_color", Color(0.92, 0.88, 0.82))
+			message.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+			message.add_theme_constant_override("outline_size", 8)
+		await get_tree().process_frame
+	if not is_inside_tree(): return
+	message.text = ""
+	devoured = true
+	# Black. The title, clean. Then the fall goes on into the body tutorial.
+	var card := (load("res://scenes/ui/title_card.tscn") as PackedScene).instantiate()
+	add_child(card)
+	var logo := card.get_node("Logo") as Control
+	var tw := create_tween()
+	tw.tween_interval(0.5)
+	tw.tween_property(logo, "modulate:a", 1.0, 1.4).set_trans(Tween.TRANS_SINE)
+	tw.tween_interval(title_hold)
+	tw.tween_property(logo, "modulate:a", 0.0, 1.0)
+	await tw.finished
+	if not is_inside_tree(): return
+	audio.play("fall_whoosh", -6.0)
+	if game: game.go_to(marker.next_sequence, 0.6)
+
+## A few dark streaks and fragments rushing up past the falling shadow (screen space).
+func _make_fall_streaks(layer: CanvasLayer) -> Array[Control]:
+	var result: Array[Control] = []
+	var size := get_viewport_rect().size
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for i in range(14):
+		var r := ColorRect.new()
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var w := rng.randf_range(2.0, 7.0) if i < 10 else rng.randf_range(10.0, 26.0)
+		r.size = Vector2(w, rng.randf_range(60.0, 220.0) if i < 10 else w * rng.randf_range(0.6, 1.4))
+		r.position = Vector2(rng.randf_range(0.05, 0.95) * size.x, rng.randf_range(0.0, 1.2) * size.y)
+		r.color = Color(0.08, 0.09, 0.12, rng.randf_range(0.25, 0.6))
+		r.set_meta("speed", rng.randf_range(0.7, 1.6))
+		layer.add_child(r)
+		layer.move_child(r, 0)
+		result.append(r)
+	return result
+
+func _move_fall_streaks(streaks: Array[Control], dt: float, speed: float) -> void:
+	var size := get_viewport_rect().size
+	for r in streaks:
+		r.position.y -= speed * 55.0 * float(r.get_meta("speed")) * dt
+		if r.position.y + r.size.y < 0.0:
+			r.position.y = size.y + randf() * 120.0
+			r.position.x = randf_range(0.05, 0.95) * size.x
+
+## The awakening (final iteration): sitting, asleep; a drop falls from the pipe above; the shadow
+## startles, shakes its head and stands up; then the opening line and the controls.
+func _awaken() -> void:
+	var feet := figure.position
+	model.scale.x = facing
+	figure_material.set_shader_parameter("fade", 1.0)
+	# The camera presents the scene closer: the pipe and the sleeping shadow in one frame.
+	_fall_camera = true
+	var play_zoom := camera.zoom
+	var play_pos := camera.position
+	var pipe_px := SombraWall2D.to_px(drip_origin)
+	camera.zoom = play_zoom * 1.18
+	camera.position = Vector2((pipe_px.x + feet.x) * 0.5 + 40.0, lerpf(pipe_px.y, feet.y, 0.48))
+	# Sitting, slumped forward, breathing.
+	var seated := Vector2(1.12, 0.56) * figure_scale
+	figure.scale = seated
+	figure.rotation = 0.1
+	var t := 0.0
+	while t < asleep_time and is_inside_tree():
+		t += get_process_delta_time()
+		figure.scale = seated + Vector2(0.0, sin(t * 2.4) * 0.025 * figure_scale)
+		await get_tree().process_frame
+	# The drop: it swells at the end of the pipe, lets go, falls and bursts on the ground beside it.
+	var drop := _make_drop()
+	var start := SombraWall2D.to_px(drip_origin)
+	drop.position = start
+	drop.scale = Vector2.ZERO
+	var grow := create_tween()
+	grow.tween_property(drop, "scale", Vector2.ONE, 0.7).set_trans(Tween.TRANS_SINE)
+	await grow.finished
+	var ground_y := _ground_at(drip_origin.x)
+	var target := SombraWall2D.to_px(Vector2(drip_origin.x, ground_y if ground_y > -INF else start_y))
+	var vy_px := 0.0
+	while drop.position.y < target.y and is_inside_tree():
+		var dt := get_process_delta_time()
+		vy_px += 25.0 * SombraWall2D.PPM * dt
+		drop.position.y += vy_px * dt
+		figure.scale = seated + Vector2(0.0, sin(Time.get_ticks_msec() * 0.0024) * 0.025 * figure_scale)
+		await get_tree().process_frame
+	drop.queue_free()
+	_splash(target)
+	audio.play("water_drip", -4.0)
+	# Startled: a jolt, then it shakes its head, looking toward the sound and back.
+	var jolt := create_tween()
+	jolt.tween_property(figure, "scale", Vector2(1.0, 0.7) * figure_scale, 0.08)
+	jolt.tween_property(figure, "rotation", -0.06, 0.08)
+	await jolt.finished
+	await get_tree().create_timer(0.35).timeout
+	var look := signf(drip_origin.x - shadow_x)
+	if look != 0.0: model.scale.x = look
+	var shakehead := create_tween()
+	for i in range(3):
+		shakehead.tween_property(figure, "rotation", 0.13, 0.09)
+		shakehead.tween_property(figure, "rotation", -0.13, 0.09)
+	shakehead.tween_property(figure, "rotation", 0.0, 0.08)
+	await shakehead.finished
+	await get_tree().create_timer(0.25).timeout
+	model.scale.x = facing
+	# It gets up: a push, a small overshoot, standing.
+	var rise := create_tween()
+	rise.tween_property(figure, "scale", Vector2(0.92, 1.08) * figure_scale, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	rise.tween_property(figure, "scale", Vector2.ONE * figure_scale, 0.25).set_trans(Tween.TRANS_SINE)
+	await rise.finished
+	figure.position = feet
+	# Back to the playing frame, eased; control returns once it is there.
+	var back := create_tween().set_parallel(true)
+	back.tween_property(camera, "zoom", play_zoom, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	back.tween_property(camera, "position", play_pos, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await back.finished
+	if finished: return
+	_fall_camera = false
+	_cinematic = false
+	wake_left = 0.0
+	_show_message(opening_message, 5.0)
+
+## The water drop: a small bright teardrop (drawn, not ink: it catches the light).
+func _make_drop() -> Node2D:
+	var drop := Node2D.new()
+	drop.z_index = 12
+	drop.draw.connect(func() -> void:
+		var r := 0.17 * SombraWall2D.PPM
+		var ink := Color(0.12, 0.16, 0.22, 0.95)
+		var water := Color(0.5, 0.62, 0.76, 0.95)
+		drop.draw_circle(Vector2(0, r * 0.4), r * 1.15, ink)
+		drop.draw_colored_polygon(PackedVector2Array([Vector2(-r * 0.95, 0.2 * r), Vector2(0, -r * 1.9), Vector2(r * 0.95, 0.2 * r)]), ink)
+		drop.draw_circle(Vector2(0, r * 0.4), r * 0.9, water)
+		drop.draw_colored_polygon(PackedVector2Array([Vector2(-r * 0.7, 0.1 * r), Vector2(0, -r * 1.45), Vector2(r * 0.7, 0.1 * r)]), water)
+		drop.draw_circle(Vector2(-r * 0.3, r * 0.1), r * 0.25, Color(0.95, 0.97, 1.0, 0.95)))
+	add_child(drop)
+	return drop
+
+func _splash(at: Vector2) -> void:
+	var p := CPUParticles2D.new()
+	p.position = at
+	p.z_index = 12
+	p.emitting = false
+	p.one_shot = true
+	p.amount = 14
+	p.lifetime = 0.45
+	p.explosiveness = 1.0
+	p.direction = Vector2(0, -1)
+	p.spread = 70.0
+	p.initial_velocity_min = 60.0
+	p.initial_velocity_max = 150.0
+	p.gravity = Vector2(0, 900)
+	p.scale_amount_min = 2.0
+	p.scale_amount_max = 4.0
+	p.color = Color(0.32, 0.42, 0.55, 0.95)
+	add_child(p)
+	p.emitting = true
+	get_tree().create_timer(1.0).timeout.connect(p.queue_free)
 
 ## True once the stain has eaten the whole view after the fall into the hole.
 var devoured := false
 
 ## Called by monsters in other sequences; unused here but keeps the group contract.
 func on_player_caught(_monster: Node) -> void:
-	_die("La máquina te alcanza.", true)
+	_die("Great. It caught you. Remember you can hide.||Say goodbye to your soul.", true)
 
 # ---------------------------------------------------------------------------------------------
 ## Collision view (show_collisions / F3).

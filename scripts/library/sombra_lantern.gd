@@ -81,12 +81,20 @@ static var _beam_material: ShaderMaterial
 @export_range(0.0, 16.0, 0.1) var wall_light_energy := 9.0
 ## Opacity of the visual square beam from the glass to the wall (0 hides it).
 @export_range(0.0, 1.0, 0.01) var beam_opacity := 0.035
+## Final iteration (the `ambience` reference): the warm pool of light around the lantern on the
+## floor and on whoever stands next to it. Short range and no shadows (cheap); it follows the
+## lantern's glow, its blinking and its warning stutter. 0 = none.
+@export_range(0.0, 6.0, 0.05) var pool_energy := 1.5
+@export_range(0.5, 8.0, 0.1) var pool_range := 3.4
+@export var pool_color := Color(1.0, 0.62, 0.3)
 
 var _initial_transform: Transform3D
 var _initial_facing := "BACK"
 var _initial_lit := false
 var _receiver_light: SpotLight3D
 var _square_beam: MeshInstance3D
+var _pool_light: OmniLight3D
+var _stutter := 1.0
 var _blink_clock := 0.0
 var _mechanism_active := false
 var _forced_dark := 0.0
@@ -111,6 +119,24 @@ func _ready() -> void:
 	for shell in _beam_shells():
 		shell.mesh = shell.mesh.duplicate()
 	if uses_real_lighting(): _create_real_lights()
+	if pool_energy > 0.0:
+		_pool_light = get_node_or_null("WarmPool") as OmniLight3D
+		if _pool_light == null:
+			_pool_light = OmniLight3D.new()
+			_pool_light.name = "WarmPool"
+			_pool_light.position = Vector3(0, 0.75, 0)
+			add_child(_pool_light)
+		_pool_light.light_color = pool_color
+		_pool_light.omni_range = pool_range
+		_pool_light.omni_attenuation = 1.6
+		_pool_light.shadow_enabled = false
+		_pool_light.light_specular = 0.6
+		_update_pool()
+
+func _update_pool() -> void:
+	if _pool_light == null: return
+	_pool_light.light_energy = pool_energy * _glow * _stutter
+	_pool_light.visible = _glow > 0.005
 
 func get_light() -> SpotLight3D:
 	return get_node_or_null("LanternLight") as SpotLight3D
@@ -186,6 +212,8 @@ func _flicker(amount: float) -> void:
 	if _receiver_light == null: return
 	var stutter := 1.0
 	if amount > 0.0: stutter = 0.35 + 0.65 * float(sin(_blink_clock * 61.0) > -0.2)
+	_stutter = stutter
+	_update_pool()
 	_receiver_light.light_energy = wall_light_energy * stutter * _glow
 	_receiver_light.visible = _glow > 0.005
 	if _square_beam: _square_beam.set_instance_shader_parameter("opacity", beam_opacity * _glow)

@@ -2,36 +2,68 @@
 
 [ext_resource type="Script" path="res://scripts/audio/music_director.gd" id="1_md"]
 [ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/MÚSICA DE EXPLORACIÓN/EXPLORACION 1.mp3" id="2_explore"]
-[ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/MÚSICA MENÚ/MENU 1.mp3" id="3_menu"]
-[ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/AMBIENTE 3.mp3" id="4_tension"]
-[ext_resource type="AudioStream" path="res://assets/audio/external/ghost_moan.mp3" id="5_souls"]
-[ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/MUSICA DE PERSECUCIÓN/persecucioin.mp3" id="6_chase"]
-[ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/AMBIENTE2.mp3" id="7_dread"]
+[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/fondo_mundoAbierto.mp3" id="3_hub"]
+[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/menu_1.mp3" id="4_menu"]
+[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/creditos.mp3" id="5_credits"]
+[ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/AMBIENTE 3.mp3" id="6_tension"]
+[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/latidos_corazon.mp3" id="7_heart"]
+[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/gritos_almas.mp3" id="8_souls"]
+[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/alerta_enemigo.mp3" id="9_alert"]
+[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/persecucion.mp3" id="10_chase"]
+[ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/AMBIENTE2.mp3" id="11_dread"]
+[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/sala_1.mp3" id="12_s1"]
+[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/sala_2.mp3" id="13_s2"]
+[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/sala_3.mp3" id="14_s3"]
+[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/sala_4.mp3" id="15_s4"]
+[ext_resource type="AudioStream" path="res://assets/audio/soundtrack/puerta.mp3" id="16_door"]
 
 [node name="Music" type="Node"]
 script = ExtResource("1_md")
+default_base = ExtResource("2_explore")
+hub_base = ExtResource("3_hub")
+room_streams = Array[AudioStream]([ExtResource("12_s1"), ExtResource("13_s2"), ExtResource("14_s3"), ExtResource("15_s4")])
+door_hall_stream = ExtResource("16_door")
 
-[node name="Explore" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("2_explore")
+[node name="BaseA" type="AudioStreamPlayer" parent="."]
 bus = &"Music"
 
+[node name="BaseB" type="AudioStreamPlayer" parent="."]
+bus = &"Music"
+
+[node name="RoomA" type="AudioStreamPlayer" parent="."]
+bus = &"Layers"
+
+[node name="RoomB" type="AudioStreamPlayer" parent="."]
+bus = &"Layers"
+
 [node name="Menu" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("3_menu")
+stream = ExtResource("4_menu")
+bus = &"Music"
+
+[node name="Credits" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_credits")
 bus = &"Music"
 
 [node name="Tension" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("4_tension")
+stream = ExtResource("6_tension")
+bus = &"Layers"
+
+[node name="Heartbeat" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_heart")
 bus = &"Layers"
 
 [node name="Souls" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("5_souls")
-pitch_scale = 0.8
+stream = ExtResource("8_souls")
+bus = &"Layers"
+
+[node name="Alert" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("9_alert")
 bus = &"Layers"
 
 [node name="Chase" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("6_chase")
+stream = ExtResource("10_chase")
 bus = &"Layers"
 
 [node name="Dread" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("7_dread")
+stream = ExtResource("11_dread")
 bus = &"Layers"

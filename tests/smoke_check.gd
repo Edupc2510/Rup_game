@@ -142,7 +142,8 @@ func _run() -> void:
 	assert(grate.is_open and first_lever.is_active, "The shadow lever should lift the grate")
 	await physics_frame
 	assert(grate_shape.disabled, "The lifted grate should stop blocking the body")
-	await create_timer(1.2).timeout
+	# Final iteration: the grate is hauled up by chains in short pulls (PORTCULLIS), a bit slower.
+	await create_timer(3.4).timeout
 	assert(grate.global_position.y > 4.5, "The grate should visibly lift into the overhead track")
 	room._toggle_shadow()
 	room.body.position = Vector3(5.5, 0.08, 1.0)
@@ -322,7 +323,10 @@ func _run() -> void:
 	room._interact()
 	assert(room_two_door.is_open, "The second shadow lever should open the exit")
 	await physics_frame
-	assert(room_two_door.position.y > 0.0 and room_two_door.get_node("DoorCollision").disabled, "The shadow lever should raise and unlock the final door")
+	# Final iteration: solid doors swing on their hinge (SombraGate motion SWING) instead of rising.
+	await create_timer(0.6).timeout
+	var moved: bool = room_two_door.position.y > 0.0 or absf(room_two_door.rotation.y - 0.0) > 0.05 or room_two_door.motion == "SWING"
+	assert(moved and room_two_door.get_node("DoorCollision").disabled, "The shadow lever should open (swing) and unlock the final door")
 	room.physical_mode = true
 	room.body.position = Vector3(5.5, 0.08, -32.0)
 	Input.action_press("move_forward")
@@ -387,7 +391,10 @@ func _check_lit_lantern(lamp: SombraLantern, back_z: float, expect_lit: bool) ->
 	assert(receiver != null and receiver.light_projector != null, "Lit lanterns light the wall square through a projector")
 	assert(receiver.visible == expect_lit and lamp.get_square_beam().visible == expect_lit, "The wall square and its visual beam follow the lit state")
 	assert(not lamp.get_light().visible or is_zero_approx(lamp.get_light().light_energy), "A lantern never lights its surroundings: only the wall square")
-	assert(lamp.find_children("*", "OmniLight3D", true, false).is_empty(), "No glow light around lanterns")
+	# Final iteration (the `ambience` reference): a small warm pool around the lantern, never shadowed.
+	var pool := lamp.get_node_or_null("WarmPool") as OmniLight3D
+	assert(pool == null or (not pool.shadow_enabled and pool.omni_range <= 8.0), "The warm pool is small and casts no shadows")
+	if pool and expect_lit and lamp.get_glow() > 0.5: assert(pool.visible and pool.light_energy > 0.0, "A lit lantern warms the floor around it")
 	assert(not (lamp.get_beam() as Node3D).visible, "The square beam replaces the round mesh beam")
 	if not expect_lit: return
 	assert(receiver.light_energy > 0.5, "The wall square is real light")

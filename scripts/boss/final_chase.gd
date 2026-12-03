@@ -9,8 +9,13 @@ extends Node3D
 ##  - within `catch_distance` it takes the body: the room restarts and the giant is placed
 ##    at its room's `restart_points` entry (behind the body), after `restart_delay` seconds;
 ##  - when the body enters `teleport_room` the giant reappears at `teleport_to` (it bursts in
-##    behind the body, the camera never sees it squeeze through a door);
-##  - darkness (shaders/devouring_darkness.gdshader), red light and camera tremor grow as it nears.
+##    behind the body, the camera never sees it squeeze through a door). 0 = never (final
+##    iteration: the chase happens in the room before the portal and ends there);
+##  - when the body reaches `safe_room` (the portal room) the chase ends: `seal_door` closes behind
+##    the body, the giant stops at the threshold, roars and sinks back into the dark. The portal is
+##    a place of arrival, not a place of chase;
+##  - red light, fog and camera tremor grow as it nears. No screen vignette any more (final
+##    iteration): nothing hides the room while running.
 
 @export var monster: NodePath
 @export var route: Array[NodePath] = []
@@ -31,20 +36,33 @@ extends Node3D
 ## Red lights that pulse during the chase.
 @export var red_lights: Array[NodePath] = []
 @export var portal: NodePath
+## Floor hazards (spike rows) hidden under the floor until the chase begins: then they burst up and
+## turn the room into a zigzag run to the exit (final iteration: a longer, harder chase in the room
+## before the portal). They stay up after a death.
+@export var rising_hazards: Array[NodePath] = []
+@export var rise_depth := 0.9
+## Room (1-based) where the chase ends; 0 = it lasts until the portal.
+@export var safe_room := 5
+## Door that closes behind the body when it reaches the safe room.
+@export var seal_door: NodePath
+## Fog of the WorldEnvironment turns toward this colour as the giant nears (lighting, not overlay).
+@export var chase_fog_color := Color(0.5, 0.07, 0.05)
 ## Gates the chase needs open: a room restart closes them again, so they are reopened after a death.
 @export var keep_open: Array[NodePath] = []
 ## Threats switched off for the chase (the core's red windows): kept off after a death too.
 @export var keep_off: Array[NodePath] = []
-@export_multiline var start_message := "La estrella sobrecarga el núcleo. Algo enorme despierta en la oscuridad... ¡Corre hacia el portal!"
+@export_multiline var start_message := "The star overloads the core. Something huge wakes in the dark... Run for the portal!"
 
 var running := false
+## True once the body reached the safe room (the chase is over for good).
+var escaped := false
 var _game: Node
 var _index := 0
 var _hold := 0.0
-var _mat: ShaderMaterial
-var _overlay_layer: CanvasLayer
 var _teleported := false
 var _clock := 0.0
+var _env: Environment
+var _fog_base := Color()
 
 func _ready() -> void:
 	_game = get_parent()
@@ -58,6 +76,13 @@ func _ready() -> void:
 		if l: l.visible = false
 	var portal_node := get_node_or_null(portal)
 	if portal_node and portal_node.has_signal("entered"): portal_node.entered.connect(_on_escaped)
+	for p in rising_hazards:
+		var h := get_node_or_null(p) as Node3D
+		if h == null: continue
+		h.set_meta("rise_to", h.position)
+		h.position.y -= rise_depth
+		h.visible = false
+		h.set("enabled", false)
 
 func begin() -> void:
 	var m := get_node_or_null(monster) as Node3D
@@ -66,9 +91,13 @@ func begin() -> void:
 	var start := (get_node(route[0]) as Node3D).global_position
 	m.global_position = start + Vector3(0, -10.0, 0)
 	m.visible = true
-	_build_overlay()
+	var we := get_tree().current_scene.find_child("WorldEnvironment", true, false) as WorldEnvironment
+	if we and we.environment:
+		_env = we.environment
+		_fog_base = _env.fog_light_color
 	_game.call("_show_message", start_message, 4.5)
 	_game._sfx("death_sting", -2.0)
+	_raise_hazards()
 	for p in red_lights:
 		var l := get_node_or_null(p) as Light3D
 		if l: l.visible = true
@@ -88,7 +117,10 @@ func _process(delta: float) -> void:
 	var m := get_node_or_null(monster) as SombraMonster
 	var body: Node3D = _game.body
 	if m == null or body == null: return
-	if not _teleported and _game.room_index == teleport_room:
+	if safe_room > 0 and _game.room_index >= safe_room and not _game.dying:
+		_reach_safety(m)
+		return
+	if teleport_room > 0 and not _teleported and _game.room_index == teleport_room:
 		_teleported = true
 		_index = teleport_route_index
 		m.global_position = (get_node(teleport_to) as Node3D).global_position
@@ -120,9 +152,7 @@ func _process(delta: float) -> void:
 
 func _update_mood(gap: float) -> void:
 	var close := clampf(1.0 - (gap - catch_distance) / (far_gap * 1.4), 0.0, 1.0)
-	if _mat:
-		_mat.set_shader_parameter("progress", lerpf(0.22, 0.74, close))
-		_mat.set_shader_parameter("red", 0.35 + 0.65 * close)
+	if _env: _env.fog_light_color = _fog_base.lerp(chase_fog_color, 0.25 + 0.45 * close)
 	_game.cinematic_shake = 0.02 + close * 0.09
 	var music := get_node_or_null("/root/Music")
 	if music: music.set_darkness(0.3 + close * 0.6)
@@ -149,6 +179,9 @@ func _on_room_restarted(_index_room: int) -> void:
 	for p in keep_off:
 		var threat := get_node_or_null(p)
 		if threat: threat.set("active", false)
+	for p in rising_hazards:
+		var h := get_node_or_null(p)
+		if h: h.set("enabled", true)
 	for p in keep_open:
 		var gate := get_node_or_null(p)
 		if gate and gate.has_method("open"): gate.call_deferred("open")
@@ -158,20 +191,46 @@ func _on_escaped() -> void:
 	running = false
 	var state := get_node_or_null("/root/GameState")
 	if state: state.chasers = 0
-	if _mat:
-		var tw := create_tween()
-		tw.tween_method(func(v: float) -> void: _mat.set_shader_parameter("progress", v), 0.5, 0.0, 1.0)
-	_game.cinematic_shake = 0.0
+	_calm_down()
 
-func _build_overlay() -> void:
-	if _overlay_layer: return
-	_overlay_layer = CanvasLayer.new()
-	_overlay_layer.layer = 2
-	add_child(_overlay_layer)
-	var rect := ColorRect.new()
-	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_mat = ShaderMaterial.new()
-	_mat.shader = load("res://shaders/devouring_darkness.gdshader")
-	rect.material = _mat
-	_overlay_layer.add_child(rect)
+## The body made it into the portal room: the door slams behind it, the giant stops at the
+## threshold, roars and sinks into the dark. From here on the portal room is safe.
+func _reach_safety(m: SombraMonster) -> void:
+	running = false
+	escaped = true
+	var state := get_node_or_null("/root/GameState")
+	if state: state.chasers = 0
+	var door := get_node_or_null(seal_door)
+	if door:
+		keep_open.erase(seal_door)
+		if door.has_method("close"): door.call("close")
+	_game._sfx("monster_growl", 2.0)
+	_game.cinematic_shake = 0.35
+	for p in red_lights:
+		var l := get_node_or_null(p) as Light3D
+		if l: create_tween().tween_property(l, "light_energy", 0.0, 1.5)
+	_calm_down()
+	var tw := create_tween()
+	tw.tween_interval(1.6)
+	tw.tween_property(m, "global_position:y", m.global_position.y - 14.0, 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func() -> void: m.visible = false)
+
+func _raise_hazards() -> void:
+	var delay := 0.0
+	for p in rising_hazards:
+		var h := get_node_or_null(p) as Node3D
+		if h == null or not h.has_meta("rise_to"): continue
+		h.visible = true
+		var tw := create_tween()
+		tw.tween_interval(delay)
+		tw.tween_property(h, "position", h.get_meta("rise_to") as Vector3, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_callback(func() -> void: h.set("enabled", true))
+		delay += 0.12
+	_game._sfx("column_grind", -2.0)
+
+func _calm_down() -> void:
+	if _env:
+		var tw := create_tween()
+		tw.tween_property(_env, "fog_light_color", _fog_base, 2.5)
+	var t2 := create_tween()
+	t2.tween_property(_game, "cinematic_shake", 0.0, 1.2)

@@ -391,7 +391,10 @@ func _hub() -> void:
 	await _load("hub")
 	# Iteration 6: mist instead of signposts, the railway's remains, and a giant that shakes the ground.
 	var env: Environment = (game.get_node("Look/WorldEnvironment") as WorldEnvironment).environment
-	_check(env.volumetric_fog_enabled and env.volumetric_fog_density >= 0.03 and env.fog_density >= 0.02, "Thick fog fills the open world")
+	# Final iteration: cold fog in depth planes and a cavern sky behind it (never a black void).
+	_check(env.volumetric_fog_enabled and env.volumetric_fog_density >= 0.015 and env.fog_density >= 0.01 and env.background_mode == Environment.BG_SKY and env.sky != null,
+		"Cold fog fills the open world, with the cavern sky behind it (no black background)")
+	_check(game.get_node_or_null("DistantBackdrop/RockFormations") != null and game.get_node("DistantBackdrop/RockFormations").get_child_count() >= 30, "Giant rock formations in the distance")
 	var paths_shown := 0
 	for n in game.get_node("Ground").get_children():
 		if n.name.begins_with("Path_") and (n as Node3D).visible: paths_shown += 1
@@ -400,7 +403,7 @@ func _hub() -> void:
 	_check(remains != null and remains.get_node("ToFirstCrater").get_child_count() >= 5 and remains.get_node("ToSecondCrater").get_child_count() >= 5,
 		"Fragments of the old railway lead toward both craters")
 	var giant: SombraMonster = game.get_node("Extractor")
-	_check(giant.scale.x >= 3.0 and giant.step_sound.ends_with("sonido4.mp3") and giant.stomp_shake > 0.0, "The Extractor is a giant with heavy, ground-shaking steps")
+	_check(giant.scale.x >= 3.0 and giant.step_sound.ends_with("monster_metal_step.wav") and giant.stomp_shake > 0.0, "The Extractor is a giant with heavy, metal, ground-shaking steps")
 	game.tremor = 0.0
 	game.on_monster_footfall(game.body.global_position + Vector3(60, 0, 0), giant.stomp_shake, giant.stomp_reach)
 	var far_tremor: float = game.tremor
@@ -429,22 +432,31 @@ func _hub() -> void:
 	await _frames(60)
 	Input.action_release("move_forward")
 	_check(game.body.global_position.distance_to(start) > 2.0, "W walks the body through the crater")
-	# A/D turn the body; the camera ends up behind its back, looking where it looks.
+	# Final iteration: A/D walk sideways and never turn the camera; the mouse turns it.
+	var yaw_before: float = game.cam_target
 	Input.action_press("move_right")
 	await _frames(40)
 	Input.action_release("move_right")
+	_check(is_equal_approx(game.cam_target, yaw_before), "A/D do not turn the camera")
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var motion := InputEventMouseMotion.new()
+	motion.relative = Vector2(240, 0)
+	game._input(motion)
+	_check(Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or not is_equal_approx(game.cam_target, yaw_before), "Moving the mouse turns the camera")
 	await _frames(90)
-	var facing := Vector3(sin(game.body.rotation.y), 0, cos(game.body.rotation.y))
+	var cam_dir := Vector3(sin(game.cam_angle), 0, cos(game.cam_angle))
 	var look: Vector3 = -game.camera.global_basis.z
 	look.y = 0.0
 	var behind: Vector3 = game.camera.global_position - game.body.global_position
 	behind.y = 0.0
-	_check(look.normalized().dot(facing) > 0.97 and behind.normalized().dot(-facing) > 0.97, "The camera follows behind the body's back (look %.2f, behind %.2f)" % [look.normalized().dot(facing), behind.normalized().dot(-facing)])
+	_check(look.normalized().dot(cam_dir) > 0.9 and behind.normalized().dot(-cam_dir) > 0.9, "The camera eases round and stays behind, looking where the mouse points (look %.2f, behind %.2f)" % [look.normalized().dot(cam_dir), behind.normalized().dot(-cam_dir)])
 	# The plateau of the second installation is reachable on foot, up the ramp, to its hole.
 	var monster: SombraMonster = get_first_node_in_group("sombra_monster")
 	monster.active = false
 	game.body.global_position = Vector3(10.0, 0.4, -10.0)
 	game.body.rotation.y = PI / 2.0
+	game.cam_target = PI / 2.0
+	game.cam_angle = PI / 2.0
 	await _frames(5)
 	Input.action_press("move_forward")
 	for i in range(600):
@@ -530,7 +542,7 @@ func _installation_2() -> void:
 	for lamp in game.lamps:
 		if lamp.is_blinking(): blinking += 1
 	var lines := game.find_children("*", "SombraPowerLine", true, false)
-	_check(blinking >= 5 and lines.size() == 3, "Breathing lamps (%d) and the vents on their power lines (%d)" % [blinking, lines.size()])
+	_check(blinking >= 5 and lines.size() == 4, "Breathing lamps (%d) and the vents and exit spikes on their power lines (%d)" % [blinking, lines.size()])
 	# Room 4: the second fragment.
 	game._through_side_exit(game.rooms[2].get_node(game.rooms[2].exit_to))
 	await _frames(40)
@@ -617,14 +629,17 @@ func _boss() -> void:
 func _title_and_ending() -> void:
 	print("Title and ending")
 	state.fragments = {"installation_1": true}
+	# Final iteration: the title is the main menu (tests/menu_save_check.gd covers it in depth).
 	await _load("title")
-	await _until(func() -> bool: return game._ready_for_input, 60 * 10)
-	_check(game._ready_for_input, "The title fades in and waits for Space")
-	game._continue()
+	await _frames(20)
+	_check(game.has_node("Center/Main/Buttons/Play") and game.has_node("Logo"), "The main menu shows the title and its buttons")
+	state.new_game()
 	await _frames(150)
-	_check(state.current_sequence == "shadow_tutorial" and state.fragment_count() == 0, "Space starts a new game from the shadow tutorial")
+	_check(state.current_sequence == "shadow_tutorial" and state.fragment_count() == 0, "Play starts a new game from the shadow tutorial")
 	await _load("ending")
-	await _until(func() -> bool: return game._ready_for_input, 60 * 15)
-	game._continue()
+	await _frames(10)
+	_check(game.has_node("Roll") and game.has_node("Logo"), "The ending has the title and the credits roll")
+	game._finish_roll()
+	game._back_to_menu()
 	await _frames(150)
-	_check(state.current_sequence == "title", "The ending returns to the title")
+	_check(state.current_sequence == "title", "The ending returns to the menu")

@@ -1,6 +1,22 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/game/story_card.gd" id="1_card"]
+[ext_resource type="Script" path="res://scripts/ui/ending_credits.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://art/Title/IMG_1137.PNG" id="2_logo"]
+[ext_resource type="FontFile" path="res://assets/fonts/IMFeENsc28P.ttf" id="3_sc"]
+[ext_resource type="FontFile" path="res://assets/fonts/IMFeENit28P.ttf" id="4_it"]
+[ext_resource type="Shader" path="res://shaders/menu_backdrop.gdshader" id="5_bg"]
+
+[sub_resource type="ShaderMaterial" id="Dawn"]
+shader = ExtResource("5_bg")
+shader_parameter/top_color = Color(0.05, 0.06, 0.09, 1)
+shader_parameter/horizon_color = Color(0.32, 0.34, 0.4, 1)
+shader_parameter/fog_color = Color(0.62, 0.62, 0.66, 1)
+shader_parameter/lantern_position = Vector2(0.5, 0.62)
+shader_parameter/lantern_strength = 0.9
+
+[sub_resource type="AtlasTexture" id="LogoCrop"]
+atlas = ExtResource("2_logo")
+region = Rect2(391, 303, 2029, 1075)
 
 [node name="Ending" type="Control"]
 layout_mode = 3
@@ -9,13 +25,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_card")
-next_sequence = "title"
-fade_step = 1.8
-pulse_label = NodePath("Prompt")
-music_key = "portal_open"
+script = ExtResource("1_script")
 
 [node name="Background" type="ColorRect" parent="."]
+material = SubResource("Dawn")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,59 +36,232 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.02, 0.022, 0.03, 1)
 
-[node name="Line1" type="Label" parent="."]
+[node name="Shade" type="ColorRect" parent="."]
 layout_mode = 1
-anchor_top = 0.22
+anchors_preset = 15
 anchor_right = 1.0
-anchor_bottom = 0.3
-theme_override_colors/font_color = Color(0.86, 0.8, 0.68, 1)
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="Lines" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.15
+anchor_top = 0.25
+anchor_right = 0.85
+anchor_bottom = 0.75
+theme_override_constants/separation = 34
+alignment = 1
+
+[node name="Line1" type="Label" parent="Lines"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_it")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.9, 0.88, 0.84, 1)
+text = "The star found its light, and the machine was left without a shadow."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Line2" type="Label" parent="Lines"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_it")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.9, 0.88, 0.84, 1)
+text = "Through the portal comes a brightness no one down here remembered."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Line3" type="Label" parent="Lines"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_it")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.9, 0.88, 0.84, 1)
+text = "A cloth body and its shadow cross it together."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Logo" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.25
+anchor_top = 0.2
+anchor_right = 0.75
+anchor_bottom = 0.75
+mouse_filter = 2
+texture = SubResource("LogoCrop")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Roll" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.2
+anchor_right = 0.8
+offset_top = 800.0
+offset_bottom = 1700.0
+theme_override_constants/separation = 14
+
+[node name="H_Game" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_sc")
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(1, 0.78, 0.5, 1)
+text = "RUP"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Team" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.78, 0.8, 0.85, 1)
+text = "Made by the SOMBRA team"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="TeamNames" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_it")
 theme_override_font_sizes/font_size = 22
-text = "La estrella encontró su luz y la máquina se quedó sin sombra."
+theme_override_colors/font_color = Color(0.55, 0.58, 0.65, 1)
+text = "[Team names to be added]"
 horizontal_alignment = 1
-vertical_alignment = 1
+autowrap_mode = 3
 
-[node name="Line2" type="Label" parent="."]
-layout_mode = 1
-anchor_top = 0.3
-anchor_right = 1.0
-anchor_bottom = 0.38
-theme_override_colors/font_color = Color(0.86, 0.8, 0.68, 1)
+[node name="Gap1" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.55, 0.58, 0.65, 1)
+text = " "
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="H_Music" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_sc")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.78, 0.5, 1)
+text = "Music and sound"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Music" type="Label" parent="Roll"]
+layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = "Por el portal entra una claridad que nadie aquí abajo recordaba."
+theme_override_colors/font_color = Color(0.78, 0.8, 0.85, 1)
+text = "Original soundtrack: the SOMBRA team"
 horizontal_alignment = 1
-vertical_alignment = 1
+autowrap_mode = 3
 
-[node name="Line3" type="Label" parent="."]
-layout_mode = 1
-anchor_top = 0.38
-anchor_right = 1.0
-anchor_bottom = 0.46
-theme_override_colors/font_color = Color(0.86, 0.8, 0.68, 1)
+[node name="Sounds" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.55, 0.58, 0.65, 1)
+text = "Additional sounds: qubodup and umplix (OpenGameArt, CC0)"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Gap2" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.55, 0.58, 0.65, 1)
+text = " "
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="H_Art" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_sc")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.78, 0.5, 1)
+text = "Art and assets"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Art1" type="Label" parent="Roll"]
+layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = "Un cuerpo de tela y su sombra la cruzan juntos."
+theme_override_colors/font_color = Color(0.78, 0.8, 0.85, 1)
+text = "3D models and textures: Poly Haven (CC0)"
 horizontal_alignment = 1
-vertical_alignment = 1
+autowrap_mode = 3
 
-[node name="TheEnd" type="Label" parent="."]
-layout_mode = 1
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.64
-theme_override_colors/font_color = Color(0.95, 0.88, 0.7, 1)
-theme_override_font_sizes/font_size = 64
-text = "S O M B R A"
+[node name="Art2" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.78, 0.8, 0.85, 1)
+text = "Textures: ambientCG (CC0)"
 horizontal_alignment = 1
-vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Art3" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.55, 0.58, 0.65, 1)
+text = "Visual effects: Brackeys VFX Bundle, with textures by Picster, Kenney, Thomas Iché and CodeManu (CC0)"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Art4" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.55, 0.58, 0.65, 1)
+text = "Typeface: IM FELL English by Igino Marini (SIL Open Font License 1.1)"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Gap3" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.55, 0.58, 0.65, 1)
+text = " "
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="H_Tools" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_sc")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.78, 0.5, 1)
+text = "Made with"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Engine" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.78, 0.8, 0.85, 1)
+text = "Godot Engine (MIT License)"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Gap4" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.55, 0.58, 0.65, 1)
+text = " "
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Thanks" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_it")
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(1, 0.78, 0.5, 1)
+text = "Thank you for playing"
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Prompt" type="Label" parent="."]
 layout_mode = 1
-anchor_top = 0.76
+anchors_preset = -1
+anchor_top = 0.86
 anchor_right = 1.0
-anchor_bottom = 0.82
-theme_override_colors/font_color = Color(0.62, 0.6, 0.56, 1)
-theme_override_font_sizes/font_size = 15
-text = "GRACIAS POR JUGAR · PULSA ESPACIO"
+anchor_bottom = 0.92
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.75, 0.76, 0.8, 1)
+text = "THANK YOU FOR PLAYING · PRESS SPACE"
 horizontal_alignment = 1
-vertical_alignment = 1

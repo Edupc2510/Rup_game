@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/sombra_hazard.gd" id="1_hazard"]
+[ext_resource type="PackedScene" path="res://assets/models/industrial/spike_strip.glb" id="2_strip"]
+[ext_resource type="Material" path="res://materials/pbr/flaking_rust.tres" id="3_rust"]
+
+[sub_resource type="BoxMesh" id="BaseMesh"]
+size = Vector3(2.1, 0.08, 0.7)
+
+[node name="FloorSpikes" type="Node3D"]
+script = ExtResource("1_hazard")
+size = Vector3(2, 0.7, 0.6)
+warning_time = 0.7
+death_message = "Isn't it obvious that spikes kill you?||Let that be the last time you fall for this.||J – U – M – P"
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+material_override = ExtResource("3_rust")
+mesh = SubResource("BaseMesh")
+
+[node name="ActiveVisual" type="Node3D" parent="."]
+
+[node name="Row" parent="ActiveVisual" instance=ExtResource("2_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.14)
+
+[node name="Row2" parent="ActiveVisual" instance=ExtResource("2_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.05, 0.14)
+
+[node name="WarningVisual" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.35, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Row" parent="WarningVisual" instance=ExtResource("2_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.14)
+
+[node name="Row2" parent="WarningVisual" instance=ExtResource("2_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.05, 0.14)

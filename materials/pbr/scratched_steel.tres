@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/Metal020/Metal020_2K-JPG_Color.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/Metal020/Metal020_2K-JPG_NormalGL.jpg" id="2_normal"]
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/Metal020/Metal020_2K-JPG_Roughness.jpg" id="3_rough"]
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/Metal020/Metal020_2K-JPG_Metalness.jpg" id="4_metal"]
+
+[resource]
+resource_name = "scratched_steel"
+albedo_color = Color(0.62, 0.62, 0.64, 1)
+albedo_texture = ExtResource("1_albedo")
+metallic = 1.0
+metallic_texture = ExtResource("4_metal")
+roughness_texture = ExtResource("3_rough")
+normal_enabled = true
+normal_scale = 1.0
+normal_texture = ExtResource("2_normal")
+uv1_scale = Vector3(1.0, 1.0, 1.0)
+uv1_triplanar = true
+uv1_world_triplanar = false
+texture_filter = 5

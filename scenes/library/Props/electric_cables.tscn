@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/polyhaven/models/modular_electric_cables/modular_electric_cables_1k.gltf" id="1_model"]
+
+[node name="ElectricCables" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]

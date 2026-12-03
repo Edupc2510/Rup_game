@@ -62,8 +62,12 @@ float light_at(vec3 p) {
 	float best = 0.0;
 	for (int i = 0; i < zone_count; i++) {
 		vec4 z = zones[i];
-		float inside = min(min(u - z.x, z.y - u), min(p.y - z.z, z.w - p.y));
-		best = max(best, smoothstep(-0.02, feather, inside) * zone_strength[i]);
+		// The bottom of a lit area is where the wall meets the floor (or a ledge): a hard edge, so
+		// feet and crate silhouettes touch the ground. Sides and top keep the soft light falloff
+		// (final iteration: no pale band between the figure's feet and the floor).
+		float inside = min(min(u - z.x, z.y - u), z.w - p.y);
+		float floor_edge = step(z.z - 0.04, p.y);
+		best = max(best, smoothstep(-0.02, feather, inside) * floor_edge * zone_strength[i]);
 	}
 	return best;
 }

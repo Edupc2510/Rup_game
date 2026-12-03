@@ -3,21 +3,18 @@
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_bqcq1"]
 [ext_resource type="Script" path="res://scripts/library/sombra_room.gd" id="2_rlrlr"]
 [ext_resource type="PackedScene" path="res://scenes/library/Environment/stone_floor.tscn" id="3_yqhoj"]
-[ext_resource type="Material" path="res://materials/pbr/damaged_concrete.tres" id="4_njh1n"]
-[ext_resource type="Material" path="res://materials/pbr/rusted_metal.tres" id="5_ix0g7"]
-[ext_resource type="Material" path="res://materials/pbr/stained_concrete_floor.tres" id="6_orfws"]
+[ext_resource type="Material" path="res://materials/pbr/riveted_metal_plates.tres" id="4_njh1n"]
+[ext_resource type="Material" path="res://materials/pbr/flaking_rust.tres" id="5_ix0g7"]
+[ext_resource type="Material" path="res://materials/pbr/worn_metal_floor.tres" id="6_orfws"]
 [ext_resource type="PackedScene" path="res://scenes/library/Environment/stone_floor_connector.tscn" id="6_xriw5"]
 [ext_resource type="PackedScene" path="res://scenes/library/Props/dust_motes.tscn" id="7_r6me3"]
 [ext_resource type="PackedScene" path="res://scenes/library/Enemy/extractor.tscn" id="8_od8lf"]
-[ext_resource type="Script" path="res://scripts/library/sombra_lantern.gd" id="8_r2hpe"]
 [ext_resource type="PackedScene" path="res://scenes/library/Gates/sealed_door.tscn" id="10_v2roq"]
 [ext_resource type="PackedScene" path="res://scenes/library/Static_Lanterns/static_lantern.tscn" id="12_orfws"]
-[ext_resource type="Script" path="res://scripts/library/sombra_movable_box.gd" id="12_sgccp"]
 [ext_resource type="Texture2D" path="res://assets/generated/level_texture_000.png" id="14_sgccp"]
 [ext_resource type="Script" path="res://scripts/library/sombra_see_through.gd" id="14_ucyb2"]
 [ext_resource type="Texture2D" path="res://assets/generated/level_texture_001.png" id="15_ucyb2"]
 [ext_resource type="PackedScene" path="res://scenes/library/Movable_Boxes/movable_crate.tscn" id="16_o6u1s"]
-[ext_resource type="Script" path="res://scripts/library/sombra_lever.gd" id="17_o6u1s"]
 [ext_resource type="Script" path="res://scripts/library/sombra_gate.gd" id="18_qsl1u"]
 [ext_resource type="PackedScene" path="res://scenes/library/Movable_Boxes/movable_crate_tall.tscn" id="18_tllly"]
 [ext_resource type="PackedScene" path="res://scenes/library/Levers/lever_tower.tscn" id="19_4yd6o"]
@@ -29,17 +26,16 @@
 [ext_resource type="PackedScene" path="res://scenes/library/Props/caged_hanging_fixture.tscn" id="23_x56gm"]
 [ext_resource type="PackedScene" path="res://scenes/library/Industrial/kit_machine_press.tscn" id="25_576m6"]
 [ext_resource type="PackedScene" path="res://scenes/library/Industrial/kit_boiler_tank.tscn" id="26_j8kds"]
-[ext_resource type="Script" path="res://scripts/library/model_skin.gd" id="26_ofkmv"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/npc_05_what_remains.tscn" id="26_r6me3"]
 [ext_resource type="PackedScene" path="res://scenes/library/Tutorial/hint_note.tscn" id="27_nd4af"]
+[ext_resource type="Script" path="res://scripts/library/sombra_wall_ink.gd" id="27_od8lf"]
 [ext_resource type="Script" path="res://scripts/fx/sombra_presence.gd" id="28_sdg6y"]
 [ext_resource type="Texture2D" path="res://assets/hints/hint_noise.png" id="29_m0va3"]
-[ext_resource type="Script" path="res://scripts/library/sombra_hint_trigger.gd" id="30_ldp2r"]
 [ext_resource type="PackedScene" path="res://scenes/library/Environment/iron_railing.tscn" id="30_xvtek"]
 [ext_resource type="PackedScene" path="res://scenes/library/Industrial/kit_girder_truss.tscn" id="31_don0t"]
 [ext_resource type="Texture2D" path="res://assets/hints/hint_danger.png" id="31_npnip"]
 [ext_resource type="PackedScene" path="res://scenes/library/Props/hanging_lamp.tscn" id="32_q6i4o"]
 [ext_resource type="PackedScene" path="res://scenes/library/Industrial/kit_pipe_rack.tscn" id="33_8bvfg"]
-[ext_resource type="Script" path="res://scripts/library/sombra_pressure_plate.gd" id="33_meb3f"]
 [ext_resource type="Script" path="res://scripts/library/sombra_hazard.gd" id="34_576m6"]
 [ext_resource type="PackedScene" path="res://scenes/library/Environment/wall_grime_decal.tscn" id="34_g3guf"]
 [ext_resource type="PackedScene" path="res://scenes/library/Industrial/kit_control_cabinet.tscn" id="35_xh3r3"]
@@ -52,7 +48,6 @@
 [ext_resource type="PackedScene" path="res://scenes/library/Hiding/locker.tscn" id="41_3d0is"]
 [ext_resource type="Material" path="res://materials/pbr/cave_stone.tres" id="41_pabk8"]
 [ext_resource type="ArrayMesh" path="res://assets/models/cave/meshes/rock_slab.res" id="42_4sxbn"]
-[ext_resource type="Script" path="res://scripts/library/sombra_hide_spot.gd" id="42_s0q3s"]
 [ext_resource type="PackedScene" path="res://scenes/library/Characters/soul_npc.tscn" id="43_bqcq1"]
 [ext_resource type="PackedScene" path="res://scenes/library/Props/oil_tin.tscn" id="43_jaeg4"]
 [ext_resource type="Texture2D" path="res://assets/hints/hint_hide.png" id="44_m0va3"]
@@ -60,6 +55,7 @@
 [ext_resource type="PackedScene" path="res://scenes/library/World/star_socket.tscn" id="46_lngjb"]
 [ext_resource type="Script" path="res://scripts/boss/final_chase.gd" id="47_rlrlr"]
 [ext_resource type="PackedScene" path="res://scenes/library/Vehicles/abandoned_truck.tscn" id="48_ypxni"]
+[ext_resource type="PackedScene" path="res://scenes/library/Hazards/floor_spikes.tscn" id="49_xriw5"]
 [ext_resource type="Script" path="res://scripts/boss/boss_director.gd" id="50_2ib35"]
 [ext_resource type="Environment" path="res://materials/environment/interior_environment.tres" id="51_nyfob"]
 [ext_resource type="PackedScene" path="res://scenes/library/Environment/cinematic_overlay.tscn" id="52_tlcew"]
@@ -2105,7 +2101,7 @@ show_start_screen = false
 [node name="01_LaAntesala" type="Node3D" parent="Rooms" unique_id=1680870420]
 script = ExtResource("2_rlrlr")
 spawn_offset = Vector3(-8, 0.08, 7.4)
-enter_message = "La antesala del núcleo. El suelo se ha hundido al fondo; abajo, algo brilla en rojo."
+enter_message = "The core's antechamber. The floor has caved in at the back; below, something glows red."
 camera_mode = "FRONT"
 exit_side = "RIGHT"
 exit_to = NodePath("../02_LaSalaDeBombas/Entrada/Entry")
@@ -2178,13 +2174,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 10.4)
 [node name="Shape" type="CollisionShape3D" parent="Rooms/01_LaAntesala/FrontCameraBoundary" unique_id=710579589]
 shape = SubResource("BoxShape3D_j8kds")
 
-[node name="DustMotes" type="GPUParticles3D" parent="Rooms/01_LaAntesala" unique_id=1375840444 instance=ExtResource("7_r6me3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
-cast_shadow = 0
-amount = 450
-lifetime = 18.0
-preprocess = 18.0
-visibility_aabb = AABB(-11, -5, -11, 22, 10, 22)
+[node name="DustMotes" parent="Rooms/01_LaAntesala" unique_id=1375840444 instance=ExtResource("7_r6me3")]
 process_material = SubResource("Motion")
 draw_pass_1 = SubResource("MoteMesh")
 
@@ -2473,58 +2463,51 @@ omni_range = 11.0
 
 [node name="Puzzle" type="Node3D" parent="Rooms/01_LaAntesala" unique_id=1144773145]
 
-[node name="Linterna" type="StaticBody3D" parent="Rooms/01_LaAntesala/Puzzle" unique_id=1213052434 instance=ExtResource("12_orfws")]
+[node name="Linterna" parent="Rooms/01_LaAntesala/Puzzle" unique_id=1213052434 instance=ExtResource("12_orfws")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.05, 3)
-script = ExtResource("8_r2hpe")
 facing = "RIGHT"
 light_size = 10.0
 ember_lit_material = SubResource("Ember_Lit")
 ember_unlit_material = SubResource("StandardMaterial3D_nonam")
 
-[node name="CajaFija" type="StaticBody3D" parent="Rooms/01_LaAntesala/Puzzle" unique_id=1555366037 instance=ExtResource("16_o6u1s")]
+[node name="CajaFija" parent="Rooms/01_LaAntesala/Puzzle" unique_id=1555366037 instance=ExtResource("16_o6u1s")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0, 3.4)
-script = ExtResource("12_sgccp")
 pushable = false
 
-[node name="CajaAlta" type="StaticBody3D" parent="Rooms/01_LaAntesala/Puzzle" unique_id=1334241577 instance=ExtResource("18_tllly")]
+[node name="CajaAlta" parent="Rooms/01_LaAntesala/Puzzle" unique_id=1334241577 instance=ExtResource("18_tllly")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 1.6)
-script = ExtResource("12_sgccp")
 
 [node name="SeeThrough" type="Node3D" parent="Rooms/01_LaAntesala/Puzzle/CajaAlta" unique_id=1109880088]
 script = ExtResource("14_ucyb2")
 affect_parent = true
 
-[node name="Palanca_Post" type="StaticBody3D" parent="Rooms/01_LaAntesala/Puzzle" unique_id=2068752068 instance=ExtResource("19_4yd6o")]
+[node name="Palanca_Post" parent="Rooms/01_LaAntesala/Puzzle" unique_id=2068752068 instance=ExtResource("19_4yd6o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, 0)
-script = ExtResource("12_sgccp")
-pushable = false
-solid_shadow = false
 
-[node name="Palanca" type="Node3D" parent="Rooms/01_LaAntesala/Puzzle" unique_id=857853257 instance=ExtResource("20_x56gm")]
+[node name="Palanca" parent="Rooms/01_LaAntesala/Puzzle" unique_id=857853257 instance=ExtResource("20_x56gm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 3.9, 0)
-script = ExtResource("17_o6u1s")
 targets = Array[NodePath]([NodePath("../../Puerta")])
-projected = true
 projected_wall = "RIGHT"
-activation_message = "La puerta enrejada sube. Algo, abajo, se mueve."
+activation_message = "The barred door rises. Something below is moving."
 
 [node name="Puerta" type="StaticBody3D" parent="Rooms/01_LaAntesala" unique_id=873942961]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9.95, 0, -6.4)
 script = ExtResource("18_qsl1u")
 open_offset = Vector3(0, 3.4, 0)
+open_duration = 1.3
+motion = "SWING"
 
 [node name="Shape" type="CollisionShape3D" parent="Rooms/01_LaAntesala/Puerta" unique_id=740934398]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 shape = SubResource("BoxShape3D_ykpqf")
 
-[node name="Bars" type="StaticBody3D" parent="Rooms/01_LaAntesala/Puerta" unique_id=645511778 instance=ExtResource("19_tllly")]
+[node name="Bars" parent="Rooms/01_LaAntesala/Puerta" unique_id=645511778 instance=ExtResource("19_tllly")]
 transform = Transform3D(0.85, 0, 0, 0, 0.5, 0, 0, 0, 1, 0, 1.6, 0)
 
 [node name="Ojos" type="Node3D" parent="Rooms/01_LaAntesala" unique_id=1935706243]
 
-[node name="Ojo_1" type="Node3D" parent="Rooms/01_LaAntesala/Ojos" unique_id=292742792 instance=ExtResource("20_4yd6o")]
+[node name="Ojo_1" parent="Rooms/01_LaAntesala/Ojos" unique_id=292742792 instance=ExtResource("20_4yd6o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 4.4, 3)
-script = ExtResource("22_ldp2r")
 radius = 2.0
 exposure_time = 0.9
 on_detect = "CATCH"
@@ -2611,9 +2594,8 @@ transform = Transform3D(1, 0, 0, 0, 0.34202015, -0.9396926, 0, 0.9396926, 0.3420
 material_override = SubResource("StandardMaterial3D_tivj8")
 mesh = SubResource("CylinderMesh_qna5p")
 
-[node name="Ojo_2" type="Node3D" parent="Rooms/01_LaAntesala/Ojos" unique_id=1964142009 instance=ExtResource("20_4yd6o")]
+[node name="Ojo_2" parent="Rooms/01_LaAntesala/Ojos" unique_id=1964142009 instance=ExtResource("20_4yd6o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 4.4, -3.6)
-script = ExtResource("22_ldp2r")
 radius = 2.0
 exposure_time = 0.9
 on_detect = "CATCH"
@@ -2788,9 +2770,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.1, -6.3999996)
 [node name="Shape" type="CollisionShape3D" parent="Rooms/01_LaAntesala/Salida/CorridorEndCollision" unique_id=1619999691]
 shape = SubResource("BoxShape3D_ye4lt")
 
-[node name="FarDoor" type="StaticBody3D" parent="Rooms/01_LaAntesala/Salida" unique_id=338211854 instance=ExtResource("10_v2roq")]
+[node name="FarDoor" parent="Rooms/01_LaAntesala/Salida" unique_id=338211854 instance=ExtResource("10_v2roq")]
 transform = Transform3D(-2.6226834e-08, 0, -1, 0, 0.8, 0, 0.6, 0, -4.371139e-08, 15.7, 0, -6.3999996)
-script = ExtResource("18_qsl1u")
 
 [node name="FramePost_A" type="MeshInstance3D" parent="Rooms/01_LaAntesala/Salida" unique_id=124742007]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 1.725, -7.45)
@@ -2822,7 +2803,7 @@ transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 12.7
 material_override = ExtResource("5_ix0g7")
 mesh = SubResource("CylinderMesh_amdfp")
 
-[node name="DoorLamp" type="Node3D" parent="Rooms/01_LaAntesala/Salida" unique_id=1669081620 instance=ExtResource("23_x56gm")]
+[node name="DoorLamp" parent="Rooms/01_LaAntesala/Salida" unique_id=1669081620 instance=ExtResource("23_x56gm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3, 4.3, -6.3999996)
 
 [node name="DoorLampGlow" type="OmniLight3D" parent="Rooms/01_LaAntesala/Salida" unique_id=1992476697]
@@ -2905,41 +2886,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.72, 5, -9.72)
 material_override = ExtResource("5_ix0g7")
 mesh = SubResource("BoxMesh_01u1n")
 
-[node name="Truss_-6" type="Node3D" parent="Rooms/01_LaAntesala/Dressing" unique_id=2052201146 instance=ExtResource("31_don0t")]
+[node name="Truss_-6" parent="Rooms/01_LaAntesala/Dressing" unique_id=2052201146 instance=ExtResource("31_don0t")]
 transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -6)
-script = ExtResource("26_ofkmv")
 
-[node name="Truss_1" type="Node3D" parent="Rooms/01_LaAntesala/Dressing" unique_id=1528592852 instance=ExtResource("31_don0t")]
+[node name="Truss_1" parent="Rooms/01_LaAntesala/Dressing" unique_id=1528592852 instance=ExtResource("31_don0t")]
 transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 1)
-script = ExtResource("26_ofkmv")
 
-[node name="PipeRackLeft" type="Node3D" parent="Rooms/01_LaAntesala/Dressing" unique_id=1812727140 instance=ExtResource("33_8bvfg")]
+[node name="PipeRackLeft" parent="Rooms/01_LaAntesala/Dressing" unique_id=1812727140 instance=ExtResource("33_8bvfg")]
 transform = Transform3D(-8.742278e-08, 0, 1, 0, 1, 0, -2, 0, -4.371139e-08, -9.75, 8.4, 1)
-script = ExtResource("26_ofkmv")
 
-[node name="BackGrime_0" type="Decal" parent="Rooms/01_LaAntesala/Dressing" unique_id=1796760820 instance=ExtResource("34_g3guf")]
+[node name="BackGrime_0" parent="Rooms/01_LaAntesala/Dressing" unique_id=1796760820 instance=ExtResource("34_g3guf")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -6, 0.8, -10)
-size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
-upper_fade = 0.2
-lower_fade = 0.2
-cull_mask = 1
 
-[node name="BackGrime_1" type="Decal" parent="Rooms/01_LaAntesala/Dressing" unique_id=1214504056 instance=ExtResource("34_g3guf")]
+[node name="BackGrime_1" parent="Rooms/01_LaAntesala/Dressing" unique_id=1214504056 instance=ExtResource("34_g3guf")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.8, -10)
-size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
-upper_fade = 0.2
-lower_fade = 0.2
-cull_mask = 1
 
-[node name="BackGrime_2" type="Decal" parent="Rooms/01_LaAntesala/Dressing" unique_id=1851825087 instance=ExtResource("34_g3guf")]
+[node name="BackGrime_2" parent="Rooms/01_LaAntesala/Dressing" unique_id=1851825087 instance=ExtResource("34_g3guf")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 6, 0.8, -10)
-size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
-upper_fade = 0.2
-lower_fade = 0.2
-cull_mask = 1
 
 [node name="AlarmCage_0" type="MeshInstance3D" parent="Rooms/01_LaAntesala/Dressing" unique_id=666691169]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 7.6, -9.7)
@@ -2996,20 +2962,28 @@ light_color = Color(0.55, 0.6, 0.72, 1)
 light_energy = 0.9
 omni_range = 18.0
 
-[node name="Hint_cover" type="Node3D" parent="Rooms/01_LaAntesala" unique_id=200809056 instance=ExtResource("27_nd4af")]
+[node name="Hint_cover" parent="Rooms/01_LaAntesala" unique_id=200809056 instance=ExtResource("27_nd4af")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0, 5.2)
-script = ExtResource("30_ldp2r")
 hint_id = "cover"
 drawing = ExtResource("31_npnip")
-caption = "Antes de pasar a la sombra, deja el cuerpo donde no llegue la luz roja."
+caption = "Before switching to the shadow, leave the body where the red light can't reach it."
 radius = 2.4
 learned_action = ""
+
+[node name="WallInk_Linterna" type="MeshInstance3D" parent="Rooms/01_LaAntesala" unique_id=487112868]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.93, 8.4, 0)
+script = ExtResource("27_od8lf")
+width = 11.0
+opacity = 0.45
+
+[node name="NPC_05_WhatRemains" parent="Rooms/01_LaAntesala" unique_id=178714961 instance=ExtResource("26_r6me3")]
+transform = Transform3D(-0.8660254, 0, -0.49999997, 0, 1, 0, 0.49999997, 0, -0.8660254, -6.6, 0, 8.3)
 
 [node name="02_LaSalaDeBombas" type="Node3D" parent="Rooms" unique_id=1314239137]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
 script = ExtResource("2_rlrlr")
 spawn_offset = Vector3(-8.6, 0.08, 6.2)
-enter_message = "Sus ventanas rojas se encienden por turnos. Detrás de la pared, pasos."
+enter_message = "Its red windows light up in turns. Behind the wall, footsteps."
 camera_mode = "FRONT"
 exit_side = "RIGHT"
 exit_to = NodePath("../03_LaGaleria/Entrada/Entry")
@@ -3064,13 +3038,7 @@ mesh = SubResource("BoxMesh_3jnio")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="DustMotes" type="GPUParticles3D" parent="Rooms/02_LaSalaDeBombas" unique_id=887340741 instance=ExtResource("7_r6me3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
-cast_shadow = 0
-amount = 450
-lifetime = 18.0
-preprocess = 18.0
-visibility_aabb = AABB(-11, -5, -11, 22, 10, 22)
+[node name="DustMotes" parent="Rooms/02_LaSalaDeBombas" unique_id=887340741 instance=ExtResource("7_r6me3")]
 process_material = SubResource("Motion")
 draw_pass_1 = SubResource("MoteMesh")
 
@@ -3350,53 +3318,43 @@ omni_range = 12.0
 
 [node name="Puzzle" type="Node3D" parent="Rooms/02_LaSalaDeBombas" unique_id=1290211957]
 
-[node name="LinternaIzquierda" type="StaticBody3D" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=754351338 instance=ExtResource("12_orfws")]
+[node name="LinternaIzquierda" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=754351338 instance=ExtResource("12_orfws")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.05, -1)
-script = ExtResource("8_r2hpe")
 facing = "LEFT"
 light_size = 10.0
 ember_lit_material = SubResource("Ember_Lit")
 ember_unlit_material = SubResource("StandardMaterial3D_nonam")
 
-[node name="BloqueBajo" type="StaticBody3D" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=1137529203 instance=ExtResource("16_o6u1s")]
+[node name="BloqueBajo" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=1137529203 instance=ExtResource("16_o6u1s")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.1, 0, 0)
-script = ExtResource("12_sgccp")
 pushable = false
 
-[node name="BloqueAlto" type="StaticBody3D" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=690530169 instance=ExtResource("18_tllly")]
+[node name="BloqueAlto" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=690530169 instance=ExtResource("18_tllly")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.1, 0, -1.8)
-script = ExtResource("12_sgccp")
 pushable = false
 
 [node name="SeeThrough" type="Node3D" parent="Rooms/02_LaSalaDeBombas/Puzzle/BloqueAlto" unique_id=891517580]
 script = ExtResource("14_ucyb2")
 affect_parent = true
 
-[node name="PalancaA_Post" type="StaticBody3D" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=766694273 instance=ExtResource("19_4yd6o")]
+[node name="PalancaA_Post" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=766694273 instance=ExtResource("19_4yd6o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -3.3)
-script = ExtResource("12_sgccp")
-pushable = false
-solid_shadow = false
 
-[node name="PalancaA" type="Node3D" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=1161879605 instance=ExtResource("20_x56gm")]
+[node name="PalancaA" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=1161879605 instance=ExtResource("20_x56gm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 3.9, -3.3)
-script = ExtResource("17_o6u1s")
 targets = Array[NodePath]([NodePath("../../Puerta")])
-projected = true
 projected_wall = "LEFT"
-activation_message = "Una palanca. Falta la otra."
+activation_message = "One lever. One more to go."
 
-[node name="LinternaFondo" type="StaticBody3D" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=196061250 instance=ExtResource("12_orfws")]
+[node name="LinternaFondo" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=196061250 instance=ExtResource("12_orfws")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.05, -4)
-script = ExtResource("8_r2hpe")
 interaction = 0
 light_size = 8.0
 ember_lit_material = SubResource("Ember_Lit")
 ember_unlit_material = SubResource("StandardMaterial3D_nonam")
 
-[node name="Placa" type="Node3D" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=4399128 instance=ExtResource("37_t5erp")]
+[node name="Placa" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=4399128 instance=ExtResource("37_t5erp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -8.4)
-script = ExtResource("33_meb3f")
 targets = Array[NodePath]([NodePath("../LinternaFondo")])
 
 [node name="Pinchos" type="Node3D" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=851974485]
@@ -3408,35 +3366,31 @@ affects_shadow = true
 shadow_teeth = 7
 show_danger_zone = false
 
-[node name="Caja" type="StaticBody3D" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=1555798124 instance=ExtResource("16_o6u1s")]
+[node name="Caja" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=1555798124 instance=ExtResource("16_o6u1s")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -2.2)
-script = ExtResource("12_sgccp")
 
-[node name="PalancaB_Post" type="StaticBody3D" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=388083274 instance=ExtResource("36_y2mx5")]
+[node name="PalancaB_Post" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=388083274 instance=ExtResource("36_y2mx5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, -8.6)
-script = ExtResource("12_sgccp")
-pushable = false
-solid_shadow = false
 
-[node name="PalancaB" type="Node3D" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=371792109 instance=ExtResource("20_x56gm")]
+[node name="PalancaB" parent="Rooms/02_LaSalaDeBombas/Puzzle" unique_id=371792109 instance=ExtResource("20_x56gm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.9, -8.6)
-script = ExtResource("17_o6u1s")
 targets = Array[NodePath]([NodePath("../../Puerta")])
-projected = true
 projected_wall = "BACK"
-activation_message = "Una palanca. Falta la otra."
+activation_message = "One lever. One more to go."
 
 [node name="Puerta" type="StaticBody3D" parent="Rooms/02_LaSalaDeBombas" unique_id=1847593031]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9.95, 0, -6.4)
 script = ExtResource("18_qsl1u")
 open_offset = Vector3(0, 3.4, 0)
+open_duration = 1.3
+motion = "SWING"
 required_inputs = 2
 
 [node name="Shape" type="CollisionShape3D" parent="Rooms/02_LaSalaDeBombas/Puerta" unique_id=1297255593]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 shape = SubResource("BoxShape3D_sh4nv")
 
-[node name="Bars" type="StaticBody3D" parent="Rooms/02_LaSalaDeBombas/Puerta" unique_id=1419924919 instance=ExtResource("19_tllly")]
+[node name="Bars" parent="Rooms/02_LaSalaDeBombas/Puerta" unique_id=1419924919 instance=ExtResource("19_tllly")]
 transform = Transform3D(0.85, 0, 0, 0, 0.5, 0, 0, 0, 1, 0, 1.6, 0)
 
 [node name="VentanasRojas" type="Node3D" parent="Rooms/02_LaSalaDeBombas" unique_id=492763262]
@@ -3447,7 +3401,7 @@ exposure_time = 0.9
 on_detect = "CATCH"
 window_time = 2.6
 gap_time = 0.7
-warning_time = 0.9
+warning_time = 1.4
 
 [node name="Lamp" type="SpotLight3D" parent="Rooms/02_LaSalaDeBombas/VentanasRojas" unique_id=1256941374]
 light_color = Color(1, 0.08, 0.05, 1)
@@ -3464,9 +3418,8 @@ material_override = SubResource("StandardMaterial3D_xinnf")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_mtrcm")
 
-[node name="Frame_0" type="Node3D" parent="Rooms/02_LaSalaDeBombas/VentanasRojas" unique_id=845201473 instance=ExtResource("23_npnip")]
+[node name="Frame_0" parent="Rooms/02_LaSalaDeBombas/VentanasRojas" unique_id=845201473 instance=ExtResource("23_npnip")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 6.2, -9.75)
-script = ExtResource("26_ofkmv")
 
 [node name="Window1" type="Node3D" parent="Rooms/02_LaSalaDeBombas/VentanasRojas" unique_id=578798696]
 transform = Transform3D(-1, 0, 0, 0, 0.2359973, 0.9717537, 0, 0.9717537, -0.2359973, -0.6, 7, -9.7)
@@ -3477,9 +3430,8 @@ material_override = SubResource("StandardMaterial3D_xinnf")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_keacd")
 
-[node name="Frame_1" type="Node3D" parent="Rooms/02_LaSalaDeBombas/VentanasRojas" unique_id=1996363679 instance=ExtResource("23_npnip")]
+[node name="Frame_1" parent="Rooms/02_LaSalaDeBombas/VentanasRojas" unique_id=1996363679 instance=ExtResource("23_npnip")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 6.2, -9.75)
-script = ExtResource("26_ofkmv")
 
 [node name="Window2" type="Node3D" parent="Rooms/02_LaSalaDeBombas/VentanasRojas" unique_id=536485753]
 transform = Transform3D(-0.9429903, 0.2633695, -0.20348404, 0, 0.61139333, 0.79132676, 0.33282015, 0.74621344, -0.576538, 6, 7, -9.7)
@@ -3490,9 +3442,8 @@ material_override = SubResource("StandardMaterial3D_xinnf")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_77gcc")
 
-[node name="Frame_2" type="Node3D" parent="Rooms/02_LaSalaDeBombas/VentanasRojas" unique_id=452387722 instance=ExtResource("23_npnip")]
+[node name="Frame_2" parent="Rooms/02_LaSalaDeBombas/VentanasRojas" unique_id=452387722 instance=ExtResource("23_npnip")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 6.2, -9.75)
-script = ExtResource("26_ofkmv")
 
 [node name="LeftReceiver_0" type="MeshInstance3D" parent="Rooms/02_LaSalaDeBombas" unique_id=1914047715]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, -2.5)
@@ -3581,9 +3532,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2.1, 6.2)
 [node name="Shape" type="CollisionShape3D" parent="Rooms/02_LaSalaDeBombas/Entrada/CorridorEndCollision" unique_id=1121846079]
 shape = SubResource("BoxShape3D_euu4u")
 
-[node name="FarDoor" type="StaticBody3D" parent="Rooms/02_LaSalaDeBombas/Entrada" unique_id=1932454412 instance=ExtResource("10_v2roq")]
+[node name="FarDoor" parent="Rooms/02_LaSalaDeBombas/Entrada" unique_id=1932454412 instance=ExtResource("10_v2roq")]
 transform = Transform3D(-2.6226834e-08, 0, 1, 0, 0.8, 0, -0.6, 0, -4.371139e-08, -15.7, 0, 6.2)
-script = ExtResource("18_qsl1u")
 
 [node name="FramePost_A" type="MeshInstance3D" parent="Rooms/02_LaSalaDeBombas/Entrada" unique_id=1109360928]
 transform = Transform3D(0.99939084, 0.034899496, 0, -0.034899496, 0.99939084, 0, 0, 0, 1, -9.9, 1.725, 5.15)
@@ -3732,9 +3682,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.1, -6.3999996)
 [node name="Shape" type="CollisionShape3D" parent="Rooms/02_LaSalaDeBombas/Salida/CorridorEndCollision" unique_id=1976396408]
 shape = SubResource("BoxShape3D_kxur4")
 
-[node name="FarDoor" type="StaticBody3D" parent="Rooms/02_LaSalaDeBombas/Salida" unique_id=1126717014 instance=ExtResource("10_v2roq")]
+[node name="FarDoor" parent="Rooms/02_LaSalaDeBombas/Salida" unique_id=1126717014 instance=ExtResource("10_v2roq")]
 transform = Transform3D(-2.6226834e-08, 0, -1, 0, 0.8, 0, 0.6, 0, -4.371139e-08, 15.7, 0, -6.3999996)
-script = ExtResource("18_qsl1u")
 
 [node name="FramePost_A" type="MeshInstance3D" parent="Rooms/02_LaSalaDeBombas/Salida" unique_id=934062916]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 1.725, -7.45)
@@ -3826,7 +3775,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 2.45, -5.35)
 material_override = SubResource("StandardMaterial3D_xxx5s")
 mesh = SubResource("BoxMesh_3e106")
 
-[node name="DeadBulb" type="Node3D" parent="Rooms/02_LaSalaDeBombas/Salida" unique_id=1124633793 instance=ExtResource("37_j8kds")]
+[node name="DeadBulb" parent="Rooms/02_LaSalaDeBombas/Salida" unique_id=1124633793 instance=ExtResource("37_j8kds")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 4.1, -6.3999996)
 
 [node name="DoorGlow" type="OmniLight3D" parent="Rooms/02_LaSalaDeBombas/Salida" unique_id=2042459395]
@@ -3911,41 +3860,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.72, 5, -9.72)
 material_override = ExtResource("5_ix0g7")
 mesh = SubResource("BoxMesh_5m08s")
 
-[node name="Truss_-6" type="Node3D" parent="Rooms/02_LaSalaDeBombas/Dressing" unique_id=1814346400 instance=ExtResource("31_don0t")]
+[node name="Truss_-6" parent="Rooms/02_LaSalaDeBombas/Dressing" unique_id=1814346400 instance=ExtResource("31_don0t")]
 transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -6)
-script = ExtResource("26_ofkmv")
 
-[node name="Truss_1" type="Node3D" parent="Rooms/02_LaSalaDeBombas/Dressing" unique_id=1169630845 instance=ExtResource("31_don0t")]
+[node name="Truss_1" parent="Rooms/02_LaSalaDeBombas/Dressing" unique_id=1169630845 instance=ExtResource("31_don0t")]
 transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 1)
-script = ExtResource("26_ofkmv")
 
-[node name="PipeRackLeft" type="Node3D" parent="Rooms/02_LaSalaDeBombas/Dressing" unique_id=1640892215 instance=ExtResource("33_8bvfg")]
+[node name="PipeRackLeft" parent="Rooms/02_LaSalaDeBombas/Dressing" unique_id=1640892215 instance=ExtResource("33_8bvfg")]
 transform = Transform3D(-8.742278e-08, 0, 1, 0, 1, 0, -2, 0, -4.371139e-08, -9.75, 8.4, 2)
-script = ExtResource("26_ofkmv")
 
-[node name="BackGrime_0" type="Decal" parent="Rooms/02_LaSalaDeBombas/Dressing" unique_id=1024382282 instance=ExtResource("34_g3guf")]
+[node name="BackGrime_0" parent="Rooms/02_LaSalaDeBombas/Dressing" unique_id=1024382282 instance=ExtResource("34_g3guf")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -6, 0.8, -10)
-size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
-upper_fade = 0.2
-lower_fade = 0.2
-cull_mask = 1
 
-[node name="BackGrime_1" type="Decal" parent="Rooms/02_LaSalaDeBombas/Dressing" unique_id=178561045 instance=ExtResource("34_g3guf")]
+[node name="BackGrime_1" parent="Rooms/02_LaSalaDeBombas/Dressing" unique_id=178561045 instance=ExtResource("34_g3guf")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.8, -10)
-size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
-upper_fade = 0.2
-lower_fade = 0.2
-cull_mask = 1
 
-[node name="BackGrime_2" type="Decal" parent="Rooms/02_LaSalaDeBombas/Dressing" unique_id=2084266065 instance=ExtResource("34_g3guf")]
+[node name="BackGrime_2" parent="Rooms/02_LaSalaDeBombas/Dressing" unique_id=2084266065 instance=ExtResource("34_g3guf")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 6, 0.8, -10)
-size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
-upper_fade = 0.2
-lower_fade = 0.2
-cull_mask = 1
 
 [node name="AlarmCage_0" type="MeshInstance3D" parent="Rooms/02_LaSalaDeBombas/Dressing" unique_id=652304730]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 7.6, -9.7)
@@ -4002,29 +3936,39 @@ light_color = Color(0.55, 0.6, 0.72, 1)
 light_energy = 0.9
 omni_range = 18.0
 
-[node name="Hint_windows" type="Node3D" parent="Rooms/02_LaSalaDeBombas" unique_id=1754118960 instance=ExtResource("27_nd4af")]
+[node name="Hint_windows" parent="Rooms/02_LaSalaDeBombas" unique_id=1754118960 instance=ExtResource("27_nd4af")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0, 4.2)
-script = ExtResource("30_ldp2r")
 hint_id = "windows"
 drawing = ExtResource("29_m0va3")
-caption = "Sus ventanas se encienden por turnos. Antes de soltar la sombra, mira dónde caerá la siguiente luz."
+caption = "Its windows light up in turns. Before releasing the shadow, check where the next light will fall."
 radius = 2.4
 learned_action = ""
 
-[node name="Hint_plate" type="Node3D" parent="Rooms/02_LaSalaDeBombas" unique_id=669200173 instance=ExtResource("27_nd4af")]
+[node name="Hint_plate" parent="Rooms/02_LaSalaDeBombas" unique_id=669200173 instance=ExtResource("27_nd4af")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -5.6)
-script = ExtResource("30_ldp2r")
 hint_id = "plate"
 drawing = ExtResource("39_nd4af")
-caption = "Esa lámpara solo arde mientras alguien pisa la placa."
+caption = "That lamp only burns while someone stands on the plate."
 radius = 2.0
 learned_action = ""
+
+[node name="WallInk_LinternaIzquierda" type="MeshInstance3D" parent="Rooms/02_LaSalaDeBombas" unique_id=680999476]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9.93, 8.4, 0)
+script = ExtResource("27_od8lf")
+width = 11.0
+opacity = 0.45
+
+[node name="WallInk_LinternaFondo" type="MeshInstance3D" parent="Rooms/02_LaSalaDeBombas" unique_id=1495432438]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.88, -9.93)
+script = ExtResource("27_od8lf")
+width = 8.8
+opacity = 0.45
 
 [node name="03_LaGaleria" type="Node3D" parent="Rooms" unique_id=1599624891]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -48)
 script = ExtResource("2_rlrlr")
 spawn_offset = Vector3(-8.6, 0.08, 6.2)
-enter_message = "Una galería de extracción. Al fondo, un pozo sin fondo."
+enter_message = "An extraction gallery. At the far end, a bottomless pit."
 camera_mode = "FRONT"
 
 [node name="RightReceiver" type="MeshInstance3D" parent="Rooms/03_LaGaleria" unique_id=867315651]
@@ -4115,7 +4059,7 @@ mesh = SubResource("BoxMesh_wcg8i")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="ExitConnectorFloor" type="StaticBody3D" parent="Rooms/03_LaGaleria" unique_id=1227118461 instance=ExtResource("6_xriw5")]
+[node name="ExitConnectorFloor" parent="Rooms/03_LaGaleria" unique_id=1227118461 instance=ExtResource("6_xriw5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
 
 [node name="ConnectorRailLeft" type="MeshInstance3D" parent="Rooms/03_LaGaleria" unique_id=161110523]
@@ -4140,13 +4084,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, -12)
 [node name="Shape" type="CollisionShape3D" parent="Rooms/03_LaGaleria/ConnectorRailRightCollision" unique_id=1080577015]
 shape = SubResource("BoxShape3D_853lh")
 
-[node name="DustMotes" type="GPUParticles3D" parent="Rooms/03_LaGaleria" unique_id=481107228 instance=ExtResource("7_r6me3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
-cast_shadow = 0
-amount = 450
-lifetime = 18.0
-preprocess = 18.0
-visibility_aabb = AABB(-11, -5, -11, 22, 10, 22)
+[node name="DustMotes" parent="Rooms/03_LaGaleria" unique_id=481107228 instance=ExtResource("7_r6me3")]
 process_material = SubResource("Motion")
 draw_pass_1 = SubResource("MoteMesh")
 
@@ -4746,20 +4684,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 2.1, 0.72)
 material_override = SubResource("StandardMaterial3D_vuo1p")
 mesh = SubResource("SphereMesh_3wr8m")
 
-[node name="Taquilla_A" type="StaticBody3D" parent="Rooms/03_LaGaleria/Cobertura" unique_id=452796678 instance=ExtResource("41_3d0is")]
+[node name="Taquilla_A" parent="Rooms/03_LaGaleria/Cobertura" unique_id=452796678 instance=ExtResource("41_3d0is")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9.3, 0, -2)
-script = ExtResource("42_s0q3s")
 
-[node name="Taquilla_B" type="StaticBody3D" parent="Rooms/03_LaGaleria/Cobertura" unique_id=1372421652 instance=ExtResource("41_3d0is")]
+[node name="Taquilla_B" parent="Rooms/03_LaGaleria/Cobertura" unique_id=1372421652 instance=ExtResource("41_3d0is")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.3, 0, -2.6)
-script = ExtResource("42_s0q3s")
 
 [node name="Aparicion" type="Marker3D" parent="Rooms/03_LaGaleria" unique_id=710223392]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.4, -8.6)
 
-[node name="Mirada" type="Node3D" parent="Rooms/03_LaGaleria" unique_id=922947282 instance=ExtResource("20_4yd6o")]
+[node name="Mirada" parent="Rooms/03_LaGaleria" unique_id=922947282 instance=ExtResource("20_4yd6o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.4, -7)
-script = ExtResource("22_ldp2r")
 active = false
 radius = 5.0
 exposure_time = 0.6
@@ -4771,78 +4706,52 @@ sweep_hold = 0.4
 
 [node name="Puzzle" type="Node3D" parent="Rooms/03_LaGaleria" unique_id=921392401]
 
-[node name="LinternaGaleria" type="StaticBody3D" parent="Rooms/03_LaGaleria/Puzzle" unique_id=2022274206 instance=ExtResource("12_orfws")]
+[node name="LinternaGaleria" parent="Rooms/03_LaGaleria/Puzzle" unique_id=2022274206 instance=ExtResource("12_orfws")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0.05, -2)
-script = ExtResource("8_r2hpe")
 lit = true
 interaction = 0
 light_size = 8.0
 ember_lit_material = SubResource("Ember_Lit")
 ember_unlit_material = SubResource("StandardMaterial3D_nonam")
 
-[node name="CajaFija" type="StaticBody3D" parent="Rooms/03_LaGaleria/Puzzle" unique_id=2128199091 instance=ExtResource("16_o6u1s")]
+[node name="CajaFija" parent="Rooms/03_LaGaleria/Puzzle" unique_id=2128199091 instance=ExtResource("16_o6u1s")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -8.4)
-script = ExtResource("12_sgccp")
 pushable = false
 
-[node name="CajaAlta" type="StaticBody3D" parent="Rooms/03_LaGaleria/Puzzle" unique_id=108771309 instance=ExtResource("18_tllly")]
+[node name="CajaAlta" parent="Rooms/03_LaGaleria/Puzzle" unique_id=108771309 instance=ExtResource("18_tllly")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 0, -4.4)
-script = ExtResource("12_sgccp")
 
 [node name="SeeThrough" type="Node3D" parent="Rooms/03_LaGaleria/Puzzle/CajaAlta" unique_id=1670002413]
 script = ExtResource("14_ucyb2")
 affect_parent = true
 
-[node name="Cortina_0" type="Node3D" parent="Rooms/03_LaGaleria/Puzzle" unique_id=176258055 instance=ExtResource("39_j43wy")]
-active_time = 0.0
-inactive_time = 0.0
+[node name="Cortina_0" parent="Rooms/03_LaGaleria/Puzzle" unique_id=176258055 instance=ExtResource("39_j43wy")]
 transform = Transform3D(1.2777778, 0, 0, 0, 1, 0, 0, 0, 1.1111112, 4.35, 0, -6.2)
-script = ExtResource("34_576m6")
-size = Vector3(1.8, 3, 1.8)
-active_time = 2.0
-inactive_time = 2.5
-death_message = "La cortina de humo no se abre sola: la sombra puede pararla."
+death_message = "The smoke curtain won't open by itself: the shadow can stop it."
 mechanism_mode = "PAUSE"
 pause_time = 8.0
 
-[node name="Cortina_1" type="Node3D" parent="Rooms/03_LaGaleria/Puzzle" unique_id=286546273 instance=ExtResource("39_j43wy")]
-active_time = 0.0
-inactive_time = 0.0
+[node name="Cortina_1" parent="Rooms/03_LaGaleria/Puzzle" unique_id=286546273 instance=ExtResource("39_j43wy")]
 transform = Transform3D(1.2777778, 0, 0, 0, 1, 0, 0, 0, 1.1111112, 6.65, 0, -6.2)
-script = ExtResource("34_576m6")
-size = Vector3(1.8, 3, 1.8)
-active_time = 2.0
-inactive_time = 2.5
-death_message = "La cortina de humo no se abre sola: la sombra puede pararla."
+death_message = "The smoke curtain won't open by itself: the shadow can stop it."
 mechanism_mode = "PAUSE"
 pause_time = 8.0
 
-[node name="Cortina_2" type="Node3D" parent="Rooms/03_LaGaleria/Puzzle" unique_id=1865612848 instance=ExtResource("39_j43wy")]
-active_time = 0.0
-inactive_time = 0.0
+[node name="Cortina_2" parent="Rooms/03_LaGaleria/Puzzle" unique_id=1865612848 instance=ExtResource("39_j43wy")]
 transform = Transform3D(1.2777778, 0, 0, 0, 1, 0, 0, 0, 1.1111112, 8.95, 0, -6.2)
-script = ExtResource("34_576m6")
-size = Vector3(1.8, 3, 1.8)
-active_time = 2.0
-inactive_time = 2.5
-death_message = "La cortina de humo no se abre sola: la sombra puede pararla."
+death_message = "The smoke curtain won't open by itself: the shadow can stop it."
 mechanism_mode = "PAUSE"
 pause_time = 8.0
 
-[node name="PalancaHumo_Post" type="StaticBody3D" parent="Rooms/03_LaGaleria/Puzzle" unique_id=853284464 instance=ExtResource("19_4yd6o")]
+[node name="PalancaHumo_Post" parent="Rooms/03_LaGaleria/Puzzle" unique_id=853284464 instance=ExtResource("19_4yd6o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -8.4)
-script = ExtResource("12_sgccp")
-pushable = false
-solid_shadow = false
 
-[node name="PalancaHumo" type="Node3D" parent="Rooms/03_LaGaleria/Puzzle" unique_id=1187848649 instance=ExtResource("20_x56gm")]
+[node name="PalancaHumo" parent="Rooms/03_LaGaleria/Puzzle" unique_id=1187848649 instance=ExtResource("20_x56gm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.9, -8.4)
-script = ExtResource("17_o6u1s")
 targets = Array[NodePath]([NodePath("../Cortina_0"), NodePath("../Cortina_1"), NodePath("../Cortina_2")])
 one_shot = false
-projected = true
 projected_wall = "BACK"
-activation_message = "El humo se detiene. ¡Vuelve al cuerpo y corre!"
+activation_message = "The smoke stops. Back to the body, and run!"
 
 [node name="LeftReceiver_0" type="MeshInstance3D" parent="Rooms/03_LaGaleria" unique_id=696800587]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, -2.5)
@@ -4931,9 +4840,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2.1, 6.2)
 [node name="Shape" type="CollisionShape3D" parent="Rooms/03_LaGaleria/Entrada/CorridorEndCollision" unique_id=1125108897]
 shape = SubResource("BoxShape3D_3x4hq")
 
-[node name="FarDoor" type="StaticBody3D" parent="Rooms/03_LaGaleria/Entrada" unique_id=1019607202 instance=ExtResource("10_v2roq")]
+[node name="FarDoor" parent="Rooms/03_LaGaleria/Entrada" unique_id=1019607202 instance=ExtResource("10_v2roq")]
 transform = Transform3D(-2.6226834e-08, 0, 1, 0, 0.8, 0, -0.6, 0, -4.371139e-08, -15.7, 0, 6.2)
-script = ExtResource("18_qsl1u")
 
 [node name="FramePost_A" type="MeshInstance3D" parent="Rooms/03_LaGaleria/Entrada" unique_id=622486237]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 1.725, 5.15)
@@ -5007,41 +4915,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.72, 5, -9.72)
 material_override = ExtResource("5_ix0g7")
 mesh = SubResource("BoxMesh_yturj")
 
-[node name="Truss_-6" type="Node3D" parent="Rooms/03_LaGaleria/Dressing" unique_id=1714352497 instance=ExtResource("31_don0t")]
+[node name="Truss_-6" parent="Rooms/03_LaGaleria/Dressing" unique_id=1714352497 instance=ExtResource("31_don0t")]
 transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -6)
-script = ExtResource("26_ofkmv")
 
-[node name="Truss_1" type="Node3D" parent="Rooms/03_LaGaleria/Dressing" unique_id=540140726 instance=ExtResource("31_don0t")]
+[node name="Truss_1" parent="Rooms/03_LaGaleria/Dressing" unique_id=540140726 instance=ExtResource("31_don0t")]
 transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 1)
-script = ExtResource("26_ofkmv")
 
-[node name="PipeRackLeft" type="Node3D" parent="Rooms/03_LaGaleria/Dressing" unique_id=40681223 instance=ExtResource("33_8bvfg")]
+[node name="PipeRackLeft" parent="Rooms/03_LaGaleria/Dressing" unique_id=40681223 instance=ExtResource("33_8bvfg")]
 transform = Transform3D(-8.742278e-08, 0, 1, 0, 1, 0, -2, 0, -4.371139e-08, -9.75, 8.4, 3)
-script = ExtResource("26_ofkmv")
 
-[node name="BackGrime_0" type="Decal" parent="Rooms/03_LaGaleria/Dressing" unique_id=1617346065 instance=ExtResource("34_g3guf")]
+[node name="BackGrime_0" parent="Rooms/03_LaGaleria/Dressing" unique_id=1617346065 instance=ExtResource("34_g3guf")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -6, 0.8, -10)
-size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
-upper_fade = 0.2
-lower_fade = 0.2
-cull_mask = 1
 
-[node name="BackGrime_1" type="Decal" parent="Rooms/03_LaGaleria/Dressing" unique_id=180261793 instance=ExtResource("34_g3guf")]
+[node name="BackGrime_1" parent="Rooms/03_LaGaleria/Dressing" unique_id=180261793 instance=ExtResource("34_g3guf")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.8, -10)
-size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
-upper_fade = 0.2
-lower_fade = 0.2
-cull_mask = 1
 
-[node name="BackGrime_2" type="Decal" parent="Rooms/03_LaGaleria/Dressing" unique_id=1951152309 instance=ExtResource("34_g3guf")]
+[node name="BackGrime_2" parent="Rooms/03_LaGaleria/Dressing" unique_id=1951152309 instance=ExtResource("34_g3guf")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 6, 0.8, -10)
-size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
-upper_fade = 0.2
-lower_fade = 0.2
-cull_mask = 1
 
 [node name="AlarmCage_0" type="MeshInstance3D" parent="Rooms/03_LaGaleria/Dressing" unique_id=72451730]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 7.6, -9.7)
@@ -5098,14 +4991,19 @@ light_color = Color(0.55, 0.6, 0.72, 1)
 light_energy = 0.9
 omni_range = 18.0
 
-[node name="Hint_hide" type="Node3D" parent="Rooms/03_LaGaleria" unique_id=1997868390 instance=ExtResource("27_nd4af")]
+[node name="Hint_hide" parent="Rooms/03_LaGaleria" unique_id=1997868390 instance=ExtResource("27_nd4af")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0, 4.4)
-script = ExtResource("30_ldp2r")
 hint_id = "hide"
 drawing = ExtResource("44_m0va3")
-caption = "Si algo te busca con la mirada, ponte detrás de una máquina o métete en una taquilla (E)."
+caption = "If something searches for you with its gaze, get behind a machine or into a locker (E)."
 radius = 2.4
 learned_action = ""
+
+[node name="WallInk_LinternaGaleria" type="MeshInstance3D" parent="Rooms/03_LaGaleria" unique_id=820535397]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.88, -9.93)
+script = ExtResource("27_od8lf")
+width = 8.8
+opacity = 0.45
 
 [node name="04_TheCore" type="Node3D" parent="Rooms" unique_id=615992323]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -72)
@@ -5634,14 +5532,54 @@ light_energy = 4.0
 light_volumetric_fog_energy = 3.0
 omni_range = 9.0
 
+[node name="ChaseSpikes" type="Node3D" parent="Rooms/04_TheCore" unique_id=87717495]
+
+[node name="Row_0" parent="Rooms/04_TheCore/ChaseSpikes" unique_id=759764280 instance=ExtResource("49_xriw5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -4.8)
+enabled = false
+
+[node name="Row_1" parent="Rooms/04_TheCore/ChaseSpikes" unique_id=335598555 instance=ExtResource("49_xriw5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -4.8)
+enabled = false
+
+[node name="Row_2" parent="Rooms/04_TheCore/ChaseSpikes" unique_id=763989369 instance=ExtResource("49_xriw5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -4.8)
+enabled = false
+
+[node name="Row_3" parent="Rooms/04_TheCore/ChaseSpikes" unique_id=1962574562 instance=ExtResource("49_xriw5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -4.8)
+enabled = false
+
+[node name="Row_4" parent="Rooms/04_TheCore/ChaseSpikes" unique_id=761904130 instance=ExtResource("49_xriw5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -4.8)
+enabled = false
+
+[node name="ChaseRed_L" type="OmniLight3D" parent="Rooms/04_TheCore" unique_id=864662730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 4, -6.5)
+light_color = Color(1, 0.06, 0.03, 1)
+light_energy = 3.0
+omni_range = 16.0
+
+[node name="ChaseRed_R" type="OmniLight3D" parent="Rooms/04_TheCore" unique_id=391160506]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 4, 1.5)
+light_color = Color(1, 0.06, 0.03, 1)
+light_energy = 3.0
+omni_range = 16.0
+
+[node name="WallInk_CoreLantern" type="MeshInstance3D" parent="Rooms/04_TheCore" unique_id=430386163]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9.93, 7.74, 0)
+script = ExtResource("27_od8lf")
+width = 9.9
+opacity = 0.45
+
 [node name="05_ElPortal" type="Node3D" parent="Rooms" unique_id=1622097657]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -96)
 script = ExtResource("2_rlrlr")
 spawn_offset = Vector3(5.5, 0.08, 8.5)
-enter_message = "Ahí está. La salida."
+enter_message = "There it is. The way out."
 camera_mode = "FRONT"
 shadow_allowed = false
-no_shadow_message = "Aquí solo hay una salida: la luz."
+no_shadow_message = "There's only one way out here: the light."
 
 [node name="RoomFloor" parent="Rooms/05_ElPortal" unique_id=501559376 instance=ExtResource("3_yqhoj")]
 
@@ -5742,41 +5680,29 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 0, -5.5)
 [node name="Soul_7" parent="Rooms/05_ElPortal/Souls" unique_id=113077476 instance=ExtResource("43_bqcq1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, -5.5)
 
-[node name="ChaseRed_L" type="OmniLight3D" parent="Rooms/05_ElPortal" unique_id=864662730]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 4, 6)
-light_color = Color(1, 0.06, 0.03, 1)
-light_energy = 3.0
-omni_range = 16.0
-
-[node name="ChaseRed_R" type="OmniLight3D" parent="Rooms/05_ElPortal" unique_id=391160506]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 4, 6)
-light_color = Color(1, 0.06, 0.03, 1)
-light_energy = 3.0
-omni_range = 16.0
-
 [node name="BossDirector" type="Node" parent="." unique_id=589733902]
 script = ExtResource("50_2ib35")
 p1_lanterns = Array[NodePath]([NodePath("../Rooms/01_LaAntesala/Puzzle/Linterna")])
 p1_surge_interval = 11.0
 p1_surge_duration = 2.0
-p1_intro = "Algo enorme respira bajo el suelo roto. Sus ojos cuelgan del techo: que no te vean."
-p1_surge_message = "Algo ahoga la luz desde abajo. Aprovecha cuando vuelve."
+p1_intro = "Something huge breathes beneath the broken floor. Its eyes hang from the ceiling: don't let them see you."
+p1_surge_message = "Something smothers the light from below. Make the most of it when it comes back."
 p2_surge_interval = 9999.0
-p2_intro = "La sala de bombas. Sus ventanas se encienden por turnos; sus pasos, detrás de la pared."
+p2_intro = "The pump room. Its windows light up in turns; its footsteps, behind the wall."
 p3_monster = NodePath("../Rooms/04_TheCore/Extractor_Core")
 p3_trigger_offset = 4.5
 p3_camera_look = 3.6
 p3_rise_point = NodePath("../Rooms/03_LaGaleria/Aparicion")
 p3_gaze = NodePath("../Rooms/03_LaGaleria/Mirada")
 final_chase = NodePath("../FinalChase")
-p3_intro = "El suelo tiembla. Desde el pozo, algo inmenso se asoma... ¡Escóndete tras las máquinas!"
+p3_intro = "The ground shakes. From the pit, something immense peers out... Hide behind the machines!"
 socket = NodePath("../Rooms/04_TheCore/StarSocket")
 core_monster = NodePath("../Rooms/04_TheCore/Extractor_Core")
 core_light = NodePath("../Rooms/04_TheCore/CoreFlood")
 exit_gate = NodePath("../Rooms/04_TheCore/ExitDoor")
 portal = NodePath("../Rooms/05_ElPortal/EscapePortal")
 p4_red_lights = Array[NodePath]([NodePath("../Rooms/04_TheCore/RedWindows")])
-finale_message = "La estrella arde en el núcleo. Todo tiembla."
+finale_message = "The star blazes in the core. Everything shakes."
 
 [node name="Look" type="Node3D" parent="." unique_id=993926855]
 
@@ -5788,44 +5714,40 @@ environment = ExtResource("51_nyfob")
 [node name="FinalChase" type="Node3D" parent="." unique_id=1517411783]
 script = ExtResource("47_rlrlr")
 monster = NodePath("../Rooms/04_TheCore/Extractor_Core")
-route = Array[NodePath]([NodePath("Route_0"), NodePath("Route_1"), NodePath("Route_2"), NodePath("Route_3"), NodePath("Route_4"), NodePath("Route_5"), NodePath("Route_6"), NodePath("Route_7"), NodePath("Route_8")])
-teleport_to = NodePath("BurstIn")
+route = Array[NodePath]([NodePath("Route_0"), NodePath("Route_1"), NodePath("Route_2"), NodePath("Route_3"), NodePath("Route_4"), NodePath("Route_5"), NodePath("Route_6"), NodePath("Route_7")])
+teleport_room = 0
 teleport_route_index = 6
-restart_points = Array[NodePath]([NodePath("Restart_Core"), NodePath("BurstIn")])
-red_lights = Array[NodePath]([NodePath("../Rooms/05_ElPortal/ChaseRed_L"), NodePath("../Rooms/05_ElPortal/ChaseRed_R")])
+restart_points = Array[NodePath]([NodePath("Restart_Core")])
+red_lights = Array[NodePath]([NodePath("../Rooms/04_TheCore/ChaseRed_L"), NodePath("../Rooms/04_TheCore/ChaseRed_R")])
 portal = NodePath("../Rooms/05_ElPortal/EscapePortal")
+rising_hazards = Array[NodePath]([NodePath("../Rooms/04_TheCore/ChaseSpikes/Row_0"), NodePath("../Rooms/04_TheCore/ChaseSpikes/Row_1"), NodePath("../Rooms/04_TheCore/ChaseSpikes/Row_2"), NodePath("../Rooms/04_TheCore/ChaseSpikes/Row_3"), NodePath("../Rooms/04_TheCore/ChaseSpikes/Row_4")])
+seal_door = NodePath("../Rooms/04_TheCore/ExitDoor")
 keep_open = Array[NodePath]([NodePath("../Rooms/04_TheCore/ExitDoor")])
 keep_off = Array[NodePath]([NodePath("../Rooms/04_TheCore/RedWindows")])
-
-[node name="BurstIn" type="Marker3D" parent="FinalChase" unique_id=561656884]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -88)
 
 [node name="Restart_Core" type="Marker3D" parent="FinalChase" unique_id=214588307]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -63.5)
 
-[node name="Route_0" type="Marker3D" parent="FinalChase" unique_id=1680709610]
+[node name="Route_0" type="Marker3D" parent="FinalChase" unique_id=204679602]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -63.5)
 
-[node name="Route_1" type="Marker3D" parent="FinalChase" unique_id=1512556276]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -66.8)
+[node name="Route_1" type="Marker3D" parent="FinalChase" unique_id=613137429]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -67.4)
 
-[node name="Route_2" type="Marker3D" parent="FinalChase" unique_id=747144813]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -68)
+[node name="Route_2" type="Marker3D" parent="FinalChase" unique_id=1088916319]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -69.4)
 
-[node name="Route_3" type="Marker3D" parent="FinalChase" unique_id=642769953]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, -74)
+[node name="Route_3" type="Marker3D" parent="FinalChase" unique_id=2012388810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -75.6)
 
-[node name="Route_4" type="Marker3D" parent="FinalChase" unique_id=1673699702]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, -80.6)
+[node name="Route_4" type="Marker3D" parent="FinalChase" unique_id=1923711641]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0, -75.6)
 
-[node name="Route_5" type="Marker3D" parent="FinalChase" unique_id=630445909]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -82.8)
+[node name="Route_5" type="Marker3D" parent="FinalChase" unique_id=731928726]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0, -77.8)
 
-[node name="Route_6" type="Marker3D" parent="FinalChase" unique_id=874681975]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -89)
+[node name="Route_6" type="Marker3D" parent="FinalChase" unique_id=40100556]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, -77.8)
 
-[node name="Route_7" type="Marker3D" parent="FinalChase" unique_id=340903167]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -93)
-
-[node name="Route_8" type="Marker3D" parent="FinalChase" unique_id=497363344]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -97)
+[node name="Route_7" type="Marker3D" parent="FinalChase" unique_id=1239789352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -80.8)

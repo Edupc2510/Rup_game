@@ -17,9 +17,9 @@ extends Node3D
 @export_range(0, 2) var required_fragments := 0
 ## Fragment id obtained inside; once collected the door stays shut.
 @export var guarded_fragment := ""
-@export var prompt_text := "E   Entrar"
-@export_multiline var locked_message := "Una cerradura en forma de estrella. Falta algo que encaje en ella."
-@export_multiline var done_message := "Ya no queda nada ahí dentro."
+@export var prompt_text := "E   Enter"
+@export_multiline var locked_message := "Looks like it's still missing something..."
+@export_multiline var done_message := "You've already been in there, remember?"
 ## Optional nodes (lights, glows) shown only while the door can be used.
 @export var available_visuals: Array[NodePath] = []
 

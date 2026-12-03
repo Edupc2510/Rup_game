@@ -16,13 +16,13 @@ extends Node
 @export var p1_surge_interval := 9.0
 @export var p1_surge_duration := 2.4
 @export_multiline var p1_intro := "Algo enorme respira tras la reja. Su ojo barre la sala: no dejes que te vea."
-@export_multiline var p1_surge_message := "La máquina ahoga la luz. Aprovecha los momentos en que vuelve."
+@export_multiline var p1_surge_message := "The machine smothers the light. Make the most of the moments it comes back."
 @export_group("Phase 2 · Pressure")
 @export var p2_room := 2
 @export var p2_lanterns: Array[NodePath] = []
 @export var p2_surge_interval := 12.0
 @export var p2_surge_duration := 1.6
-@export_multiline var p2_intro := "La sala de bombas. La máquina camina entre las tuberías."
+@export_multiline var p2_intro := "The pump room. The machine walks among the pipes."
 @export_group("Phase 3 · Chase")
 @export var p3_room := 3
 @export var p3_monster: NodePath
@@ -44,7 +44,7 @@ extends Node
 @export var p3_gaze: NodePath
 ## Final chase to the escape portal (scripts/boss/final_chase.gd), started by the star.
 @export var final_chase: NodePath
-@export_multiline var p3_intro := "La pared revienta. La máquina entra en la galería. ¡CORRE!"
+@export_multiline var p3_intro := "The wall bursts. The machine breaks into the gallery. RUN!"
 @export_group("Phase 4 · Core")
 @export var p4_room := 4
 @export var socket: NodePath
@@ -54,9 +54,9 @@ extends Node
 @export var portal: NodePath
 ## Red detection lights of the core room: they die with the machine.
 @export var p4_red_lights: Array[NodePath] = []
-@export_multiline var p4_intro := "El corazón de la máquina. Aquí guarda todo lo que ha arrancado."
-@export_multiline var finale_message := "La estrella arde. La luz entra en cada engranaje y la máquina se queda sin sombra."
-@export_multiline var portal_message := "Donde estaba la máquina, se abre un portal de luz."
+@export_multiline var p4_intro := "The heart of the machine. This is where it keeps everything it has torn away."
+@export_multiline var finale_message := "The star blazes. The light gets into every gear and the machine is left without a shadow."
+@export_multiline var portal_message := "Where the machine stood, a portal of light opens."
 
 var _game: Node
 var _room := -1

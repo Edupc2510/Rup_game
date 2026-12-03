@@ -10,7 +10,7 @@ signal entered
 @export var radius := 2.8
 @export var start_open := false
 @export var open_time := 2.2
-@export_multiline var enter_message := "Atraviesas la luz."
+@export_multiline var enter_message := "You pass through the light."
 
 var is_open := false
 var _done := false

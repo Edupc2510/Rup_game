@@ -115,7 +115,7 @@ script = ExtResource("1_0s2ak")
 size = Vector3(6, 2.4, 1.8)
 active_time = 2.0
 inactive_time = 2.0
-death_message = "El chorro de humo te alcanza. Espera a que el conducto se apague."
+death_message = "The jet of smoke catches you. Wait for the pipe to go quiet."
 
 [node name="Pipe" type="MeshInstance3D" parent="." unique_id=1588705768]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -3.3, 1.1, 0)

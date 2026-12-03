@@ -88,6 +88,8 @@ size = Vector3(19.8, 0.075, 0.22)
 [node name="IronGrate" type="StaticBody3D" unique_id=942259264]
 script = ExtResource("lib_script")
 open_offset = Vector3(0, 4.8, 0)
+motion = "PORTCULLIS"
+open_duration = 1.6
 metadata/hide_on_side_view = true
 
 [node name="GrateCollision" type="CollisionShape3D" parent="." unique_id=650204327]

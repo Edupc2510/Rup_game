@@ -42,8 +42,8 @@ script = ExtResource("1_at5op")
 target_sequence = "boss"
 radius = 3.4
 required_fragments = 2
-prompt_text = "E   Usar la estrella"
-locked_message = "Una cerradura con forma de estrella. Hacen falta los dos fragmentos."
+prompt_text = "E   Use the star"
+locked_message = "A star-shaped lock. It needs both fragments."
 available_visuals = Array[NodePath]([NodePath("Model/StarGlow")])
 
 [node name="Model" type="Node3D" parent="." unique_id=681579661]

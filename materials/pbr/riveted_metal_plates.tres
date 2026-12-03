@@ -1,0 +1,25 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/MetalPlates013/MetalPlates013_2K-JPG_Color.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/MetalPlates013/MetalPlates013_2K-JPG_NormalGL.jpg" id="2_normal"]
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/MetalPlates013/MetalPlates013_2K-JPG_Roughness.jpg" id="3_rough"]
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/MetalPlates013/MetalPlates013_2K-JPG_Metalness.jpg" id="4_metal"]
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/MetalPlates013/MetalPlates013_2K-JPG_AmbientOcclusion.jpg" id="5_ao"]
+
+[resource]
+resource_name = "riveted_metal_plates"
+albedo_color = Color(0.62, 0.66, 0.74, 1)
+albedo_texture = ExtResource("1_albedo")
+metallic = 1.0
+metallic_texture = ExtResource("4_metal")
+roughness_texture = ExtResource("3_rough")
+normal_enabled = true
+normal_scale = 1.2
+normal_texture = ExtResource("2_normal")
+ao_enabled = true
+ao_light_affect = 0.3
+ao_texture = ExtResource("5_ao")
+uv1_scale = Vector3(0.32, 0.32, 0.32)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5

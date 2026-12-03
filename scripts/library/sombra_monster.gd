@@ -88,7 +88,7 @@ const STATE_NAMES := ["DORMANT", "PATROL", "INVESTIGATE", "CHASE", "SEARCH", "RE
 @export var step_stride := 2.2
 @export var growl_interval := Vector2(9.0, 17.0)
 ## Footfall sound (a key of assets/audio/<key>.wav or a full res:// path) and how far it carries.
-@export var step_sound := "monster_step"
+@export var step_sound := "res://assets/audio/soundtrack/monster_metal_step.wav"
 @export var step_volume_db := -2.0
 @export var step_audible_distance := 60.0
 ## Mechanical sound between footfalls (empty: none).
@@ -183,6 +183,27 @@ func _reset_runtime() -> void:
 		_set_state(State.DORMANT)
 	else:
 		_set_state(State.PATROL)
+
+## Puts the giant on its patrol at waypoint `index`, walking on to the next one (used by the hub's
+## first-arrival presentation to bring it into view).
+func place_on_patrol(index: int) -> void:
+	var points := _patrol_positions()
+	if points.is_empty(): return
+	index = clampi(index, 0, points.size() - 1)
+	global_position = points[index]
+	_waypoint = (index + 1) % points.size()
+	_pause = 0.0
+	var next := points[_waypoint]
+	rotation.y = atan2(next.x - global_position.x, next.z - global_position.z)
+	_set_state(State.PATROL)
+
+## Index of the patrol waypoint nearest to `at`.
+func nearest_patrol_point(at: Vector3) -> int:
+	var points := _patrol_positions()
+	var best := 0
+	for i in range(points.size()):
+		if points[i].distance_to(at) < points[best].distance_to(at): best = i
+	return best
 
 func reset_state() -> void:
 	if Engine.is_editor_hint(): return
@@ -556,8 +577,16 @@ func _animate(delta: float) -> void:
 		if _chase_player.stream and _chase_player.volume_db > -55.0 and not _chase_player.playing: _chase_player.play()
 		elif _chase_player.volume_db <= -58.0 and _chase_player.playing: _chase_player.stop()
 
+## Index of the current foot strike of the walk cycle (final iteration): the legs swing with
+## sin(phase * 1.6) and two legs are always in phase opposition, so a foot lands every PI / 1.6 of
+## phase — exactly when the body bob (abs(sin)) touches its lowest point. Steps sound then, in sync
+## with the animation, instead of after an unrelated distance.
+var _strike := 0
+
 func _sounds(delta: float) -> void:
-	if _moving and _step_accum >= step_stride:
+	var strike := int(floor(_walk_phase * 1.6 / PI))
+	if _moving and strike != _strike:
+		_strike = strike
 		_step_accum = 0.0
 		_servo_done = false
 		if _step_player and _step_player.stream:

@@ -230,17 +230,17 @@ position = Vector2(9368, -308)
 [node name="ChaseStart" parent="Events" unique_id=1921783669 instance=ExtResource("10_marker")]
 position = Vector2(9305, -13)
 kind = 1
-text = "Un rugido metálico a tu espalda. Algo enorme ha visto la sombra. ¡CORRE!"
+text = "Yep, you're not the only one awake. RUN!|EVERYONE IS COUNTING ON YOU!"
 
 [node name="FactoryMessage" parent="Events" unique_id=1652376712 instance=ExtResource("10_marker")]
 position = Vector2(3782, 29)
 kind = 2
-text = "Más adelante, la fábrica respira. Algo se mueve en la oscuridad."
+text = "Hmm...|Sounds like you're not the only one awake down here."
 
 [node name="TheHole" parent="Events" unique_id=600978621 instance=ExtResource("10_marker")]
 position = Vector2(15463, 0)
 kind = 3
-text = "El suelo se abre bajo la sombra. Todo cae... muy hondo."
+text = "Looks like this is where your adventure begins...|Welcome back...|RUP"
 width = 12.0
 
 [node name="MonsterSilhouette" parent="." unique_id=1215433848 instance=ExtResource("11_monster")]
@@ -311,7 +311,7 @@ color = Color(0.06, 0.05, 0.06, 0.55)
 position = Vector2(240, -80)
 hint_id = "shadow_move"
 drawing = ExtResource("13_hint_move")
-caption = "A / D para mover la sombra por la luz"
+caption = "A / D to move the shadow through the light"
 radius = 4.0
 learned_action = "move_right"
 
@@ -319,7 +319,7 @@ learned_action = "move_right"
 position = Vector2(2247, -80)
 hint_id = "shadow_jump"
 drawing = ExtResource("14_hint_jump")
-caption = "ESPACIO para saltar sobre las sombras de los objetos"
+caption = "SPACE to jump onto the shadows of objects"
 radius = 2.6
 learned_action = "jump"
 
@@ -327,12 +327,12 @@ learned_action = "jump"
 position = Vector2(7834, -309)
 hint_id = "lever"
 drawing = ExtResource("15_hint_lever")
-caption = "E junto a una palanca para accionarla"
+caption = "E next to a lever to pull it"
 radius = 3.0
 
 [node name="Hint_danger" parent="Hints" unique_id=796510019 instance=ExtResource("12_hint")]
 position = Vector2(6019, -80)
 hint_id = "danger"
 drawing = ExtResource("16_hint_danger")
-caption = "Los pinchos desgarran la sombra: sáltalos"
+caption = "Spikes tear the shadow apart: jump over them"
 learned_action = ""

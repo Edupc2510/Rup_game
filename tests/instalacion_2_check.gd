@@ -101,6 +101,27 @@ func _burns_in(vents: Array, from: Vector3, to: Vector3) -> bool:
 	return died
 
 func _exit_to(index: int, target: Vector3) -> bool:
+	# Final iteration: exit spikes on an inverted power line (room 1): wait in the safe pocket
+	# between the vents and the spikes until they are down and stay down a while, then go.
+	var spikes: Array[SombraHazard] = []
+	for h in game._room().find_children("Pinchos_Salida_*", "", true, false):
+		if h is SombraHazard: spikes.append(h)
+	if not spikes.is_empty():
+		var pocket := Vector3(target.x - 5.0, target.y, target.z)
+		game.autopilot_target = pocket
+		for i in range(400):
+			await physics_frame
+			var d: Vector3 = pocket - game.body.global_position
+			d.y = 0.0
+			if d.length() < 0.3: break
+		var safe := false
+		for i in range(60 * 12):
+			await physics_frame
+			safe = true
+			for s in spikes:
+				if s.is_active() or s._until_active() < 1.4: safe = false
+			if safe: break
+		_check(safe and not game.dying, "Waits in the pocket for the exit spikes to sink (lamp lit)")
 	game.autopilot_target = target
 	for i in range(300):
 		await physics_frame
@@ -167,8 +188,15 @@ func _respira() -> void:
 	var ok: bool = await _walk_body_to(Vector3(-6.4, 0.1, cz - 5.2))
 	if ok: ok = await _walk_body_to(Vector3(3.4, 0.1, cz - 6.0))
 	await _until_safe(vents, 1.4)
+	# Final iteration: past the vents, the exit spikes rise in the dark (inverted power line):
+	# wait in the pocket between vents and spikes until the lamp lights again, then cross.
+	if ok: ok = await _walk_body_to(Vector3(7.0, 0.1, cz - 6.4))
+	_check(ok and not game.dying, "In the dark the body crosses the resting vents into the pocket")
+	var spikes: Array = [_r(room, "Puzzle/Pinchos_Salida_0"), _r(room, "Puzzle/Pinchos_Salida_1")]
+	await _until_safe(spikes, 1.2)
+	_check(not game.dying and lamp.lit, "In the pocket, the body waits for the light: the spikes sink")
 	if ok: ok = await _walk_body_to(Vector3(9.4, 0.1, cz - 6.4))
-	_check(ok and not game.dying, "In the dark the body crosses the resting vents")
+	_check(ok and not game.dying, "With the lamp lit the body crosses the sunken spikes to the door")
 	_check(await _exit_to(2, Vector3(12.0, 0.1, cz - 6.4)), "Through the door into room 2")
 
 # ---------------------------------------------------------------------------------------------

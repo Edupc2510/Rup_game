@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/polyhaven/models/utility_box_02/utility_box_02_1k.gltf" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(0.92, 1.12, 0.43)
+
+[node name="UtilityBox" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+shape = SubResource("Shape")

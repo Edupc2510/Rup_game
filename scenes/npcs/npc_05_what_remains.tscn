@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npcs/npc_placeholder.tscn" id="1_base"]
+
+[node name="Npc05WhatRemains" instance=ExtResource("1_base")]
+npc_name = "NPC 5 · What remains of someone"
+cloak_color = Color(0.2, 0.2, 0.22, 1)
+sitting = false

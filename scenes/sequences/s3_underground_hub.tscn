@@ -29,6 +29,13 @@
 [ext_resource type="PackedScene" path="res://scenes/library/Wasteland/buffer_stop.tscn" id="26_ev703"]
 [ext_resource type="PackedScene" path="res://scenes/library/Wasteland/wagon_wreck.tscn" id="27_3vjxh"]
 [ext_resource type="Texture2D" path="res://assets/hints/hint_hide.png" id="27_ysjup"]
+[ext_resource type="PackedScene" path="res://scenes/library/Rocks/giant_rock_b.tscn" id="30_wtm55"]
+[ext_resource type="PackedScene" path="res://scenes/library/Rocks/giant_rock_a.tscn" id="31_47lyq"]
+[ext_resource type="Texture2D" path="res://assets/third_party/brackeys_vfx/smoke_05_a.png" id="32_jwi0a"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/npc_01_rail_waiter.tscn" id="33_vxufu"]
+[ext_resource type="Material" path="res://materials/pbr/stained_concrete_wall.tres" id="34_cpmpv"]
+[ext_resource type="Material" path="res://materials/pbr/rusty_steel.tres" id="35_mea1l"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/npc_06_pipe_easter_egg.tscn" id="36_8y5rp"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_ofks1"]
 top_radius = 62.0
@@ -320,6 +327,118 @@ albedo = Color(0.62, 0.68, 0.76, 1)
 height_falloff = 0.6
 edge_fade = 0.35
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rgla6"]
+resource_name = "FogBankMaterial"
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.55, 0.6, 0.72, 0.16)
+albedo_texture = ExtResource("32_jwi0a")
+disable_receive_shadows = true
+billboard_mode = 2
+proximity_fade_enabled = true
+proximity_fade_distance = 6.0
+distance_fade_mode = 1
+distance_fade_min_distance = 25.0
+distance_fade_max_distance = 55.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_vxufu"]
+size = Vector2(87.13263, 19.929634)
+
+[sub_resource type="QuadMesh" id="QuadMesh_cpmpv"]
+size = Vector2(65.13188, 19.45916)
+
+[sub_resource type="QuadMesh" id="QuadMesh_mea1l"]
+size = Vector2(79.79065, 17.77045)
+
+[sub_resource type="QuadMesh" id="QuadMesh_8y5rp"]
+size = Vector2(58.596832, 16.74736)
+
+[sub_resource type="QuadMesh" id="QuadMesh_x5kbj"]
+size = Vector2(82.67406, 18.099642)
+
+[sub_resource type="QuadMesh" id="QuadMesh_8r1xp"]
+size = Vector2(82.214905, 19.977203)
+
+[sub_resource type="QuadMesh" id="QuadMesh_8gfsv"]
+size = Vector2(80.879326, 19.134756)
+
+[sub_resource type="QuadMesh" id="QuadMesh_h0q7k"]
+size = Vector2(59.45823, 22.945414)
+
+[sub_resource type="QuadMesh" id="QuadMesh_8vu11"]
+size = Vector2(70.17456, 17.17849)
+
+[sub_resource type="QuadMesh" id="QuadMesh_pryfw"]
+size = Vector2(64.166916, 19.315102)
+
+[sub_resource type="QuadMesh" id="QuadMesh_5a7id"]
+size = Vector2(63.58589, 19.9016)
+
+[sub_resource type="QuadMesh" id="QuadMesh_4441n"]
+size = Vector2(80.45311, 16.7909)
+
+[sub_resource type="QuadMesh" id="QuadMesh_ll0g4"]
+size = Vector2(62.21586, 15.225763)
+
+[sub_resource type="QuadMesh" id="QuadMesh_7n8uk"]
+size = Vector2(59.094524, 22.814236)
+
+[sub_resource type="QuadMesh" id="QuadMesh_74i8w"]
+size = Vector2(65.36604, 23.433552)
+
+[sub_resource type="QuadMesh" id="QuadMesh_wfp83"]
+size = Vector2(86.89302, 18.239555)
+
+[sub_resource type="QuadMesh" id="QuadMesh_f7qyx"]
+size = Vector2(68.84803, 18.178686)
+
+[sub_resource type="QuadMesh" id="QuadMesh_ysjup"]
+size = Vector2(77.81542, 18.46625)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_vxufu"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 3.6
+radial_segments = 20
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cpmpv"]
+resource_name = "SewerDark"
+albedo_color = Color(0.01, 0.012, 0.016, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mea1l"]
+top_radius = 0.84
+bottom_radius = 0.84
+height = 0.05
+
+[sub_resource type="BoxMesh" id="BoxMesh_8y5rp"]
+size = Vector3(0.06, 1.6, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_x5kbj"]
+size = Vector3(0.06, 1.6, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8r1xp"]
+size = Vector3(0.06, 1.6, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8gfsv"]
+size = Vector3(0.06, 1.6, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_h0q7k"]
+size = Vector3(0.06, 1.6, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8vu11"]
+resource_name = "SewerWater"
+albedo_color = Color(0.05, 0.07, 0.09, 1)
+metallic = 0.3
+roughness = 0.05
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pryfw"]
+top_radius = 1.4
+bottom_radius = 1.4
+height = 0.02
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5a7id"]
+size = Vector3(2.1, 1.8, 3.6)
+
 [node name="UndergroundWorld" type="Node3D" unique_id=1025408979]
 script = ExtResource("1_rw8oq")
 
@@ -610,7 +729,7 @@ draw_pass_1 = SubResource("QuadMesh_3saui")
 
 [node name="Spawn_Arrival" parent="ArrivalCrater" unique_id=1928451840 instance=ExtResource("8_jwi0a")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 1, 0.2, -1)
-arrival_message = "Un mundo entero bajo la tierra. A lo lejos, una torre respira. En algún lugar esperan los fragmentos de la estrella."
+arrival_message = "A whole world underground... Let's get what you need and head back to the door."
 
 [node name="Crater_Installation1" type="Node3D" parent="." unique_id=799518294]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0, -14)
@@ -708,12 +827,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -1)
 target_sequence = "installation_1"
 return_spawn_id = "installation_1"
 guarded_fragment = "installation_1"
-prompt_text = "E   Descender a la primera instalación"
+prompt_text = ""
 
 [node name="Spawn_Installation1" parent="Crater_Installation1" unique_id=1957184012 instance=ExtResource("8_jwi0a")]
 transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, 4, 0.2, 3.5)
 spawn_id = "installation_1"
-arrival_message = "Sales de la instalación. El fragmento late contra la tela."
+arrival_message = "You did it! Just one more to go."
 
 [node name="WaterTank" parent="Crater_Installation1" unique_id=1256634700 instance=ExtResource("12_mea1l")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -6)
@@ -792,12 +911,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -1)
 target_sequence = "installation_2"
 return_spawn_id = "installation_2"
 guarded_fragment = "installation_2"
-prompt_text = "E   Descender a la segunda instalación"
+prompt_text = ""
 
 [node name="Spawn_Installation2" parent="Crater_Installation2" unique_id=349104407 instance=ExtResource("8_jwi0a")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5, 0.2, -0.5)
 spawn_id = "installation_2"
-arrival_message = "Sales de la instalación. Algo en la torre ha notado tu luz."
+arrival_message = "Nice! Now we just have to go back, but watch out for...|That thing."
 
 [node name="Truck" parent="Crater_Installation2" unique_id=997440790 instance=ExtResource("13_8y5rp")]
 transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 5.5, 0, 5.5)
@@ -1121,7 +1240,6 @@ turn_speed = 1.9
 catch_distance = 3.4
 lose_sight_time = 2.6
 bounds = Rect2(-52, -52, 104, 104)
-step_sound = "res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/sonido4.mp3"
 step_volume_db = 3.0
 step_audible_distance = 75.0
 servo_sound = "res://assets/audio/musicalización y sonidos/SONIDOS GENERAL/ABRIR O DESBLOQUEAR 2.mp3"
@@ -1132,7 +1250,7 @@ stomp_reach = 34.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0, 10.5)
 hint_id = "hide"
 drawing = ExtResource("27_ysjup")
-caption = "E para esconderte. La máquina patrulla estos caminos."
+caption = "E to hide. The machine patrols these paths."
 radius = 3.0
 learned_action = "hide"
 
@@ -1180,7 +1298,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -29.4)
 [node name="Spawn_Cave" parent="." unique_id=377166759 instance=ExtResource("8_jwi0a")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.2, -23.5)
 spawn_id = "cave"
-arrival_message = "Fuera de la cueva, la niebla cubre un mundo entero. Restos de una vía se pierden en ella."
+arrival_message = "Honestly, I'd rather stay in the cave, you know?|I remember the rails used to take us where we needed to go..."
 
 [node name="RailwayRemains" type="Node3D" parent="." unique_id=916878631]
 
@@ -1234,3 +1352,362 @@ transform = Transform3D(-0.97458404, 0, 0.22402224, 0, 1, 0, -0.22402224, 0, -0.
 
 [node name="Broken_0" parent="RailwayRemains/ToTheShacks" unique_id=648670969 instance=ExtResource("25_cq4tx")]
 transform = Transform3D(-0.9898881, 0, -0.14185049, 0, 1, 0, 0.14185049, 0, -0.9898881, -7.4, -0.03, 6.5)
+
+[node name="DistantBackdrop" type="Node3D" parent="." unique_id=1853912623]
+
+[node name="RockFormations" type="Node3D" parent="DistantBackdrop" unique_id=1526411005]
+
+[node name="Formation_00" parent="DistantBackdrop/RockFormations" unique_id=29582947 instance=ExtResource("30_wtm55")]
+transform = Transform3D(2.4795132, -3.0743608, 4.973471, 0.4333297, 24.806265, 0.55306536, -5.0021696, 0.62500346, 2.5131984, 95.66442, -2.7998867, -4.9593544)
+
+[node name="Formation_01" parent="DistantBackdrop/RockFormations" unique_id=829128027 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-2.9602256, -0.8110325, -8.798641, -0.86910325, 12.331089, -0.34801957, 8.776751, 0.9475204, -3.002071, 82.11034, -3.2561219, 31.67456)
+
+[node name="Formation_02" parent="DistantBackdrop/RockFormations" unique_id=576084780 instance=ExtResource("31_47lyq")]
+transform = Transform3D(4.670743, 0.17197528, 7.294228, 0.19712636, 11.49114, -0.27994588, -7.292715, 0.42075676, 4.6641455, 65.937164, -3.0318644, 69.787636)
+
+[node name="Formation_03" parent="DistantBackdrop/RockFormations" unique_id=1136004718 instance=ExtResource("31_47lyq")]
+transform = Transform3D(9.806282, 0.12371152, -0.20616077, -0.11493742, 11.917824, -0.64412963, 0.19903016, 0.7870855, 9.785632, 29.914251, -3.4331412, 97.414474)
+
+[node name="Formation_04" parent="DistantBackdrop/RockFormations" unique_id=665021830 instance=ExtResource("30_wtm55")]
+transform = Transform3D(5.084783, -0.4386473, -5.3263187, -0.22578166, 10.250079, -0.6482203, 5.3307896, 0.85253906, 5.0530634, -14.911046, -2.5796523, 96.529)
+
+[node name="Formation_05" parent="DistantBackdrop/RockFormations" unique_id=1549813921 instance=ExtResource("31_47lyq")]
+transform = Transform3D(-9.13237, 1.087308, 2.9215481, 0.797853, 9.873764, -0.95478314, -3.0014036, -0.6836425, -9.1432, -59.36134, -3.3760972, 66.46506)
+
+[node name="Formation_06" parent="DistantBackdrop/RockFormations" unique_id=488341958 instance=ExtResource("31_47lyq")]
+transform = Transform3D(7.2834096, 0.014885192, -5.982992, -0.761724, 11.052511, -0.9076036, 5.934318, 1.4004219, 7.2266498, -91.51595, -3.2990057, 37.34697)
+
+[node name="Formation_07" parent="DistantBackdrop/RockFormations" unique_id=1309767439 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-4.9395227, 1.6611497, 1.9344952, 0.4261739, 22.694368, 0.024592783, -1.9264607, 0.7612199, -4.9546833, -92.75711, -2.6595001, -6.0439734)
+
+[node name="Formation_08" parent="DistantBackdrop/RockFormations" unique_id=2056041895 instance=ExtResource("30_wtm55")]
+transform = Transform3D(8.362499, 0.5084212, -2.081803, -0.35118973, 8.05871, 0.8244785, 2.1222959, -0.6698104, 8.339376, -82.249245, -3.0221617, -46.318573)
+
+[node name="Formation_09" parent="DistantBackdrop/RockFormations" unique_id=908543026 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-3.314126, -1.6741145, -4.3741307, -0.41054112, 19.234943, -0.2877297, 4.3809166, 0.5360771, -3.3359559, -56.457027, -2.7542877, -87.1019)
+
+[node name="Formation_10" parent="DistantBackdrop/RockFormations" unique_id=915497286 instance=ExtResource("31_47lyq")]
+transform = Transform3D(9.836563, 0.49133998, -1.2177162, -0.23067945, 14.674134, 0.8209311, 1.240592, -1.1672451, 9.807829, -26.625237, -3.4710093, -84.02257)
+
+[node name="Formation_11" parent="DistantBackdrop/RockFormations" unique_id=201801510 instance=ExtResource("31_47lyq")]
+transform = Transform3D(-8.306243, -0.53043294, -1.8350682, -0.51955414, 9.734932, 0.20603612, 1.8199123, 0.35821488, -8.316596, 19.126627, -2.9816978, -91.71833)
+
+[node name="Formation_12" parent="DistantBackdrop/RockFormations" unique_id=1039803756 instance=ExtResource("31_47lyq")]
+transform = Transform3D(-7.3802185, -0.7649239, 4.8102655, -0.28263235, 11.011641, 0.684554, -4.8407044, 0.5232833, -7.3737807, 52.91663, -3.0907183, -77.312874)
+
+[node name="Formation_13" parent="DistantBackdrop/RockFormations" unique_id=1982052473 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-6.6927905, -1.4067487, 0.6138357, -0.41984636, 25.78583, -0.59883684, -0.5777251, -2.4423578, -6.675933, 84.892105, -3.3653932, -38.384712)
+
+[node name="Formation_14" parent="DistantBackdrop/RockFormations" unique_id=421046197 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-3.0029254, -1.3461555, -7.1812673, 0.5903316, 30.889856, -0.6108424, 7.1649156, -3.1092706, -2.9594502, 123.57767, -3.8955767, 1.3259786)
+
+[node name="Formation_15" parent="DistantBackdrop/RockFormations" unique_id=1094413902 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-5.6604595, -2.4975572, -6.4110546, -0.19239293, 34.536144, -0.6542484, 6.4379106, -1.1638578, -5.6563983, 115.81438, -4.2873216, 58.460533)
+
+[node name="Formation_16" parent="DistantBackdrop/RockFormations" unique_id=782045206 instance=ExtResource("31_47lyq")]
+transform = Transform3D(-10.600361, -0.14917243, -6.350261, 0.17783108, 13.870469, -0.5549033, 6.349159, -0.63754624, -10.58666, 77.46573, -4.325172, 94.656555)
+
+[node name="Formation_17" parent="DistantBackdrop/RockFormations" unique_id=143268666 instance=ExtResource("31_47lyq")]
+transform = Transform3D(4.554198, 0.7125876, 12.000111, -1.3248043, 13.62161, -0.20950502, -11.945488, -1.2390202, 4.5982575, 47.463978, -4.498426, 116.992386)
+
+[node name="Formation_18" parent="DistantBackdrop/RockFormations" unique_id=1661493029 instance=ExtResource("31_47lyq")]
+transform = Transform3D(-5.7593107, -0.41364604, 9.386948, 0.88765174, 11.575395, 1.0001031, -9.353056, 1.3532726, -5.685265, 7.0434766, -3.8569498, 122.40569)
+
+[node name="Formation_19" parent="DistantBackdrop/RockFormations" unique_id=207450044 instance=ExtResource("31_47lyq")]
+transform = Transform3D(10.899717, -1.2761927, -1.8325975, 1.1079172, 11.697947, -0.66947544, 1.8926741, 0.5018202, 10.945635, -62.6752, -3.8913567, 118.61377)
+
+[node name="Formation_20" parent="DistantBackdrop/RockFormations" unique_id=1855791236 instance=ExtResource("31_47lyq")]
+transform = Transform3D(7.8268785, -0.1900054, -6.9286375, -0.11413223, 15.029009, -0.32811624, 6.9289565, 0.46218267, 7.8211136, -100.25968, -3.6588562, 82.50863)
+
+[node name="Formation_21" parent="DistantBackdrop/RockFormations" unique_id=342028229 instance=ExtResource("30_wtm55")]
+transform = Transform3D(2.5195706, -0.57952297, 9.008426, -0.97659624, 42.616745, 0.40356696, -8.956225, -4.810006, 2.4902503, -109.369514, -4.677498, 59.41813)
+
+[node name="Formation_22" parent="DistantBackdrop/RockFormations" unique_id=125803585 instance=ExtResource("30_wtm55")]
+transform = Transform3D(5.359217, 1.6964588, -5.5227304, -0.4160505, 28.123384, 0.24293494, 5.526562, 0.4720937, 5.3737907, -122.7296, -3.8547761, -10.125468)
+
+[node name="Formation_23" parent="DistantBackdrop/RockFormations" unique_id=1957881803 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-6.449685, -0.778245, -4.7239885, -0.80470085, 25.01214, 0.6846388, 4.661478, 3.241001, -6.417987, -124.11433, -3.9992297, -49.316013)
+
+[node name="Formation_24" parent="DistantBackdrop/RockFormations" unique_id=1388506144 instance=ExtResource("31_47lyq")]
+transform = Transform3D(-0.63990086, -0.13569033, 11.912508, 1.0553672, 16.02006, 0.157079, -11.866094, 1.432137, -0.6284333, -96.03515, -4.1755376, -79.467415)
+
+[node name="Formation_25" parent="DistantBackdrop/RockFormations" unique_id=328550098 instance=ExtResource("31_47lyq")]
+transform = Transform3D(-4.7197003, -1.9572296, -11.357384, -1.143223, 16.161648, -1.1338127, 11.397197, 0.81062317, -4.816943, -55.112633, -4.336027, -115.78684)
+
+[node name="Formation_26" parent="DistantBackdrop/RockFormations" unique_id=61754504 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-6.7577677, 1.4820272, 10.110439, 0.98590374, 14.321953, -0.8534427, -10.140576, 0.40479657, -6.820659, -9.009417, -4.279038, -125.523895)
+
+[node name="Formation_27" parent="DistantBackdrop/RockFormations" unique_id=1533627860 instance=ExtResource("30_wtm55")]
+transform = Transform3D(1.0864971, -0.58375674, 7.914231, 0.42148203, 29.796467, 0.09970709, -7.904545, 1.5085528, 1.093145, 53.150818, -3.9949956, -117.78196)
+
+[node name="Formation_28" parent="DistantBackdrop/RockFormations" unique_id=1468936443 instance=ExtResource("31_47lyq")]
+transform = Transform3D(-10.485487, -0.1803381, 3.4588642, -0.3204097, 10.341499, -0.35767213, -3.449361, -0.41241953, -10.481151, 88.44893, -3.8650236, -84.87699)
+
+[node name="Formation_29" parent="DistantBackdrop/RockFormations" unique_id=692744224 instance=ExtResource("30_wtm55")]
+transform = Transform3D(5.763394, -0.64593154, -6.3370748, -0.15903632, 27.47009, -0.41631436, 6.338273, 1.2766097, 5.7518587, 125.47492, -4.284148, -48.512497)
+
+[node name="Formation_30" parent="DistantBackdrop/RockFormations" unique_id=1066576578 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-6.5520296, 2.3720737, -9.599385, -0.8141782, 51.54274, 1.1946371, 9.57954, 6.0030932, -6.46407, 168.45291, -5.8172064, 6.0907264)
+
+[node name="Formation_31" parent="DistantBackdrop/RockFormations" unique_id=1495154992 instance=ExtResource("31_47lyq")]
+transform = Transform3D(-12.943795, -0.38995698, 8.483799, -1.0664566, 22.385399, -1.1401476, -8.420776, -2.235605, -12.896273, 152.31767, -5.4175277, 59.825386)
+
+[node name="Formation_32" parent="DistantBackdrop/RockFormations" unique_id=1896741054 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-5.113402, -0.18509506, 11.223177, -0.7656447, 44.856304, -0.29315758, -11.197145, -2.982682, -5.105244, 128.16788, -6.166627, 91.808365)
+
+[node name="Formation_33" parent="DistantBackdrop/RockFormations" unique_id=891849596 instance=ExtResource("31_47lyq")]
+transform = Transform3D(-9.570641, 0.53848344, -11.462446, -0.67218757, 22.235554, 1.0294384, 11.448397, 1.7557125, -9.521943, 92.3761, -5.2279596, 140.59131)
+
+[node name="Formation_34" parent="DistantBackdrop/RockFormations" unique_id=1576048830 instance=ExtResource("31_47lyq")]
+transform = Transform3D(-18.597004, -1.7512376, -5.6415067, -1.7211298, 26.491484, 1.2829499, 5.522839, 2.3588426, -18.596775, 22.846058, -6.8165817, 170.09401)
+
+[node name="Formation_35" parent="DistantBackdrop/RockFormations" unique_id=1149019324 instance=ExtResource("30_wtm55")]
+transform = Transform3D(13.731496, 1.001532, -7.2815914, -0.9882447, 14.707295, 0.39548624, 7.291443, 0.10723191, 13.766545, -26.637213, -5.4525433, 161.99896)
+
+[node name="Formation_36" parent="DistantBackdrop/RockFormations" unique_id=41442164 instance=ExtResource("30_wtm55")]
+transform = Transform3D(11.962444, 2.053014, -5.535309, -1.0222218, 52.42654, -0.9925049, 5.464287, 5.3131332, 11.932256, -85.64759, -6.595518, 149.34589)
+
+[node name="Formation_37" parent="DistantBackdrop/RockFormations" unique_id=1709701594 instance=ExtResource("30_wtm55")]
+transform = Transform3D(7.570094, -0.83324134, -13.309899, -1.2578549, 22.165937, -1.3687601, 13.262657, 2.5778582, 7.4672427, -118.43012, -5.3629622, 122.36547)
+
+[node name="Formation_38" parent="DistantBackdrop/RockFormations" unique_id=2122729467 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-4.37243, 1.5900784, -9.09746, 1.0474583, 31.648357, 0.054560293, 9.051058, -2.8944488, -4.40116, -147.72925, -5.0531416, 55.08329)
+
+[node name="Formation_39" parent="DistantBackdrop/RockFormations" unique_id=2043095707 instance=ExtResource("30_wtm55")]
+transform = Transform3D(13.2772665, 0.75347674, 6.95803, -0.04007025, 16.060747, -1.4281162, -6.9931197, 1.3385377, 13.218829, -168.50482, -5.252229, 2.212518)
+
+[node name="Formation_40" parent="DistantBackdrop/RockFormations" unique_id=1439579863 instance=ExtResource("30_wtm55")]
+transform = Transform3D(6.289057, 0.3789436, -13.380204, -0.36209783, 15.302301, 0.23425569, 13.380313, 0.23599839, 6.295346, -152.45992, -5.176169, -65.44654)
+
+[node name="Formation_41" parent="DistantBackdrop/RockFormations" unique_id=1588087519 instance=ExtResource("30_wtm55")]
+transform = Transform3D(5.199853, -0.73166037, 8.829063, 0.6205346, 36.095245, -0.12523954, -8.80967, 2.110615, 5.2024775, -119.58404, -5.1243005, -112.45577)
+
+[node name="Formation_42" parent="DistantBackdrop/RockFormations" unique_id=1841411285 instance=ExtResource("31_47lyq")]
+transform = Transform3D(17.946812, 0.7311788, -6.2995267, -0.3221844, 22.607775, 0.93637586, 6.321236, -0.9236259, 17.932903, -80.84367, -6.6605825, -146.39047)
+
+[node name="Formation_43" parent="DistantBackdrop/RockFormations" unique_id=1978991086 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-10.564486, -4.4746614, -6.8713155, -0.5280692, 62.539177, -0.8401081, 6.910015, -2.0618591, -10.56952, -12.027007, -6.3173475, -157.56462)
+
+[node name="Formation_44" parent="DistantBackdrop/RockFormations" unique_id=2017504351 instance=ExtResource("30_wtm55")]
+transform = Transform3D(6.9353685, -0.32098794, -14.413663, 0.42842045, 19.408499, -0.0872903, 14.409723, -0.42255002, 6.9398603, 30.506346, -5.5991573, -157.784)
+
+[node name="Formation_45" parent="DistantBackdrop/RockFormations" unique_id=1164905805 instance=ExtResource("30_wtm55")]
+transform = Transform3D(8.591217, 0.48269895, 6.148521, -0.12378241, 35.162796, -0.07623522, -6.148985, -0.033430755, 8.592102, 92.73889, -5.2828574, -130.64708)
+
+[node name="Formation_46" parent="DistantBackdrop/RockFormations" unique_id=1081409008 instance=ExtResource("31_47lyq")]
+transform = Transform3D(-19.129147, -1.3688018, -2.3561592, -1.080808, 22.011503, -1.0095623, 2.4118347, -0.992523, -19.139975, 124.56043, -6.758801, -104.3105)
+
+[node name="Formation_47" parent="DistantBackdrop/RockFormations" unique_id=1655372046 instance=ExtResource("31_47lyq")]
+transform = Transform3D(13.6621065, -1.7075901, -11.924586, 1.1601808, 25.522234, -0.5150775, 11.929845, -0.5265055, 13.706178, 149.69382, -6.3611507, -60.766663)
+
+[node name="HangingRocks" type="Node3D" parent="DistantBackdrop" unique_id=1608890339]
+
+[node name="Hanging_00" parent="DistantBackdrop/HangingRocks" unique_id=2018343829 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-5.0906105, -1.4726224e-06, -3.9617593, 0, -27.426907, 5.6392673e-07, -3.9617593, 1.8922268e-06, 5.0906105, 107.01033, 82.4669, 10.211951)
+
+[node name="Hanging_01" parent="DistantBackdrop/HangingRocks" unique_id=1444324724 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-2.6539814, 1.7422883e-06, 4.8944125, 0, -22.670858, 4.8674076e-07, 4.8944125, 9.4475104e-07, 2.6539814, 80.55878, 83.2817, 98.72641)
+
+[node name="Hanging_02" parent="DistantBackdrop/HangingRocks" unique_id=1822090739 instance=ExtResource("30_wtm55")]
+transform = Transform3D(3.2795045, -2.3441892e-06, -5.18144, 0, -31.734072, 5.360839e-07, -5.18144, -1.4837149e-06, -3.2795045, 26.622416, 71.164696, 82.464226)
+
+[node name="Hanging_03" parent="DistantBackdrop/HangingRocks" unique_id=707050963 instance=ExtResource("30_wtm55")]
+transform = Transform3D(2.807966, -1.7108758e-06, -4.8577557, 0, -22.604378, 4.905225e-07, -4.8577557, -9.889508e-07, -2.807966, -21.561815, 62.245224, 124.38975)
+
+[node name="Hanging_04" parent="DistantBackdrop/HangingRocks" unique_id=268933784 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-4.7190557, 1.9111553e-06, 5.4027505, 0, -29.026052, 6.2712786e-07, 5.4027505, 1.6693068e-06, 4.7190557, -43.361126, 75.36875, 132.70972)
+
+[node name="Hanging_05" parent="DistantBackdrop/HangingRocks" unique_id=1320929883 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-1.9895308, -2.3409248e-06, -6.7409678, 0, -27.918955, 6.144452e-07, -6.7409678, 6.9090106e-07, 1.9895308, -110.55469, 65.69322, 54.645855)
+
+[node name="Hanging_06" parent="DistantBackdrop/HangingRocks" unique_id=2145958845 instance=ExtResource("30_wtm55")]
+transform = Transform3D(5.272651, -1.1079861e-06, -2.9296713, 0, -26.094261, 5.273255e-07, -2.9296713, -1.9940887e-06, -5.272651, -113.22725, 77.80773, 50.521355)
+
+[node name="Hanging_07" parent="DistantBackdrop/HangingRocks" unique_id=1388151301 instance=ExtResource("30_wtm55")]
+transform = Transform3D(5.0278707, 5.703153e-07, 1.3879391, 0, -24.51609, 4.559905e-07, 1.3879391, -2.0659922e-06, -5.0278707, -87.21573, 81.44822, -13.32373)
+
+[node name="Hanging_08" parent="DistantBackdrop/HangingRocks" unique_id=29339733 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-3.9804237, 1.640679e-06, 4.1476235, 0, -26.011343, 5.025597e-07, 4.1476235, 1.5745395e-06, 3.9804237, -57.51094, 80.7865, -71.96476)
+
+[node name="Hanging_09" parent="DistantBackdrop/HangingRocks" unique_id=391029178 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-3.1301641, 8.371381e-07, 2.1954277, 0, -16.676113, 3.3424587e-07, 2.1954277, 1.1935623e-06, 3.1301641, -39.53741, 69.541885, -81.72611)
+
+[node name="Hanging_10" parent="DistantBackdrop/HangingRocks" unique_id=484159735 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-2.232013, -1.6053846e-06, -3.7004044, 0, -21.4454, 3.777926e-07, -3.7004044, 9.683372e-07, 2.232013, -18.631771, 62.445175, -96.438644)
+
+[node name="Hanging_11" parent="DistantBackdrop/HangingRocks" unique_id=751201911 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-0.6959131, -2.1585683e-06, -5.8727837, 0, -24.863895, 5.1700715e-07, -5.8727837, 2.5578603e-07, 0.6959131, 38.66327, 62.980896, -77.52797)
+
+[node name="Hanging_12" parent="DistantBackdrop/HangingRocks" unique_id=838796599 instance=ExtResource("30_wtm55")]
+transform = Transform3D(3.0979638, -1.244201e-06, -3.2393196, 0, -19.692839, 3.918508e-07, -3.2393196, -1.1899073e-06, -3.0979638, 106.6282, 66.067, -101.99533)
+
+[node name="Hanging_13" parent="DistantBackdrop/HangingRocks" unique_id=1661501295 instance=ExtResource("30_wtm55")]
+transform = Transform3D(-3.841734, -1.7027277e-06, -4.7758017, 0, -24.996473, 5.3583244e-07, -4.7758017, 1.3697024e-06, 3.841734, 131.80219, 74.25983, -38.273342)
+
+[node name="FogBanks" type="Node3D" parent="DistantBackdrop" unique_id=2104159631]
+
+[node name="Fog_00" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=1976112026]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.80162, 15.771317, 0.16840957)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_vxufu")
+
+[node name="Fog_01" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=1525229433]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.93346, 15.178294, 58.6071)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_cpmpv")
+
+[node name="Fog_02" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=1764931968]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.47062, 15.933138, 68.50822)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_mea1l")
+
+[node name="Fog_03" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=1351604691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.415028, 13.074385, 123.83416)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_8y5rp")
+
+[node name="Fog_04" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=358366789]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.87842, 14.9994955, 77.15624)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_x5kbj")
+
+[node name="Fog_05" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=118613749]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.245453, 11.05492, 87.29674)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_8r1xp")
+
+[node name="Fog_06" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=2067883294]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.731415, 9.786067, 87.69136)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_8gfsv")
+
+[node name="Fog_07" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=961935717]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.12258, 6.223258, 44.994957)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_h0q7k")
+
+[node name="Fog_08" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=49958712]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75.952866, 10.616606, 10.736277)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_8vu11")
+
+[node name="Fog_09" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=106908845]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67.89841, 8.417447, -1.3924946)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_pryfw")
+
+[node name="Fog_10" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=681756100]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -103.726585, 12.115839, -44.85152)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_5a7id")
+
+[node name="Fog_11" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=893180479]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.417027, 8.806465, -74.31357)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_4441n")
+
+[node name="Fog_12" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=1260463390]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.593334, 13.83698, -73.93128)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_ll0g4")
+
+[node name="Fog_13" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=1557012234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.853375, 5.5598073, -123.93522)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_7n8uk")
+
+[node name="Fog_14" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=866682611]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.96025, 11.819015, -87.908875)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_74i8w")
+
+[node name="Fog_15" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=1515540837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.30582, 7.6054583, -62.453358)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_wfp83")
+
+[node name="Fog_16" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=108783336]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.30853, 7.370616, -29.362806)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_f7qyx")
+
+[node name="Fog_17" type="MeshInstance3D" parent="DistantBackdrop/FogBanks" unique_id=297379215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.68768, 15.630104, -19.644558)
+material_override = SubResource("StandardMaterial3D_rgla6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_ysjup")
+
+[node name="MonsterIntro" type="Marker3D" parent="." unique_id=1737207303]
+
+[node name="NPC_01_RailWaiter" parent="." unique_id=1753594317 instance=ExtResource("33_vxufu")]
+transform = Transform3D(-0.77714586, 0, -0.6293205, 0, 1, 0, 0.6293205, 0, -0.77714586, 2.8, 0, -20.2)
+
+[node name="SewerOutlet" type="Node3D" parent="." unique_id=2017054015]
+transform = Transform3D(0.81915206, 0, -0.57357645, 0, 1, 0, 0.57357645, 0, 0.81915206, 22, 0, 26)
+
+[node name="Pipe" type="MeshInstance3D" parent="SewerOutlet" unique_id=779574921]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.75, -1.6)
+material_override = ExtResource("34_cpmpv")
+mesh = SubResource("CylinderMesh_vxufu")
+
+[node name="Mouth" type="MeshInstance3D" parent="SewerOutlet" unique_id=1164457905]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.75, 0.21)
+material_override = SubResource("StandardMaterial3D_cpmpv")
+mesh = SubResource("CylinderMesh_mea1l")
+
+[node name="GrateBar_0" type="MeshInstance3D" parent="SewerOutlet" unique_id=341549823]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.56, 0.75, 0.26)
+material_override = ExtResource("35_mea1l")
+mesh = SubResource("BoxMesh_8y5rp")
+
+[node name="GrateBar_1" type="MeshInstance3D" parent="SewerOutlet" unique_id=551632889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 0.75, 0.26)
+material_override = ExtResource("35_mea1l")
+mesh = SubResource("BoxMesh_x5kbj")
+
+[node name="GrateBar_2" type="MeshInstance3D" parent="SewerOutlet" unique_id=154830783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0.26)
+material_override = ExtResource("35_mea1l")
+mesh = SubResource("BoxMesh_8r1xp")
+
+[node name="GrateBar_3" type="MeshInstance3D" parent="SewerOutlet" unique_id=1104492071]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 0.75, 0.26)
+material_override = ExtResource("35_mea1l")
+mesh = SubResource("BoxMesh_8gfsv")
+
+[node name="GrateBar_4" type="MeshInstance3D" parent="SewerOutlet" unique_id=1712763247]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56, 0.75, 0.26)
+material_override = ExtResource("35_mea1l")
+mesh = SubResource("BoxMesh_h0q7k")
+
+[node name="Puddle" type="MeshInstance3D" parent="SewerOutlet" unique_id=2020881387]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.6, 0, 0.02, 1.1)
+material_override = SubResource("StandardMaterial3D_8vu11")
+mesh = SubResource("CylinderMesh_pryfw")
+
+[node name="Collision" type="StaticBody3D" parent="SewerOutlet" unique_id=1182540917]
+
+[node name="Shape" type="CollisionShape3D" parent="SewerOutlet/Collision" unique_id=1711754758]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -1.6)
+shape = SubResource("BoxShape3D_5a7id")
+
+[node name="NPC_06_PipeEasterEgg" parent="SewerOutlet" unique_id=932201016 instance=ExtResource("36_8y5rp")]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 1.6, 0, 0.6)

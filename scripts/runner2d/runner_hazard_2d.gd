@@ -14,7 +14,7 @@ extends Node2D
 @export_range(0.0, 20.0, 0.05) var active_time := 0.0
 @export_range(0.0, 20.0, 0.05) var inactive_time := 0.0
 @export_range(0.0, 20.0, 0.05) var cycle_offset := 0.0
-@export_multiline var death_message := "Los pinchos desgarran la sombra."
+@export_multiline var death_message := "Isn't it obvious that spikes kill you?||Let that be the last time you fall for this.||J – U – M – P"
 @export var enabled := true
 ## Optional hand-drawn silhouette (alpha = shape), stretched over `size`.
 @export var texture: Texture2D:

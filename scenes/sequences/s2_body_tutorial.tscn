@@ -1158,7 +1158,7 @@ start_lying = true
 [node name="01_LaCaida" type="Node3D" parent="Rooms" unique_id=1575148281]
 script = ExtResource("2_oqbvo")
 spawn_offset = Vector3(-8, 0.08, 7.6)
-enter_message = "Caíste muy hondo. Al tocar el suelo, la sombra volvió a coserse al cuerpo."
+enter_message = "Do you remember more now? Get up and keep going."
 camera_mode = "FRONT"
 shadow_allowed = false
 exit_side = "RIGHT"
@@ -1794,6 +1794,7 @@ omni_range = 12.0
 [node name="Humos" type="Node3D" parent="Rooms/01_LaCaida" unique_id=411490968]
 
 [node name="HumoA" type="Node3D" parent="Rooms/01_LaCaida/Humos" unique_id=932669139]
+death_message = "The smoke burns your cloth. Now you know.||You can't walk over the smoke.||Wait for them to stop, or find a way to shut them off."
 
 [node name="HumoA_0" type="Node3D" parent="Rooms/01_LaCaida/Humos/HumoA" unique_id=1233704102 instance=ExtResource("28_qwrts")]
 active_time = 0.0
@@ -1803,6 +1804,7 @@ script = ExtResource("11_3o215")
 size = Vector3(6, 2.4, 1.4)
 
 [node name="HumoB" type="Node3D" parent="Rooms/01_LaCaida/Humos" unique_id=1227966153]
+death_message = "The smoke burns your cloth. Now you know.||You can't walk over the smoke.||Wait for them to stop, or find a way to shut them off."
 
 [node name="HumoB_0" type="Node3D" parent="Rooms/01_LaCaida/Humos/HumoB" unique_id=657428042 instance=ExtResource("28_qwrts")]
 active_time = 0.0
@@ -1812,6 +1814,7 @@ script = ExtResource("11_3o215")
 size = Vector3(6, 2.4, 1.4)
 
 [node name="HumoC" type="Node3D" parent="Rooms/01_LaCaida/Humos" unique_id=695020846]
+death_message = "The smoke burns your cloth. Now you know.||You can't walk over the smoke.||Wait for them to stop, or find a way to shut them off."
 
 [node name="HumoC_0" type="Node3D" parent="Rooms/01_LaCaida/Humos/HumoC" unique_id=1402218781 instance=ExtResource("28_qwrts")]
 active_time = 0.0
@@ -1821,6 +1824,7 @@ script = ExtResource("11_3o215")
 size = Vector3(6, 2.4, 1.4)
 
 [node name="HumoD" type="Node3D" parent="Rooms/01_LaCaida/Humos" unique_id=610565460]
+death_message = "The smoke burns your cloth. Now you know.||You can't walk over the smoke.||Wait for them to stop, or find a way to shut them off."
 
 [node name="HumoD_0" type="Node3D" parent="Rooms/01_LaCaida/Humos/HumoD" unique_id=1793555261 instance=ExtResource("28_qwrts")]
 transform = Transform3D(0.8850001, 0, -0.79999995, 0, 1, 0, 1.18, 0, 0.6000001, 4.55, 0, -0.079999685)
@@ -1830,6 +1834,7 @@ active_time = 1.5
 inactive_time = 2.5
 
 [node name="HumoE" type="Node3D" parent="Rooms/01_LaCaida/Humos" unique_id=1906220236]
+death_message = "The smoke burns your cloth. Now you know.||You can't walk over the smoke.||Wait for them to stop, or find a way to shut them off."
 
 [node name="HumoE_0" type="Node3D" parent="Rooms/01_LaCaida/Humos/HumoE" unique_id=792148243 instance=ExtResource("28_qwrts")]
 transform = Transform3D(0.8650001, 0, -0.79999995, 0, 1, 0, 1.1533333, 0, 0.6000001, 6.3200006, 0, -1.7199996)
@@ -1840,6 +1845,7 @@ inactive_time = 2.5
 cycle_offset = 1.0
 
 [node name="HumoF" type="Node3D" parent="Rooms/01_LaCaida/Humos" unique_id=2093488509]
+death_message = "The smoke burns your cloth. Now you know.||You can't walk over the smoke.||Wait for them to stop, or find a way to shut them off."
 
 [node name="HumoF_0" type="Node3D" parent="Rooms/01_LaCaida/Humos/HumoF" unique_id=749326919 instance=ExtResource("28_qwrts")]
 transform = Transform3D(0.79500014, 0, -0.79999995, 0, 1, 0, 1.06, 0, 0.6000001, 7.9100003, 0, -3.6000006)
@@ -2105,7 +2111,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0, 5.4)
 script = ExtResource("15_yqjy2")
 hint_id = "move"
 drawing = ExtResource("18_tudbr")
-caption = "W A S D para caminar"
+caption = "W A S D to walk"
 radius = 3.0
 learned_action = "move_forward"
 
@@ -2114,7 +2120,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, 8.6)
 script = ExtResource("15_yqjy2")
 hint_id = "smoke"
 drawing = ExtResource("17_t4gaw")
-caption = "El humo quema la tela. Pasa por donde no sopla."
+caption = "Smoke burns cloth. Cross where it isn't blowing."
 radius = 2.6
 learned_action = ""
 
@@ -2123,7 +2129,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, 4.4)
 script = ExtResource("15_yqjy2")
 hint_id = "rhythm"
 drawing = ExtResource("29_vy2a2")
-caption = "Estos conductos soplan por turnos. Verde: pasa. Ámbar: va a soplar."
+caption = "These vents blow in turns. Green: go. Amber: about to blow."
 radius = 2.8
 learned_action = ""
 
@@ -2131,7 +2137,7 @@ learned_action = ""
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
 script = ExtResource("2_oqbvo")
 spawn_offset = Vector3(-8.6, 0.08, 8.4)
-enter_message = "Un laberinto de roca. Los conductos cierran el paso."
+enter_message = "A labyrinth...|How original."
 camera_mode = "FRONT"
 shadow_allowed = false
 exit_side = "RIGHT"
@@ -4215,7 +4221,7 @@ inactive_time = 0.0
 transform = Transform3D(0.7777778, 0, 0, 0, 1, 0, 0, 0, 0.5555556, -6.45, 0, 5.3)
 script = ExtResource("11_3o215")
 size = Vector3(1.8, 3, 1.8)
-death_message = "El humo quema la tela. Algo tiene que apagarlo."
+death_message = "Find a way to shut them off. There must be something around here."
 block_margin = 0.1
 
 [node name="HumoI" type="Node3D" parent="Rooms/02_ElLaberinto/Puzzle" unique_id=325575719 instance=ExtResource("14_boutp")]
@@ -4224,7 +4230,7 @@ inactive_time = 0.0
 transform = Transform3D(0.8888889, 0, 0, 0, 1, 0, 0, 0, 0.5555556, -0.5, 0, -7.2)
 script = ExtResource("11_3o215")
 size = Vector3(1.8, 3, 1.8)
-death_message = "El humo quema la tela. Algo tiene que apagarlo."
+death_message = "Find a way to shut them off. There must be something around here."
 block_margin = 0.1
 
 [node name="HumoJ" type="Node3D" parent="Rooms/02_ElLaberinto/Puzzle" unique_id=2092987953 instance=ExtResource("14_boutp")]
@@ -4233,7 +4239,7 @@ inactive_time = 0.0
 transform = Transform3D(0.8888889, 0, 0, 0, 1, 0, 0, 0, 0.5555556, 6.5, 0, -6)
 script = ExtResource("11_3o215")
 size = Vector3(1.8, 3, 1.8)
-death_message = "El humo quema la tela. Algo tiene que apagarlo."
+death_message = "Find a way to shut them off. There must be something around here."
 block_margin = 0.1
 
 [node name="HumoK" type="Node3D" parent="Rooms/02_ElLaberinto/Puzzle" unique_id=980644321 instance=ExtResource("14_boutp")]
@@ -4242,7 +4248,7 @@ inactive_time = 0.0
 transform = Transform3D(1.888889, 0, 0, 0, 1, 0, 0, 0, 0.5555556, 2.4, 0, 5.3)
 script = ExtResource("11_3o215")
 size = Vector3(1.8, 3, 1.8)
-death_message = "Este conducto no para nunca. Algo pesado podría taparlo."
+death_message = "Maybe that crate is there for a reason..."
 blockable_by_crates = true
 block_margin = 0.1
 
@@ -4317,7 +4323,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, 6.4)
 script = ExtResource("15_yqjy2")
 hint_id = "push"
 drawing = ExtResource("19_fh6rg")
-caption = "Camina contra una caja para empujarla"
+caption = "Walk into a crate to push it"
 radius = 2.2
 learned_action = "push"
 
@@ -4326,7 +4332,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0, 6.6)
 script = ExtResource("15_yqjy2")
 hint_id = "plate"
 drawing = ExtResource("20_cnkl5")
-caption = "Una caja sobre la placa apaga un humo mientras siga encima"
+caption = "A crate on the plate shuts off a vent for as long as it stays there"
 radius = 2.2
 learned_action = ""
 
@@ -4335,7 +4341,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0, 3.4)
 script = ExtResource("15_yqjy2")
 hint_id = "plug"
 drawing = ExtResource("19_fh6rg")
-caption = "Una caja encima tapa un conducto de humo"
+caption = "A crate on top plugs a smoke vent"
 radius = 2.2
 learned_action = "push"
 
@@ -4343,9 +4349,9 @@ learned_action = "push"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -48)
 script = ExtResource("2_oqbvo")
 spawn_offset = Vector3(-8.4, 0.08, 2.3)
-enter_message = "Ojos de metal cuelgan del techo. Algo mira a través de ellos: cruza cuando no te vean."
+enter_message = "I don't like those cameras one bit. Stay away from them."
 is_final_room = true
-exit_message = "Más allá del almacén, un túnel de roca baja hacia la oscuridad."
+exit_message = "Looks like we're getting close..."
 next_sequence = "discovery"
 camera_mode = "FRONT"
 shadow_allowed = false
@@ -4431,7 +4437,7 @@ omni_range = 12.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 0, -3)
 hint_id = "hide"
 drawing = ExtResource("41_vxs0m")
-caption = "E para esconderte en un armario"
+caption = "E to hide in a locker"
 radius = 2.6
 learned_action = "hide"
 
@@ -5172,7 +5178,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0, 2.3)
 script = ExtResource("15_yqjy2")
 hint_id = "eyes"
 drawing = ExtResource("17_t4gaw")
-caption = "Esos ojos son suyos. Si su luz te alcanza, te atrapa: cruza cuando miren a otro lado."
+caption = "Those eyes belong to it. If their light reaches you, you're caught: cross when they look away."
 radius = 2.6
 learned_action = ""
 

@@ -19,7 +19,7 @@ static var focus_position := Vector3(INF, INF, INF)
 ## Unique id: once learned, every trigger with this id stays silent.
 @export var hint_id := ""
 @export var drawing: Texture2D
-@export_multiline var caption := "Presiona E para activar"
+@export_multiline var caption := "Press E to activate"
 @export var radius := 3.5:
 	set(value):
 		radius = value

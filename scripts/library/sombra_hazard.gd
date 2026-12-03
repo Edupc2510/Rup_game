@@ -35,7 +35,7 @@ extends Node3D
 @export_range(0.0, 20.0, 0.05) var cycle_offset := 0.0
 ## Seconds of visible warning before it activates.
 @export_range(0.0, 3.0, 0.05) var warning_time := 0.8
-@export_multiline var death_message := "El humo quema la tela. Vuelves a intentarlo."
+@export_multiline var death_message := "The smoke burns the cloth. Try again."
 @export var enabled := true
 @export_group("Control")
 @export_enum("DISABLE", "PAUSE", "ENABLE") var mechanism_mode := "DISABLE"

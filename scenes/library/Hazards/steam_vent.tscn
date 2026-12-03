@@ -83,7 +83,7 @@ script = ExtResource("1_7qm1i")
 size = Vector3(1.6, 2.4, 1.6)
 active_time = 1.4
 inactive_time = 2.2
-death_message = "El vapor quema la tela. Espera a que se apague antes de cruzar."
+death_message = "The steam burns the cloth. Wait for it to stop before crossing."
 
 [node name="Grate" type="MeshInstance3D" parent="." unique_id=1177456843]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)

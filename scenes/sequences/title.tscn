@@ -1,18 +1,78 @@
 [gd_scene format=3 uid="uid://cay2cidax43ap"]
 
-[ext_resource type="Script" uid="uid://ba4ioq5grx8g" path="res://scripts/game/story_card.gd" id="1_card"]
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Shader" path="res://shaders/menu_backdrop.gdshader" id="2_bg"]
+[ext_resource type="Texture2D" path="res://art/Title/IMG_1137.PNG" id="3_logo"]
+[ext_resource type="FontFile" path="res://assets/fonts/IMFeENsc28P.ttf" id="4_sc"]
+[ext_resource type="FontFile" path="res://assets/fonts/IMFeENit28P.ttf" id="5_it"]
+[ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/MÚSICA MENÚ/interfaz1.mp3" id="6_hover"]
+[ext_resource type="AudioStream" path="res://assets/audio/musicalización y sonidos/MÚSICA MENÚ/interfaz2.mp3" id="7_click"]
 
-[node name="Title" type="Control" unique_id=1761152804]
+[sub_resource type="ShaderMaterial" id="Backdrop"]
+shader = ExtResource("2_bg")
+shader_parameter/lantern_position = Vector2(0.5, 0.955)
+shader_parameter/lantern_strength = 0.4
+
+[sub_resource type="AtlasTexture" id="LogoCrop"]
+atlas = ExtResource("3_logo")
+region = Rect2(391, 303, 2029, 1075)
+
+[sub_resource type="StyleBoxEmpty" id="Flat"]
+content_margin_left = 18.0
+content_margin_top = 4.0
+content_margin_right = 18.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="Field"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.06, 0.07, 0.1, 0.75)
+border_width_bottom = 1
+border_color = Color(0.85, 0.6, 0.32, 0.6)
+
+[sub_resource type="Theme" id="MenuTheme"]
+default_font = ExtResource("4_sc")
+default_font_size = 34
+Button/colors/font_color = Color(0.68, 0.71, 0.78, 1)
+Button/colors/font_disabled_color = Color(0.3, 0.32, 0.38, 1)
+Button/colors/font_focus_color = Color(1, 0.8, 0.52, 1)
+Button/colors/font_hover_color = Color(1, 0.8, 0.52, 1)
+Button/colors/font_hover_pressed_color = Color(1, 0.88, 0.66, 1)
+Button/colors/font_pressed_color = Color(1, 0.88, 0.66, 1)
+Button/colors/font_outline_color = Color(0, 0, 0, 0.8)
+Button/constants/outline_size = 4
+Button/styles/disabled = SubResource("Flat")
+Button/styles/focus = SubResource("Flat")
+Button/styles/hover = SubResource("Flat")
+Button/styles/normal = SubResource("Flat")
+Button/styles/pressed = SubResource("Flat")
+Label/colors/font_color = Color(0.66, 0.69, 0.76, 1)
+Label/colors/font_outline_color = Color(0, 0, 0, 0.8)
+Label/constants/outline_size = 4
+OptionButton/colors/font_color = Color(0.86, 0.84, 0.8, 1)
+OptionButton/colors/font_focus_color = Color(1, 0.8, 0.52, 1)
+OptionButton/colors/font_hover_color = Color(1, 0.8, 0.52, 1)
+OptionButton/font_sizes/font_size = 26
+OptionButton/styles/focus = SubResource("Field")
+OptionButton/styles/hover = SubResource("Field")
+OptionButton/styles/normal = SubResource("Field")
+OptionButton/styles/pressed = SubResource("Field")
+PopupMenu/font_sizes/font_size = 24
+
+[node name="MainMenu" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_card")
-pulse_label = NodePath("Prompt")
+theme = SubResource("MenuTheme")
+script = ExtResource("1_menu")
 
-[node name="Background" type="ColorRect" parent="." unique_id=1761253945]
+[node name="Backdrop" type="ColorRect" parent="."]
+material = SubResource("Backdrop")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,64 +80,175 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.012, 0.014, 0.02, 1)
 
-[node name="Glow" type="ColorRect" parent="." unique_id=1883014097]
+[node name="Logo" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.43
-anchor_top = 0.525
-anchor_right = 0.57
-anchor_bottom = 0.527
-mouse_filter = 2
-color = Color(1, 0.68, 0.38, 0.4)
-
-[node name="GameTitle" type="Label" parent="." unique_id=1955847106]
-layout_mode = 1
-anchors_preset = -1
-anchor_top = 0.3
-anchor_right = 1.0
+anchor_left = 0.26
+anchor_top = 0.05
+anchor_right = 0.74
 anchor_bottom = 0.5
-theme_override_colors/font_color = Color(0.82, 0.79, 0.72, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
-theme_override_constants/shadow_offset_x = 3
-theme_override_constants/shadow_offset_y = 3
-theme_override_font_sizes/font_size = 92
-text = "R U P"
-horizontal_alignment = 1
-vertical_alignment = 1
+grow_horizontal = 2
+mouse_filter = 2
+texture = SubResource("LogoCrop")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Tagline" type="Label" parent="." unique_id=1505530673]
+[node name="Center" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 0.54
+anchor_left = 0.3
+anchor_top = 0.52
+anchor_right = 0.7
+anchor_bottom = 0.95
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Main" type="Control" parent="Center"]
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
-anchor_bottom = 0.6
-theme_override_colors/font_color = Color(0.62, 0.58, 0.52, 1)
-theme_override_font_sizes/font_size = 18
-text = "En las fábricas muertas, algo todavía recoge almas."
-horizontal_alignment = 1
-vertical_alignment = 1
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
-[node name="Prompt" type="Label" parent="." unique_id=131817489]
+[node name="Mark" type="ColorRect" parent="Center/Main"]
+layout_mode = 0
+offset_left = 0.0
+offset_right = 10.0
+offset_bottom = 10.0
+size = Vector2(10, 10)
+position = Vector2(150, 20)
+rotation = 0.785398
+mouse_filter = 2
+color = Color(1, 0.72, 0.38, 0.85)
+
+[node name="Buttons" type="VBoxContainer" parent="Center/Main"]
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 0.66
+anchor_left = 0.2
+anchor_right = 0.8
+anchor_bottom = 0.85
+grow_horizontal = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Play" type="Button" parent="Center/Main/Buttons"]
+layout_mode = 2
+text = "Play"
+
+[node name="Continue" type="Button" parent="Center/Main/Buttons"]
+layout_mode = 2
+text = "Continue"
+
+[node name="Options" type="Button" parent="Center/Main/Buttons"]
+layout_mode = 2
+text = "Options"
+
+[node name="Quit" type="Button" parent="Center/Main/Buttons"]
+layout_mode = 2
+text = "Quit"
+
+[node name="NoSave" type="Label" parent="Center/Main"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.84
 anchor_right = 1.0
-anchor_bottom = 0.72
-theme_override_colors/font_color = Color(0.66, 0.63, 0.58, 1)
-theme_override_font_sizes/font_size = 17
-text = "PULSA ESPACIO PARA EMPEZAR"
+anchor_bottom = 0.92
+theme_override_fonts/font = ExtResource("5_it")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.5, 0.53, 0.6, 1)
+text = "No saved game yet"
 horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="DevHint" type="Label" parent="." unique_id=557093947]
+[node name="Options" type="VBoxContainer" parent="Center"]
+visible = false
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.02
-anchor_top = 0.95
-anchor_right = 0.5
-anchor_bottom = 0.99
-theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 0.6)
-theme_override_font_sizes/font_size = 12
-text = "F1 · menú de desarrollo   F5 · reiniciar secuencia"
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="Title" type="Label" parent="Center/Options"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.52, 1)
+text = "Options"
+horizontal_alignment = 1
+
+[node name="Grid" type="GridContainer" parent="Center/Options"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 28
+theme_override_constants/v_separation = 16
+columns = 2
+
+[node name="ResolutionLabel" type="Label" parent="Center/Options/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Resolution"
+
+[node name="Resolution" type="OptionButton" parent="Center/Options/Grid"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+
+[node name="LanguageLabel" type="Label" parent="Center/Options/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Language"
+
+[node name="Language" type="OptionButton" parent="Center/Options/Grid"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+
+[node name="Back" type="Button" parent="Center/Options"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Back"
+
+[node name="Confirm" type="VBoxContainer" parent="Center"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 26
+alignment = 1
+
+[node name="Question" type="Label" parent="Center/Confirm"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_it")
+theme_override_font_sizes/font_size = 26
+text = "Start a new game? Your saved progress will be replaced when the new game begins."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Confirm"]
+layout_mode = 2
+theme_override_constants/separation = 60
+alignment = 1
+
+[node name="Yes" type="Button" parent="Center/Confirm/Buttons"]
+layout_mode = 2
+text = "Yes"
+
+[node name="No" type="Button" parent="Center/Confirm/Buttons"]
+layout_mode = 2
+text = "No"
+
+[node name="Hover" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_hover")
+volume_db = -14.0
+bus = &"SFX"
+
+[node name="Click" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_click")
+volume_db = -8.0
+bus = &"SFX"

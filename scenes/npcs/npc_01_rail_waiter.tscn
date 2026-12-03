@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npcs/npc_placeholder.tscn" id="1_base"]
+
+[node name="Npc01RailWaiter" instance=ExtResource("1_base")]
+npc_name = "NPC 1 · The one who waits on the rails"
+cloak_color = Color(0.36, 0.34, 0.3, 1)
+sitting = true

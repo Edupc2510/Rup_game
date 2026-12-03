@@ -12,7 +12,7 @@ signal occupied_changed(occupied: bool)
 ## Where the body stands when it leaves (local to this node). Keep it in front of the opening.
 @export var exit_offset := Vector3(0, 0, 1.1)
 @export var door_open_angle := -100.0
-@export var prompt_text := "E   Esconderse"
+@export var prompt_text := "E   Hide"
 
 var occupied := false
 var _door: Node3D

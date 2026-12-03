@@ -57,7 +57,7 @@ size = Vector3(0.9, 0.9, 0.06)
 [node name="BoilerHideout" type="StaticBody3D" unique_id=260915622]
 script = ExtResource("1_eu100")
 exit_offset = Vector3(0, 0, 1.7)
-prompt_text = "E   Meterse en la caldera"
+prompt_text = "E   Climb into the boiler"
 
 [node name="Collision" type="CollisionShape3D" parent="." unique_id=1847465592]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 1.15, 0)

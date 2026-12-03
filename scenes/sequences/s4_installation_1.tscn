@@ -27,10 +27,8 @@
 [ext_resource type="PackedScene" path="res://scenes/library/Levers/pillar_lever.tscn" id="14_a2sm1"]
 [ext_resource type="PackedScene" path="res://scenes/library/Environment/cinematic_overlay.tscn" id="14_dfgh3"]
 [ext_resource type="PackedScene" path="res://scenes/library/Props/grandfather_clock.tscn" id="15_eaim0"]
-[ext_resource type="Script" path="res://scripts/library/sombra_lever.gd" id="15_jq5id"]
 [ext_resource type="PackedScene" path="res://scenes/library/Static_Lanterns/static_lantern.tscn" id="16_ci4ya"]
 [ext_resource type="PackedScene" path="res://scenes/library/Props/worn_bookshelf.tscn" id="16_ekfsq"]
-[ext_resource type="Script" path="res://scripts/library/sombra_lantern.gd" id="17_2n0eu"]
 [ext_resource type="PackedScene" path="res://scenes/library/Props/rocking_chair.tscn" id="17_tuwuu"]
 [ext_resource type="Texture2D" path="res://assets/generated/level_texture_000.png" id="18_4xv8q"]
 [ext_resource type="PackedScene" path="res://scenes/library/Props/old_wheelchair.tscn" id="18_moiso"]
@@ -45,11 +43,11 @@
 [ext_resource type="PackedScene" path="res://assets/models/cave/cave_boulders.glb" id="27_moiso"]
 [ext_resource type="PackedScene" path="res://scenes/library/Gates/barred_door.tscn" id="29_fo0fn"]
 [ext_resource type="Script" path="res://scripts/library/sombra_lift_column.gd" id="31_5t2qo"]
+[ext_resource type="Script" path="res://scripts/library/sombra_wall_ink.gd" id="32_2n0eu"]
 [ext_resource type="PackedScene" path="res://scenes/library/Movable_Lanterns/movable_lantern.tscn" id="32_sql4w"]
 [ext_resource type="Script" path="res://scripts/library/sombra_light_inverter.gd" id="33_ck4xw"]
 [ext_resource type="Script" path="res://scripts/library/sombra_swing_platform.gd" id="34_y6jnv"]
 [ext_resource type="PackedScene" path="res://scenes/library/Levers/pressure_plate.tscn" id="35_u1b1q"]
-[ext_resource type="Script" path="res://scripts/library/sombra_pressure_plate.gd" id="36_0v7eu"]
 [ext_resource type="Material" path="res://materials/pbr/weathered_blue_plaster.tres" id="37_8agdg"]
 [ext_resource type="PackedScene" path="res://scenes/library/Environment/wall_grime_decal.tscn" id="38_3pm2y"]
 [ext_resource type="Material" path="res://materials/pbr/cave_stone.tres" id="38_sql4w"]
@@ -1290,7 +1288,7 @@ fragment_return_spawn = "installation_1"
 [node name="01_LaReja" type="Node3D" parent="Rooms" unique_id=1617739979]
 script = ExtResource("3_it53x")
 spawn_offset = Vector3(2.5, 0.08, 8)
-enter_message = "La primera sala de la instalación. Una reja corta el paso hacia el fondo."
+enter_message = "Looks like we have to raise that gate... But how?"
 camera_mode = "FRONT"
 
 [node name="LowVaultCeiling" type="MeshInstance3D" parent="Rooms/01_LaReja" unique_id=343316974]
@@ -1691,14 +1689,12 @@ spot_angle_attenuation = 2.2
 [node name="Reja" parent="Rooms/01_LaReja/Puzzle" unique_id=942259264 instance=ExtResource("7_ylpcw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
 
-[node name="CajaA" type="StaticBody3D" parent="Rooms/01_LaReja/Puzzle" unique_id=1555366037 instance=ExtResource("9_sallh")]
+[node name="CajaA" parent="Rooms/01_LaReja/Puzzle" unique_id=1555366037 instance=ExtResource("9_sallh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 1.5)
-script = ExtResource("10_o7umj")
 pushable = false
 
-[node name="CajaB" type="StaticBody3D" parent="Rooms/01_LaReja/Puzzle" unique_id=1334241577 instance=ExtResource("11_8agdg")]
+[node name="CajaB" parent="Rooms/01_LaReja/Puzzle" unique_id=1334241577 instance=ExtResource("11_8agdg")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0, 1.5)
-script = ExtResource("10_o7umj")
 
 [node name="SeeThrough" type="Node3D" parent="Rooms/01_LaReja/Puzzle/CajaB" unique_id=1309337598]
 script = ExtResource("12_8nxva")
@@ -1713,31 +1709,31 @@ affects_shadow = true
 shadow_teeth = 3
 show_danger_zone = false
 
-[node name="Palanca_Post" type="StaticBody3D" parent="Rooms/01_LaReja/Puzzle" unique_id=2068752068 instance=ExtResource("13_3pm2y")]
+[node name="Palanca_Post" parent="Rooms/01_LaReja/Puzzle" unique_id=2068752068 instance=ExtResource("13_3pm2y")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -6.5)
-script = ExtResource("10_o7umj")
-pushable = false
-solid_shadow = false
 
-[node name="Palanca" type="Node3D" parent="Rooms/01_LaReja/Puzzle" unique_id=857853257 instance=ExtResource("14_a2sm1")]
+[node name="Palanca" parent="Rooms/01_LaReja/Puzzle" unique_id=857853257 instance=ExtResource("14_a2sm1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3.9, -6.5)
-script = ExtResource("15_jq5id")
 targets = Array[NodePath]([NodePath("../Reja")])
-projected = true
-activation_message = "Algo rechina tras la reja. La reja sube."
+activation_message = "The gate goes up. Let's keep going."
 
-[node name="Linterna" type="StaticBody3D" parent="Rooms/01_LaReja" unique_id=1404971770 instance=ExtResource("16_ci4ya")]
+[node name="Linterna" parent="Rooms/01_LaReja" unique_id=1404971770 instance=ExtResource("16_ci4ya")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.05, 9)
-script = ExtResource("17_2n0eu")
 light_size = 12.0
 ember_lit_material = SubResource("Ember_Lit")
 ember_unlit_material = SubResource("StandardMaterial3D_nonam")
+
+[node name="WallInk_Linterna" type="MeshInstance3D" parent="Rooms/01_LaReja" unique_id=1990725186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.4, -9.93)
+script = ExtResource("32_2n0eu")
+width = 12.0
+opacity = 0.45
 
 [node name="02_DosPalancas" type="Node3D" parent="Rooms" unique_id=1208818685]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
 script = ExtResource("3_it53x")
 spawn_offset = Vector3(5.6, 0.08, 8.2)
-enter_message = "Una sola linterna, en una isla de roca. El suelo se hunde a su alrededor."
+enter_message = "I don't think we can move that lantern, but if we turn it..."
 camera_mode = "FRONT"
 exit_side = "RIGHT"
 exit_to = NodePath("../03_ElAbismo/Entrada/Entry")
@@ -1804,13 +1800,7 @@ mesh = SubResource("BoxMesh_5t2qo")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="DustMotes" type="GPUParticles3D" parent="Rooms/02_DosPalancas" unique_id=1226150703 instance=ExtResource("6_pnnnp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
-cast_shadow = 0
-amount = 450
-lifetime = 18.0
-preprocess = 18.0
-visibility_aabb = AABB(-11, -5, -11, 22, 10, 22)
+[node name="DustMotes" parent="Rooms/02_DosPalancas" unique_id=1226150703 instance=ExtResource("6_pnnnp")]
 process_material = SubResource("Motion")
 draw_pass_1 = SubResource("MoteMesh")
 
@@ -1878,25 +1868,25 @@ shape = SubResource("BoxShape3D_kkhfl")
 transform = Transform3D(0.42, 0, 0, 0, 0.4, 0, 0, 0, 0.42, -4, -0.35, -2.75)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_West_Rock_0" unique_id=2117186594 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_West_Rock_0" unique_id=2117186594 instance=ExtResource("27_moiso")]
 
 [node name="Rim_West_Rock_1" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=1033261471]
 transform = Transform3D(0.20362002, 0, 0.36734027, 0, 0.4, 0, -0.36734027, 0, 0.20362002, -4, -0.35, -1.25)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_West_Rock_1" unique_id=937263928 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_West_Rock_1" unique_id=937263928 instance=ExtResource("27_moiso")]
 
 [node name="Rim_West_Rock_2" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=1241946877]
 transform = Transform3D(-0.22256611, 0, 0.35618016, 0, 0.4, 0, -0.35618016, 0, -0.22256611, -4, -0.35, 0.25)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_West_Rock_2" unique_id=667516333 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_West_Rock_2" unique_id=667516333 instance=ExtResource("27_moiso")]
 
 [node name="Rim_West_Rock_3" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=282395037]
 transform = Transform3D(-0.41942438, 0, -0.021981113, 0, 0.4, 0, 0.021981113, 0, -0.41942438, -4, -0.35, 1.75)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_West_Rock_3" unique_id=1125708695 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_West_Rock_3" unique_id=1125708695 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Back" type="StaticBody3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=1217019411]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.6, -3.5)
@@ -1908,55 +1898,55 @@ shape = SubResource("BoxShape3D_dqrva")
 transform = Transform3D(0.42, 0, 0, 0, 0.4, 0, 0, 0, 0.42, -3.2222223, -0.35, -3.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_0" unique_id=56969450 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_0" unique_id=56969450 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Back_Rock_1" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=1333709445]
 transform = Transform3D(0.20362002, 0, 0.36734027, 0, 0.4, 0, -0.36734027, 0, 0.20362002, -1.6666665, -0.35, -3.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_1" unique_id=1737140732 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_1" unique_id=1737140732 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Back_Rock_2" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=863527153]
 transform = Transform3D(-0.22256611, 0, 0.35618016, 0, 0.4, 0, -0.35618016, 0, -0.22256611, -0.111110926, -0.35, -3.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_2" unique_id=155729301 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_2" unique_id=155729301 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Back_Rock_3" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=322021728]
 transform = Transform3D(-0.41942438, 0, -0.021981113, 0, 0.4, 0, 0.021981113, 0, -0.41942438, 1.4444447, -0.35, -3.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_3" unique_id=2043525219 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_3" unique_id=2043525219 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Back_Rock_4" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=1836987527]
 transform = Transform3D(-0.1841158, 0, -0.37749353, 0, 0.4, 0, 0.37749353, 0, -0.1841158, 3, -0.35, -3.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_4" unique_id=439187954 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_4" unique_id=439187954 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Back_Rock_5" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=2070514831]
 transform = Transform3D(0.24090205, 0, -0.34404388, 0, 0.4, 0, 0.34404388, 0, 0.24090205, 4.5555553, -0.35, -3.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_5" unique_id=2011454382 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_5" unique_id=2011454382 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Back_Rock_6" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=1675444839]
 transform = Transform3D(0.4176992, 0, 0.04390198, 0, 0.4, 0, -0.04390198, 0, 0.4176992, 6.1111107, -0.35, -3.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_6" unique_id=982738850 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_6" unique_id=982738850 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Back_Rock_7" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=1733362086]
 transform = Transform3D(0.16410717, 0, 0.38661197, 0, 0.4, 0, -0.38661197, 0, 0.16410717, 7.666666, -0.35, -3.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_7" unique_id=497717512 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_7" unique_id=497717512 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Back_Rock_8" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=1102013209]
 transform = Transform3D(-0.25857794, 0, 0.33096442, 0, 0.4, 0, -0.33096442, 0, -0.25857794, 9.222221, -0.35, -3.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_8" unique_id=1325884845 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Back_Rock_8" unique_id=1325884845 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Front_A" type="StaticBody3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=2021875130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.475, 0.6, 2.5)
@@ -1968,13 +1958,13 @@ shape = SubResource("BoxShape3D_glrxu")
 transform = Transform3D(0.42, 0, 0, 0, 0.4, 0, 0, 0, 0.42, -3.2375, -0.35, 2.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_A_Rock_0" unique_id=703637574 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_A_Rock_0" unique_id=703637574 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Front_A_Rock_1" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=837231646]
 transform = Transform3D(0.20362002, 0, 0.36734027, 0, 0.4, 0, -0.36734027, 0, 0.20362002, -1.7125001, -0.35, 2.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_A_Rock_1" unique_id=2051532043 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_A_Rock_1" unique_id=2051532043 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Front_B" type="StaticBody3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=301624198]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.175, 0.6, 2.5)
@@ -1986,43 +1976,43 @@ shape = SubResource("BoxShape3D_fdcas")
 transform = Transform3D(0.42, 0, 0, 0, 0.4, 0, 0, 0, 0.42, 1.0392857, -0.35, 2.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_B_Rock_0" unique_id=1791662470 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_B_Rock_0" unique_id=1791662470 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Front_B_Rock_1" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=1275772502]
 transform = Transform3D(0.20362002, 0, 0.36734027, 0, 0.4, 0, -0.36734027, 0, 0.20362002, 2.417857, -0.35, 2.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_B_Rock_1" unique_id=857892663 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_B_Rock_1" unique_id=857892663 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Front_B_Rock_2" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=1063867288]
 transform = Transform3D(-0.22256611, 0, 0.35618016, 0, 0.4, 0, -0.35618016, 0, -0.22256611, 3.7964284, -0.35, 2.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_B_Rock_2" unique_id=906975101 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_B_Rock_2" unique_id=906975101 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Front_B_Rock_3" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=201705804]
 transform = Transform3D(-0.41942438, 0, -0.021981113, 0, 0.4, 0, 0.021981113, 0, -0.41942438, 5.1749997, -0.35, 2.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_B_Rock_3" unique_id=578014420 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_B_Rock_3" unique_id=578014420 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Front_B_Rock_4" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=488913341]
 transform = Transform3D(-0.1841158, 0, -0.37749353, 0, 0.4, 0, 0.37749353, 0, -0.1841158, 6.553571, -0.35, 2.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_B_Rock_4" unique_id=447881029 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_B_Rock_4" unique_id=447881029 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Front_B_Rock_5" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=1554335033]
 transform = Transform3D(0.24090205, 0, -0.34404388, 0, 0.4, 0, 0.34404388, 0, 0.24090205, 7.9321423, -0.35, 2.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_B_Rock_5" unique_id=1126349329 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_B_Rock_5" unique_id=1126349329 instance=ExtResource("27_moiso")]
 
 [node name="Rim_Front_B_Rock_6" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=297887501]
 transform = Transform3D(0.4176992, 0, 0.04390198, 0, 0.4, 0, -0.04390198, 0, 0.4176992, 9.310714, -0.35, 2.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_B_Rock_6" unique_id=911780406 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Rim_Front_B_Rock_6" unique_id=911780406 instance=ExtResource("27_moiso")]
 
 [node name="Isla" type="Node3D" parent="Rooms/02_DosPalancas/Abismo" unique_id=1740976272]
 
@@ -2094,61 +2084,60 @@ shape = SubResource("BoxShape3D_j6r1j")
 transform = Transform3D(0.5, 0, 0, 0, 0.55, 0, 0, 0, 0.5, -1.8, -0.9, -1.5)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Isla/Rock_0" unique_id=174856785 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Isla/Rock_0" unique_id=174856785 instance=ExtResource("27_moiso")]
 
 [node name="Rock_1" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Isla" unique_id=1444518232]
 transform = Transform3D(0.30090752, 0, 0.39931777, 0, 0.55, 0, -0.39931777, 0, 0.30090752, 1.2, -1.1, -0.6999999)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Isla/Rock_1" unique_id=2060037248 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Isla/Rock_1" unique_id=2060037248 instance=ExtResource("27_moiso")]
 
 [node name="Rock_2" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Isla" unique_id=211721989]
 transform = Transform3D(-0.13781868, 0, 0.48063084, 0, 0.55, 0, -0.48063084, 0, -0.13781868, -0.19999996, -1, -2.3)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Isla/Rock_2" unique_id=364264782 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Isla/Rock_2" unique_id=364264782 instance=ExtResource("27_moiso")]
 
 [node name="Rock_3" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Isla" unique_id=1114930337]
 transform = Transform3D(-0.46679023, 0, 0.17918396, 0, 0.55, 0, -0.17918396, 0, -0.46679023, 1.2, -0.8, 0.1)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Isla/Rock_3" unique_id=601952871 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Isla/Rock_3" unique_id=601952871 instance=ExtResource("27_moiso")]
 
 [node name="Rock_4" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Isla" unique_id=61688326]
 transform = Transform3D(-0.42402405, 0, -0.26495963, 0, 0.55, 0, 0.26495963, 0, -0.42402405, -1.8, -1.2, -0.1)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Isla/Rock_4" unique_id=2008553464 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Isla/Rock_4" unique_id=2008553464 instance=ExtResource("27_moiso")]
 
 [node name="Rock_5" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Isla" unique_id=1815474738]
 transform = Transform3D(-0.043577857, 0, -0.49809736, 0, 0.55, 0, 0.49809736, 0, -0.043577857, -0.95, -1.7, 1.6)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Isla/Rock_5" unique_id=592801739 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Isla/Rock_5" unique_id=592801739 instance=ExtResource("27_moiso")]
 
 [node name="Rock_6" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Isla" unique_id=419323871]
 transform = Transform3D(0.37157243, 0, -0.33456528, 0, 0.55, 0, 0.33456528, 0, 0.37157243, 0.34999996, -1.8, 1)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Isla/Rock_6" unique_id=329915366 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Isla/Rock_6" unique_id=329915366 instance=ExtResource("27_moiso")]
 
 [node name="Stone_A" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Isla" unique_id=417433115]
 transform = Transform3D(0.13155697, 0, 0.047882818, 0, 0.1, 0, -0.047882818, 0, 0.13155697, -1.4499999, 0, -1.9499999)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Isla/Stone_A" unique_id=1052222801 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Isla/Stone_A" unique_id=1052222801 instance=ExtResource("27_moiso")]
 
 [node name="Stone_B" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Isla" unique_id=1511039517]
 transform = Transform3D(-0.034202013, 0, 0.112763114, 0, 0.08, 0, -0.09396926, 0, -0.041042414, 0.90000004, 0, -1.8)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/02_DosPalancas/Abismo/Isla/Stone_B" unique_id=1631381500 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/02_DosPalancas/Abismo/Isla/Stone_B" unique_id=1631381500 instance=ExtResource("27_moiso")]
 
 [node name="Puzzle" type="Node3D" parent="Rooms/02_DosPalancas" unique_id=1513256567]
 
-[node name="LinternaGiratoria" type="StaticBody3D" parent="Rooms/02_DosPalancas/Puzzle" unique_id=49145946 instance=ExtResource("16_ci4ya")]
+[node name="LinternaGiratoria" parent="Rooms/02_DosPalancas/Puzzle" unique_id=49145946 instance=ExtResource("16_ci4ya")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29999995, 0.05, -2)
-script = ExtResource("17_2n0eu")
 facing = "LEFT"
 lit = true
 interaction = 2
@@ -2156,13 +2145,11 @@ light_size = 19.0
 ember_lit_material = SubResource("Ember_Lit")
 ember_unlit_material = SubResource("StandardMaterial3D_nonam")
 
-[node name="CajaA" type="StaticBody3D" parent="Rooms/02_DosPalancas/Puzzle" unique_id=2041425619 instance=ExtResource("9_sallh")]
+[node name="CajaA" parent="Rooms/02_DosPalancas/Puzzle" unique_id=2041425619 instance=ExtResource("9_sallh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 6)
-script = ExtResource("10_o7umj")
 
-[node name="CajaB" type="StaticBody3D" parent="Rooms/02_DosPalancas/Puzzle" unique_id=983298446 instance=ExtResource("11_8agdg")]
+[node name="CajaB" parent="Rooms/02_DosPalancas/Puzzle" unique_id=983298446 instance=ExtResource("11_8agdg")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 1.5)
-script = ExtResource("10_o7umj")
 
 [node name="SeeThrough" type="Node3D" parent="Rooms/02_DosPalancas/Puzzle/CajaB" unique_id=1388399555]
 script = ExtResource("12_8nxva")
@@ -2310,62 +2297,53 @@ transform = Transform3D(-5.920583e-07, 0, -1, 0, 1, 0, 1, 0, -5.920583e-07, 0, 5
 material_override = ExtResource("5_fe4xe")
 mesh = SubResource("CylinderMesh_sutmo")
 
-[node name="PalancaColgante" type="Node3D" parent="Rooms/02_DosPalancas/Puzzle" unique_id=129509215 instance=ExtResource("14_a2sm1")]
+[node name="PalancaColgante" parent="Rooms/02_DosPalancas/Puzzle" unique_id=129509215 instance=ExtResource("14_a2sm1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 4.4, -8.6)
-script = ExtResource("15_jq5id")
 targets = Array[NodePath]([NodePath("../../Puerta")])
-projected = true
 projected_wall = "LEFT"
-activation_message = "La palanca colgada cede. Falta otra."
+activation_message = "The lever gave way. One more to go."
 
-[node name="PalancaTorre_Post" type="StaticBody3D" parent="Rooms/02_DosPalancas/Puzzle" unique_id=735154056 instance=ExtResource("13_3pm2y")]
+[node name="PalancaTorre_Post" parent="Rooms/02_DosPalancas/Puzzle" unique_id=735154056 instance=ExtResource("13_3pm2y")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, -9.4)
-script = ExtResource("10_o7umj")
-pushable = false
-solid_shadow = false
 
-[node name="PalancaTorre" type="Node3D" parent="Rooms/02_DosPalancas/Puzzle" unique_id=1334531525 instance=ExtResource("14_a2sm1")]
+[node name="PalancaTorre" parent="Rooms/02_DosPalancas/Puzzle" unique_id=1334531525 instance=ExtResource("14_a2sm1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 3.9, -9.4)
-script = ExtResource("15_jq5id")
 targets = Array[NodePath]([NodePath("../../Puerta")])
-projected = true
 projected_wall = "BACK"
-activation_message = "La palanca de la torre cede."
+activation_message = "Lever pulled. The door is open now."
 
-[node name="HumoC" type="Node3D" parent="Rooms/02_DosPalancas/Puzzle" unique_id=176258055 instance=ExtResource("7_6pgo6")]
-active_time = 0.0
-inactive_time = 0.0
+[node name="HumoC" parent="Rooms/02_DosPalancas/Puzzle" unique_id=176258055 instance=ExtResource("7_6pgo6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, -5.8)
-script = ExtResource("8_brtdm")
 size = Vector3(1.8, 3, 7)
-blockable_by_crates = true
-
-[node name="HumoD" type="Node3D" parent="Rooms/02_DosPalancas/Puzzle" unique_id=1865271674 instance=ExtResource("7_6pgo6")]
 active_time = 0.0
 inactive_time = 0.0
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, -7.7)
-script = ExtResource("8_brtdm")
-size = Vector3(1.8, 3, 7)
-blockable_by_crates = true
+death_message = "Again? Remember, you can't handle steam."
 
-[node name="HumoE" type="Node3D" parent="Rooms/02_DosPalancas/Puzzle" unique_id=1481119347 instance=ExtResource("7_6pgo6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0, -6)
-script = ExtResource("8_brtdm")
+[node name="HumoD" parent="Rooms/02_DosPalancas/Puzzle" unique_id=1865271674 instance=ExtResource("7_6pgo6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, -7.7)
 size = Vector3(1.8, 3, 7)
-active_time = 2.0
-inactive_time = 2.5
+active_time = 0.0
+inactive_time = 0.0
+death_message = "Again? Remember, you can't handle steam."
+
+[node name="HumoE" parent="Rooms/02_DosPalancas/Puzzle" unique_id=1481119347 instance=ExtResource("7_6pgo6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0, -6)
+size = Vector3(1.8, 3, 7)
+death_message = "Again? Remember, you can't handle steam."
 
 [node name="Puerta" type="StaticBody3D" parent="Rooms/02_DosPalancas" unique_id=550538021]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9.95, 0, -6)
 script = ExtResource("8_hf1et")
 open_offset = Vector3(0, 3.4, 0)
+open_duration = 1.3
+motion = "SWING"
 required_inputs = 2
 
 [node name="Shape" type="CollisionShape3D" parent="Rooms/02_DosPalancas/Puerta" unique_id=1376933797]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 shape = SubResource("BoxShape3D_po37s")
 
-[node name="Bars" type="StaticBody3D" parent="Rooms/02_DosPalancas/Puerta" unique_id=368297439 instance=ExtResource("29_fo0fn")]
+[node name="Bars" parent="Rooms/02_DosPalancas/Puerta" unique_id=368297439 instance=ExtResource("29_fo0fn")]
 transform = Transform3D(0.85, 0, 0, 0, 0.5, 0, 0, 0, 1, 0, 1.6, 0)
 
 [node name="RightReceiver_0" type="MeshInstance3D" parent="Rooms/02_DosPalancas" unique_id=337820225]
@@ -2488,7 +2466,7 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 9.6,
 material_override = ExtResource("5_fe4xe")
 mesh = SubResource("CylinderMesh_jqm7i")
 
-[node name="DeadBulb" type="Node3D" parent="Rooms/02_DosPalancas/Dressing" unique_id=15992101 instance=ExtResource("24_eaim0")]
+[node name="DeadBulb" parent="Rooms/02_DosPalancas/Dressing" unique_id=15992101 instance=ExtResource("24_eaim0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 10, 3)
 
 [node name="CornerPost_FrontLeft" type="MeshInstance3D" parent="Rooms/02_DosPalancas/Dressing" unique_id=1801241234]
@@ -2511,29 +2489,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.72, 5, -9.75)
 material_override = ExtResource("5_rcdsb")
 mesh = SubResource("BoxMesh_pkdgx")
 
-[node name="GrimeBack" type="Decal" parent="Rooms/02_DosPalancas/Dressing" unique_id=1253425615 instance=ExtResource("38_3pm2y")]
+[node name="GrimeBack" parent="Rooms/02_DosPalancas/Dressing" unique_id=1253425615 instance=ExtResource("38_3pm2y")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.8, -10)
-size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
-upper_fade = 0.2
-lower_fade = 0.2
-cull_mask = 1
 
-[node name="GrimeLeft" type="Decal" parent="Rooms/02_DosPalancas/Dressing" unique_id=1272370828 instance=ExtResource("38_3pm2y")]
+[node name="GrimeLeft" parent="Rooms/02_DosPalancas/Dressing" unique_id=1272370828 instance=ExtResource("38_3pm2y")]
 transform = Transform3D(-4.371139e-08, 1, 0, 4.371139e-08, 1.9106855e-15, -1, -1, -4.371139e-08, -4.371139e-08, -10, 0.8, 0)
-size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
-upper_fade = 0.2
-lower_fade = 0.2
-cull_mask = 1
 
-[node name="GrimeRight" type="Decal" parent="Rooms/02_DosPalancas/Dressing" unique_id=1566579240 instance=ExtResource("38_3pm2y")]
+[node name="GrimeRight" parent="Rooms/02_DosPalancas/Dressing" unique_id=1566579240 instance=ExtResource("38_3pm2y")]
 transform = Transform3D(-4.371139e-08, -1, 0, -4.371139e-08, 1.9106855e-15, -1, 1, -4.371139e-08, -4.371139e-08, 10, 0.8, 0)
-size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
-upper_fade = 0.2
-lower_fade = 0.2
-cull_mask = 1
 
 [node name="DoorwayLight" type="SpotLight3D" parent="Rooms/02_DosPalancas/Dressing" unique_id=447493138]
 transform = Transform3D(-0.12610386, -0.21958904, 0.9674082, 0, 0.97519314, 0.22135611, -0.9920171, 0.027913861, -0.12297561, 13, 2.7, -6)
@@ -2570,11 +2536,17 @@ spot_attenuation = 0.4
 spot_angle = 24.0
 spot_angle_attenuation = 2.2
 
+[node name="WallInk_LinternaGiratoria" type="MeshInstance3D" parent="Rooms/02_DosPalancas" unique_id=2057293774]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9.93, 8.4, 0)
+script = ExtResource("32_2n0eu")
+width = 12.0
+opacity = 0.45
+
 [node name="03_ElAbismo" type="Node3D" parent="Rooms" unique_id=1455779911]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -48)
 script = ExtResource("3_it53x")
 spawn_offset = Vector3(-8.4, 0.08, 6.2)
-enter_message = "Un abismo parte la sala. Al otro lado, la salida."
+enter_message = "Hmm... I don't think you can reach the other side without a bridge."
 camera_mode = "FRONT"
 exit_side = "RIGHT"
 exit_to = NodePath("../04_The_Fragment/Entrada/Entry")
@@ -2629,13 +2601,7 @@ mesh = SubResource("BoxMesh_5t5m6")
 metadata/receiver_wall = "BACK"
 metadata/room1_divider = true
 
-[node name="DustMotes" type="GPUParticles3D" parent="Rooms/03_ElAbismo" unique_id=2030476858 instance=ExtResource("6_pnnnp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
-cast_shadow = 0
-amount = 450
-lifetime = 18.0
-preprocess = 18.0
-visibility_aabb = AABB(-11, -5, -11, 22, 10, 22)
+[node name="DustMotes" parent="Rooms/03_ElAbismo" unique_id=2030476858 instance=ExtResource("6_pnnnp")]
 process_material = SubResource("Motion")
 draw_pass_1 = SubResource("MoteMesh")
 
@@ -2686,61 +2652,61 @@ shape = SubResource("BoxShape3D_nohyi")
 transform = Transform3D(0.42, 0, 0, 0, 0.4, 0, 0, 0, 0.42, -1.6, -0.35, -9.25)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_0" unique_id=891757114 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_0" unique_id=891757114 instance=ExtResource("27_moiso")]
 
 [node name="Rim_West_Back_Rock_1" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=1312510910]
 transform = Transform3D(0.20362002, 0, 0.36734027, 0, 0.4, 0, -0.36734027, 0, 0.20362002, -1.6, -0.35, -7.75)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_1" unique_id=308101001 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_1" unique_id=308101001 instance=ExtResource("27_moiso")]
 
 [node name="Rim_West_Back_Rock_2" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=121506455]
 transform = Transform3D(-0.22256611, 0, 0.35618016, 0, 0.4, 0, -0.35618016, 0, -0.22256611, -1.6, -0.35, -6.25)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_2" unique_id=550028361 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_2" unique_id=550028361 instance=ExtResource("27_moiso")]
 
 [node name="Rim_West_Back_Rock_3" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=1296747489]
 transform = Transform3D(-0.41942438, 0, -0.021981113, 0, 0.4, 0, 0.021981113, 0, -0.41942438, -1.6, -0.35, -4.75)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_3" unique_id=121380297 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_3" unique_id=121380297 instance=ExtResource("27_moiso")]
 
 [node name="Rim_West_Back_Rock_4" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=1615365616]
 transform = Transform3D(-0.1841158, 0, -0.37749353, 0, 0.4, 0, 0.37749353, 0, -0.1841158, -1.6, -0.35, -3.25)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_4" unique_id=1525747179 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_4" unique_id=1525747179 instance=ExtResource("27_moiso")]
 
 [node name="Rim_West_Back_Rock_5" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=1103485314]
 transform = Transform3D(0.24090205, 0, -0.34404388, 0, 0.4, 0, 0.34404388, 0, 0.24090205, -1.6, -0.35, -1.75)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_5" unique_id=184277456 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_5" unique_id=184277456 instance=ExtResource("27_moiso")]
 
 [node name="Rim_West_Back_Rock_6" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=993219178]
 transform = Transform3D(0.4176992, 0, 0.04390198, 0, 0.4, 0, -0.04390198, 0, 0.4176992, -1.6, -0.35, -0.25)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_6" unique_id=1497818664 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_6" unique_id=1497818664 instance=ExtResource("27_moiso")]
 
 [node name="Rim_West_Back_Rock_7" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=1106139206]
 transform = Transform3D(0.16410717, 0, 0.38661197, 0, 0.4, 0, -0.38661197, 0, 0.16410717, -1.6, -0.35, 1.25)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_7" unique_id=892247228 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_7" unique_id=892247228 instance=ExtResource("27_moiso")]
 
 [node name="Rim_West_Back_Rock_8" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=327831949]
 transform = Transform3D(-0.25857794, 0, 0.33096442, 0, 0.4, 0, -0.33096442, 0, -0.25857794, -1.6, -0.35, 2.75)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_8" unique_id=217787115 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_8" unique_id=217787115 instance=ExtResource("27_moiso")]
 
 [node name="Rim_West_Back_Rock_9" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=622587428]
 transform = Transform3D(-0.41482908, 0, -0.06570251, 0, 0.4, 0, 0.06570251, 0, -0.41482908, -1.6, -0.35, 4.25)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_9" unique_id=1796381597 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Back_Rock_9" unique_id=1796381597 instance=ExtResource("27_moiso")]
 
 [node name="Rim_West_Front" type="StaticBody3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=2092717095]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.6, 8.7)
@@ -2752,13 +2718,13 @@ shape = SubResource("BoxShape3D_0sw4j")
 transform = Transform3D(0.42, 0, 0, 0, 0.4, 0, 0, 0, 0.42, -1.6, -0.35, 8.05)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Front_Rock_0" unique_id=1478178603 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Front_Rock_0" unique_id=1478178603 instance=ExtResource("27_moiso")]
 
 [node name="Rim_West_Front_Rock_1" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=1665518]
 transform = Transform3D(0.20362002, 0, 0.36734027, 0, 0.4, 0, -0.36734027, 0, 0.20362002, -1.6, -0.35, 9.35)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Front_Rock_1" unique_id=569775384 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_West_Front_Rock_1" unique_id=569775384 instance=ExtResource("27_moiso")]
 
 [node name="Rim_East_Back" type="StaticBody3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=1640495669]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.6, -2.5)
@@ -2770,61 +2736,61 @@ shape = SubResource("BoxShape3D_5yykr")
 transform = Transform3D(0.42, 0, 0, 0, 0.4, 0, 0, 0, 0.42, 1.6, -0.35, -9.25)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_0" unique_id=406396492 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_0" unique_id=406396492 instance=ExtResource("27_moiso")]
 
 [node name="Rim_East_Back_Rock_1" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=1380340120]
 transform = Transform3D(0.20362002, 0, 0.36734027, 0, 0.4, 0, -0.36734027, 0, 0.20362002, 1.6, -0.35, -7.75)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_1" unique_id=139208849 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_1" unique_id=139208849 instance=ExtResource("27_moiso")]
 
 [node name="Rim_East_Back_Rock_2" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=95055752]
 transform = Transform3D(-0.22256611, 0, 0.35618016, 0, 0.4, 0, -0.35618016, 0, -0.22256611, 1.6, -0.35, -6.25)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_2" unique_id=1318022033 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_2" unique_id=1318022033 instance=ExtResource("27_moiso")]
 
 [node name="Rim_East_Back_Rock_3" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=281021193]
 transform = Transform3D(-0.41942438, 0, -0.021981113, 0, 0.4, 0, 0.021981113, 0, -0.41942438, 1.6, -0.35, -4.75)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_3" unique_id=415358963 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_3" unique_id=415358963 instance=ExtResource("27_moiso")]
 
 [node name="Rim_East_Back_Rock_4" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=608547848]
 transform = Transform3D(-0.1841158, 0, -0.37749353, 0, 0.4, 0, 0.37749353, 0, -0.1841158, 1.6, -0.35, -3.25)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_4" unique_id=1192988529 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_4" unique_id=1192988529 instance=ExtResource("27_moiso")]
 
 [node name="Rim_East_Back_Rock_5" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=1332896677]
 transform = Transform3D(0.24090205, 0, -0.34404388, 0, 0.4, 0, 0.34404388, 0, 0.24090205, 1.6, -0.35, -1.75)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_5" unique_id=1487424258 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_5" unique_id=1487424258 instance=ExtResource("27_moiso")]
 
 [node name="Rim_East_Back_Rock_6" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=1491326076]
 transform = Transform3D(0.4176992, 0, 0.04390198, 0, 0.4, 0, -0.04390198, 0, 0.4176992, 1.6, -0.35, -0.25)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_6" unique_id=1387887103 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_6" unique_id=1387887103 instance=ExtResource("27_moiso")]
 
 [node name="Rim_East_Back_Rock_7" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=1629615738]
 transform = Transform3D(0.16410717, 0, 0.38661197, 0, 0.4, 0, -0.38661197, 0, 0.16410717, 1.6, -0.35, 1.25)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_7" unique_id=1427258907 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_7" unique_id=1427258907 instance=ExtResource("27_moiso")]
 
 [node name="Rim_East_Back_Rock_8" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=564779018]
 transform = Transform3D(-0.25857794, 0, 0.33096442, 0, 0.4, 0, -0.33096442, 0, -0.25857794, 1.6, -0.35, 2.75)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_8" unique_id=1635594914 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_8" unique_id=1635594914 instance=ExtResource("27_moiso")]
 
 [node name="Rim_East_Back_Rock_9" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=1526638056]
 transform = Transform3D(-0.41482908, 0, -0.06570251, 0, 0.4, 0, 0.06570251, 0, -0.41482908, 1.6, -0.35, 4.25)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_9" unique_id=1090009602 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Back_Rock_9" unique_id=1090009602 instance=ExtResource("27_moiso")]
 
 [node name="Rim_East_Front" type="StaticBody3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=2030384573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.6, 8.7)
@@ -2836,17 +2802,16 @@ shape = SubResource("BoxShape3D_p4ram")
 transform = Transform3D(0.42, 0, 0, 0, 0.4, 0, 0, 0, 0.42, 1.6, -0.35, 8.05)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Front_Rock_0" unique_id=1811054816 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Front_Rock_0" unique_id=1811054816 instance=ExtResource("27_moiso")]
 
 [node name="Rim_East_Front_Rock_1" type="Node3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=428650377]
 transform = Transform3D(0.20362002, 0, 0.36734027, 0, 0.4, 0, -0.36734027, 0, 0.20362002, 1.6, -0.35, 9.35)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Front_Rock_1" unique_id=731652191 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Abismo/Rim_East_Front_Rock_1" unique_id=731652191 instance=ExtResource("27_moiso")]
 
-[node name="LuzPared2" type="StaticBody3D" parent="Rooms/03_ElAbismo/Abismo" unique_id=508360416 instance=ExtResource("16_ci4ya")]
+[node name="LuzPared2" parent="Rooms/03_ElAbismo/Abismo" unique_id=508360416 instance=ExtResource("16_ci4ya")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, 8.5)
-script = ExtResource("17_2n0eu")
 lit = true
 interaction = 0
 light_size = 20.0
@@ -3021,24 +2986,18 @@ open_offset = Vector3(0, -3, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 shape = SubResource("BoxShape3D_sva4g")
 
-[node name="LinternaIzquierda" type="StaticBody3D" parent="Rooms/03_ElAbismo/Puzzle" unique_id=2081808763 instance=ExtResource("32_sql4w")]
+[node name="LinternaIzquierda" parent="Rooms/03_ElAbismo/Puzzle" unique_id=2081808763 instance=ExtResource("32_sql4w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.05, 2)
 lit = false
 interaction = 1
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.05, 2)
-script = ExtResource("17_2n0eu")
-facing = "LEFT"
-pushable = true
 light_size = 12.0
 ember_lit_material = SubResource("Ember_Lit")
 ember_unlit_material = SubResource("StandardMaterial3D_nonam")
 
-[node name="LinternaDerecha" type="StaticBody3D" parent="Rooms/03_ElAbismo/Puzzle" unique_id=1538933172 instance=ExtResource("32_sql4w")]
+[node name="LinternaDerecha" parent="Rooms/03_ElAbismo/Puzzle" unique_id=1538933172 instance=ExtResource("32_sql4w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.05, -4)
-script = ExtResource("17_2n0eu")
 facing = "RIGHT"
-lit = true
 interaction = 0
-pushable = true
 light_size = 12.0
 ember_lit_material = SubResource("Ember_Lit")
 ember_unlit_material = SubResource("StandardMaterial3D_nonam")
@@ -3061,7 +3020,7 @@ shape = SubResource("BoxShape3D_ljtie")
 transform = Transform3D(0.70616555, 0, 0.5515158, 0, 2.580645, 0, -0.49446246, 0, 0.7876462, 0, 0, 0)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Puzzle/PiedraA/Rock" unique_id=1358574744 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Puzzle/PiedraA/Rock" unique_id=1358574744 instance=ExtResource("27_moiso")]
 
 [node name="PiedraB" type="StaticBody3D" parent="Rooms/03_ElAbismo/Puzzle" unique_id=1654482653]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 0, -8.75)
@@ -3076,23 +3035,20 @@ shape = SubResource("BoxShape3D_h0uma")
 transform = Transform3D(0.70616555, 0, 0.5515158, 0, 2.580645, 0, -0.49446246, 0, 0.7876462, 0, 0, 0)
 script = ExtResource("21_velyn")
 
-[node name="Model" type="Node3D" parent="Rooms/03_ElAbismo/Puzzle/PiedraB/Rock" unique_id=1131593213 instance=ExtResource("27_moiso")]
+[node name="Model" parent="Rooms/03_ElAbismo/Puzzle/PiedraB/Rock" unique_id=1131593213 instance=ExtResource("27_moiso")]
 
-[node name="CajaC" type="StaticBody3D" parent="Rooms/03_ElAbismo/Puzzle" unique_id=600732589 instance=ExtResource("9_sallh")]
+[node name="CajaC" parent="Rooms/03_ElAbismo/Puzzle" unique_id=600732589 instance=ExtResource("9_sallh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0, 1)
-script = ExtResource("10_o7umj")
 
-[node name="CajaD" type="StaticBody3D" parent="Rooms/03_ElAbismo/Puzzle" unique_id=1374901307 instance=ExtResource("11_8agdg")]
+[node name="CajaD" parent="Rooms/03_ElAbismo/Puzzle" unique_id=1374901307 instance=ExtResource("11_8agdg")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 3.4)
-script = ExtResource("10_o7umj")
 
 [node name="SeeThrough" type="Node3D" parent="Rooms/03_ElAbismo/Puzzle/CajaD" unique_id=1709834777]
 script = ExtResource("12_8nxva")
 affect_parent = true
 
-[node name="CajaF" type="StaticBody3D" parent="Rooms/03_ElAbismo/Puzzle" unique_id=1133882155 instance=ExtResource("11_8agdg")]
+[node name="CajaF" parent="Rooms/03_ElAbismo/Puzzle" unique_id=1133882155 instance=ExtResource("11_8agdg")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 0, -5.6)
-script = ExtResource("10_o7umj")
 pushable = false
 cast_on_wall = "RIGHT"
 
@@ -3252,9 +3208,8 @@ transform = Transform3D(1, 0, 4.7699523e-08, 0, 1, 0, -4.7699523e-08, 0, 1, 0, 6
 material_override = ExtResource("5_fe4xe")
 mesh = SubResource("CylinderMesh_d7vrr")
 
-[node name="PlacaE" type="Node3D" parent="Rooms/03_ElAbismo/Puzzle" unique_id=4399128 instance=ExtResource("35_u1b1q")]
+[node name="PlacaE" parent="Rooms/03_ElAbismo/Puzzle" unique_id=4399128 instance=ExtResource("35_u1b1q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 7.2)
-script = ExtResource("36_0v7eu")
 targets = Array[NodePath]([NodePath("../PlataformaColgante")])
 
 [node name="Pinchos_1" type="Node3D" parent="Rooms/03_ElAbismo/Puzzle" unique_id=1764599083]
@@ -3275,19 +3230,14 @@ affects_shadow = true
 shadow_teeth = 3
 show_danger_zone = false
 
-[node name="Palanca_Post" type="StaticBody3D" parent="Rooms/03_ElAbismo/Puzzle" unique_id=1536311662 instance=ExtResource("13_3pm2y")]
+[node name="Palanca_Post" parent="Rooms/03_ElAbismo/Puzzle" unique_id=1536311662 instance=ExtResource("13_3pm2y")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 0, -3.3)
-script = ExtResource("10_o7umj")
-pushable = false
-solid_shadow = false
 
-[node name="Palanca" type="Node3D" parent="Rooms/03_ElAbismo/Puzzle" unique_id=1740884070 instance=ExtResource("14_a2sm1")]
+[node name="Palanca" parent="Rooms/03_ElAbismo/Puzzle" unique_id=1740884070 instance=ExtResource("14_a2sm1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 3.9, -3.3)
-script = ExtResource("15_jq5id")
 targets = Array[NodePath]([NodePath("../Puente"), NodePath("../BordeOeste"), NodePath("../BordeEste")])
-projected = true
 projected_wall = "RIGHT"
-activation_message = "Al otro lado, algo cede: un puente baja sobre el abismo."
+activation_message = "Just what we wanted. A bridge."
 
 [node name="LeftReceiver_0" type="MeshInstance3D" parent="Rooms/03_ElAbismo" unique_id=341038020]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, -2.5)
@@ -3391,7 +3341,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.93, 3.42, 6.2)
 material_override = ExtResource("5_rcdsb")
 mesh = SubResource("BoxMesh_qudeu")
 
-[node name="OldBarredDoor" type="StaticBody3D" parent="Rooms/03_ElAbismo/Entrada" unique_id=321399195 instance=ExtResource("29_fo0fn")]
+[node name="OldBarredDoor" parent="Rooms/03_ElAbismo/Entrada" unique_id=321399195 instance=ExtResource("29_fo0fn")]
 transform = Transform3D(0.18241076, 0, -0.9396926, 0, 0.5, 0, 0.50116944, 0, 0.34202015, -10.9, 1.6, 7.3)
 
 [node name="CorridorGlow" type="OmniLight3D" parent="Rooms/03_ElAbismo/Entrada" unique_id=427613888]
@@ -3505,13 +3455,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.93, 3.42, 6.2)
 material_override = ExtResource("5_rcdsb")
 mesh = SubResource("BoxMesh_xst5d")
 
-[node name="CardboardBox_0" type="StaticBody3D" parent="Rooms/03_ElAbismo/Salida" unique_id=1831686088 instance=ExtResource("21_5t2qo")]
+[node name="CardboardBox_0" parent="Rooms/03_ElAbismo/Salida" unique_id=1831686088 instance=ExtResource("21_5t2qo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 0, 6.9)
 
-[node name="CardboardBox_1" type="StaticBody3D" parent="Rooms/03_ElAbismo/Salida" unique_id=1644996978 instance=ExtResource("21_5t2qo")]
+[node name="CardboardBox_1" parent="Rooms/03_ElAbismo/Salida" unique_id=1644996978 instance=ExtResource("21_5t2qo")]
 transform = Transform3D(0.92050487, 0, 0.39073113, 0, 1, 0, -0.39073113, 0, 0.92050487, 13.1, 0, 6.3)
 
-[node name="CardboardBox_2" type="StaticBody3D" parent="Rooms/03_ElAbismo/Salida" unique_id=114631767 instance=ExtResource("21_5t2qo")]
+[node name="CardboardBox_2" parent="Rooms/03_ElAbismo/Salida" unique_id=114631767 instance=ExtResource("21_5t2qo")]
 transform = Transform3D(0.6946584, 0, 0.7193398, 0, 1, 0, -0.7193398, 0, 0.6946584, 13.6, 0.6, 6.9)
 
 [node name="CorridorGlow" type="OmniLight3D" parent="Rooms/03_ElAbismo/Salida" unique_id=1620456088]
@@ -3532,7 +3482,7 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 9.6,
 material_override = ExtResource("5_fe4xe")
 mesh = SubResource("CylinderMesh_a1vvy")
 
-[node name="DeadBulb" type="Node3D" parent="Rooms/03_ElAbismo/Dressing" unique_id=98449743 instance=ExtResource("24_eaim0")]
+[node name="DeadBulb" parent="Rooms/03_ElAbismo/Dressing" unique_id=98449743 instance=ExtResource("24_eaim0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 10, 4)
 
 [node name="CornerPost_FrontLeft" type="MeshInstance3D" parent="Rooms/03_ElAbismo/Dressing" unique_id=1004262950]
@@ -3555,29 +3505,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.72, 5, -9.75)
 material_override = ExtResource("5_rcdsb")
 mesh = SubResource("BoxMesh_6lf8f")
 
-[node name="GrimeBack" type="Decal" parent="Rooms/03_ElAbismo/Dressing" unique_id=591472086 instance=ExtResource("38_3pm2y")]
+[node name="GrimeBack" parent="Rooms/03_ElAbismo/Dressing" unique_id=591472086 instance=ExtResource("38_3pm2y")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.8, -10)
-size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
-upper_fade = 0.2
-lower_fade = 0.2
-cull_mask = 1
 
-[node name="GrimeLeft" type="Decal" parent="Rooms/03_ElAbismo/Dressing" unique_id=106787565 instance=ExtResource("38_3pm2y")]
+[node name="GrimeLeft" parent="Rooms/03_ElAbismo/Dressing" unique_id=106787565 instance=ExtResource("38_3pm2y")]
 transform = Transform3D(-4.371139e-08, 1, 0, 4.371139e-08, 1.9106855e-15, -1, -1, -4.371139e-08, -4.371139e-08, -10, 0.8, 0)
-size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
-upper_fade = 0.2
-lower_fade = 0.2
-cull_mask = 1
 
-[node name="GrimeRight" type="Decal" parent="Rooms/03_ElAbismo/Dressing" unique_id=478349909 instance=ExtResource("38_3pm2y")]
+[node name="GrimeRight" parent="Rooms/03_ElAbismo/Dressing" unique_id=478349909 instance=ExtResource("38_3pm2y")]
 transform = Transform3D(-4.371139e-08, -1, 0, -4.371139e-08, 1.9106855e-15, -1, 1, -4.371139e-08, -4.371139e-08, 10, 0.8, 0)
-size = Vector3(20, 0.8, 1.6)
 texture_albedo = SubResource("GrimeGradient")
-upper_fade = 0.2
-lower_fade = 0.2
-cull_mask = 1
 
 [node name="DoorwayLight" type="SpotLight3D" parent="Rooms/03_ElAbismo/Dressing" unique_id=1688884970]
 transform = Transform3D(-0.12610386, -0.21958904, 0.9674082, 0, 0.97519314, 0.22135611, -0.9920171, 0.027913861, -0.12297561, 13, 2.7, 6.2)
@@ -3614,11 +3552,29 @@ spot_attenuation = 0.4
 spot_angle = 24.0
 spot_angle_attenuation = 2.2
 
+[node name="WallInk_LuzPared2" type="MeshInstance3D" parent="Rooms/03_ElAbismo" unique_id=1363811423]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.4, -9.93)
+script = ExtResource("32_2n0eu")
+width = 12.0
+opacity = 0.45
+
+[node name="WallInk_LinternaIzquierda" type="MeshInstance3D" parent="Rooms/03_ElAbismo" unique_id=508843657]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9.93, 8.4, 0)
+script = ExtResource("32_2n0eu")
+width = 12.0
+opacity = 0.45
+
+[node name="WallInk_LinternaDerecha" type="MeshInstance3D" parent="Rooms/03_ElAbismo" unique_id=1232278027]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.93, 8.4, 0)
+script = ExtResource("32_2n0eu")
+width = 12.0
+opacity = 0.45
+
 [node name="04_The_Fragment" type="Node3D" parent="Rooms" unique_id=1474529458]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -72)
 script = ExtResource("3_it53x")
 spawn_offset = Vector3(5.5, 0.08, 8.5)
-enter_message = "El aire vibra aquí. Algo todavía recuerda la luz."
+enter_message = "Even the air is full of hope here. Grab it and let's go."
 camera_mode = "FRONT"
 
 [node name="RoomFloor" parent="Rooms/04_The_Fragment" unique_id=660049482 instance=ExtResource("3_qrgph")]
@@ -3912,7 +3868,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.93, 3.42, 4.2)
 material_override = ExtResource("5_rcdsb")
 mesh = SubResource("BoxMesh_ncvi8")
 
-[node name="DeadBulb" type="Node3D" parent="Rooms/04_The_Fragment/Entrada" unique_id=606521376 instance=ExtResource("24_eaim0")]
+[node name="DeadBulb" parent="Rooms/04_The_Fragment/Entrada" unique_id=606521376 instance=ExtResource("24_eaim0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.8, 3.7, 4.2)
 
 [node name="FallenBoard" type="MeshInstance3D" parent="Rooms/04_The_Fragment/Entrada" unique_id=1190554733]
@@ -3941,14 +3897,14 @@ shape = SubResource("BoxShape3D_cu4vp")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 8.5)
 hint_id = "lantern"
 drawing = ExtResource("11_8clpq")
-caption = "E junto a la linterna para encenderla"
+caption = "E next to the lantern to light it"
 radius = 2.4
 
 [node name="Hint_release" parent="Hints" unique_id=1666206969 instance=ExtResource("9_sajmp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.5)
 hint_id = "release"
 drawing = ExtResource("12_4iqid")
-caption = "Q para soltar la sombra sobre la pared iluminada. Q otra vez vuelve al cuerpo."
+caption = "Q to release the shadow onto the lit wall. Q again returns to the body."
 radius = 3.0
 learned_action = "shadow_switch"
 

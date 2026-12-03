@@ -12,6 +12,8 @@ size = Vector3(3.6, 4, 0.5)
 [node name="SealedDoor" type="StaticBody3D" unique_id=338211854]
 script = ExtResource("lib_script")
 open_offset = Vector3(0, 4.8, 0)
+motion = "SWING"
+open_duration = 1.4
 
 [node name="DoorLeaf" type="MeshInstance3D" parent="." unique_id=1383624149]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)

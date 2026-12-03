@@ -1,6 +1,11 @@
 extends Node
-## Autoload "GameState": progress between sequences, fade transitions and the developer start
-## menu. Every sequence is an ordinary scene listed in SEQUENCES; nothing else needs registering.
+## Autoload "GameState": progress between sequences, fade transitions, the save game and the
+## developer start menu.
+## Save game (final iteration): user://savegame.cfg is written every time a playable sequence starts
+## (a checkpoint): the sequence, the star fragments, the learned hints, the hub entrance to come back
+## to and the one-time flags (e.g. the giant's presentation in the hub). The main menu's Continue
+## loads it; Play starts a new game and only replaces the save once the new game reaches its first
+## checkpoint (the shadow tutorial), after the menu has asked for confirmation. Every sequence is an ordinary scene listed in SEQUENCES; nothing else needs registering.
 ##
 ## Developer tools (debug builds only, never in an exported release):
 ##   F1  open/close the sequence menu (start any sequence, with or without star fragments)
@@ -49,6 +54,12 @@ var current_sequence := ""
 ## Monsters currently chasing the player: hints stay hidden and the chase sting plays.
 var chasers := 0
 var transitioning := false
+## One-time events already seen ("hub_monster_intro"...). Saved with the game.
+var flags: Dictionary = {}
+
+const SAVE_PATH := "user://savegame.cfg"
+## Sequences that are never a checkpoint (menus and the credits).
+const NO_CHECKPOINT := ["title", "ending", "interaction_tutorial", ""]
 
 var _fade_layer: CanvasLayer
 var _fade: ColorRect
@@ -92,8 +103,50 @@ func is_hint_learned(id: String) -> bool:
 func new_game() -> void:
 	fragments.clear()
 	learned_hints.clear()
+	flags.clear()
 	hub_spawn = ""
+	entry_point = ""
 	go_to("shadow_tutorial")
+
+func set_flag(id: String) -> void:
+	flags[id] = true
+
+func has_flag(id: String) -> bool:
+	return flags.has(id)
+
+# --- Save game ---------------------------------------------------------------------------------
+func has_save() -> bool:
+	var cfg := ConfigFile.new()
+	return cfg.load(SAVE_PATH) == OK and SEQUENCES.has(str(cfg.get_value("game", "sequence", "")))
+
+## Writes the checkpoint: the sequence that just started and the progress so far.
+func save_checkpoint() -> void:
+	if current_sequence in NO_CHECKPOINT: return
+	var cfg := ConfigFile.new()
+	cfg.set_value("game", "sequence", current_sequence)
+	cfg.set_value("game", "fragments", fragments.keys())
+	cfg.set_value("game", "learned_hints", learned_hints.keys())
+	cfg.set_value("game", "flags", flags.keys())
+	cfg.set_value("game", "hub_spawn", hub_spawn)
+	cfg.set_value("game", "saved_at", Time.get_datetime_string_from_system())
+	cfg.save(SAVE_PATH)
+
+## Loads the checkpoint and goes to its sequence. False when there is no valid save.
+func continue_game() -> bool:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) != OK: return false
+	var id := str(cfg.get_value("game", "sequence", ""))
+	if not SEQUENCES.has(id) or id in NO_CHECKPOINT: return false
+	fragments.clear()
+	for f in cfg.get_value("game", "fragments", []): fragments[str(f)] = true
+	learned_hints.clear()
+	for h in cfg.get_value("game", "learned_hints", []): learned_hints[str(h)] = true
+	flags.clear()
+	for f in cfg.get_value("game", "flags", []): flags[str(f)] = true
+	hub_spawn = str(cfg.get_value("game", "hub_spawn", ""))
+	entry_point = ""
+	go_to(id)
+	return true
 
 ## Fades to black, loads the sequence and fades back in.
 func go_to(id: String, fade_time: float = 0.9) -> void:
@@ -109,6 +162,7 @@ func go_to(id: String, fade_time: float = 0.9) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	transitioning = false
+	save_checkpoint()
 	var back := create_tween()
 	back.tween_property(_fade, "color:a", 0.0, fade_time * 1.3)
 

@@ -22,7 +22,7 @@ extends Node3D
 ## Light that pours out of the open Gate.
 @export var beyond: Array[NodePath] = []
 @export var next_sequence := "boss"
-@export_multiline var returning_message := "Los dos fragmentos arden en tu tela. La estrella de la puerta te reconoce."
+@export_multiline var returning_message := "The star on the door has been waiting for you."
 @export_group("Timing (s)")
 @export var tremble_time := 4.0
 @export var devour_time := 2.6
@@ -113,7 +113,7 @@ func _run_sequence() -> void:
 	# 5) Run.
 	steps.set_meta("stop", true)
 	game.input_locked = false
-	game.call("_show_message", "¡Corre! ¡Cruza la puerta!", 3.0)
+	game.call("_show_message", "Run! Get through the door, now!", 3.0)
 	_running = true
 	_run_left = run_time
 

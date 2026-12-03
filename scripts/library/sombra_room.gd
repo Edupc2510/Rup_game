@@ -23,7 +23,7 @@ const HALF_SIZE := 10.0
 @export_multiline var enter_message := ""
 ## The chapter ends when the body walks past this room's BACK wall (through an opened gate).
 @export var is_final_room := false
-@export_multiline var exit_message := "Más allá de la maquinaria, una línea fina de luz."
+@export_multiline var exit_message := "Beyond the machinery, a thin line of light."
 ## Sequence loaded (through GameState) after the exit message, e.g. "hub". Empty: stay.
 @export var next_sequence := ""
 
@@ -48,7 +48,7 @@ const HALF_SIZE := 10.0
 @export_group("Shadow rules")
 ## Off in rooms flooded with light: no distinct silhouette forms, so Q cannot release the shadow.
 @export var shadow_allowed := true
-@export_multiline var no_shadow_message := "Demasiada luz: la sombra se disuelve antes de formarse."
+@export_multiline var no_shadow_message := "Too much light: the shadow dissolves before it can form."
 ## Walls where the body may release its shadow. Turn one off to force a projection route (for
 ## example: release on LEFT and cross the corner to BACK). Pair it with scenery that explains it
 ## (pipes, machinery or grilles covering the lower part of that wall).
@@ -64,7 +64,7 @@ const HALF_SIZE := 10.0
 ## BACK, empty means the usual walk into the next room of the chain.
 @export var exit_to: NodePath
 @export_group("Shadow rules")
-@export_multiline var blocked_release_message := "Las tuberías rompen la silueta en esa pared. Busca otra superficie."
+@export_multiline var blocked_release_message := "The pipes break up the silhouette on that wall. Find another surface."
 @export_group("")
 
 ## Draw the room footprint and receiver walls in the editor (never in game).

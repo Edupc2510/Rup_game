@@ -23,3 +23,13 @@ Models (1K glTF):
 - Rockingchair_01: https://polyhaven.com/a/Rockingchair_01
 - Shelf_01: https://polyhaven.com/a/Shelf_01
 - hanging_industrial_lamp: https://polyhaven.com/a/hanging_industrial_lamp
+
+Added in the final iteration (2026-12-02, CC0):
+- Textures (2K): rusty_metal_04 (materials/pbr/rusty_steel), rusty_metal_05 (materials/pbr/flaking_rust)
+  — https://polyhaven.com/a/rusty_metal_04, https://polyhaven.com/a/rusty_metal_05
+- Models (1K glTF), wrapped in scenes/library/: utility_box_02, trashbag (from the links document);
+  rock_face_01, rock_face_02, rock_07 (Rocks/giant_rock_a|b, rubble_stone), Lantern_01
+  (Props/hand_lantern), vintage_oil_lamp (Props/oil_lamp), wooden_crate_02 (Props/wooden_crate_small),
+  Barrel_01 (Props/rusty_barrel), industrial_wall_lamp, modular_electric_cables, rollershutter_door
+  — chosen on Poly Haven because the Sketchfab, Free3D and itch.io links could not be used (see
+  docs/ITERACION_FINAL.md).

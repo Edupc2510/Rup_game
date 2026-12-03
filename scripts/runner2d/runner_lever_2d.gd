@@ -13,7 +13,7 @@ signal activated
 	set(value):
 		reach = value
 		queue_redraw()
-@export_multiline var activation_message := "Algo pesado se mueve más adelante."
+@export_multiline var activation_message := "Looks like you did something. Keep it up."
 ## Handle angle at rest, degrees from vertical (positive leans left). Pulled = the mirror angle.
 @export_range(-80.0, 80.0, 1.0) var rest_angle := 35.0:
 	set(value):

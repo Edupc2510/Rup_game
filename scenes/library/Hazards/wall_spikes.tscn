@@ -9,7 +9,7 @@ script = ExtResource("1_2gk10")
 size = Vector3(2.5, 0.7, 1.4)
 affects_body = false
 affects_shadow = true
-death_message = "Los pinchos desgarran la sombra."
+death_message = "The spikes tear the shadow apart."
 
 [node name="SpikeStrip" type="Node3D" parent="." unique_id=645651820 instance=ExtResource("2_7c57j")]
 transform = Transform3D(1.25, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0, 0.3)

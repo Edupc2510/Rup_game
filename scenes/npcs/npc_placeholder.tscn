@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/npcs/npc_placeholder.gd" id="1_npc"]
+
+[sub_resource type="StandardMaterial3D" id="Cloth"]
+albedo_color = Color(0.32, 0.3, 0.36, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Skin"]
+albedo_color = Color(0.62, 0.58, 0.52, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Eye"]
+albedo_color = Color(1, 0.75, 0.4, 1)
+emission_enabled = true
+emission = Color(1, 0.62, 0.3, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="CylinderMesh" id="CloakMesh"]
+top_radius = 0.13
+bottom_radius = 0.42
+height = 1.05
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="HeadMesh"]
+radius = 0.22
+height = 0.44
+radial_segments = 16
+rings = 8
+
+[sub_resource type="CapsuleMesh" id="EarMesh"]
+radius = 0.06
+height = 0.5
+
+[sub_resource type="SphereMesh" id="EyeMesh"]
+radius = 0.03
+height = 0.06
+
+[sub_resource type="CapsuleShape3D" id="Body"]
+radius = 0.36
+height = 1.5
+
+[node name="NPCPlaceholder" type="Node3D"]
+script = ExtResource("1_npc")
+
+[node name="Placeholder" type="StaticBody3D" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("Body")
+
+[node name="Cloak" type="MeshInstance3D" parent="Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
+material_override = SubResource("Cloth")
+mesh = SubResource("CloakMesh")
+
+[node name="Head" type="MeshInstance3D" parent="Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("Skin")
+mesh = SubResource("HeadMesh")
+
+[node name="Ear_L" type="MeshInstance3D" parent="Placeholder"]
+transform = Transform3D(0.94, -0.34, 0, 0.34, 0.94, 0, 0, 0, 1, -0.12, 1.5, 0)
+material_override = SubResource("Skin")
+mesh = SubResource("EarMesh")
+
+[node name="Ear_R" type="MeshInstance3D" parent="Placeholder"]
+transform = Transform3D(0.87, 0.5, 0, -0.5, 0.87, 0, 0, 0, 1, 0.14, 1.46, 0)
+material_override = SubResource("Skin")
+mesh = SubResource("EarMesh")
+
+[node name="Eye_L" type="MeshInstance3D" parent="Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 1.24, 0.19)
+material_override = SubResource("Eye")
+mesh = SubResource("EyeMesh")
+
+[node name="Eye_R" type="MeshInstance3D" parent="Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 1.24, 0.19)
+material_override = SubResource("Eye")
+mesh = SubResource("EyeMesh")
+
+[node name="Name" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+billboard = 1
+text = "NPC"
+font_size = 40
+outline_size = 8

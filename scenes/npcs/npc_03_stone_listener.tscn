@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npcs/npc_placeholder.tscn" id="1_base"]
+
+[node name="Npc03StoneListener" instance=ExtResource("1_base")]
+npc_name = "NPC 3 · The one who listens to the stone"
+cloak_color = Color(0.4, 0.32, 0.34, 1)
+sitting = false

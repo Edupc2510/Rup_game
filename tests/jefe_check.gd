@@ -269,9 +269,17 @@ func _core() -> void:
 	await _until(func() -> bool: return chase.running, 60 * 8)
 	_check(chase.running and m4.visible and portal.is_open, "The star wakes the giant: the final chase begins")
 	var cz4 := r4.get_center_z()
-	# Out of the cage through its open front, round the pillar, past the dais, through the door.
-	var path := [Vector3(0.0, 0, cz4 + 4.3), Vector3(5.3, 0, cz4 + 4.3), Vector3(5.2, 0, cz4 - 2.0), Vector3(4.7, 0, cz4 - 8.6),
-		Vector3(5.5, 0, r4.get_back_z() + 1.0), Vector3(5.5, 0, r4.get_back_z() - 6.0), Vector3(0.0, 0, game.rooms[4].get_center_z() - 3.0)]
+	# Final iteration: spike rows burst from the floor; the run zigzags: out of the cage, down the
+	# right side, left behind the cage, round the end of the spikes, right along the dais, the door.
+	await _frames(60)
+	var spikes_up := 0
+	for h in chase.rising_hazards:
+		var hz := chase.get_node(h)
+		if hz.visible and hz.enabled: spikes_up += 1
+	_check(spikes_up == chase.rising_hazards.size() and spikes_up > 0, "The spike rows burst from the floor (%d)" % spikes_up)
+	var path := [Vector3(0.0, 0, cz4 + 4.3), Vector3(3.4, 0, cz4 + 2.6), Vector3(3.4, 0, cz4 - 3.6), Vector3(-1.3, 0, cz4 - 3.6),
+		Vector3(-1.3, 0, cz4 - 5.8), Vector3(4.6, 0, cz4 - 5.8), Vector3(5.5, 0, cz4 - 8.8),
+		Vector3(5.5, 0, r4.get_back_z() + 1.0), Vector3(5.5, 0, r4.get_back_z() - 6.0)]
 	var reached := false
 	for target in path:
 		for i in range(60 * 10):
@@ -288,6 +296,25 @@ func _core() -> void:
 			if game.dying: break
 		if reached or game.dying: break
 	for k in ["move_left", "move_right", "move_forward", "move_back"]: Input.action_release(k)
-	_check(reached and not game.dying, "Running without stopping, the body reaches the portal (body %s, room %d, dying %s, giant %s)" % [game.body.global_position, game.room_index, game.dying, m4.global_position])
+	_check(not game.dying and game.room_index == 5, "Running the zigzag without stopping, the body reaches the portal room (body %s, room %d, dying %s, giant %s)" % [game.body.global_position, game.room_index, game.dying, m4.global_position])
+	await _frames(30)
+	_check(chase.escaped and not chase.running and state.chasers == 0, "In the portal room the chase is over (the portal is a place of arrival)")
+	_check(not (r4.get_node("ExitDoor") as SombraGate).is_open, "The door closes behind the body; the giant stays in the core")
+	var giant_z := m4.global_position.z
+	await _frames(120)
+	_check(m4.global_position.z >= giant_z - 0.5, "The giant does not follow into the portal room")
+	# Walk to the portal calmly.
+	for i in range(60 * 12):
+		var d: Vector3 = Vector3(0.0, 0, game.rooms[4].get_center_z() - 3.0) - game.body.global_position
+		d.y = 0.0
+		for k in ["move_left", "move_right", "move_forward", "move_back"]: Input.action_release(k)
+		if d.x > 0.3: Input.action_press("move_right")
+		elif d.x < -0.3: Input.action_press("move_left")
+		if d.z < -0.3: Input.action_press("move_forward")
+		elif d.z > 0.3: Input.action_press("move_back")
+		await physics_frame
+		if state.transitioning: reached = true; break
+	for k in ["move_left", "move_right", "move_forward", "move_back"]: Input.action_release(k)
+	_check(reached, "The body walks into the portal")
 	await _frames(250)
 	_check(state.current_sequence == "ending", "The portal ends the story")

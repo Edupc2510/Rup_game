@@ -40,7 +40,7 @@ affects_body = false
 affects_shadow = true
 active_time = 1.1
 inactive_time = 1.6
-death_message = "La prensa aplasta la silueta. Cruza cuando suba."
+death_message = "The press crushes the silhouette. Cross when it rises."
 
 [node name="Housing" type="MeshInstance3D" parent="." unique_id=670021858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0.6)

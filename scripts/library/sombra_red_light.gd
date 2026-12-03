@@ -45,7 +45,12 @@ signal detected
 @export_group("Windows")
 @export_range(0.5, 20.0, 0.1) var window_time := 3.0
 @export_range(0.0, 5.0, 0.1) var gap_time := 0.6
-@export_range(0.0, 3.0, 0.1) var warning_time := 0.8
+## Seconds of warning before a window takes over (final iteration: longer, and the warning now
+## blinks on the exact floor spot that is about to be lit, not only on the window's glass).
+@export_range(0.0, 3.0, 0.1) var warning_time := 1.3
+## Seconds after a window lights up during which it does not count yet: the body standing where the
+## warning blinked always gets a fair moment to step out.
+@export_range(0.0, 2.0, 0.05) var arm_time := 0.35
 @export_group("Control")
 @export_enum("DISABLE", "PAUSE", "ENABLE") var mechanism_mode := "DISABLE"
 @export_range(0.5, 30.0, 0.5) var pause_time := 6.0
@@ -61,6 +66,12 @@ var _cooldown := 0.0
 var _initial_active := true
 var _ring: MeshInstance3D
 var _ring_material: StandardMaterial3D
+## WINDOWS: the blinking warning ring on the floor spot the next window is about to light.
+var _warn_ring: MeshInstance3D
+var _warn_material: StandardMaterial3D
+var _warn_center := Vector3.ZERO
+var _warning := false
+var _armed := true
 var _source := Vector3.ZERO
 var _center := Vector3.ZERO
 var _lit := true
@@ -87,6 +98,14 @@ func _ready() -> void:
 	_ring_material.disable_fog = true
 	_ring.material_override = _ring_material
 	add_child(_ring, false, Node.INTERNAL_MODE_BACK)
+	_warn_ring = MeshInstance3D.new()
+	_warn_ring.mesh = disc
+	_warn_ring.top_level = true
+	_warn_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_warn_material = _ring_material.duplicate()
+	_warn_ring.material_override = _warn_material
+	_warn_ring.visible = false
+	add_child(_warn_ring, false, Node.INTERNAL_MODE_BACK)
 	var lamp := _lamp()
 	if lamp:
 		lamp.top_level = true
@@ -128,7 +147,7 @@ func _process(delta: float) -> void:
 	_update_pattern()
 	var shining := active and _lit and _pause_left <= 0.0
 	_update_visuals(shining)
-	if not shining:
+	if not shining or not _armed:
 		exposure = maxf(0.0, exposure - delta * drain_rate)
 		return
 	var player := get_tree().get_first_node_in_group("sombra_player") as Node3D
@@ -194,6 +213,11 @@ func _update_pattern() -> void:
 			_source = window.global_position
 			_center = _floor_hit(window)
 			_lit = local < window_time
+			_armed = local >= arm_time
+			# The warning: the next window's floor spot blinks for `warning_time` before it lights.
+			var next_window := windows[(index + 1) % windows.size()]
+			_warning = slot - local < warning_time + gap_time and windows.size() > 1
+			_warn_center = _floor_hit(next_window)
 			for i in range(windows.size()):
 				var pane := windows[i].get_node_or_null("Pane") as MeshInstance3D
 				if pane == null: continue
@@ -232,6 +256,12 @@ func _set_pane_glow(pane: MeshInstance3D, glow: float) -> void:
 	m.emission_energy_multiplier = glow * 4.0
 
 func _update_visuals(shining: bool) -> void:
+	if _warn_ring:
+		var paused := not active or _pause_left > 0.0
+		var blink := fmod(_clock * 5.0, 1.0) < 0.55
+		_warn_ring.visible = _warning and not paused and pattern == "WINDOWS"
+		_warn_ring.global_transform = Transform3D(Basis.from_scale(Vector3(radius, 1, radius)), _warn_center + Vector3.UP * 0.035)
+		_warn_material.albedo_color = Color(light_color.r, light_color.g * 2.0 + 0.2, light_color.b, 0.9 if blink else 0.18)
 	if _ring:
 		_ring.visible = shining
 		_ring.global_transform = Transform3D(Basis.from_scale(Vector3(radius, 1, radius)), _center + Vector3.UP * 0.03)
@@ -256,6 +286,7 @@ func _update_visuals(shining: bool) -> void:
 
 func _apply_visibility() -> void:
 	if _ring: _ring.visible = active
+	if _warn_ring and not active: _warn_ring.visible = false
 	var lamp := _lamp()
 	if lamp: lamp.visible = active
 
