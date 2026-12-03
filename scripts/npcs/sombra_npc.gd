@@ -209,8 +209,12 @@ func _place_bubble() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	# Long lines wrap; the bubble never leaves the screen.
 	var max_w := minf(460.0, vp.x * 0.42)
-	if _label.text.length() > 34: _label.custom_minimum_size.x = max_w - 40.0
-	else: _label.custom_minimum_size.x = 0.0
+	# The bubble is as wide as its line (measured with the label's font), up to max_w; longer
+	# lines wrap. With autowrap and no width the label would collapse into a vertical column.
+	var font := _label.get_theme_font("font")
+	var font_size := _label.get_theme_font_size("font_size")
+	var text_w := font.get_string_size(_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x if font else 200.0
+	_label.custom_minimum_size.x = clampf(text_w + 4.0, 40.0, max_w - 40.0)
 	_bubble.reset_size()
 	var size := _bubble.size
 	var pos := Vector2(p.x - size.x * 0.5, p.y - size.y - 26.0)
