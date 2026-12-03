@@ -29,7 +29,10 @@ var STEP_DOWN := 0.35
 ## Falling this far below the bottom of the light tears the shadow (a pit).
 const FALL_DEPTH := 1.2
 
-@export var start_x := 2.0
+@export var start_x := -3.1
+## Left end of the drawn level (m): the camera never shows anything to its left, at any window
+## size (the first "Detalles" piece starts at -960 px = -12 m).
+@export var level_left_edge := -12.0
 @export var start_y := 0.0
 @export_multiline var opening_message := "You woke up... Do you remember anything?"
 ## Seconds the shadow takes to peel off the limp body and stand up (no control meanwhile).
@@ -66,7 +69,7 @@ const FALL_DEPTH := 1.2
 ## it startles, shakes its head and stands up. No control until it has stood up.
 @export var wake_sequence := true
 ## Where the drop forms (m, on the wall): the end of the pipe above the start.
-@export var drip_origin := Vector2(2.0, 12.5)
+@export var drip_origin := Vector2(-3.2, 12.4)
 ## Seconds asleep before the drop forms.
 @export_range(0.0, 5.0, 0.1) var asleep_time := 1.6
 @export_group("Fall")
@@ -241,7 +244,7 @@ func _build_camera() -> void:
 	camera.make_current()
 	if lock_start_view:
 		var half_view := get_viewport_rect().size.x * 0.5 / camera_zoom / SombraWall2D.PPM
-		_left_edge = start_x + 2.2 - half_view
+		_left_edge = level_left_edge
 		# The right edge: the end of the drawn level (or `level_right_edge` if set).
 		_right_edge = level_right_edge if level_right_edge > 0.0 else _ground_right_end()
 		if _right_edge < INF: _right_edge = maxf(_right_edge, _left_edge + half_view * 2.0)
@@ -794,6 +797,8 @@ func _awaken() -> void:
 	var pipe_px := SombraWall2D.to_px(drip_origin)
 	camera.zoom = play_zoom * 1.18
 	camera.position = Vector2((pipe_px.x + feet.x) * 0.5 + 40.0, lerpf(pipe_px.y, feet.y, 0.48))
+	# Never further left than the opening view (the pipe is near the level's left end).
+	if _left_edge > -INF: camera.position.x = maxf(camera.position.x, _left_edge * SombraWall2D.PPM + get_viewport_rect().size.x * 0.5 / camera.zoom.x)
 	# Sitting, slumped forward, breathing.
 	var seated := Vector2(1.12, 0.56) * figure_scale
 	figure.scale = seated
@@ -825,7 +830,6 @@ func _awaken() -> void:
 		await get_tree().process_frame
 	drop.queue_free()
 	_splash(target)
-	audio.play("water_drip", -4.0)
 	# Startled: a jolt, then it shakes its head, looking toward the sound and back.
 	var jolt := create_tween()
 	jolt.tween_property(figure, "scale", Vector2(1.0, 0.7) * figure_scale, 0.08)
