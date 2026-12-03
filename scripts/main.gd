@@ -123,6 +123,8 @@ signal room_restarted(index: int)
 @export var fragment_return_spawn := ""
 ## Falling into a pit: the body dies this far below its room's floor, with this message.
 @export var fall_death_depth := 2.5
+## Shown when the body tries to release its shadow in a relay light.
+@export var relay_light_message := "This light won't take you... Your shadow has to come from the first one."
 @export var fall_death_message := "I don't think you should fall any further."
 var game_started := true
 var title_layer: CanvasLayer
@@ -1839,7 +1841,8 @@ func _toggle_shadow() -> void:
 			return
 		var candidate := _nearest_lit_wall_u(body.global_position)
 		if candidate < 0.0:
-			if release_blocked_by_room: _show_message(_room().blocked_release_message, 3.0)
+			if release_relay_only: _show_message(relay_light_message, 3.0)
+			elif release_blocked_by_room: _show_message(_room().blocked_release_message, 3.0)
 			elif release_outside_beam: _show_message("You do know the shadow only appears when you're between the lantern and the wall, right?||Step into the beam of light to get a shadow.", 2.6)
 			else: _show_message("Hmm... I don't see a lit wall to cast your shadow on...||You need a lit wall, little one.", 2.0)
 			return
@@ -1906,10 +1909,13 @@ func _release_spot_occupied(u: float) -> bool:
 var release_blocked_by_room := false
 ## Set when a lit wall faces the body but the body is not inside that lantern's beam.
 var release_outside_beam := false
+## Set when the body stands in a relay light (SombraLantern.allow_release off).
+var release_relay_only := false
 
 func _nearest_lit_wall_u(pos: Vector3) -> float:
 	release_blocked_by_room = false
 	release_outside_beam = false
+	release_relay_only = false
 	var candidates: Array[Dictionary] = [
 		{"u": ShadowMath.wall_u("LEFT", pos.x, pos.z, _current_back()), "distance": absf(pos.x + LIMIT)},
 		{"u": ShadowMath.wall_u("BACK", pos.x, pos.z, _current_back()), "distance": absf(pos.z - _current_back())},
@@ -1928,6 +1934,10 @@ func _nearest_lit_wall_u(pos: Vector3) -> float:
 				var body_box := AABB(pos + Vector3(-0.38, 0.0, -0.38), Vector3(0.76, 1.45, 0.76))
 				if lamp and not _box_in_light_path(body_box, lamp, zone.wall, zone.get("square", zone), _current_back()):
 					release_outside_beam = true
+					continue
+				# A relay light: the shadow can only reach it from another light, never be released in it.
+				if lamp and not lamp.allow_release:
+					release_relay_only = true
 					continue
 				# Per-room projection route: a forbidden wall is skipped (the next lit wall may work).
 				if not _room().allows_release(_wall_at(u)):

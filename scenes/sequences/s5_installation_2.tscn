@@ -1,48 +1,48 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://vnghwnbtf3mt"]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1_tlkc8"]
-[ext_resource type="Script" path="res://scripts/library/sombra_room.gd" id="2_at7rg"]
+[ext_resource type="Script" uid="uid://cmw0hj2raq51o" path="res://scripts/main.gd" id="1_tlkc8"]
+[ext_resource type="Script" uid="uid://ym4alj4f4fnl" path="res://scripts/library/sombra_room.gd" id="2_at7rg"]
 [ext_resource type="PackedScene" path="res://scenes/library/Environment/stone_floor.tscn" id="3_coglp"]
 [ext_resource type="Material" path="res://materials/pbr/stained_concrete_wall.tres" id="4_0tlkg"]
 [ext_resource type="Material" path="res://materials/pbr/rusty_steel.tres" id="5_opjv8"]
 [ext_resource type="Material" path="res://materials/pbr/cracked_concrete_floor.tres" id="6_v0d1r"]
 [ext_resource type="Material" path="res://materials/pbr/damaged_concrete.tres" id="7_dhl7c"]
 [ext_resource type="PackedScene" path="res://scenes/library/Props/dust_motes.tscn" id="7_ordld"]
-[ext_resource type="Script" path="res://scripts/library/sombra_gate.gd" id="9_0llbj"]
+[ext_resource type="Script" uid="uid://blb83jqr4vjv" path="res://scripts/library/sombra_gate.gd" id="9_0llbj"]
 [ext_resource type="PackedScene" path="res://scenes/library/Static_Lanterns/static_lantern.tscn" id="10_ee6ls"]
-[ext_resource type="Texture2D" path="res://assets/generated/level_texture_000.png" id="12_bndhs"]
-[ext_resource type="Texture2D" path="res://assets/generated/level_texture_001.png" id="13_2nxlr"]
+[ext_resource type="Texture2D" uid="uid://b033i7uhph1qc" path="res://assets/generated/level_texture_000.png" id="12_bndhs"]
+[ext_resource type="Texture2D" uid="uid://dcwjkbabl371o" path="res://assets/generated/level_texture_001.png" id="13_2nxlr"]
 [ext_resource type="PackedScene" path="res://scenes/library/Movable_Boxes/movable_crate.tscn" id="14_x2fdg"]
-[ext_resource type="Script" path="res://scripts/library/sombra_see_through.gd" id="15_tlkc8"]
-[ext_resource type="Script" path="res://scripts/library/sombra_movable_box.gd" id="15_vosfr"]
+[ext_resource type="Script" uid="uid://ergdpskcdpn7" path="res://scripts/library/sombra_see_through.gd" id="15_tlkc8"]
+[ext_resource type="Script" uid="uid://dfrfnpel67oux" path="res://scripts/library/sombra_movable_box.gd" id="15_vosfr"]
 [ext_resource type="PackedScene" path="res://scenes/library/Movable_Boxes/movable_crate_tall.tscn" id="16_ost2f"]
 [ext_resource type="PackedScene" path="res://scenes/library/Levers/lever_tower.tscn" id="17_yc0ri"]
 [ext_resource type="PackedScene" path="res://scenes/library/Levers/pillar_lever.tscn" id="18_77tfy"]
 [ext_resource type="PackedScene" path="res://scenes/library/Vehicles/abandoned_truck.tscn" id="20_5xpbk"]
-[ext_resource type="Script" path="res://scripts/library/sombra_power_line.gd" id="21_at7rg"]
+[ext_resource type="Script" uid="uid://c4ukcpudgn0wv" path="res://scripts/library/sombra_power_line.gd" id="21_at7rg"]
 [ext_resource type="PackedScene" path="res://scenes/library/Tutorial/hint_note.tscn" id="21_tin0b"]
 [ext_resource type="PackedScene" path="res://scenes/library/Gates/barred_door.tscn" id="23_coglp"]
-[ext_resource type="Texture2D" path="res://art/hints/hint_sombra.PNG" id="23_njn6k"]
+[ext_resource type="Texture2D" uid="uid://bscw23vopmfro" path="res://art/hints/hint_sombra.PNG" id="23_njn6k"]
 [ext_resource type="Material" path="res://materials/pbr/dark_wood_frame.tres" id="24_0tlkg"]
-[ext_resource type="Texture2D" path="res://art/hints/hint_luz.png" id="24_lm6qv"]
+[ext_resource type="Texture2D" uid="uid://bj7tlgfdoubn0" path="res://art/hints/hint_luz.png" id="24_lm6qv"]
 [ext_resource type="PackedScene" path="res://scenes/library/Props/hanging_dead_bulb.tscn" id="25_opjv8"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/npc_04_electrician.tscn" id="27_aymdt"]
 [ext_resource type="PackedScene" path="res://scenes/library/Props/propane_tank.tscn" id="28_amkkp"]
-[ext_resource type="Script" path="res://scripts/library/sombra_wall_ink.gd" id="28_vvvj5"]
+[ext_resource type="Script" uid="uid://caueagrbutfky" path="res://scripts/library/sombra_wall_ink.gd" id="28_vvvj5"]
 [ext_resource type="PackedScene" path="res://scenes/library/Rocks/rubble_stone.tscn" id="29_amkkp"]
 [ext_resource type="PackedScene" path="res://scenes/library/Props/rusted_wheel_rim.tscn" id="29_v0d1r"]
 [ext_resource type="PackedScene" path="res://scenes/library/Static_Lanterns/industrial_wall_sconce.tscn" id="30_dhl7c"]
-[ext_resource type="Texture2D" path="res://art/hints/hint_humo.png" id="31_endwk"]
+[ext_resource type="Texture2D" uid="uid://d13hrkr6rjh0i" path="res://art/hints/hint_humo.png" id="31_endwk"]
 [ext_resource type="Material" path="res://materials/pbr/corrugated_iron.tres" id="31_tlkc8"]
 [ext_resource type="Material" path="res://materials/pbr/broken_brick_wall.tres" id="32_at7rg"]
 [ext_resource type="PackedScene" path="res://scenes/library/Movable_Lanterns/movable_lantern.tscn" id="32_ordld"]
 [ext_resource type="PackedScene" path="res://scenes/library/Environment/iron_bollard.tscn" id="33_kcedb"]
 [ext_resource type="PackedScene" path="res://scenes/library/Levers/machine_stand.tscn" id="33_wni3o"]
 [ext_resource type="PackedScene" path="res://scenes/library/Levers/pressure_plate.tscn" id="34_ioty3"]
-[ext_resource type="Texture2D" path="res://art/hints/hint_linterna.png" id="35_0llbj"]
+[ext_resource type="Texture2D" uid="uid://d01trm6vrtdr7" path="res://art/hints/hint_linterna.png" id="35_0llbj"]
 [ext_resource type="PackedScene" path="res://scenes/library/Vehicles/mine_cart.tscn" id="36_e08l4"]
-[ext_resource type="Texture2D" path="res://art/hints/hint_empujar.png" id="36_ee6ls"]
-[ext_resource type="Texture2D" path="res://art/hints/hint_placa.png" id="37_jh3gw"]
+[ext_resource type="Texture2D" uid="uid://1j3neeg3yx46" path="res://art/hints/hint_empujar.png" id="36_ee6ls"]
+[ext_resource type="Texture2D" uid="uid://cvstapjsce0i5" path="res://art/hints/hint_placa.png" id="37_jh3gw"]
 [ext_resource type="Material" path="res://materials/pbr/worn_planks.tres" id="39_jemuv"]
 [ext_resource type="PackedScene" path="res://scenes/library/Props/old_shelf.tscn" id="43_0jq1d"]
 [ext_resource type="PackedScene" path="res://scenes/library/Props/cardboard_box.tscn" id="44_utg2k"]
@@ -1928,6 +1928,8 @@ exit_to = NodePath("../02_ElRelevo/Entrada/Entry")
 
 [node name="LeftReceiver" type="MeshInstance3D" parent="Rooms/01_LaLamparaQueRespira" unique_id=535666832]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, 0)
+allow_release = false
+allow_release = false
 material_override = ExtResource("4_0tlkg")
 mesh = SubResource("BoxMesh_v0d1r")
 metadata/receiver_wall = "LEFT"
@@ -2425,7 +2427,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 shape = SubResource("BoxShape3D_2amq1")
 
 [node name="Bars" parent="Rooms/01_LaLamparaQueRespira/Puerta" unique_id=697139729 instance=ExtResource("23_coglp")]
-transform = Transform3D(0.85, 0, 0, 0, 0.5, 0, 0, 0, 1, 0, 1.6, 0)
+transform = Transform3D(0.85, 0, 0, 0, 0.5, 0, 0, 0, 1, -1.3327518, -0.16954315, 0)
 
 [node name="RightReceiver_0" type="MeshInstance3D" parent="Rooms/01_LaLamparaQueRespira" unique_id=1429047628]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 5, -8.8)
@@ -3204,6 +3206,7 @@ warning_time = 0.9
 
 [node name="Linterna2" parent="Rooms/02_ElRelevo/Puzzle" unique_id=2109650325 instance=ExtResource("32_ordld")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.05, -1)
+allow_release = false
 facing = "BACK"
 lit = false
 interaction = 0
@@ -3217,6 +3220,7 @@ warning_time = 0.9
 
 [node name="Linterna3" parent="Rooms/02_ElRelevo/Puzzle" unique_id=355750647 instance=ExtResource("10_ee6ls")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.05, -1)
+allow_release = false
 lit = true
 interaction = 0
 ember_lit_material = SubResource("Ember_Lit")
@@ -3239,7 +3243,7 @@ shadow_teeth = 9
 show_danger_zone = false
 
 [node name="Caja" parent="Rooms/02_ElRelevo/Puzzle" unique_id=1970127563 instance=ExtResource("14_x2fdg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0, -4.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0, -5.86903)
 
 [node name="Palanca_Post" parent="Rooms/02_ElRelevo/Puzzle" unique_id=388083274 instance=ExtResource("33_wni3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, -8.6)
@@ -3316,7 +3320,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 shape = SubResource("BoxShape3D_gbt40")
 
 [node name="Bars" parent="Rooms/02_ElRelevo/Puerta" unique_id=1538551528 instance=ExtResource("23_coglp")]
-transform = Transform3D(0.85, 0, 0, 0, 0.5, 0, 0, 0, 1, 0, 1.6, 0)
+transform = Transform3D(0.85, 0, 0, 0, 0.5, 0, 0, 0, 1, -1.51927, -0.016113162, 0)
 
 [node name="LeftReceiver_0" type="MeshInstance3D" parent="Rooms/02_ElRelevo" unique_id=1266287450]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, -2.5)
@@ -4757,7 +4761,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 shape = SubResource("BoxShape3D_t3e1y")
 
 [node name="Bars" parent="Rooms/03_ElApagon/Puerta" unique_id=194891072 instance=ExtResource("23_coglp")]
-transform = Transform3D(0.85, 0, 0, 0, 0.5, 0, 0, 0, 1, 0, 1.6, 0)
+transform = Transform3D(0.85, 0, 0, 0, 0.5, 0, 0, 0, 1, -1.3394241, 0.14918411, 0)
 
 [node name="LeftReceiver_0" type="MeshInstance3D" parent="Rooms/03_ElApagon" unique_id=2096706195]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 5, -2.5)

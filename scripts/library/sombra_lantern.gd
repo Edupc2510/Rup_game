@@ -50,6 +50,9 @@ static var _beam_material: ShaderMaterial
 ## What E does next to the lantern: NONE (only levers can change it), TOGGLE (light/extinguish)
 ## or ROTATE (light it if dark, then cycle BACK -> RIGHT -> LEFT).
 @export var interaction: Interaction = Interaction.TOGGLE
+## Whether the body can release its shadow in this light. Off = a relay light: the shadow can only
+## arrive here from another light (final iteration 2: Installation 2, room 2).
+@export var allow_release := true
 ## Whether the body can push the lantern by walking into it (moves its light square).
 @export var pushable := false
 ## Side length of the square light area on the wall, in meters.
