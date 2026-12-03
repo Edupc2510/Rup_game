@@ -10,7 +10,7 @@ size = Vector3(0.9, 0.88, 0.8)
 [node name="MachineStand" type="StaticBody3D" unique_id=388083274]
 script = ExtResource("1_nmrym")
 pushable = false
-solid_shadow = false
+solid_shadow = true
 
 [node name="Collision" type="CollisionShape3D" parent="." unique_id=559833944]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)

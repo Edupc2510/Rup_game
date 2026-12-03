@@ -175,8 +175,11 @@ func _respira() -> void:
 	_check(await _release_at(-6.4, -8.5, cz), "In a fresh breath the shadow is released (u %.2f)" % game.shadow_u)
 	await _u_run("move_right", 25.4, 24.0)
 	_check(_on(25.4, 1.4), "Onto the fixed crate (u %.2f, y %.2f)" % [game.shadow_u, game.shadow_y])
-	await _u_run("move_right", 28.6, 25.9)
+	await _u_run("move_right", 27.9, 25.9)
 	_check(_on(27.9, 3.2), "Onto the tall crate (u %.2f, y %.2f)" % [game.shadow_u, game.shadow_y])
+	# The lever tower casts a solid shadow (final iteration 2): one more jump, onto its top.
+	await _u_run("move_right", 29.5, 28.2)
+	_check(_on(29.5, 3.88, 0.1), "Onto the lever tower (u %.2f, y %.2f)" % [game.shadow_u, game.shadow_y])
 	_check(game._lever_in_reach() == lever, "The lever is in reach before the light dies")
 	await _tap("interact")
 	await _frames(60)
@@ -240,7 +243,8 @@ func _relevo() -> void:
 	await _u_run("move_right", 32.6, 30.2)
 	_check(game.shadow_deployed and game.shadow_u > 31.9, "Off the crate, past the spikes (u %.2f)" % game.shadow_u)
 	await _until(func() -> bool: return l3.lit, 240)
-	await _u_run("move_right", 36.4)
+	# The machine stand casts a solid shadow (final iteration 2): a small hop onto it.
+	await _u_run("move_right", 36.4, 35.4)
 	_check(game._lever_in_reach() == lever, "With the third lamp lit the lever is in reach (u %.2f)" % game.shadow_u)
 	await _tap("interact")
 	await _frames(60)

@@ -667,7 +667,7 @@ ember_unlit_material = SubResource("StandardMaterial3D_nonam")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -6)
 script = ExtResource("15_vitxf")
 pushable = false
-solid_shadow = false
+solid_shadow = true
 
 [node name="SmokeLever" type="Node3D" parent="Rooms/01_TheShadowStopsTheSmoke" unique_id=857853257 instance=ExtResource("16_h4kxx")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.9, -6)
@@ -1061,7 +1061,7 @@ script = ExtResource("15_vitxf")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -6)
 script = ExtResource("15_vitxf")
 pushable = false
-solid_shadow = false
+solid_shadow = true
 
 [node name="HighLever" type="Node3D" parent="Rooms/02_TheBodyBuildsTheWay" unique_id=373388414 instance=ExtResource("16_h4kxx")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.9, -6)
@@ -1447,7 +1447,7 @@ script = ExtResource("15_vitxf")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -5.4)
 script = ExtResource("15_vitxf")
 pushable = false
-solid_shadow = false
+solid_shadow = true
 
 [node name="HighLever" type="Node3D" parent="Rooms/03_Together" unique_id=2028397501 instance=ExtResource("16_h4kxx")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 3.9, -5.4)

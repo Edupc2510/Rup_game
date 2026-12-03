@@ -293,7 +293,9 @@ func _run() -> void:
 	assert(box.position.x > -9.2 and box.position.x < probe_start, "A pushed crate must stop at the wall")
 	box.position.x = -5.5
 	room._rebuild_projection()
-	assert(room.shadow_platforms.size() == 2, "The two boxes should retain only their generated 1:1 gameplay shadow platforms")
+	# Lever towers cast solid shadows too (final iteration 2): count only the crates.
+	var crate_platforms: Array = room.shadow_platforms.filter(func(p: Dictionary) -> bool: return not String((instance_from_id(p.id) as Node).scene_file_path).contains("/Levers/"))
+	assert(crate_platforms.size() == 2, "The two boxes should retain only their generated 1:1 gameplay shadow platforms")
 	assert(room.shadow_platforms[0].y_max < room.shadow_platforms[1].y_max, "The box projections should form a climbable height sequence")
 	room.shadow_deployed = true
 	room.shadow_visual.visible = true

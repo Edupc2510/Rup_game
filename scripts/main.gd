@@ -121,6 +121,9 @@ signal room_restarted(index: int)
 @export var fragment_id := ""
 ## Hub spawn point the player returns to after the fragment.
 @export var fragment_return_spawn := ""
+## Falling into a pit: the body dies this far below its room's floor, with this message.
+@export var fall_death_depth := 2.5
+@export var fall_death_message := "I don't think you should fall any further."
 var game_started := true
 var title_layer: CanvasLayer
 var title_prompt: Label
@@ -1476,7 +1479,9 @@ func _resolve_shadow_overlaps(before: Dictionary) -> void:
 		elif move.x > 0.001: options = [right]
 		elif move.x < -0.001: options = [left]
 		else:
-			options = [left, right] if absf(left.x - shadow_u) <= absf(right.x - shadow_u) else [right, left]
+			# The nearer side first (typed appends: a ternary of array literals is untyped).
+			if absf(left.x - shadow_u) <= absf(right.x - shadow_u): options.append_array([left, right])
+			else: options.append_array([right, left])
 		var placed := false
 		for spot in options:
 			if _shadow_spot_free(spot.x, spot.y):
@@ -2096,6 +2101,11 @@ func _leave_hiding() -> void:
 
 ## Deadly volumes: the body (and the controlled shadow, for hazards that affect it) restart the room.
 func _check_hazards() -> void:
+	# A fall into a pit (off a bridge, an edge, a hanging plank): below the room's floor there is
+	# nothing to stand on, so the body dies instead of wandering under the level.
+	if not dying and not ending and hiding_in == null and body.global_position.y < _room(room_index).global_position.y - fall_death_depth:
+		_die(fall_death_message, Color(0.2, 0.2, 0.25))
+		return
 	if hazards.is_empty() or hiding_in: return
 	for hazard in hazards:
 		if not hazard.is_active() or not _in_active_room(hazard): continue

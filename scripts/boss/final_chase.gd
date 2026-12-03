@@ -167,11 +167,19 @@ func _on_room_restarted(_index_room: int) -> void:
 	if not running: return
 	var m := get_node_or_null(monster) as Node3D
 	if m == null: return
+	# The restart point inside the body's room (its whole length: a point near the room's edge
+	# counts too). If none matches, the one farthest from the body: the giant must never wait
+	# next to the spawn, or every restart would be another death.
+	var body_now: Node3D = _game.body
+	var chosen: Node3D = null
+	var farthest: Node3D = null
 	for p in restart_points:
 		var point := get_node_or_null(p) as Node3D
-		if point and _game._room().contains_z(point.global_position.z, 3.0):
-			m.global_position = point.global_position
-			break
+		if point == null: continue
+		if farthest == null or point.global_position.distance_to(body_now.global_position) > farthest.global_position.distance_to(body_now.global_position): farthest = point
+		if chosen == null and _game._room().contains_z(point.global_position.z): chosen = point
+	if chosen == null: chosen = farthest
+	if chosen: m.global_position = chosen.global_position
 	# Route points already behind the body are done.
 	_index = 0
 	var body: Node3D = _game.body
